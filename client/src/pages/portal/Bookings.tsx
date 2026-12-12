@@ -438,7 +438,7 @@ export function BookingDetail({ booking: b, onClose, onChange }: { booking: Book
         {b.webOrder && (
           <div data-web-order className="rounded-xl border border-line bg-paper/60 px-4 py-3 text-sm">
             <p><span className="font-semibold">{b.webOrder.site === 'API' ? 'API order' : 'Website order'}</span> <span className="font-mono">{b.webOrder.reference}</span> · {b.webOrder.site}</p>
-            <p className="mt-0.5 text-muted">Customer pays {money(b.webOrder.total, b.webOrder.currency)} · your cost {money(b.totalAmount, b.currency)} · margin {money(b.webOrder.total - b.totalAmount, b.currency)}. Payment and the customer's order are on <Link to="/app/websites?site=orders" className="font-semibold text-brand underline">My websites → Orders</Link>.</p>
+            <p className="mt-0.5 text-muted">Customer pays {money(b.webOrder.total, b.webOrder.currency)}{b.webOrder.bookingFee ? ` (incl. booking fee ${money(b.webOrder.bookingFee, b.webOrder.currency)}, passed on with your fee bill)` : ''} · your cost {money(b.totalAmount, b.currency)} · margin {money(b.webOrder.total - (b.webOrder.bookingFee ?? 0) - b.totalAmount, b.currency)}. Payment and the customer's order are on <Link to="/app/websites?site=orders" className="font-semibold text-brand underline">My websites → Orders</Link>.</p>
           </div>
         )}
 

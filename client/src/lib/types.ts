@@ -317,7 +317,7 @@ export interface Booking {
   /** Equal amount in the buyer's currency at the platform ROE when the booking was made (1 booking currency = rate currency); information only. */
   fxAtBooking?: { currency: string; rate: number; amount: number; at: string } | null
   /** The website / API order behind an in-house booking (owner only). */
-  webOrder?: { orderId: number; reference: string; site: string; total: number; currency: string } | null
+  webOrder?: { orderId: number; reference: string; site: string; total: number; currency: string; bookingFee?: number } | null
   payBy?: string | null
   bookingMode?: BookingMode | null
   sellerGateway?: string | null

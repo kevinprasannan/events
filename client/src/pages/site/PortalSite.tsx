@@ -287,7 +287,7 @@ function ItemPage() {
   const travelDate = eventShow ? eventShow.start.slice(0, 10) : i?.useRateCalendar ? day || undefined : undefined
   const quote = useQuery({
     queryKey: ['site', slug, 'quote', id, qtyUsed, travelDate, token, rate],
-    queryFn: () => req<{ unitPrice: number; total: number; nights: number; currency: string; details?: string | null }>('POST', '/quote', { inventoryId: Number(id), quantity: qtyUsed, travelDate, rate }),
+    queryFn: () => req<{ unitPrice: number; total: number; nights: number; currency: string; details?: string | null; bookingFee?: number }>('POST', '/quote', { inventoryId: Number(id), quantity: qtyUsed, travelDate, rate }),
     enabled: !!i && canBook && (!eventInfo || (!!eventShow && evCount > 0)) && (!i.useRateCalendar || !!day),
   })
   const order = useMutation({
@@ -353,6 +353,7 @@ function ItemPage() {
             {eventInfo && quote.data?.details && <p className="text-xs text-muted">{tc(quote.data.details)}</p>}
             <Link to={`${base}/enquiry?item=${id}`} className="block text-center text-xs font-semibold underline" style={{ color: 'var(--pc)' }}>{t('Have a question? Ask the agency')}</Link>
             <AdBanner placement="Website" slug={slug} inventory={Number(id)} />
+            {!!quote.data?.bookingFee && <div className="flex items-center justify-between px-3 text-sm text-muted" data-booking-fee><span>{t('Booking fee')}</span><span>{money(quote.data.bookingFee, quote.data.currency)}</span></div>}
             {quote.data && <div className="flex items-center justify-between rounded-lg bg-paper p-3"><span className="text-sm">{t('Total')}</span><b className="text-lg">{money(quote.data.total, quote.data.currency)}</b></div>}
             <ErrorNote error={quote.error || order.error} />
             <button type="submit" disabled={order.isPending || !quote.data} className={cx(brandBtn, 'w-full py-3 text-base')} style={{ background: 'var(--ac)' }}>

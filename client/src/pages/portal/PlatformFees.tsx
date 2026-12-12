@@ -19,6 +19,7 @@ interface Summary {
   enabled: boolean; thisMonth: number; thisMonthCount: number; unbilled: number; due: number; overdue: number; redeemableCredit: number
   redeemMonthly: boolean; redeemYearly: boolean; redeemMonths: number; ruleText: string; bills: PlatformBill[]; recent: PlatformFeeRow[]
   feeFromBuyer: boolean; allowFromBuyer: boolean; listingsFromBuyer: number; listingsSupplierPays: number
+  feePayer?: 'SellerChoice' | 'Seller' | 'Buyer'; monthlyCap?: number | null; chargeWebsiteSales?: boolean
 }
 
 export const BILL_TONE: Record<string, 'amber' | 'green' | 'red' | 'gray'> = { Open: 'amber', Paid: 'green', Overdue: 'red', Waived: 'gray' }
@@ -143,6 +144,21 @@ function WhoPays({ d, onChange }: { d: Summary; onChange: () => void }) {
       <span><b className="text-sm text-ink">{title}</b><span className="block text-xs text-muted">{text}</span></span>
     </label>
   )
+  const extras = (
+    <p className="mt-2 text-xs text-muted" data-fee-extras>
+      {d.chargeWebsiteSales !== false ? 'Tickets of your own events sold on your website, mini-sites or API are charged too, on what the customer paid. ' : 'Tickets sold on your own website are not charged. '}
+      {d.monthlyCap ? `You never pay more than ₹${d.monthlyCap.toLocaleString('en-IN')} in fees a month on your plan (fees buyers pay are not capped).` : ''}
+    </p>
+  )
+  // Admin decides for everyone (phase 4): no choice to show, just what applies.
+  if (d.feePayer && d.feePayer !== 'SellerChoice') return (
+    <Card className="mt-4" title="Who pays the platform fee?">
+      <p className="text-sm" data-fee-payer-fixed={d.feePayer}>{d.feePayer === 'Buyer'
+        ? <>Buyers pay it as a <b>booking fee</b>, its own line on each booking and website checkout. You pass it on with your monthly bill.</>
+        : <>You pay it on your <b>monthly bill</b>; buyers pay your price only.</>} <span className="text-muted">Set by {brandName()} for every seller.</span></p>
+      {extras}
+    </Card>
+  )
   return (
     <Card className="mt-4" title="Who pays the platform fee?">
       <div className="grid gap-2 sm:grid-cols-2">
@@ -153,6 +169,7 @@ function WhoPays({ d, onChange }: { d: Summary; onChange: () => void }) {
         This is your default for all listings. {d.listingsFromBuyer + d.listingsSupplierPays > 0 ? `${plural(d.listingsFromBuyer, 'listing')} always collect it from the buyer and ${d.listingsSupplierPays} always have you pay it (set on the listing).` : `You can override it on any listing (Edit listing → ${brandName()} platform fee).`}
         {!d.allowFromBuyer && ` ${brandName()} has switched off collecting the fee from buyers for now.`}
       </p>
+      {extras}
       {save.data && <p className="mt-1 text-xs font-semibold text-emerald-700">{save.data.message}</p>}
       <ErrorNote error={save.error} />
     </Card>

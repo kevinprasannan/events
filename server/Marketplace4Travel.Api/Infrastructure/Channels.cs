@@ -257,7 +257,14 @@ public class ChannelService(AppDbContext db, MarketService market, NotificationS
         var q = await market.QuoteAsync(e.Inv, MarketService.TierFor(e.Conn, e.Conn == null), e.Conn, req.TravelDate ?? e.Inv.StartDate, req.Nights, qty, req.Rate, booking: strict);
         var m = ctx.Markup;
         var unit = ApplyMarkup(q.UnitNet + q.UnitMarkup, m.Type, m.Value);
-        return new ChannelQuoteDto(unit, unit * qty, q.Nights, e.Inv.Currency, q.ServiceDetails);
+        // Booking fee (phase 4): the seller's own event, the platform fee passed to the buyer, shown as its own line and part of the total.
+        var fee = 0m;
+        if (e.Conn == null && e.Inv.SellerId == ctx.OwnerId)
+        {
+            var seller = await db.Users.AsNoTracking().FirstAsync(u => u.Id == ctx.OwnerId);
+            fee = PlatformFees.WebsiteFee(await PlatformFees.ReadSettingsAsync(db), e.Inv, seller, unit * qty, e.Inv.Currency);
+        }
+        return new ChannelQuoteDto(unit, unit * qty + fee, q.Nights, e.Inv.Currency, q.ServiceDetails, fee);
     }
 
     // ---------------- Orders ----------------
@@ -321,7 +328,7 @@ public class ChannelService(AppDbContext db, MarketService market, NotificationS
             InventoryId = e.Inv.Id, BookingId = booking.Id, Quantity = qty, TravelDate = booking.TravelDate, Nights = booking.Nights,
             TravellersJson = Json.Serialize(req.Travellers ?? []), CustomerName = req.CustomerName.Trim(),
             CustomerEmail = req.CustomerEmail?.Trim(), CustomerPhone = req.CustomerPhone?.Trim(), Notes = Clean(req.Notes),
-            ExternalReference = Clean(req.ExternalReference), Currency = e.Inv.Currency, UnitPrice = quote.UnitPrice, TotalAmount = quote.Total,
+            ExternalReference = Clean(req.ExternalReference), Currency = e.Inv.Currency, UnitPrice = quote.UnitPrice, TotalAmount = quote.Total, BookingFee = quote.BookingFee,
             CostAmount = booking.TotalAmount, Payment = payment,
             Paid = payment == OrderPayment.Prepaid, PaidAt = payment == OrderPayment.Prepaid ? DateTime.UtcNow : null,
         };

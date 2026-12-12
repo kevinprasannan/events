@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Plus, Receipt, Trash2 } from 'lucide-react'
 import { api, qs } from '../../lib/api'
 import { CATEGORIES } from '../../lib/categories'
-import { PLAN_NAMES, date, money, plural } from '../../lib/format'
+import { PLAN_NAMES, date, money, plural, PLAN_PAIRS } from '../../lib/format'
 import { PLAN_ORDER, type InventoryCategory, type PlanTier } from '../../lib/types'
 import { Badge, Button, Card, Empty, ErrorNote, Input, Modal, Notice, PageHeader, Spinner, Stat, Tabs, Textarea } from '../../components/ui'
 import { BILL_TONE, BillModal, type PlatformBill } from '../portal/PlatformFees'
@@ -13,6 +13,7 @@ interface FeeRule { plan?: PlanTier | null; category?: InventoryCategory | null;
 interface FeeSettings {
   enabled: boolean; rules: FeeRule[]; fxToInr: Record<string, number>; redeemMonthly: boolean; redeemYearly: boolean; redeemMonths: number
   dueDays: number; pauseWhenOverdue: boolean; chargeResaleChain: boolean; chargeFrom?: string | null; chargeOffline: boolean; allowFromBuyer: boolean; chargeIssued?: boolean
+  feePayer?: 'SellerChoice' | 'Seller' | 'Buyer'; chargeWebsiteSales?: boolean; monthlyCap?: Record<string, number>
 }
 interface Overview {
   thisMonth: number; thisMonthCount: number; unbilled: number; openBills: number; overdue: number; paidThisMonth: number; redeemed: number
@@ -197,6 +198,34 @@ function FeeSettingsForm() {
           </div>
         </Card>
       </div>
+
+      {/* Ticket fees (EventGaruda phase 4, owner 12 Dec 2026: fee from the seller, a booking fee paid by the buyer, fees on website sales, caps per plan). */}
+      <Card title="Who pays and where" tour="fee-models">
+        <div className="grid gap-4 lg:grid-cols-2" data-fee-models>
+          <div className="space-y-3">
+            <p className="label">Who pays the fee</p>
+            {([['SellerChoice', "The seller's choice", 'Each seller picks (default + per event) whether buyers pay it as a booking fee. Needs "Suppliers may collect the fee from the buyer".'],
+               ['Seller', 'Always the seller', 'Taken from the organiser or agency on its monthly bill; buyers never see it.'],
+               ['Buyer', 'Always the buyer (booking fee)', 'Added on top of the ticket price at checkout as its own line, on websites and between agencies; the seller passes it on with the monthly bill.']] as const).map(([k, l, h]) => (
+              <label key={k} className="flex items-start gap-2 text-sm">
+                <input type="radio" name="feePayer" className="mt-1 accent-brand" checked={(s.feePayer ?? 'SellerChoice') === k} onChange={() => set({ feePayer: k })} data-fee-payer={k} />
+                <span><b>{l}</b><span className="block text-xs text-muted">{h}</span></span>
+              </label>
+            ))}
+            <Toggle label="Charge tickets sold on sellers' own websites" hint="Their own events sold on their website, mini-sites or API, on what the customer paid. Resold events are charged at the original seller's sale, never twice." value={s.chargeWebsiteSales ?? true} on={(v) => set({ chargeWebsiteSales: v })} />
+          </div>
+          <div className="space-y-2">
+            <p className="label">Monthly cap per plan (₹, 0 = no cap)</p>
+            <p className="text-xs text-muted">The most a seller pays in fees in a calendar month. Higher plans can have a lower cap or a lower % (fee rules above). Fees the buyer pays are not capped.</p>
+            {PLAN_PAIRS.map(([t, name]) => (
+              <div key={t} className="grid grid-cols-[1fr_9rem] items-center gap-3">
+                <span className="text-sm font-semibold">{name}</span>
+                <Input aria-label={`${name} monthly cap`} type="number" min={0} step="1" value={s.monthlyCap?.[t] ?? 0} onChange={(e) => set({ monthlyCap: { ...(s.monthlyCap ?? {}), [t]: Number(e.target.value) } })} data-fee-cap={t} />
+              </div>
+            ))}
+          </div>
+        </div>
+      </Card>
 
       <Card title="Exchange rates for fees">
         <p className="mb-3 text-xs text-muted">Fees are billed in ₹. Sales in other currencies are converted at these rates (1 unit = ₹).</p>

@@ -793,6 +793,8 @@ public class ChannelOrder
     public string Currency { get; set; } = "INR";
     public decimal UnitPrice { get; set; }
     public decimal TotalAmount { get; set; }
+    /// <summary>Booking fee the customer paid on top (the platform fee passed to the buyer; part of TotalAmount). Phase 4, 12 Dec 2026.</summary>
+    public decimal BookingFee { get; set; }
     /// <summary>What the owner pays for it (their booking total): the owner's margin is TotalAmount - CostAmount.</summary>
     public decimal CostAmount { get; set; }
     /// <summary>Traveller review: the private link token, and when the request was sent.</summary>

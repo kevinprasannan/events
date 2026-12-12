@@ -115,14 +115,14 @@ public class BookingsController(AppDbContext db, MarketService market, Notificat
         var ids = bookingIds.Distinct().ToList();
         if (ids.Count == 0) return [];
         var rows = await db.ChannelOrders.AsNoTracking().Where(o => o.OwnerId == me && o.BookingId != null && ids.Contains(o.BookingId.Value))
-            .Select(o => new { o.Id, BookingId = o.BookingId!.Value, o.Reference, o.Channel, o.MiniSiteId, o.TotalAmount, o.Currency }).ToListAsync();
+            .Select(o => new { o.Id, BookingId = o.BookingId!.Value, o.Reference, o.Channel, o.MiniSiteId, o.TotalAmount, o.Currency, o.BookingFee }).ToListAsync();
         var miniIds = rows.Where(r => r.MiniSiteId != null).Select(r => r.MiniSiteId!.Value).Distinct().ToList();
         var minis = miniIds.Count == 0 ? new Dictionary<int, string>() : await db.MiniSites.AsNoTracking().Where(m => miniIds.Contains(m.Id)).ToDictionaryAsync(m => m.Id, m => m.Title);
         return rows.GroupBy(r => r.BookingId).ToDictionary(g => g.Key, g =>
         {
             var r = g.First();
             var site = r.MiniSiteId is { } mid ? minis.GetValueOrDefault(mid) ?? "Mini-site" : r.Channel == ChannelKind.Api ? "API" : "Main website";
-            return new WebOrderRefDto(r.Id, r.Reference, site, r.TotalAmount, r.Currency);
+            return new WebOrderRefDto(r.Id, r.Reference, site, r.TotalAmount, r.Currency, r.BookingFee);
         });
     }
 

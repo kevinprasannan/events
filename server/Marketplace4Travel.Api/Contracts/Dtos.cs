@@ -272,7 +272,7 @@ public record FulfilmentRequest(string? SupplierReference, string? TicketDetails
 public record BookingActionRequest(string? Note);
 
 /// <summary>A website / API order: its reference, which site ("Main website", a mini-site's title, "API") and what the customer pays.</summary>
-public record WebOrderRefDto(int OrderId, string Reference, string Site, decimal Total, string Currency);
+public record WebOrderRefDto(int OrderId, string Reference, string Site, decimal Total, string Currency, decimal BookingFee = 0);
 
 public record BookingDto(
     int Id, string Reference, BookingSource Source, BookingStatus Status,
@@ -453,7 +453,7 @@ public record ChannelItemDto(int Id, InventoryCategory Category, string Title, s
     JsonNode? Attributes, List<string> Images, string? Inclusions, string? Exclusions, string? CancellationPolicy, bool Instant, object? Event = null);
 public record ChannelRateDto(DateTime Date, decimal Price, int Available);
 public record ChannelQuoteRequest(int InventoryId, int Quantity, DateTime? TravelDate, int? Nights, RateSelection? Rate = null);
-public record ChannelQuoteDto(decimal UnitPrice, decimal Total, int Nights, string Currency, string? Details = null);
+public record ChannelQuoteDto(decimal UnitPrice, decimal Total, int Nights, string Currency, string? Details = null, decimal BookingFee = 0);
 public record ChannelOrderRequest(int InventoryId, int Quantity, DateTime? TravelDate, int? Nights, List<TravellerDto>? Travellers,
     string CustomerName, string? CustomerEmail, string? CustomerPhone, string? Notes, string? ExternalReference = null, RateSelection? Rate = null);
 public record ChannelOrderDto(int Id, string Reference, ChannelKind Channel, string Status, string? ExternalReference,

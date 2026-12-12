@@ -32,7 +32,15 @@ public record PlatformFeeSettingsDto(
     /// <summary>Suppliers may choose to collect the fee from the buyer (a separate line on the booking) instead of paying it themselves.</summary>
     bool AllowFromBuyer = true,
     /// <summary>Manual bookings a seller issues to an agent (products not on the platform) are charged like any sale.</summary>
-    bool ChargeIssued = true);
+    bool ChargeIssued = true,
+    /// <summary>EventGaruda phase 4 (owner, 12 Dec 2026): who pays the fee. "SellerChoice" = the seller decides (default per seller and listing,
+    /// needs AllowFromBuyer), "Seller" = always the seller, "Buyer" = always a booking fee on top for the buyer.</summary>
+    string FeePayer = "SellerChoice",
+    /// <summary>Tickets of the seller's own events sold on its website, mini-sites or API are charged too (on what the customer paid).
+    /// Resold events are charged at the original seller's sale, so not twice.</summary>
+    bool ChargeWebsiteSales = true,
+    /// <summary>The most a seller pays in fees per calendar month, per plan (INR; 0 / missing = no cap). Fees the buyer pays are not capped.</summary>
+    Dictionary<string, decimal>? MonthlyCap = null);
 
 public record PlatformFeeDto(int Id, int BookingId, string BookingReference, string Title, string Category, string? Buyer, DateTime ChargedAt,
     decimal SaleAmount, string SaleCurrency, decimal FxRate, string Basis, decimal Amount, string Status, string? BillNumber, decimal RedeemedAmount, string? Note, bool FromBuyer = false);
@@ -40,7 +48,7 @@ public record PlatformBillDto(int Id, string Number, int SellerId, string Seller
     string Status, DateTime DueAt, DateTime? PaidAt, string? PaidVia, string? PaymentReference, string? AdminNote, DateTime CreatedAt);
 public record PlatformFeeSummaryDto(bool Enabled, decimal ThisMonth, int ThisMonthCount, decimal Unbilled, decimal Due, decimal Overdue, decimal RedeemableCredit,
     bool RedeemMonthly, bool RedeemYearly, int RedeemMonths, string RuleText, List<PlatformBillDto> Bills, List<PlatformFeeDto> Recent,
-    bool FeeFromBuyer = false, bool AllowFromBuyer = true, int ListingsFromBuyer = 0, int ListingsSupplierPays = 0);
+    bool FeeFromBuyer = false, bool AllowFromBuyer = true, int ListingsFromBuyer = 0, int ListingsSupplierPays = 0, string FeePayer = "SellerChoice", decimal? MonthlyCap = null, bool ChargeWebsiteSales = true);
 public record AdminFeeOverviewDto(decimal ThisMonth, int ThisMonthCount, decimal Unbilled, decimal OpenBills, decimal Overdue, decimal PaidThisMonth, decimal Redeemed,
     List<PlatformBillDto> Bills, List<SellerFeeRow> Sellers);
 public record SellerFeeRow(int SellerId, string Seller, string Plan, int Bookings, decimal Fees, decimal Unbilled, decimal Due);
@@ -60,13 +68,15 @@ public class PlatformFees(AppDbContext db, NotificationService notify)
         new Dictionary<string, decimal> { ["INR"] = 1m, ["AED"] = 22.7m, ["USD"] = 83.5m },
         true, false, 3, 7, true, true, null);
 
-    public async Task<PlatformFeeSettingsDto> GetSettingsAsync()
+    public Task<PlatformFeeSettingsDto> GetSettingsAsync() => ReadSettingsAsync(db);
+
+    public static async Task<PlatformFeeSettingsDto> ReadSettingsAsync(AppDbContext db)
     {
         var v = await db.SiteSettings.AsNoTracking().Where(s => s.Key == Key).Select(s => s.Value).FirstOrDefaultAsync();
         var s = v != null ? Json.Deserialize<PlatformFeeSettingsDto>(v) : null;
         if (s == null) return Defaults;
         var fx = new Dictionary<string, decimal>(s.FxToInr ?? [], StringComparer.OrdinalIgnoreCase) { ["INR"] = 1m };
-        return s with { Rules = s.Rules ?? [], FxToInr = fx };
+        return s with { Rules = s.Rules ?? [], FxToInr = fx, FeePayer = s.FeePayer ?? "SellerChoice", MonthlyCap = s.MonthlyCap ?? [] };
     }
 
     public async Task<PlatformFeeSettingsDto> SaveSettingsAsync(PlatformFeeSettingsDto s)
@@ -82,6 +92,9 @@ public class PlatformFees(AppDbContext db, NotificationService notify)
         if (s.FxToInr.Any(kv => kv.Value <= 0)) throw new AppException("Exchange rates must be more than 0.");
         if (s.DueDays is < 0 or > 60) throw new AppException("Days to pay must be between 0 and 60.");
         if (s.RedeemMonths is < 1 or > 24) throw new AppException("Redeem window must be 1 to 24 months.");
+        if (s.FeePayer is not ("SellerChoice" or "Seller" or "Buyer")) throw new AppException("Choose who pays the fee: the seller, the buyer, or the seller's choice.");
+        if (s.MonthlyCap?.Values.Any(v => v < 0) == true) throw new AppException("Monthly caps can't be negative.");
+        s = s with { MonthlyCap = (s.MonthlyCap ?? []).Where(kv => Enum.TryParse<PlanTier>(kv.Key, out _)).ToDictionary(kv => kv.Key, kv => Math.Round(kv.Value, 2)) };
         var old = await GetSettingsAsync();
         // Switching fees on starts charging from now (no back-charging of older sales).
         var from = s.Enabled ? (old.Enabled && old.ChargeFrom != null ? old.ChargeFrom : DateTime.UtcNow) : old.ChargeFrom;
@@ -126,7 +139,15 @@ public class PlatformFees(AppDbContext db, NotificationService notify)
     }
 
     /// <summary>Does this listing pass the fee to the buyer? The listing's own choice, else the supplier's default (and only when admin allows it).</summary>
-    public static bool PassesToBuyer(PlatformFeeSettingsDto s, Inventory inv, User seller) => s.Enabled && s.AllowFromBuyer && (inv.FeeFromBuyer ?? seller.FeeFromBuyer);
+    public static bool PassesToBuyer(PlatformFeeSettingsDto s, Inventory inv, User seller) => s.Enabled && s.FeePayer switch
+    {
+        "Buyer" => true,
+        "Seller" => false,
+        _ => s.AllowFromBuyer && (inv.FeeFromBuyer ?? seller.FeeFromBuyer),
+    };
+
+    /// <summary>Monthly cap for the seller's plan (INR), null = none.</summary>
+    public static decimal? CapFor(PlatformFeeSettingsDto s, PlanTier plan) => s.MonthlyCap?.TryGetValue(plan.ToString(), out var c) == true && c > 0 ? c : null;
 
     /// <summary>The platform fee the buyer pays on top, in the sale currency (0 when the supplier pays it, or no rule / rate applies).</summary>
     public static decimal BuyerFee(PlatformFeeSettingsDto s, Inventory inv, User seller, decimal sale, string currency)
@@ -137,11 +158,19 @@ public class PlatformFees(AppDbContext db, NotificationService notify)
         return Math.Round(c.Value.Fee / c.Value.Fx, 2);
     }
 
+    /// <summary>
+    /// Booking fee on a website / mini-site / API order of the seller's own event (phase 4): when the buyer pays the fee, the customer sees it
+    /// as its own line at checkout (in the sale currency); 0 otherwise. Resold events are charged at the original seller's sale instead.
+    /// </summary>
+    public static decimal WebsiteFee(PlatformFeeSettingsDto s, Inventory inv, User seller, decimal sale, string currency) =>
+        s.ChargeWebsiteSales ? BuyerFee(s, inv, seller, sale, currency) : 0;
+
     /// <summary>Supplier: collect the fee from buyers by default (each listing can still choose).</summary>
     public async Task SetFeeFromBuyerAsync(int sellerId, bool fromBuyer)
     {
         var s = await GetSettingsAsync();
-        if (fromBuyer && !s.AllowFromBuyer) throw new AppException($"{Brand.Name} doesn't allow collecting the platform fee from buyers at the moment.");
+        if (fromBuyer && (!s.AllowFromBuyer || s.FeePayer == "Seller")) throw new AppException($"{Brand.Name} doesn't allow collecting the platform fee from buyers at the moment.");
+        if (s.FeePayer != "SellerChoice") throw new AppException(s.FeePayer == "Buyer" ? $"{Brand.Name} has the buyer pay the fee on every sale at the moment." : $"{Brand.Name} has the seller pay the fee on every sale at the moment.");
         var u = await db.Users.FirstAsync(x => x.Id == sellerId);
         u.FeeFromBuyer = fromBuyer;
         await db.SaveChangesAsync();
@@ -162,19 +191,54 @@ public class PlatformFees(AppDbContext db, NotificationService notify)
             if (!s.ChargeResaleChain) q = q.Where(b => !db.Bookings.Any(x => x.UpstreamBookingId == b.Id)); // only the sale to the final buyer
             if (!s.ChargeOffline) q = q.Where(b => b.OfflineCompletedAt == null);
             if (!s.ChargeIssued) q = q.Where(b => b.Inventory.IssuedForId == null);
-            foreach (var b in await q.Take(2000).ToListAsync(ct))
+            // Website / mini-site / API orders of the seller's own events (an in-house booking behind the order), charged on what the customer paid.
+            var web = new List<(Booking B, ChannelOrder O)>();
+            if (s.ChargeWebsiteSales)
+            {
+                var wq = db.ChannelOrders.Include(o => o.Booking!).ThenInclude(b => b.Inventory).Include(o => o.Booking!).ThenInclude(b => b.Seller)
+                    .Where(o => o.Booking != null && o.Booking.Status == BookingStatus.Confirmed && o.Booking.ConfirmedAt >= from && o.Booking.BuyerId == o.Booking.SellerId
+                                && o.CancelledAt == null && !db.PlatformFees.Any(f => f.BookingId == o.BookingId));
+                if (sellerId != null) wq = wq.Where(o => o.OwnerId == sellerId);
+                web = (await wq.Take(2000).ToListAsync(ct)).Select(o => (o.Booking!, o)).ToList();
+            }
+            var items = (await q.Take(2000).ToListAsync(ct)).Select(b => (B: b, O: (ChannelOrder?)null)).Concat(web.Select(w => (w.B, O: (ChannelOrder?)w.O))).ToList();
+            // Monthly cap (per plan): what each seller already pays this month (seller-paid fees, not reversed).
+            var monthUsed = new Dictionary<(int, int, int), decimal>();
+            async Task<decimal> UsedAsync(int seller, DateTime at)
+            {
+                var key = (seller, at.Year, at.Month);
+                if (!monthUsed.TryGetValue(key, out var v))
+                {
+                    var ms = new DateTime(at.Year, at.Month, 1, 0, 0, 0, DateTimeKind.Utc);
+                    v = await db.PlatformFees.Where(f => f.SellerId == seller && !f.FromBuyer && f.Status != PlatformFeeStatus.Reversed && f.ChargedAt >= ms && f.ChargedAt < ms.AddMonths(1)).SumAsync(f => (decimal?)f.Amount, ct) ?? 0;
+                    monthUsed[key] = v;
+                }
+                return v;
+            }
+            foreach (var (b, o) in items.OrderBy(x => x.B.ConfirmedAt))
             {
                 // offline deals: the amount the two sides agreed; never the fee line itself; an MP4-funded discount doesn't lower the seller's sale
-                var sale = b.OfflineAmount ?? (b.TotalAmount - b.BuyerFee + (b.DiscountByPlatform ? b.Discount : 0));
+                var sale = o != null ? o.TotalAmount - o.BookingFee : b.OfflineAmount ?? (b.TotalAmount - b.BuyerFee + (b.DiscountByPlatform ? b.Discount : 0));
                 var c = Compute(s, b.Seller.Plan, b.Inventory.Category, sale, b.Currency);
                 if (c == null || c.Value.Fee <= 0) continue;
-                var fromBuyer = b.BuyerFee > 0;
+                var paidByBuyer = o != null ? o.BookingFee : b.BuyerFee;
+                var fromBuyer = paidByBuyer > 0;
+                var at = b.ConfirmedAt ?? DateTime.UtcNow;
+                // Collected from the buyer: exactly what the buyer paid (converted), so the supplier passes on what they received.
+                var amount = fromBuyer ? Math.Round(paidByBuyer * c.Value.Fx, 2) : c.Value.Fee;
+                var note = "";
+                if (!fromBuyer && CapFor(s, b.Seller.Plan) is { } cap)
+                {
+                    var used = await UsedAsync(b.SellerId, at);
+                    if (used + amount > cap) { amount = Math.Max(0, cap - used); note = $" (monthly cap INR {cap:0.##} for the {PlanRules.Name(b.Seller.Plan)} plan)"; }
+                    monthUsed[(b.SellerId, at.Year, at.Month)] = used + amount;
+                }
                 db.PlatformFees.Add(new PlatformFee
                 {
                     SellerId = b.SellerId, BookingId = b.Id, SaleAmount = sale, SaleCurrency = b.Currency, FxRate = c.Value.Fx, FromBuyer = fromBuyer,
-                    Basis = (fromBuyer ? "Collected from the buyer: " : "") + c.Value.Basis + (b.OfflineCompletedAt != null ? " (completed offline)" : "") + (b.Inventory.IssuedForId != null ? " (manual booking)" : ""),
-                    // Collected from the buyer: exactly what the buyer paid (converted), so the supplier passes on what they received.
-                    Amount = fromBuyer ? Math.Round(b.BuyerFee * c.Value.Fx, 2) : c.Value.Fee, ChargedAt = b.ConfirmedAt ?? DateTime.UtcNow,
+                    Basis = (fromBuyer ? "Collected from the buyer: " : "") + c.Value.Basis + note + (o != null ? $" ({ChannelService.Label(o.Channel).ToLowerInvariant()} order {o.Reference})" : "")
+                            + (b.OfflineCompletedAt != null ? " (completed offline)" : "") + (b.Inventory.IssuedForId != null ? " (manual booking)" : ""),
+                    Amount = amount, ChargedAt = at,
                 });
                 charged++;
             }
@@ -377,7 +441,7 @@ public class PlatformFees(AppDbContext db, NotificationService notify)
             credit, s.RedeemMonthly, s.RedeemYearly, s.RedeemMonths, ruleText, bills.Select(b => ToDto(b, seller.AgencyName)).ToList(), recent.Select(ToDto).ToList(),
             seller.FeeFromBuyer, s.AllowFromBuyer,
             await db.Inventories.CountAsync(i => i.SellerId == sellerId && i.FeeFromBuyer == true),
-            await db.Inventories.CountAsync(i => i.SellerId == sellerId && i.FeeFromBuyer == false));
+            await db.Inventories.CountAsync(i => i.SellerId == sellerId && i.FeeFromBuyer == false), s.FeePayer, CapFor(s, seller.Plan), s.ChargeWebsiteSales);
     }
 
     public async Task<AdminFeeOverviewDto> OverviewAsync()

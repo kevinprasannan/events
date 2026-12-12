@@ -26,7 +26,7 @@ def token_of(link, kind): return urllib.parse.unquote(link.split(f'/{kind}/', 1)
 def register(tag):
     n = random.randint(10_000_000, 99_999_999)
     email = f'signup.{tag}.{n}@example.com'
-    st, r = call('POST', '/auth/register', b={'interest': {'wants': 'buy'}, 'title': 'Ms.', 'firstName': 'Signup', 'lastName': tag, 'agencyName': f'Signup {tag} Travels {n}', 'email': email,
+    st, r = call('POST', '/auth/register', b={'businessType': 'Agency', 'interest': {'wants': 'buy'}, 'title': 'Ms.', 'firstName': 'Signup', 'lastName': tag, 'agencyName': f'Signup {tag} Travels {n}', 'email': email,
         'phone': f'+91 9{n}1', 'password': 'Trip-Kochi-2026', 'city': 'Kochi', 'country': 'India', 'marketCode': 'IN', 'heardFrom': 'Other', 'heardFromText': 'test'})
     return st, r, email
 admin = login('admin@marketplace4travel.com', 'Admin@1234')[1]['token']

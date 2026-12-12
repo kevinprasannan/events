@@ -44,7 +44,7 @@ def confirm_signup(st, r, email, pw):
 
 def register(join):
     n = random.randint(10_000_000, 99_999_999)
-    st, r = call('POST', '/auth/register', b={'interest': {'wants': 'buy'}, 'title': 'Mr.', 'firstName': 'Arun', 'lastName': 'Test', 'agencyName': f'Join Test Travels {n}', 'email': f'join{n}@example.com',
+    st, r = call('POST', '/auth/register', b={'businessType': 'Agency', 'interest': {'wants': 'buy'}, 'title': 'Mr.', 'firstName': 'Arun', 'lastName': 'Test', 'agencyName': f'Join Test Travels {n}', 'email': f'join{n}@example.com',
                                             'phone': f'+91 9{n}1', 'password': 'Demo@12345', 'city': 'Kochi', 'country': 'India', 'gstNumber': None, 'referralCode': None, 'marketCode': 'IN', 'joinCode': join})
     return confirm_signup(st, r, f'join{n}@example.com', 'Demo@12345')
 st, r = register(code)

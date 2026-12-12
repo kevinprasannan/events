@@ -36,6 +36,7 @@ public class AccountController(AppDbContext db, NotificationService notify, Toke
         u.Address = req.Address?.Trim();
         u.GstNumber = req.GstNumber?.Trim();
         u.About = req.About?.Trim();
+        if (req.BusinessType is { } bt && Enum.IsDefined(bt)) u.BusinessType = bt;
         await db.SaveChangesAsync();
         return UserDto.From(u);
     }

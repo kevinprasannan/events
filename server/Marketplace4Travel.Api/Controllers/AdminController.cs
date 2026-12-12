@@ -92,10 +92,13 @@ public class AdminController(AppDbContext db, NotificationService notify) : Cont
 
     [HttpGet("users")]
     public async Task<ActionResult<PagedResult<UserDto>>> Users([FromQuery] string? q, [FromQuery] AccountStatus? status,
-        [FromQuery] PlanTier? plan, [FromQuery] int page = 1, [FromQuery] int pageSize = 50, [FromQuery] string? manager = null, [FromQuery] string? source = null)
+        [FromQuery] PlanTier? plan, [FromQuery] int page = 1, [FromQuery] int pageSize = 50, [FromQuery] string? manager = null, [FromQuery] string? source = null, [FromQuery] string? type = null)
     {
         // Agents only: admin team members are managed under Admin Team.
         var query = db.Users.Where(u => u.Role == UserRole.Agent);
+        // Business type (phase 4): Organiser / Venue / Promoter / Agency, "none" = not chosen yet.
+        if (type == "none") query = query.Where(u => u.BusinessType == null);
+        else if (Enum.TryParse<BusinessType>(type, out var bt)) query = query.Where(u => u.BusinessType == bt);
         if (status.HasValue) query = query.Where(u => u.Status == status);
         if (plan.HasValue) query = query.Where(u => u.Plan == plan);
         // Account manager: "me" = my agencies, "none" = no manager, else an admin id. Source: an option, "none" = not asked.

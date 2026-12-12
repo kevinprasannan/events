@@ -11,6 +11,7 @@ import { confirmBox, promptBox } from '../../components/Dialogs'
 import { PremiumBadge } from '../../components/PremiumBadge'
 import { VipButton } from './AdminBadges'
 import { AgencyInterestPanel, InterestLine, useInterestBriefs } from '../../components/AgencyInterest'
+import { BUSINESS_TYPES, businessLabel } from '../../components/BusinessType'
 
 export const PLAN_TONE: Record<PlanTier, 'gray' | 'blue' | 'green' | 'brand' | 'accent'> = { Basic: 'gray', BasicPlus: 'blue', Premium: 'green', PremiumPlus: 'brand', PremiumPlusApi: 'accent' }
 
@@ -76,6 +77,7 @@ export function AdminAgents() {
   const [plan, setPlan] = useState<PlanTier | ''>('')
   const [manager, setManager] = useState(params.get('manager') ?? '')
   const [source, setSource] = useState(params.get('source') ?? '')
+  const [type, setType] = useState(params.get('type') ?? '')
   const [changing, setChanging] = useState<User | null>(null)
   const [managing, setManaging] = useState<User | null>(null)
   const managers = useManagers()
@@ -84,8 +86,8 @@ export function AdminAgents() {
   const [changed, setChanged] = useState<Record<number, string>>({}) // user id -> what changed; the row stays highlighted
   const [toast, setToast] = useState<Toast | null>(null)
   const { data, isLoading, error } = useQuery({
-    queryKey: ['admin', 'users', q, status, plan, manager, source],
-    queryFn: () => api.get<Paged<User>>(`/admin/users${qs({ q, status, plan, manager, source })}`),
+    queryKey: ['admin', 'users', q, status, plan, manager, source, type],
+    queryFn: () => api.get<Paged<User>>(`/admin/users${qs({ q, status, plan, manager, source, type })}`),
   })
   // Click an agency = what it wanted at sign-up next to what it is now (11 Dec 2026); ?open=ID from alerts and the to-do.
   const openId = Number(params.get('open')) || null
@@ -138,6 +140,11 @@ export function AdminAgents() {
           <option value="">All sources</option><option value="none">Not asked</option>
           {(sources.data?.sources ?? []).map((s) => <option key={s}>{s}</option>)}
         </select>
+        <select className="input w-auto" value={type} onChange={(e) => setType(e.target.value)} aria-label="Business type" data-filter-type>
+          <option value="">All business types</option>
+          {BUSINESS_TYPES.map((b) => <option key={b.key} value={b.key}>{b.label}</option>)}
+          <option value="none">Not chosen yet</option>
+        </select>
       </div>
       <ErrorNote error={error} />
       {isLoading ? <Spinner /> : !data?.items.length ? <Empty title="No agents found" /> : (<>
@@ -151,7 +158,7 @@ export function AdminAgents() {
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <p className="font-semibold"><button type="button" className="text-left hover:text-brand hover:underline" onClick={() => setOpen(u.id)} data-open-agency={u.id}>{u.agencyName}</button> <PremiumBadge id={u.id} /></p>
-                    <p className="text-xs text-muted">{u.city}, {u.country}{u.gstNumber && ` · GST ${u.gstNumber}`}</p>
+                    <p className="text-xs text-muted">{u.businessType && <span className="font-semibold text-ink" data-agent-type={u.businessType}>{businessLabel(u.businessType)} · </span>}{u.city}, {u.country}{u.gstNumber && ` · GST ${u.gstNumber}`}</p>
                     <InterestLine b={briefs.data?.[u.id]} />
                   </div>
                   <StatusBadge status={u.status} />
@@ -190,7 +197,7 @@ export function AdminAgents() {
                   <tr key={u.id} className={hit ? 'bg-emerald-50 outline-2 -outline-offset-2 outline-emerald-400' : undefined} data-changed={hit ? 'true' : undefined}>
                     <td className="min-w-48">
                       <p className="font-semibold"><button type="button" className="text-left hover:text-brand hover:underline" onClick={() => setOpen(u.id)} data-open-agency={u.id}>{u.agencyName}</button> <PremiumBadge id={u.id} /></p>
-                      <p className="text-xs text-muted">{u.city}, {u.country}{u.gstNumber && ` · GST ${u.gstNumber}`}</p>
+                      <p className="text-xs text-muted">{u.businessType && <span className="font-semibold text-ink" data-agent-type={u.businessType}>{businessLabel(u.businessType)} · </span>}{u.city}, {u.country}{u.gstNumber && ` · GST ${u.gstNumber}`}</p>
                       <InterestLine b={briefs.data?.[u.id]} />
                       {hit && <Badge tone="green" className="mt-1"><CheckCircle2 className="size-3" />Changed: {hit}</Badge>}
                     </td>

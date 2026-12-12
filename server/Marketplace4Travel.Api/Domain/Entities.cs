@@ -40,6 +40,8 @@ public class User
     public int? ReferredById { get; set; }
     /// <summary>Onboarding (26 Nov 2026): "How did you know about us?" (one of the admin's options, or "Other" + text).</summary>
     public string? HeardFrom { get; set; }
+    /// <summary>Organiser / Venue / Promoter / Agency (null = not chosen yet: older accounts are asked on the dashboard).</summary>
+    public BusinessType? BusinessType { get; set; }
     public string? HeardFromText { get; set; }
     /// <summary>The MP4 admin team member who looks after this agency (account manager).</summary>
     public int? AccountManagerId { get; set; }

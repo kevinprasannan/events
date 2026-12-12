@@ -69,6 +69,8 @@ public class AuthController(AppDbContext db, TokenService tokens, OtpService otp
             ReferralCode = await UniqueReferralCode(),
             ReferredById = referredBy,
             HeardFrom = heardFrom,
+            // Joined through a seller's link or referral = an agency / reseller unless they said otherwise.
+            BusinessType = req.BusinessType is { } bt && Enum.IsDefined(bt) ? bt : referredBy != null || !config.GetValue("Onboarding:RequireBusinessType", true) ? Domain.BusinessType.Agency : throw new AppException("Choose what kind of business you are: organiser, venue, promoter or agency."),
             HeardFromText = heardText,
             Plan = PlanTier.Basic,
             MarketCode = market.Code,

@@ -15,7 +15,7 @@ for s in "$@"; do
   powershell -c "Get-Process Marketplace4Travel.Api -ErrorAction SilentlyContinue | Stop-Process -Force" >/dev/null 2>&1
   sleep 2
   rm -f "$API/marketplace4travel.dev.db"
-  (cd "$API" && nohup env Payments__Provider=Simulated Ocr__Provider=Simulated SampleData__Auto=false Deals__Watch=false ListingExpiry__Enabled=false PublicView__Default=Full ManualPay__TwoLevel=false ManualPay__Restrictions=false Platform__HandlesServiceIssues=true Bookings__RequirePhone=false Roe__Provider=Simulated Ai__Simulated=true MailGuard__Enabled=false Waf__Enabled=false Registration__VerifyEmail=false dotnet run --no-build --launch-profile http >/dev/null 2>&1 &)
+  (cd "$API" && nohup env Payments__Provider=Simulated Ocr__Provider=Simulated SampleData__Auto=false Deals__Watch=false ListingExpiry__Enabled=false PublicView__Default=Full ManualPay__TwoLevel=false ManualPay__Restrictions=false Platform__HandlesServiceIssues=true Bookings__RequirePhone=false Roe__Provider=Simulated Ai__Simulated=true MailGuard__Enabled=false Waf__Enabled=false Registration__VerifyEmail=false Onboarding__RequireBusinessType=false dotnet run --no-build --launch-profile http >/dev/null 2>&1 &)
   for i in $(seq 1 60); do curl -s -o /dev/null http://127.0.0.1:5082/api/public/search/options?category=Hotel && break; sleep 2; done
   sleep 15   # background jobs (price refresher, escalation) start after boot
   echo "=== $s"

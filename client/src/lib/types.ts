@@ -2,6 +2,8 @@
 // Enums arrive as strings.
 
 export type PlanTier = 'Basic' | 'BasicPlus' | 'Premium' | 'PremiumPlus' | 'PremiumPlusApi'
+/** EventGaruda phase 4: what kind of business a tenant is (sets menus, wording and defaults; rights come from the plan). */
+export type BusinessType = 'Organiser' | 'Venue' | 'Promoter' | 'Agency'
 export type UserRole = 'Agent' | 'Admin' | 'Advertiser'
 export type AccountStatus = 'Pending' | 'Active' | 'Suspended'
 export type InventoryCategory =
@@ -30,6 +32,8 @@ export const PLAN_ORDER: PlanTier[] = ['Basic', 'BasicPlus', 'Premium', 'Premium
 export const planRank = (p: PlanTier) => PLAN_ORDER.indexOf(p) + 1
 
 export interface User {
+  /** Organiser / Venue / Promoter / Agency; null = not chosen yet (asked on the dashboard). */
+  businessType?: BusinessType | null
   /** Set when a Super admin is acting as this agency ("Switch to agency"). */
   actingAdmin?: string | null
   /** Agency staff login (works as the agency; named in the audit log). */

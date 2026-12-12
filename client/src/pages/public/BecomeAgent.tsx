@@ -11,6 +11,8 @@ import { Button, ErrorNote, Input, Select } from '../../components/ui'
 import { flag, useMarkets } from '../../lib/fx'
 import { PlaceInput } from '../../components/PlaceInput'
 import { HeardFromField } from '../../components/Onboarding'
+import { BusinessTypePicker, isOrganiserSide } from '../../components/BusinessType'
+import type { BusinessType } from '../../lib/types'
 import { useT } from '../../lib/i18n'
 
 /** Sign-up email check (28 Nov 2026): send the confirm link again from the "Check your email" screen. */
@@ -42,6 +44,7 @@ export function AgentSignupForm({ title }: { title?: string }) {
   })
   const [agree, setAgree] = useState(false)
   const [interest, setInterest] = useState<InterestValue>(emptyInterest)
+  const [businessType, setBusinessType] = useState<BusinessType | ''>(params.get('join') ? 'Agency' : '')
   // A seller's join link (/join/CODE): the new agent is connected to that seller when the account is made.
   const joining = useQuery({ queryKey: ['join', f.joinCode], enabled: !!f.joinCode, retry: false, queryFn: () => api.get<{ agencyName: string; open: boolean }>(`/join/${encodeURIComponent(f.joinCode)}`) })
   const markets = useMarkets()
@@ -56,10 +59,11 @@ export function AgentSignupForm({ title }: { title?: string }) {
     setError(null)
     if (f.password !== f.confirm) { setError(new Error(t('Passwords do not match.'))); return }
     if (!agree) { setError(new Error(t('Please accept the terms and conditions.'))); return }
+    if (!businessType) { setError(new Error(t('Choose what kind of business you are.'))); return }
     setBusy(true)
     try {
       const { confirm: _c, joinCode, ...rest } = f
-      const body = { ...rest, joinCode: joinCode || null, interest: interest.wants || interest.plan || interest.products.length || interest.needs.length ? { ...interest, wants: interest.wants || null, plan: interest.plan || null, volume: interest.volume || null, staff: interest.staff || null } : null }
+      const body = { ...rest, businessType, joinCode: joinCode || null, interest: interest.wants || interest.plan || interest.products.length || interest.needs.length ? { ...interest, wants: interest.wants || null, plan: interest.plan || null, volume: interest.volume || null, staff: interest.staff || null } : null }
       void _c
       const res = await api.post<{ token: string; user: User }>('/auth/register', body)
       signIn(res.token, res.user)
@@ -96,7 +100,11 @@ export function AgentSignupForm({ title }: { title?: string }) {
           <Input label={t('First name')} value={f.firstName} onChange={set('firstName')} required autoComplete="given-name" />
           <Input label={t('Last name')} value={f.lastName} onChange={set('lastName')} autoComplete="family-name" />
         </div>
-        <Input label={t('Agency / company name')} value={f.agencyName} onChange={set('agencyName')} required autoComplete="organization" />
+        <div>
+          <p className="label">{t('What kind of business are you?')}</p>
+          <BusinessTypePicker value={businessType} onChange={(b) => { setBusinessType(b); if (isOrganiserSide(b) && !interest.wants) setInterest((x) => ({ ...x, wants: 'sell' })) }} />
+        </div>
+        <Input label={t('Business / company name')} value={f.agencyName} onChange={set('agencyName')} required autoComplete="organization" />
         <div className="grid gap-4 sm:grid-cols-2">
           <Input label={t('Email')} type="email" value={f.email} onChange={set('email')} required autoComplete="email" />
           <PhoneInput label={t('Mobile number')} market={f.marketCode} value={f.phone} onChange={(v) => set('phone')({ target: { value: v } })} required />
@@ -127,7 +135,7 @@ export function AgentSignupForm({ title }: { title?: string }) {
           <span>{t('I agree to the')} <Link to="/terms" className="font-semibold text-brand hover:underline" target="_blank">{t('terms & conditions')}</Link> {t('and')} <Link to="/privacy" className="font-semibold text-brand hover:underline" target="_blank">{t('privacy policy')}</Link>.</span>
         </label>
         <ErrorNote error={error} />
-        <Button type="submit" variant="accent" size="lg" className="w-full" loading={busy}>{t('Create agent account')}</Button>
+        <Button type="submit" variant="accent" size="lg" className="w-full" loading={busy}>{t('Create my account')}</Button>
       </form>
   )
 }

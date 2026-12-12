@@ -38,7 +38,7 @@ def confirm_signup(st, r, email, pw):
 def register(source=None, text=None, ref=None, market='IN'):
     n = random.randint(10_000_000, 99_999_999)
     phone = {'IN': f'+91 9{n}1', 'AE': f'+971 5{n}', 'US': f'+1 2{n}9'}[market]
-    st, r = call('POST', '/auth/register', b={'interest': {'wants': 'buy'}, 'title': 'Mr.', 'firstName': 'Onboard', 'lastName': 'Test', 'agencyName': f'Onboard Travels {n}', 'email': f'onboard{n}@example.com',
+    st, r = call('POST', '/auth/register', b={'businessType': 'Agency', 'interest': {'wants': 'buy'}, 'title': 'Mr.', 'firstName': 'Onboard', 'lastName': 'Test', 'agencyName': f'Onboard Travels {n}', 'email': f'onboard{n}@example.com',
         'phone': phone, 'password': 'Demo@12345', 'city': 'Kochi', 'country': 'India', 'gstNumber': None, 'referralCode': ref, 'marketCode': market, 'heardFrom': source, 'heardFromText': text})
     return confirm_signup(st, r, f'onboard{n}@example.com', 'Demo@12345')
 

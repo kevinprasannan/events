@@ -18,6 +18,7 @@ import { PlaceInput } from '../../components/PlaceInput'
 import { confirmBox } from '../../components/Dialogs'
 import { AccountManagerCard } from '../../components/Onboarding'
 import { brandName } from '../../lib/brand'
+import { BusinessTypePicker } from '../../components/BusinessType'
 
 // ---------------- Plans ----------------
 export function Plans() {
@@ -202,7 +203,7 @@ export function Profile() {
   const [f, setF] = useState(() => ({
     title: user?.title ?? 'Mr.', firstName: user?.firstName ?? '', lastName: user?.lastName ?? '', agencyName: user?.agencyName ?? '',
     phone: user?.phone ?? '', city: user?.city ?? '', country: user?.country ?? '', gstNumber: user?.gstNumber ?? '', about: user?.about ?? '',
-    address: user?.address ?? '',
+    address: user?.address ?? '', businessType: user?.businessType ?? null,
   }))
   const [pw, setPw] = useState({ currentPassword: '', newPassword: '' })
   const [saved, setSaved] = useState(false)
@@ -229,7 +230,12 @@ export function Profile() {
               <Input label="First name" value={f.firstName} onChange={set('firstName')} required />
               <Input label="Last name" value={f.lastName} onChange={set('lastName')} />
             </div>
-            <Input label="Agency name" value={f.agencyName} onChange={set('agencyName')} required />
+            <div>
+              <p className="label">What kind of business are you?</p>
+              <BusinessTypePicker compact value={f.businessType} onChange={(b) => { setF((s) => ({ ...s, businessType: b })); setSaved(false) }} />
+              <p className="mt-1 text-xs text-muted">Sets your menus and home screen; what you can do still depends on your plan.</p>
+            </div>
+            <Input label="Business name" value={f.agencyName} onChange={set('agencyName')} required />
             <div className="grid gap-4 sm:grid-cols-2">
               <Input label="Email" value={user.email} disabled hint="Contact support to change your email" />
               <PhoneInput label="Mobile" value={f.phone} onChange={(v) => set('phone')({ target: { value: v } })} required />

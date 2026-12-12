@@ -144,7 +144,7 @@ else:
 
 def register(pw, email=None, phone=None):
     n = random.randint(10_000_000, 99_999_999)
-    return call('POST', '/auth/register', b={'interest': {'wants': 'buy'}, 'title': 'Mr.', 'firstName': 'Pw', 'lastName': 'Test', 'agencyName': f'Pw Travels {n}', 'email': email or f'pw{n}@example.com',
+    return call('POST', '/auth/register', b={'businessType': 'Agency', 'interest': {'wants': 'buy'}, 'title': 'Mr.', 'firstName': 'Pw', 'lastName': 'Test', 'agencyName': f'Pw Travels {n}', 'email': email or f'pw{n}@example.com',
                                             'phone': phone or f'+91 9{n}1', 'password': pw, 'city': 'Kochi', 'country': 'India', 'gstNumber': None, 'referralCode': None,
                                             'marketCode': 'IN', 'heardFrom': 'Other', 'heardFromText': 'test'})
 st, r = register('short1')

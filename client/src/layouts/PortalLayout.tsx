@@ -31,6 +31,7 @@ import { AdminAssistant } from '../components/AdminAssistant'
 import { PayAssistant } from '../components/PayAssistant'
 import { ZoomControl, MenuLayoutSwitch, useAppearance, useApplyAppearance } from '../components/MenuLayout'
 import { hubLinks } from '../pages/portal/SettingsHub'
+import { isOrganiserSide } from '../components/BusinessType'
 
 interface NavItem { to: string; label: string; icon: LucideIcon; end?: boolean; minPlan?: PlanTier; badge?: number; superOnly?: boolean }
 interface NavSection { section: string; items: NavItem[] }
@@ -244,6 +245,11 @@ export default function PortalLayout({ admin = false }: { admin?: boolean }) {
   const isSuper = user.role === 'Admin' && (!user.adminRole || user.adminRole === 'SuperAdmin')
   for (const sec of adminNav) sec.items = sec.items.filter((it) => !it.superOnly || isSuper)
   // Pages of products that are off (lib/products.ts) are left out of the menus.
+  // Business type (EventGaruda phase 4): organisers, venues and promoters see their own events first, agencies search & book first.
+  if (isOrganiserSide(user?.businessType)) {
+    const i = agentNav.findIndex((x) => x.section === 'My inventory')
+    if (i > 1) agentNav.splice(1, 0, ...agentNav.splice(i, 1))
+  }
   for (const sec of [...adminNav, ...agentNav]) sec.items = sec.items.filter((it) => pageOn(it.to))
   if (access?.custom) for (const sec of [...adminNav, ...agentNav]) sec.items = sec.items.filter((it) => levelOfRoute(access, it.to) !== 'Off')
   const pageArea = areaOfRoute(access, loc.pathname)

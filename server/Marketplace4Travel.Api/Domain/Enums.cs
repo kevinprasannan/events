@@ -3,6 +3,12 @@ namespace Marketplace4Travel.Api.Domain;
 /// <summary>
 /// The five cumulative plan tiers. Each tier includes everything in the tiers below it.
 /// </summary>
+/// <summary>
+/// What kind of business a tenant is (EventGaruda, 12 Dec 2026: "all tenant combinations"; owner chose "business type + same rights"):
+/// it sets menus, wording, the home screen and defaults; what an account may do still comes from its plan.
+/// </summary>
+public enum BusinessType { Organiser = 1, Venue = 2, Promoter = 3, Agency = 4 }
+
 public enum PlanTier
 {
     Basic = 1,          // Register as agent, access all marketplace content

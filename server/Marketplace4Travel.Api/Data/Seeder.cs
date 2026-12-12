@@ -227,7 +227,7 @@ public static class Seeder
             db.Users.Add(NewUser("Mr.", "Prasannan", "C", $"{Brand.Name}", "prasannan@shreyastechsolutions.com", "9000010000", "Chennai",
                 PlanTier.PremiumPlusApi, "password@123", UserRole.Admin));
             var tests = new[] { (PlanTier.Basic, "basic"), (PlanTier.BasicPlus, "basicplus"), (PlanTier.Premium, "premium"), (PlanTier.PremiumPlus, "premiumplus"), (PlanTier.PremiumPlusApi, "premiumplusapi") }
-                .Select((t, i) => NewUser("Mr.", "Test", PlanRules.Name(t.Item1), $"Test Agency - {PlanRules.Name(t.Item1)}", $"test.{t.Item2}@test.m4t", $"90000100{i + 1:00}", "Chennai", t.Item1))
+                .Select((t, i) => NewUser("Mr.", "Test", TestName(t.Item1), $"Test Agency - {TestName(t.Item1)}", $"test.{t.Item2}@test.m4t", $"90000100{i + 1:00}", "Chennai", t.Item1))
                 .ToList();
             foreach (var t in tests) if (t.Plan == PlanTier.Basic) t.PlanExpiresAt = null;
             db.Users.AddRange(tests);
@@ -235,6 +235,27 @@ public static class Seeder
         }
 
         logger.LogInformation("Demo data seeded. Demo agents use password {Password}", DemoPassword);
+    }
+
+    /// <summary>Test agencies keep their original names ("Test Agency - Basic" …) whatever admin calls the plans: tests and guides use them.</summary>
+    private static string TestName(PlanTier t) => t switch
+    {
+        PlanTier.Basic => "Basic", PlanTier.BasicPlus => "Basic Plus", PlanTier.Premium => "Premium", PlanTier.PremiumPlus => "Premium Plus", _ => "Premium Plus API",
+    };
+
+    /// <summary>Business types for the demo data (EventGaruda phase 4): whoever lists events is an organiser, every other agent an agency / reseller.</summary>
+    public static async Task<bool> BusinessTypesSetAsync(AppDbContext db)
+    {
+        var sellers = await db.Inventories.Select(i => i.SellerId).Distinct().ToListAsync();
+        return !await db.Users.AnyAsync(u => u.Role == UserRole.Agent && (u.BusinessType == null || (u.BusinessType == BusinessType.Agency && sellers.Contains(u.Id))));
+    }
+
+    /// <remarks>Demo / test data only (run by SampleDataJob after the sample listings exist).</remarks>
+    public static async Task SetBusinessTypesAsync(AppDbContext db)
+    {
+        var sellers = await db.Inventories.Select(i => i.SellerId).Distinct().ToListAsync();
+        await db.Users.Where(u => u.Role == UserRole.Agent && (u.BusinessType == null || u.BusinessType == BusinessType.Agency) && sellers.Contains(u.Id)).ExecuteUpdateAsync(x => x.SetProperty(u => u.BusinessType, BusinessType.Organiser));
+        await db.Users.Where(u => u.Role == UserRole.Agent && u.BusinessType == null).ExecuteUpdateAsync(x => x.SetProperty(u => u.BusinessType, BusinessType.Agency));
     }
 
     private static User NewUser(string title, string first, string last, string agency, string email, string phone, string city,
@@ -245,7 +266,7 @@ public static class Seeder
         PasswordHash = BCrypt.Net.BCrypt.HashPassword(password),
         ReferralCode = "M4T" + Crypto.RandomCode(6),
         PlanExpiresAt = DateTime.UtcNow.AddYears(1),
-        About = role == UserRole.Agent ? $"{agency} is a trusted travel partner based in {city}." : null
+        About = role == UserRole.Agent ? $"{agency} is a trusted events partner based in {city}." : null
     };
 
     private static Inventory Item(User seller, InventoryCategory cat, string title, string? origin, string? dest,

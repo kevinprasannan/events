@@ -4,7 +4,7 @@ const B='http://127.0.0.1:5082', out=process.argv[2]
 const wait=(ms)=>new Promise(r=>setTimeout(r,ms))
 const post=async(p,b,t)=>{const r=await fetch(B+'/api'+p,{method:'POST',headers:{'Content-Type':'application/json',...(t?{Authorization:'Bearer '+t}:{})},body:JSON.stringify(b)});return [r.status,await r.json().catch(()=>null)]}
 const n=Math.floor(Math.random()*9e7)+1e7, email=`shot${n}@example.com`
-const [st,r]=await post('/auth/register',{interest:{wants:'buy'},title:'Ms.',firstName:'Shot',lastName:'Test',agencyName:`Shot Travels ${n}`,email,phone:`+91 9${n}1`,password:'Trip-Kochi-2026',city:'Kochi',country:'India',marketCode:'IN',heardFrom:'Other',heardFromText:'x'})
+const [st,r]=await post('/auth/register',{businessType:'Agency',interest:{wants:'buy'},title:'Ms.',firstName:'Shot',lastName:'Test',agencyName:`Shot Travels ${n}`,email,phone:`+91 9${n}1`,password:'Trip-Kochi-2026',city:'Kochi',country:'India',marketCode:'IN',heardFrom:'Other',heardFromText:'x'})
 console.log('register',st)
 const br=await puppeteer.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true})
 const p=await br.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message))

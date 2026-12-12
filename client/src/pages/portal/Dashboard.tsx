@@ -1,7 +1,7 @@
 import { GettingStarted } from '../../components/Tours'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { AlertTriangle, CalendarClock, ChartLine, CreditCard, Crown, Handshake, IndianRupee, Package, Plane, ReceiptText, Search, Sparkles, Store, TrendingUp, Users, Wallet } from 'lucide-react'
+import { AlertTriangle, CalendarClock, ChartLine, CreditCard, Crown, Globe, Handshake, IndianRupee, Package, ReceiptText, ScanLine, Search, Sparkles, Store, Ticket, TrendingUp, Users, Wallet } from 'lucide-react'
 import { InvHero, heroBtnGold } from '../../components/InventoryChrome'
 import { useAuth } from '../../auth/AuthContext'
 import { api } from '../../lib/api'
@@ -15,6 +15,7 @@ import { TodoCard } from './Todo'
 import { AccountManagerCard } from '../../components/Onboarding'
 import { InterestNudge } from '../../components/SignupInterest'
 import { DealFeed } from '../../components/Announcements'
+import { BusinessTypePrompt, businessLabel, isOrganiserSide } from '../../components/BusinessType'
 
 export default function Dashboard() {
   const { user } = useAuth()
@@ -26,10 +27,19 @@ export default function Dashboard() {
   const h = new Date().getHours()
   const greet = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'
   const today = new Date().toLocaleDateString(undefined, { weekday: 'long', day: '2-digit', month: 'short', year: 'numeric' })
-  const quick = [
+  // Business type (phase 4): organisers, venues and promoters start from their events, website and gate; agencies from search and resale.
+  const organiser = isOrganiserSide(user.businessType)
+  const quick = organiser && seller ? [
+    { to: '/app/inventory', label: 'My events', icon: Package },
+    { to: '/app/sales', label: 'Sales', icon: ReceiptText, badge: data?.pendingSales },
+    { to: '/app/websites', label: 'My website', icon: Globe },
+    { to: '/app/events/checkin', label: 'Gate check-in', icon: ScanLine },
+    { to: '/app/network', label: 'Partners', icon: Handshake },
+    { to: '/app/payments', label: 'Payments', icon: Wallet, badge: data?.paymentsDue },
+  ] : [
     { to: '/app/search', label: 'Search', icon: Search },
     { to: '/app/marketplace', label: 'Explore', icon: Store },
-    seller ? { to: '/app/sales', label: 'Sales', icon: ReceiptText, badge: data?.pendingSales } : { to: '/app/trips', label: 'My trips', icon: Plane },
+    seller ? { to: '/app/sales', label: 'Sales', icon: ReceiptText, badge: data?.pendingSales } : { to: '/app/trips', label: 'My bookings', icon: Ticket },
     seller ? { to: '/app/inventory', label: 'Inventory', icon: Package } : { to: '/app/upcoming', label: 'Upcoming', icon: CalendarClock },
     { to: '/app/crm', label: 'CRM', icon: Users },
     { to: '/app/payments', label: 'Payments', icon: Wallet, badge: data?.paymentsDue },
@@ -38,8 +48,8 @@ export default function Dashboard() {
   return (
     <>
       <InvHero eyebrow={today} title={`${greet}, ${user.firstName}`} Icon={Sparkles}
-        subtitle={<>{user.agencyName} · <span className="font-semibold text-accent">{PLAN_NAMES[user.plan]}</span> plan</>}
-        right={seller ? <Link to="/app/inventory/new" className={heroBtnGold}><Package className="size-4" /> Add inventory</Link> : <Link to="/app/plans" className={heroBtnGold}><Crown className="size-4" /> See plans</Link>}>
+        subtitle={<>{user.agencyName}{user.businessType ? ` · ${businessLabel(user.businessType)}` : ''} · <span className="font-semibold text-accent">{PLAN_NAMES[user.plan]}</span> plan</>}
+        right={seller ? <Link to="/app/inventory/new" className={heroBtnGold}><Package className="size-4" /> {organiser ? 'Add an event' : 'Add inventory'}</Link> : <Link to="/app/plans" className={heroBtnGold}><Crown className="size-4" /> See plans</Link>}>
         <div className="grid grid-cols-3 gap-2 sm:grid-cols-6" data-dash-quick>
           {quick.map((q) => (
             <Link key={q.to} to={q.to} className="group flex flex-col items-center gap-1.5 rounded-xl bg-white/[.06] px-2 py-3 text-center ring-1 ring-white/10 transition-colors hover:bg-white/[.12]">
@@ -54,6 +64,7 @@ export default function Dashboard() {
       <Tabs value={tab} onChange={(v) => setParams(v === 'pulse' ? { tab: 'pulse' } : {}, { replace: true })} tabs={[{ value: 'overview', label: 'Overview' }, { value: 'pulse', label: 'Sales pulse' }]} />
       {tab === 'pulse' ? <SalesPulse scope="agency" canSell={seller} /> : <div className="flex flex-col" data-dash>
       {/* Phones (27 Nov 2026, design review): "Action needed", the to-do and the figures first; Getting started is one row further down. */}
+      <div className="mb-6 max-sm:order-2"><BusinessTypePrompt /></div>
       <div className="max-sm:order-3"><InterestNudge /></div>
       <div className="max-sm:order-4"><GettingStarted /></div>
       <div className="max-sm:order-5"><AccountManagerCard compact /></div>

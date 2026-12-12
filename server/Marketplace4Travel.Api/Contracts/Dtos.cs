@@ -9,7 +9,7 @@ namespace Marketplace4Travel.Api.Contracts;
 public record RegisterRequest(
     string Title, string FirstName, string LastName, string AgencyName,
     string Email, string Phone, string Password, string City, string Country,
-    string? GstNumber, string? ReferralCode, string? MarketCode = null, string? JoinCode = null, string? HeardFrom = null, string? HeardFromText = null, Infrastructure.InterestInput? Interest = null);
+    string? GstNumber, string? ReferralCode, string? MarketCode = null, string? JoinCode = null, string? HeardFrom = null, string? HeardFromText = null, Infrastructure.InterestInput? Interest = null, BusinessType? BusinessType = null);
 
 public record LoginRequest(string Identifier, string Password);
 public record OtpSendRequest(string Identifier, OtpPurpose Purpose);
@@ -25,19 +25,19 @@ public record UserDto(
     UserRole Role, AccountStatus Status, PlanTier Plan, string PlanName, DateTime? PlanExpiresAt,
     string ReferralCode, bool HasApiKey, string? ApiKeyPrefix, DateTime CreatedAt,
     string MarketCode, List<string> TradeCurrencies, string? DisplayCurrency, AdminRole? AdminRole = null, string? ActingAdmin = null, Infrastructure.StaffSessionDto? Staff = null,
-    string? HeardFrom = null, string? HeardFromText = null, int? AccountManagerId = null, DateTime? AccountManagerSince = null, bool EmailUnconfirmed = false)
+    string? HeardFrom = null, string? HeardFromText = null, int? AccountManagerId = null, DateTime? AccountManagerSince = null, bool EmailUnconfirmed = false, BusinessType? BusinessType = null)
 {
     public static UserDto From(User u) => new(
         u.Id, u.Title, u.FirstName, u.LastName, u.FullName, u.AgencyName, u.Email, u.Phone, u.City, u.Country,
         u.Address, u.GstNumber, u.About, u.Role, u.Status, u.Plan, PlanRules.Name(u.Plan), u.PlanExpiresAt, u.ReferralCode,
         u.ApiKeyHash != null, u.ApiKeyPrefix, u.CreatedAt,
         u.MarketCode, Currencies.Split(u.TradeCurrencies), u.DisplayCurrency, u.Role == UserRole.Admin ? (u.AdminRole ?? Marketplace4Travel.Api.Domain.AdminRole.SuperAdmin) : null,
-        HeardFrom: u.HeardFrom, HeardFromText: u.HeardFromText, AccountManagerId: u.AccountManagerId, AccountManagerSince: u.AccountManagerSince, EmailUnconfirmed: u.EmailUnconfirmed);
+        HeardFrom: u.HeardFrom, HeardFromText: u.HeardFromText, AccountManagerId: u.AccountManagerId, AccountManagerSince: u.AccountManagerSince, EmailUnconfirmed: u.EmailUnconfirmed, BusinessType: u.BusinessType);
 }
 
 public record UpdateProfileRequest(
     string Title, string FirstName, string LastName, string AgencyName, string Phone,
-    string City, string Country, string? Address, string? GstNumber, string? About);
+    string City, string Country, string? Address, string? GstNumber, string? About, BusinessType? BusinessType = null);
 
 /// <summary>A short public view of an agency, safe to show to other agents.</summary>
 public record AgentSummary(int Id, string AgencyName, string ContactName, string City, string Country, PlanTier Plan, string MarketCode)

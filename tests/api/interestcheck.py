@@ -33,7 +33,7 @@ def register(interest, ref=None):
     email = f'interest{n}@example.com'
     st, r = call('POST', '/auth/register', b={'title': 'Mr.', 'firstName': 'Interest', 'lastName': 'Test', 'agencyName': f'Interest Travels {n}', 'email': email,
         'phone': f'+91 9{n}', 'password': 'Trip-Kochi-2026', 'city': 'Kochi', 'country': 'India', 'gstNumber': None, 'referralCode': ref, 'marketCode': 'IN',
-        'heardFrom': 'Google search', 'heardFromText': None, 'interest': interest})
+        'heardFrom': 'Google search', 'heardFromText': None, 'interest': interest, 'businessType': 'Organiser'})
     return st, r, email
 
 st, r, _ = register(None)

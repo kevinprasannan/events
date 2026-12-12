@@ -42,7 +42,7 @@ export const FONTS: { key: string; label: string; family: string; google?: strin
 export const SIZES = [{ key: 'small', label: 'Small' }, { key: 'normal', label: 'Normal' }, { key: 'large', label: 'Large' }, { key: 'xlarge', label: 'Extra large' }]
 export const DENSITIES = [{ key: 'compact', label: 'Compact' }, { key: 'comfortable', label: 'Comfortable' }, { key: 'spacious', label: 'Spacious' }]
 export const THEMES = [
-  { key: 'garuda', label: 'Garuda blue', color: '#124e78' }, { key: 'purple', label: 'Purple', color: '#5c2d91' }, { key: 'blue', label: 'Blue', color: '#1d4ed8' }, { key: 'teal', label: 'Teal', color: '#0f766e' },
+  { key: 'garuda', label: 'Brand colour', color: 'var(--brand-c, #124e78)' }, { key: 'purple', label: 'Purple', color: '#5c2d91' }, { key: 'blue', label: 'Blue', color: '#1d4ed8' }, { key: 'teal', label: 'Teal', color: '#0f766e' },
   { key: 'green', label: 'Green', color: '#15803d' }, { key: 'maroon', label: 'Maroon', color: '#9f1239' }, { key: 'orange', label: 'Orange', color: '#c2410c' },
   { key: 'charcoal', label: 'Charcoal', color: '#334155' },
 ]

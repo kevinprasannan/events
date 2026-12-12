@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { ArrowRight, ArrowUp, Mail, MapPin, Megaphone, Menu, MessageCircle, Phone, X } from 'lucide-react'
 import { useAuth } from '../auth/AuthContext'
 import { api } from '../lib/api'
+import { useBrand } from '../lib/brand'
 import { DEFAULT_SITE, SmartLink } from '../lib/cms'
 import { useSite } from '../components/CmsBlocks'
 import { Spinner, cx } from '../components/ui'
@@ -15,9 +16,9 @@ import { LangSwitch, useT } from '../lib/i18n'
 export const CONTACT = { phone: DEFAULT_SITE.phone, email: DEFAULT_SITE.email, whatsapp: DEFAULT_SITE.whatsapp }
 
 export function Logo({ className }: { className?: string }) {
-  // The logo admin chose on Settings → Logo; default the TripGaruda logo (Garuda wing), the MP4 logos stay as choices.
-  const brand = useQuery({ queryKey: ['brand'], queryFn: () => api.get<{ logoUrl: string }>('/public/brand'), staleTime: 5 * 60_000 })
-  return <img src={brand.data?.logoUrl ?? '/logo.png?v=3'} alt="TripGaruda" className={cx('h-10 w-auto object-contain object-left', className)} />
+  // The logo and name admin chose on All settings → Brand / Logo.
+  const brand = useBrand()
+  return <img src={brand.logoUrl} alt={brand.name} className={cx('h-10 w-auto object-contain object-left', className)} />
 }
 
 const SOCIAL_LABEL: Record<string, string> = { facebook: 'Facebook', instagram: 'Instagram', linkedin: 'LinkedIn', youtube: 'YouTube', x: 'X (Twitter)', twitter: 'X (Twitter)' }

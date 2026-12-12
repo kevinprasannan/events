@@ -72,7 +72,7 @@ const ADMIN: Group[] = [
     { to: '/admin/sla', title: 'SLA & reviews', text: 'SLA scores per supplier, reviews, instant ticket deadline.', icon: Timer },
   ] },
   { title: 'Website, apps & channels', text: 'What the public and agency websites show.', tone: 'indigo', items: [
-    { to: '/admin/branding', title: 'Logo', text: 'Up to 5 logos to choose from (new, classic and your uploads): "Use this" changes every page.', icon: ImageIcon, words: 'brand logo demo picture' },
+    { to: '/admin/branding', title: 'Brand & logo', text: 'Brand name, short name, company, tax number, support contact, domain, colours and up to 5 logos.', icon: ImageIcon, words: 'brand name logo colour company gst vat domain rename picture' },
     { to: '/admin/website', title: 'Website (CMS)', text: 'Pages, header / footer, what the public sees, home showcase.', icon: Globe, words: 'cms seo home page' },
     { to: '/admin/translations', title: 'Translations', text: 'Public website, agency websites and traveller pages in Arabic, Chinese and Hindi: AI drafts, your reviewer corrects and marks them reviewed.', icon: Languages, words: 'translation language arabic chinese hindi multilingual i18n rtl review' },
     { to: '/admin/portals', title: 'Portals & API', text: 'Agency websites, domains, apps, partner API, add-on prices.', icon: Code2, words: 'domain subdomain app' },

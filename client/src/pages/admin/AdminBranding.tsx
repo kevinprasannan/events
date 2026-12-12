@@ -1,3 +1,5 @@
+// Brand + logo (EventGaruda phase 3: the name "will change any time", so name, short name, company, tax number, support contact,
+// domain and colours are one setting here, read by every screen through lib/brand.tsx and by the server through Brand.Current).
 // Logo choices (owner, 25 Nov 2026: "add this logo in settings, we will put 5 logos when we demo, they will choose the good one; add the old
 // logo also; I will upload three more"): up to 5 logos (the new MP4 orbit logo and the classic one built in, plus uploads). "Use this"
 // switches every page at once; each logo is previewed on white, on the page colour and on the dark footer.
@@ -7,10 +9,67 @@ import { CheckCircle2, Trash2, Upload } from 'lucide-react'
 import { api } from '../../lib/api'
 import { useUploadMb } from '../../lib/uploadLimits'
 import { confirmBox } from '../../components/Dialogs'
-import { Badge, Button, Card, ErrorNote, Input, PageHeader, Spinner, cx } from '../../components/ui'
+import { Badge, Button, Card, ErrorNote, Input, PageHeader, Spinner, Textarea, cx } from '../../components/ui'
+import type { Brand } from '../../lib/brand'
 
 type Logo = { id: string; name: string; url: string; builtIn: boolean }
 type View = { activeId: string; activeUrl: string; logos: Logo[]; max: number }
+type Settings = Omit<Brand, 'logoUrl'>
+type SettingsView = { settings: Settings; defaults: Settings }
+
+const FIELDS: { key: keyof Settings; label: string; hint?: string; max: number; type?: string }[] = [
+  { key: 'name', label: 'Brand name', hint: 'Shown on every page, email, invoice and alert.', max: 40 },
+  { key: 'shortName', label: 'Short name', hint: 'Where the full name is too long (badges, the phone app).', max: 8 },
+  { key: 'tagline', label: 'Tagline', max: 80 },
+  { key: 'company', label: 'Company name', hint: 'On invoices and the Terms. Empty = the brand name.', max: 120 },
+  { key: 'taxNumber', label: 'Tax number (GST / VAT)', max: 40 },
+  { key: 'supportEmail', label: 'Support email', max: 120, type: 'email' },
+  { key: 'supportPhone', label: 'Support phone', max: 30 },
+  { key: 'domain', label: 'Website domain', hint: 'Just the address, e.g. eventgaruda.com.', max: 100 },
+]
+
+function BrandForm() {
+  const qc = useQueryClient()
+  const q = useQuery({ queryKey: ['admin', 'brand', 'settings'], queryFn: () => api.get<SettingsView>('/admin/brand/settings') })
+  const [f, setF] = useState<Settings | null>(null)
+  const save = useMutation({
+    mutationFn: (s: Settings) => api.put<SettingsView>('/admin/brand/settings', s),
+    onSuccess: (v) => { qc.setQueryData(['admin', 'brand', 'settings'], v); setF(null); void qc.invalidateQueries({ queryKey: ['brand'] }) },
+  })
+  if (!q.data) return <Spinner />
+  const v = f ?? q.data.settings
+  const set = (k: keyof Settings, val: string) => setF({ ...v, [k]: val })
+  return (
+    <Card title="Brand" tour="brand-settings">
+      <form className="space-y-3" data-brand-settings onSubmit={(e) => { e.preventDefault(); save.mutate(v) }}>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {FIELDS.map((x) => (
+            <Input key={x.key} label={x.label} hint={x.hint} maxLength={x.max} type={x.type ?? 'text'} value={v[x.key]} onChange={(e) => set(x.key, e.target.value)} data-brand-field={x.key} />
+          ))}
+        </div>
+        <Textarea label="Company address" hint="On invoices." maxLength={300} rows={2} value={v.address} onChange={(e) => set('address', e.target.value)} />
+        <div className="grid gap-3 sm:grid-cols-2">
+          {(['primary', 'accent'] as const).map((k) => (
+            <label key={k} className="block">
+              <span className="label">{k === 'primary' ? 'Main colour (menus, buttons, banners)' : 'Accent colour (highlights, badges)'}</span>
+              <span className="flex items-center gap-2">
+                <input type="color" className="h-10 w-14 cursor-pointer rounded-lg border border-line bg-white p-1" value={v[k]} onChange={(e) => set(k, e.target.value)} data-brand-color={k} />
+                <input className="input w-32" maxLength={7} value={v[k]} onChange={(e) => set(k, e.target.value)} />
+                {v[k].toLowerCase() !== q.data.defaults[k].toLowerCase() && <button type="button" className="text-xs text-brand underline" onClick={() => set(k, q.data.defaults[k])}>Back to default</button>}
+              </span>
+            </label>
+          ))}
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <Button type="submit" loading={save.isPending} disabled={!f}>Save brand</Button>
+          {f && <Button type="button" variant="outline" onClick={() => setF(null)}>Undo changes</Button>}
+          <span className="text-xs text-muted">Only the Super admin can save. Colours change for everyone using the "Brand colour" theme (the default).</span>
+        </div>
+        <ErrorNote error={save.error} />
+      </form>
+    </Card>
+  )
+}
 
 export default function AdminBranding() {
   const qc = useQueryClient()
@@ -30,7 +89,8 @@ export default function AdminBranding() {
   const room = v.logos.length < v.max
   return (
     <div className="space-y-4" data-admin-brand>
-      <PageHeader title="Logo" subtitle={`Up to ${v.max} logos. Press "Use this" and every page shows it at once: website header and footer, agent portal, admin and the advertiser area.`} />
+      <PageHeader title="Brand & logo" subtitle={`The brand's name, company, contact and colours, and up to ${v.max} logos. Press "Use this" and every page shows that logo at once.`} />
+      <BrandForm />
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {v.logos.map((l) => {
           const active = l.id === v.activeId

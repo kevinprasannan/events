@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import App from './App'
 import { DialogHost, ToastHost } from './components/Dialogs'
 import { ApiError } from './lib/api'
+import { BrandSync } from './lib/brand'
 import './index.css'
 import './components/InstallApp' // catch the browser's install prompt early
 
@@ -22,6 +23,7 @@ const queryClient = new QueryClient({
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
+      <BrandSync />
       <App />
       <DialogHost />
       <ToastHost />

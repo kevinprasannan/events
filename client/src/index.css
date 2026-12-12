@@ -1,10 +1,11 @@
 @import "tailwindcss";
 
 @theme {
-  --color-brand: #124e78;
-  --color-brand-dark: #0a2f4d;
-  --color-brand-light: #e2eef7;
-  --color-accent: #f29f05;
+  /* The brand colours come from the brand setting (Admin → Brand, lib/brand.tsx sets --brand-c*); these are the defaults. */
+  --color-brand: var(--brand-c, #124e78);
+  --color-brand-dark: var(--brand-c-dark, #0a2f4d);
+  --color-brand-light: var(--brand-c-light, #e2eef7);
+  --color-accent: var(--brand-a, #f29f05);
   --color-accent-light: #fff3dc;
   --color-ink: #0f1f2c;
   --color-muted: #566576;
@@ -78,7 +79,7 @@ html[data-density="compact"] { --spacing: 0.21rem; }
 html[data-density="spacious"] { --spacing: 0.285rem; }
 html[data-density="compact"] .table td { padding-top: 0.45rem; padding-bottom: 0.45rem; }
 
-html[data-theme="garuda"] { --brand-base: #124e78; --brand-dark-base: #0a2f4d; --brand-light-base: #e2eef7; }
+html[data-theme="garuda"] { --brand-base: var(--brand-c, #124e78); --brand-dark-base: var(--brand-c-dark, #0a2f4d); --brand-light-base: var(--brand-c-light, #e2eef7); }
 html[data-theme="purple"] { --brand-base: #5c2d91; --brand-dark-base: #3d1a6b; --brand-light-base: #efe7f8; }
 html[data-theme="blue"] { --brand-base: #1d4ed8; --brand-dark-base: #1e3a8a; --brand-light-base: #e3ebfd; }
 html[data-theme="teal"] { --brand-base: #0f766e; --brand-dark-base: #134e4a; --brand-light-base: #dcf3f0; }

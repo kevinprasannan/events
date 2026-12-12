@@ -57,7 +57,12 @@ public class BrandingController(AppDbContext db, AuditService audit) : Controlle
 
     /// <summary>The logo every page shows (no login).</summary>
     [HttpGet("/api/public/brand"), AllowAnonymous]
-    public async Task<object> Public() => new { logoUrl = _cachedUrl ??= (await ViewAsync()).ActiveUrl };
+    public async Task<object> Public()
+    {
+        var b = Brand.Current;
+        return new { logoUrl = _cachedUrl ??= (await ViewAsync()).ActiveUrl, name = b.Name, shortName = b.ShortName, tagline = b.Tagline, company = Brand.Company,
+            taxNumber = b.TaxNumber, address = b.Address, supportEmail = b.SupportEmail, supportPhone = b.SupportPhone, domain = b.Domain, primary = b.Primary, accent = b.Accent };
+    }
 
     [HttpGet("/api/admin/brand"), Authorize(Roles = nameof(UserRole.Admin))]
     public Task<BrandView> Get() => ViewAsync();

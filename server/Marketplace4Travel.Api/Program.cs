@@ -472,6 +472,7 @@ using (var scope = app.Services.CreateScope())
     }
     await scope.ServiceProvider.GetRequiredService<AuditService>().EnsureRulesAsync();
     await scope.ServiceProvider.GetRequiredService<PlatformKeyStore>().LoadAsync(); // keys saved on screen
+    await Brand.LoadAsync(db, config); // the brand name, company and colours (Admin → Brand)
 }
 
 Waf.Warm(); // the firewall's patterns built before the first visitor (a cold first match could time out)

@@ -62,7 +62,7 @@ public class ChatProductService(CatalogService flights, ILogger<ChatProductServi
                 foreach (var c in await flights.CandidatesAsync(viewer, cat))
                 {
                     var i = c.Inv;
-                    var hay = $"{i.Title} {i.Origin} {i.Destination} {i.Description} {i.PackageJson}".ToLowerInvariant();
+                    var hay = $"{i.Title} {i.Origin} {i.Destination} {i.Description}".ToLowerInvariant();
                     var score = tokens.Count(t => hay.Contains(t)) * 2 + (cats.Contains(i.Category) ? 1 : 0);
                     if (tokens.Count > 0 && score < 2) continue;
                     if (cats.Count == 0 && score == 0) continue;

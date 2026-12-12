@@ -686,12 +686,7 @@ public class AccountingService(AppDbContext db)
     {
         if (book == 0 || pct <= 0) return [];
         var me = await db.Users.AsNoTracking().FirstAsync(u => u.Id == book);
-        if (me.MarketCode != "IN") return [];
-        var list = await db.Bookings.AsNoTracking().Where(b => b.SellerId == book && b.Status == BookingStatus.Confirmed && b.Inventory.Category == InventoryCategory.Holidays && b.Currency == "INR"
-                && (from == null || b.ConfirmedAt >= from) && (to == null || b.ConfirmedAt < to))
-            .Select(b => new { b.Reference, b.ConfirmedAt, b.TotalAmount, Buyer = b.Buyer.AgencyName, b.Inventory.Destination, b.Inventory.PackageJson }).ToListAsync();
-        return list.Where(b => Packages.Parse(b.PackageJson) is { } pk && (pk.PackageType == "International" || (pk.Destinations ?? []).Any(d => d.Country != null && d.Country != "India")))
-            .Select(b => (object)new { b.Reference, b.ConfirmedAt, b.Buyer, b.Destination, b.TotalAmount, Tcs = Math.Round(b.TotalAmount * pct / 100, 2) }).ToList();
+        return []; // TCS applied to overseas holiday packages, which this platform no longer sells
     }
 
     // ------------------------------------------------------------------ exports ---------------------------------------------------------

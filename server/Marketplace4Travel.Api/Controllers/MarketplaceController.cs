@@ -84,17 +84,6 @@ public class MarketplaceController(AppDbContext db, MarketService market, DealSe
     }
 
 
-    /// <summary>Tours: places left in each time slot on a date.</summary>
-    [HttpGet("{id:int}/tour-slots")]
-    public async Task<List<TourSlotLeft>> TourSlots(int id, [FromQuery] DateTime date)
-    {
-        var me = User.UserId();
-        var inv = await db.Inventories.FirstOrDefaultAsync(i => i.Id == id) ?? throw new AppException("Not found", 404);
-        if (inv.SellerId != me && !await market.CanSeeAsync(me, id)) throw new AppException("Not found", 404);
-        var root = inv.IsResale ? (await market.LoadChainAsync(inv))?.Root ?? throw new AppException("No longer available.", 404) : inv;
-        return await market.TourSlotsAsync(root.Id, date);
-    }
-
     [HttpGet("{id:int}")]
     public async Task<ActionResult<MarketItemDto>> Detail(int id, [FromServices] LookToBook l2b, [FromServices] TrustService trust, [FromServices] DocsDueService docsDue)
     {
@@ -129,7 +118,7 @@ public class MarketplaceController(AppDbContext db, MarketService market, DealSe
         }
         var badges = await trust.BadgesAsync([inv.SellerId]);
         return dto with { CanResell = canResell, MyResaleId = myResale, RateCard = MarketService.RateCardFor(inv, me, conn, rv), SellerPays = sellerPays, Trust = badges.GetValueOrDefault(inv.SellerId),
-            Package = MarketService.PackageFor(inv, me, conn, rv), Event = MarketService.EventFor(inv, me, conn, rv),
+            Event = MarketService.EventFor(inv, me, conn, rv),
             Docs = DocRules.For(rv?.Chain.Root ?? inv, viewer?.MarketCode, viewer?.Country, await docsDue.AadhaarAllowedAsync()) };
     }
 

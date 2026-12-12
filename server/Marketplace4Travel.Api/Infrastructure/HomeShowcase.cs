@@ -119,8 +119,6 @@ public class HomeShowcaseService(AppDbContext db, DealService deals, DealSetting
 
     private static string? Duration(Inventory i)
     {
-        var p = Packages.Parse(i.PackageJson);
-        if (p?.Nights is > 0) return $"{p.Nights}N/{p.Days ?? p.Nights + 1}D";
         var a = Json.ParseObject(i.AttributesJson) as System.Text.Json.Nodes.JsonObject;
         return a?["duration"]?.ToString() is { Length: > 0 } d ? d : null;
     }

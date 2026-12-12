@@ -86,7 +86,6 @@ public class PublicViewService(AppDbContext db, IConfiguration config)
             }).ToList(),
             Facts = x.Facts.Take(3).ToList(),
             TotalLeft = 0,
-            Tour = x.Tour == null ? null : x.Tour with { Images = x.Tour.Images.Take(1).ToList(), Highlights = x.Tour.Highlights.Take(2).ToList(), Times = [], Stops = 0 },
         }).ToList();
         return r with { Results = shown, CanBook = false, More = Math.Max(0, list.Count - shown.Count), Teaser = true };
     }

@@ -215,11 +215,6 @@ export function listingTour(cat: InventoryCategory, label: string, edit: boolean
   return { id: `listing-${cat}`, title: `Add ${label} listing`, summary: `Step by step for ${label}`, audience: 'agent', page: '/app/inventory/new', steps }
 }
 
-/** Only the package page steps (button inside the Package page card). */
-export function packageTour(): Tour {
-  return { id: 'listing-package', title: 'Package page', summary: 'Itinerary, prices, payments', audience: 'agent', page: '/app/inventory/new', steps: PACKAGE_STEPS.slice(1) }
-}
-
 /** One-line tips under each section, per product (shown on the form). */
 export const TIPS: Partial<Record<InventoryCategory, Partial<Record<'basic' | 'details' | 'stock', string>>>> = Object.fromEntries(
   Object.entries(G).map(([k, g]) => [k, { basic: `${g.title} ${g.places}`, details: g.details, stock: g.stock }]),

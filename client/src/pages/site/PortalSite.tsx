@@ -15,13 +15,10 @@ import { LookWarningBanner, reportLookWarning } from '../../components/LookWarni
 import { STATUS_LABEL, STATUS_TONE } from '../portal/MyPortal'
 import { SiteTicketList, SiteTicketPurchase } from './SiteTickets'
 import { SiteSearch } from './SiteSearch'
-import { TourBooker, TourView, isTour, tourPeople, type TourPick, type TourSlotLeft } from '../../components/TourView'
 import { EventBooker, EventPage, TicketList, focusSeatPicker, pickCount, type EventPick, type EventTaken, type EventTicket } from '../../components/Event'
 import { TripMap, transferPlan } from '../../components/TripMap'
 import { RateCardPicker, TransferTripForm, isTransferGroup, selectionFromParam, vehiclesFor, withTrip, type RateSelection } from '../../components/RateCard'
-import { PackageView } from '../../components/PackageView'
-import { TripShowcase, isTripCategory, useSiteModel, useSiteTripTemplate, type TripSection } from '../../components/TripTemplate'
-import { CheckCircle2 as TtCheck, Clock as TtClock, Compass as TtCompass, Globe2 as TtGlobe, MapPin as TtPin, Route as TtRoute, ShieldCheck as TtShield, Sparkles as TtSparkles, Users as TtUsers } from 'lucide-react'
+import { useSiteModel } from '../../components/TripTemplate'
 import { openGateway } from '../../components/Checkout'
 import { I18nExtra, LangSwitch, useListingTexts, useT } from '../../lib/i18n'
 import { MiniBookAlt, MiniFooter, MiniHeader, MiniHome, MiniOver, type MiniPublic } from './MiniSite'
@@ -262,7 +259,6 @@ function ItemPage() {
   const { id } = useParams()
   const { slug, req, base, site, customer, token } = useSite()
   const nav = useNavigate()
-  const siteTpl = useSiteTripTemplate(slug)
   const [sp] = useSearchParams()
   const item = useQuery({ queryKey: ['site', slug, 'item', id, token], queryFn: () => req<ChannelItem>('GET', `/catalog/${id}`) })
   const canBook = !!customer || site.b2CEnabled
@@ -274,7 +270,6 @@ function ItemPage() {
   const [lead, setLead] = useState({ name: '', email: '', phone: '', notes: '' })
   const [pay, setPay] = useState<{ order: ChannelOrder } | null>(null)
   const [picked, setRate] = useState<RateSelection | null>(null)
-  const [addons, setAddons] = useState<string[]>([])
   const i = item.data
   const { t, tc } = useT()
   // The listing's own texts in the visitor's language; "Show original" puts the seller's words back.
@@ -286,27 +281,24 @@ function ItemPage() {
   const origToggle = hasLt ? <button type="button" onClick={() => setOrig((o) => !o)} className="text-xs font-semibold underline" style={{ color: 'var(--pc)' }} data-show-original>{orig ? t('Show translation') : t('Show original')}</button> : null
   // From a transfer search: the chosen route and journey arrive in the link.
   const cardRate = picked ?? (i?.rateCard ? (() => { const s = selectionFromParam(sp.get('transfer')); return s ? withTrip(i.rateCard, s) : null })() : null)
-  const tourInfo = isTour(i?.package) ? i!.package! : null
-  const [tour, setTour] = useState<TourPick>({ slotId: null, tickets: {} })
-  const tourPax = tourInfo?.tickets?.length ? tourPeople(tour) : qty
   const eventInfo = i?.event ?? null
   const [evSel, setEvPick] = useState<EventPick | null>(null)
   const evPick: EventPick = evSel ?? { showId: eventInfo?.shows.find((s) => s.id === sp.get('show'))?.id ?? eventInfo?.shows.find((s) => s.start.slice(0, 10) === sp.get('date'))?.id ?? eventInfo?.shows[0]?.id ?? null, seats: [], standing: {} }
   const eventShow = eventInfo?.shows.find((s) => s.id === evPick.showId) ?? null
   const evCount = pickCount(evPick)
-  const rate: RateSelection | null = eventInfo ? (evCount ? { optionId: 'event', guided: false, extras: [], event: evPick } : null) : tourInfo ? { optionId: 'tour', guided: false, extras: addons, tour }
-    : i?.rateCard ? cardRate : addons.length ? { optionId: 'package', guided: false, extras: addons } : null
+  const rate: RateSelection | null = eventInfo ? (evCount ? { optionId: 'event', guided: false, extras: [], event: evPick } : null)
+    : i?.rateCard ? cardRate : null
   const perNight = !!i?.isPerNight && !i?.rateCard
   const tOption = i?.rateCard?.options.find((o) => o.id === cardRate?.optionId)
   const trip = isTransferGroup(tOption?.group) ? cardRate?.trip ?? null : null
   const seats = Number(i?.attributes?.seats) || null
   const bags = Number(i?.attributes?.bags) || null
-  const qtyUsed = eventInfo ? evCount : tourInfo ? tourPax : trip && tOption?.shared ? 1 : qty
-  const travelDate = eventShow ? eventShow.start.slice(0, 10) : trip ? trip.pickupAt.slice(0, 10) : i?.useRateCalendar ? day || undefined : (i?.rateCard || tourInfo) && day ? day : undefined
+  const qtyUsed = eventInfo ? evCount : trip && tOption?.shared ? 1 : qty
+  const travelDate = eventShow ? eventShow.start.slice(0, 10) : trip ? trip.pickupAt.slice(0, 10) : i?.useRateCalendar ? day || undefined : i?.rateCard && day ? day : undefined
   const quote = useQuery({
     queryKey: ['site', slug, 'quote', id, qtyUsed, travelDate, nights, token, rate],
     queryFn: () => req<{ unitPrice: number; total: number; nights: number; currency: string; details?: string | null }>('POST', '/quote', { inventoryId: Number(id), quantity: qtyUsed, travelDate, nights: perNight ? nights : undefined, rate }),
-    enabled: !!i && canBook && (!eventInfo || (!!eventShow && evCount > 0)) && (!i.useRateCalendar || !!day) && (!i.rateCard || !!rate) && (!tourInfo || (tourPax > 0 && (!tourInfo.slots?.length || !!tour.slotId))),
+    enabled: !!i && canBook && (!eventInfo || (!!eventShow && evCount > 0)) && (!i.useRateCalendar || !!day) && (!i.rateCard || !!rate),
   })
   const order = useMutation({
     mutationFn: () => req<ChannelOrder>('POST', '/orders', {
@@ -338,10 +330,6 @@ function ItemPage() {
             <p className="text-xs text-muted">{i.useRateCalendar || i.rateCard ? t('From per {unit}', { unit: tx(i.unit) }) : t('Price per {unit}', { unit: tx(i.unit) })}{!i.rateCard && i.isPerNight ? (i.category === 'Car' ? ` / ${t('day')}` : ` / ${t('night')}`) : ''}</p>
             {i.rateCard && <div><p className="label">{t('Choose a service')}</p><RateCardPicker card={i.rateCard} currency={i.currency} value={cardRate} onChange={setRate} /><TripMap plan={transferPlan(i.rateCard)} title={t('Transfer routes on the map')} className="mt-3" /></div>}
             {eventInfo && <EventBooker ev={eventInfo} currency={i.currency} value={evPick} onChange={setEvPick} loadTaken={(s) => req<EventTaken>('GET', `/catalog/${id}/event-seats?show=${s}`)} />}
-            {tourInfo && <>
-              {!i.useRateCalendar && <Input label={t('Date')} type="date" value={day} min={bookableRange(i.startDate, i.endDate).min} max={bookableRange(i.startDate, i.endDate).max} onChange={(e) => setDay(e.target.value)} required />}
-              <TourBooker p={tourInfo} date={travelDate} currency={i.currency} value={tour} loadSlots={(d) => req<TourSlotLeft[]>('GET', `/catalog/${id}/tour-slots?date=${d}`)} onChange={setTour} />
-            </>}
             {trip && tOption && <TransferTripForm compact option={tOption} value={trip} seats={seats} bags={bags} onChange={(t) => { setRate({ ...cardRate!, trip: t }); if (!tOption.shared) setQty((q) => Math.max(q, vehiclesFor(t, seats, bags))) }} />}
             {eventInfo ? (eventInfo.from != null && <p className="text-sm text-muted">{t('from')} <b className="text-xl" style={{ color: 'var(--pc)' }}>{money(eventInfo.from, i.currency)}</b> {t('per ticket')}</p>) : <p className="text-3xl font-bold" style={{ color: 'var(--pc)' }}>{money(i.price, i.currency)}</p>}
             {i.useRateCalendar && (
@@ -352,7 +340,7 @@ function ItemPage() {
                 </select></label>
             )}
             <div className="grid grid-cols-2 gap-3">
-              {!(trip && tOption?.shared) && !tourInfo?.tickets?.length && !eventInfo && <Input label={trip ? t('Vehicles') : tx(`${i.unit}s`)} type="number" min={1} max={Math.max(1, i.available)} value={qty} onChange={(e) => setQty(Math.max(1, Number(e.target.value)))} />}
+              {!(trip && tOption?.shared) && !eventInfo && <Input label={trip ? t('Vehicles') : tx(`${i.unit}s`)} type="number" min={1} max={Math.max(1, i.available)} value={qty} onChange={(e) => setQty(Math.max(1, Number(e.target.value)))} />}
               {i.rateCard && !trip && <Input label={t('Pickup date')} type="date" value={day} min={bookableRange(i.startDate, i.endDate).min} max={bookableRange(i.startDate, i.endDate).max} onChange={(e) => setDay(e.target.value)} required />}
               {perNight && <Input label={i.category === 'Car' ? t('Days') : t('Nights')} type="number" min={1} max={30} value={nights} onChange={(e) => setNights(Math.max(1, Number(e.target.value)))} />}
             </div>
@@ -389,55 +377,6 @@ function ItemPage() {
         </form>
   )
   const bookBox = miniRow && miniRow.mode !== 'site' ? <MiniBookAlt listing={miniRow} base={base} itemId={Number(id)} /> : siteBookBox
-  // Template 2 · Showcase for holidays / sightseeing / activities when the agency (or the platform default) chose it (27 Nov 2026).
-  if (siteTpl === '2' && isTripCategory(i.category)) {
-    const pk = i.package
-    const tour = !!tourInfo
-    const pics = [...i.images, ...(pk?.stops ?? []).map((x) => x.image), ...(pk?.itinerary ?? []).map((d) => d.image)].filter((x): x is string => !!x)
-    const duration = tour ? pk?.durationText : pk && (pk.nights != null || pk.days != null) ? `${pk.nights ?? 0}N / ${pk.days ?? (pk.nights ?? 0) + 1}D` : null
-    const places = (pk?.destinations ?? []).map((d) => tx(d.city)).join(' · ') || [tx(i.origin), tx(i.destination)].filter(Boolean).join(' → ')
-    const toggle = canBook ? (x: string) => setAddons((a) => a.includes(x) ? a.filter((y) => y !== x) : [...a, x]) : undefined
-    const overview = [tx(pk?.overview), tx(i.description)].filter(Boolean).join('\n\n')
-    const sections: TripSection[] = [
-      { id: 'overview', title: t('Overview'), icon: TtSparkles, content: overview ? <p className="text-[15px] leading-7 whitespace-pre-line">{overview}</p> : null },
-      { id: 'plan', title: tour ? t('Tour details') : t('Trip plan'), icon: TtRoute, content: pk ? (tour
-        ? <TourView p={pk} currency={i.currency} instant={i.instant} selected={addons} onToggle={toggle} showcase />
-        : <PackageView p={pk} currency={i.currency} unit={i.unit} price={canBook ? i.price : null} selected={addons} onToggle={toggle} showcase />) : null },
-      { id: 'included', title: t("What's included"), icon: TtCheck, content: i.inclusions || i.exclusions ? (
-        <div className="grid gap-4 sm:grid-cols-2">
-          {i.inclusions && <div className="rounded-2xl bg-emerald-50/60 p-4 text-sm"><p className="mb-1 font-semibold text-emerald-800">{t('Included')}</p><p className="whitespace-pre-line">{tx(i.inclusions)}</p></div>}
-          {i.exclusions && <div className="rounded-2xl bg-red-50/60 p-4 text-sm"><p className="mb-1 font-semibold text-red-800">{t('Not included')}</p><p className="whitespace-pre-line">{tx(i.exclusions)}</p></div>}
-        </div>) : null },
-      { id: 'policies', title: t('Cancellation'), icon: TtShield, content: i.cancellationPolicy ? <p className="text-sm whitespace-pre-line">{tx(i.cancellationPolicy)}</p> : null },
-    ]
-    return (
-      <I18nExtra dict={ltDict}>
-      <div className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2"><Link to={base || '/'} className="text-sm text-muted hover:underline">← {t('All products')}</Link>{origToggle}</div>
-        <TripShowcase
-          title={tx(i.title)} images={pics} label={pk?.label ? tx(pk.label) : pk?.label} category={i.category === 'Activity' ? 'Activity' : i.category} places={places}
-          dates={i.startDate && !i.useRateCalendar ? `${date(i.startDate)}${i.endDate && i.endDate !== i.startDate ? ` – ${date(i.endDate)}` : ''}` : null}
-          badges={i.instant ? <span className="rounded-full bg-emerald-500/90 px-3 py-1 text-xs font-semibold">⚡ {t('Instant confirmation')}</span> : null}
-          price={canBook && i.price != null ? money(i.price, i.currency) : null}
-          priceNote={canBook && i.price != null ? t('per {unit}', { unit: tx(i.unit) }) : null}
-          cta={<button type="button" onClick={() => document.getElementById('book-box')?.scrollIntoView({ behavior: 'smooth', block: 'center' })} className="tt-cta rounded-full px-6 py-2.5 text-sm font-bold text-white shadow-cta transition hover:scale-[1.03]" style={{ background: 'var(--ac)' }} data-tt-book>{canBook ? t('Book this trip') : t('Agent login')}</button>}
-          facts={[
-            { icon: TtClock, label: t('Duration'), value: duration ? tx(duration) : duration },
-            { icon: TtPin, label: tour ? t('Where') : t('Destinations'), value: places || null },
-            { icon: TtCompass, label: t('Type'), value: (tour ? pk?.tourCategory : pk?.packageType) ? tx(tour ? pk?.tourCategory : pk?.packageType) : null },
-            { icon: TtUsers, label: t('Group'), value: pk?.groupSize ? tx(pk.groupSize) : null },
-            { icon: TtGlobe, label: tour ? t('Languages') : t('Meals'), value: tour ? pk?.languages?.map((x) => tx(x)).join(', ') : pk?.meals ? tx(pk.meals) : null },
-          ]}
-          highlights={pk?.highlights?.map((x) => tx(x))}
-          sections={sections}
-          aside={bookBox}
-          accent="var(--pc)"
-        />
-        {pay && <PayModal order={pay.order} onDone={() => nav(`${base}/booking/${pay.order.reference}?email=${encodeURIComponent(pay.order.customerEmail ?? '')}`)} />}
-      </div>
-      </I18nExtra>
-    )
-  }
   return (
     <I18nExtra dict={ltDict}>
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
@@ -459,8 +398,6 @@ function ItemPage() {
         </div>}
         {i.cancellationPolicy && <div className="rounded-xl border border-line bg-white p-4 text-sm"><p className="mb-1 font-semibold">{t('Cancellation')}</p><p className="text-muted">{tx(i.cancellationPolicy)}</p></div>}
         {i.event && <div className="rounded-xl border border-line bg-white p-4"><EventPage ev={i.event} currency={i.currency} onPick={canBook ? (sid) => { setEvPick({ showId: sid, seats: [], standing: {} }); focusSeatPicker() } : undefined} /></div>}
-        {i.package && tourInfo && <div className="rounded-xl border border-line bg-white p-4"><TourView p={i.package} currency={i.currency} instant={i.instant} selected={addons} onToggle={canBook ? (x) => setAddons((a) => a.includes(x) ? a.filter((y) => y !== x) : [...a, x]) : undefined} /></div>}
-        {i.package && !tourInfo && <div className="rounded-xl border border-line bg-white p-4"><PackageView p={i.package} currency={i.currency} unit={i.unit} price={canBook ? i.price : null} selected={addons} onToggle={canBook ? (x) => setAddons((a) => a.includes(x) ? a.filter((y) => y !== x) : [...a, x]) : undefined} /></div>}
       </div>
 
       <aside className="lg:sticky lg:top-24 lg:self-start lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto lg:overscroll-contain lg:rounded-xl" data-book-aside>

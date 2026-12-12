@@ -117,14 +117,8 @@ public class TrustService(AppDbContext db, NotificationService notify, MarketSer
         Need(i.Category == InventoryCategory.Visa || i.StartDate != null || i.UseRateCalendar, "Dates");
         Need(i.UseRateCalendar || i.NetPrice > 0 || i.RateCardJson != null || i.SourceInventoryId != null, "Price");
         var attrs = Json.ParseObject(i.AttributesJson);
-        var pkg = Packages.Parse(i.PackageJson);
-        bool FromPackage(string k) => pkg != null && k switch
-        {
-            "itinerary" => pkg.Itinerary?.Count > 0, "duration" => pkg.Nights != null || pkg.Days != null, "hotelCategory" => pkg.HotelCategory != null || pkg.StarRating != null,
-            _ => false,
-        };
         foreach (var (k, label) in Required.GetValueOrDefault(i.Category, []))
-            Need(attrs?[k] is { } v && v.ToString().Trim().Length > 0 || FromPackage(k), label);
+            Need(attrs?[k] is { } v && v.ToString().Trim().Length > 0, label);
         if (i.Category is InventoryCategory.Hotel or InventoryCategory.Holidays or InventoryCategory.Cruise or InventoryCategory.Activity or InventoryCategory.Sightseeing)
             Need(Json.ParseList(i.ImagesJson).Count > 0, "At least one photo");
         return (total == 0 ? 100 : (int)Math.Round(100.0 * (total - missing.Count) / total), missing);

@@ -297,7 +297,6 @@ public class AdService(AppDbContext db, NotificationService notify, IHttpContext
         if (inv != null)
         {
             Add(inv.Origin, inv.Destination, inv.Seller?.Country);
-            if (Packages.Parse(inv.PackageJson) is { } pkg) foreach (var d in pkg.Destinations ?? []) Add(d.City, d.State, d.Country);
             if (Events.Parse(inv.EventJson) is { } ev) Add(ev.City);
             if (reference.Length == 0) reference = $"i{inv.Id}";
         }

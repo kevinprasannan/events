@@ -171,11 +171,6 @@ public class InventoryWriter(AppDbContext db, TrustService trust, ListingExpiryS
                 inv.NetPrice = RateCards.FromPrice(card); // the "from" price shown on cards and in deals
             }
             inv.RateCardJson = RateCards.Serialize(card);
-            // Package builder: holidays, activities and sightseeing.
-            if (req.Package != null && !Packages.Categories.Contains(req.Category)) throw new AppException("Package details are for holidays, activities, sightseeing and MICE.");
-            inv.PackageJson = req.Package == null ? null : Packages.Serialize(Packages.Normalize(req.Package));
-            // Occupancy prices: the twin / double share price is the listing's price.
-            if (Packages.Parse(inv.PackageJson)?.Fares is { } fares && !inv.UseRateCalendar) inv.NetPrice = fares.Twin;
             inv.EventJson = Events.Serialize(ev);
         }
         var images = (req.Images ?? new()).Where(s => !string.IsNullOrWhiteSpace(s)).Select(s => s.Trim()).Take(10).ToList();

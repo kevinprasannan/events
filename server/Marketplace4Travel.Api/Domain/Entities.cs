@@ -151,7 +151,6 @@ public class Inventory
     public int ContentScore { get; set; }
     public bool TrustHold { get; set; }
     /// <summary>Package builder (holidays, activities, sightseeing): overview, highlights, day-by-day itinerary, add-ons, FAQs… as JSON.</summary>
-    public string? PackageJson { get; set; }
     /// <summary>Event: venue sections (seated / tables / standing), shows, offers, content and channels (Infrastructure/Events.cs).</summary>
     public string? EventJson { get; set; }
     public string? TrustHoldReason { get; set; }

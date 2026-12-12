@@ -65,29 +65,13 @@ public class PaymentFollowUpService(AppDbContext db, MarketService market, Notif
     public record Inst(string Label, decimal Amount, DateTime? Due, decimal Paid);
 
     /// <summary>
-    /// What is due when on a booking paid separately: the holiday's payment milestones (share of the total on confirmation or N days before
-    /// departure), otherwise one payment due at PayBy / confirmation. Money received so far (PaidAmount) pays the instalments in order.
+    /// What is due when on a booking paid separately: one payment due at PayBy / confirmation. Money received so far (PaidAmount) pays the instalments in order.
     /// </summary>
-    public static List<Inst> Schedule(Booking b, PackageInfo? pkg, AccountTerms? terms = null)
+    public static List<Inst> Schedule(Booking b, AccountTerms? terms = null)
     {
         var total = b.TotalAmount;
         var start = (b.ConfirmedAt ?? b.CreatedAt).Date;
         var list = new List<(string Label, decimal Amount, DateTime? Due)>();
-        var ms = pkg?.Payments?.Where(m => m.Percent > 0).ToList();
-        if (ms is { Count: > 1 } && Math.Abs(ms.Sum(m => m.Percent) - 100) < 0.01m)
-        {
-            decimal used = 0;
-            for (var k = 0; k < ms.Count; k++)
-            {
-                var m = ms[k];
-                var amt = k == ms.Count - 1 ? total - used : Math.Round(total * m.Percent / 100m, 2);
-                used += amt;
-                DateTime? due = m.DaysBefore == null ? start : b.TravelDate?.Date.AddDays(-m.DaysBefore.Value);
-                if (due != null && due < b.CreatedAt.Date) due = b.CreatedAt.Date; // booked late: due at once
-                list.Add(($"{m.Label} ({m.Percent.ToString("0.##", CultureInfo.InvariantCulture)}%)", amt, due));
-            }
-        }
-        else
         {
             DateTime? due = b.PayBy?.Date ?? (b.Status == BookingStatus.Confirmed ? start : null);
             // The seller's payment days for this agency (3 Dec 2026): "pay within N days of booking / confirmation" or "N days before travel".
@@ -123,24 +107,6 @@ public class PaymentFollowUpService(AppDbContext db, MarketService market, Notif
     }
 
     public static decimal Outstanding(Booking b) => b.PaymentStatus == BookingPaymentStatus.Paid ? 0 : Math.Max(0, b.TotalAmount - b.PaidAmount);
-
-    private async Task<Dictionary<int, PackageInfo?>> PackagesAsync(IEnumerable<Inventory> invs)
-    {
-        // Resale listings carry no package of their own: use the original listing's (walk up the chain).
-        var res = new Dictionary<int, PackageInfo?>();
-        foreach (var inv in invs.DistinctBy(i => i.Id))
-        {
-            var cur = inv; var guard = 0;
-            while (cur.PackageJson == null && cur.SourceInventoryId != null && guard++ < 12)
-            {
-                var up = await db.Inventories.AsNoTracking().FirstOrDefaultAsync(x => x.Id == cur.SourceInventoryId);
-                if (up == null) break;
-                cur = up;
-            }
-            res[inv.Id] = Packages.Parse(cur.PackageJson);
-        }
-        return res;
-    }
 
     /// <summary>The seller's payment terms for each buyer–seller pair of these bookings (3 Dec 2026).</summary>
     private async Task<Dictionary<(int, int), AccountTerms>> TermsAsync(List<Booking> bookings)
@@ -181,7 +147,6 @@ public class PaymentFollowUpService(AppDbContext db, MarketService market, Notif
             .OrderByDescending(n => n.CreatedAt).ToListAsync();
         var lastPay = await db.LedgerEntries.AsNoTracking().Where(l => cIds.Contains(l.ConnectionId) && l.Type == LedgerEntryType.Payment)
             .GroupBy(l => l.ConnectionId).Select(g => new { g.Key, At = g.Max(x => x.CreatedAt) }).ToDictionaryAsync(x => x.Key, x => x.At);
-        var pkgs = await PackagesAsync(bookings.Select(b => b.Inventory));
         var terms = await TermsAsync(bookings);
         // Credit accounts with payment terms: the earliest due among their open bookings decides the group (3 Dec 2026).
         var creditOpen = await db.Bookings.AsNoTracking().Where(b => b.ConnectionId != null && cIds.Contains(b.ConnectionId.Value) && b.PaymentMethod == BookingPaymentMethod.Credit
@@ -199,7 +164,7 @@ public class PaymentFollowUpService(AppDbContext db, MarketService market, Notif
 
         foreach (var b in bookings)
         {
-            var sch = Schedule(b, pkgs.GetValueOrDefault(b.InventoryId), terms.GetValueOrDefault((b.BuyerId, b.SellerId)));
+            var sch = Schedule(b, terms.GetValueOrDefault((b.BuyerId, b.SellerId)));
             var next = sch.FirstOrDefault(i => i.Paid < i.Amount);
             var outstanding = Outstanding(b);
             var dueNow = sch.Where(i => i.Due != null && i.Due <= today).Sum(i => i.Amount - i.Paid);
@@ -271,7 +236,6 @@ public class PaymentFollowUpService(AppDbContext db, MarketService market, Notif
             .Where(b => (collect ? b.SellerId == me : b.BuyerId == me) && b.PaymentMethod == BookingPaymentMethod.Direct && b.PaymentStatus != BookingPaymentStatus.Paid
                         && b.Status == BookingStatus.Confirmed && b.Source != BookingSource.InHouse)
             .OrderBy(b => b.TravelDate).Take(1000).ToListAsync();
-        var pkgs = await PackagesAsync(bookings.Select(b => b.Inventory));
         var terms = await TermsAsync(bookings);
         var bIds = bookings.Select(b => b.Id).ToList();
         var conns = await db.Connections.AsNoTracking().Include(c => c.Buyer).Include(c => c.Seller)
@@ -301,7 +265,7 @@ public class PaymentFollowUpService(AppDbContext db, MarketService market, Notif
         foreach (var b in bookings)
         {
             var other = collect ? b.Buyer : b.Seller;
-            var sch = Schedule(b, pkgs.GetValueOrDefault(b.InventoryId), terms.GetValueOrDefault((b.BuyerId, b.SellerId)));
+            var sch = Schedule(b, terms.GetValueOrDefault((b.BuyerId, b.SellerId)));
             var k = 0;
             foreach (var i in sch.Where(i => i.Paid < i.Amount))
                 rows.Add(Row($"b:{b.Id}:{k++}", "booking", b.Id, b.ConnectionId, b.Reference, sch.Count > 1 ? $"{b.Inventory.Title} · {i.Label}" : b.Inventory.Title, other, b.Currency, i.Amount - i.Paid,
@@ -405,10 +369,10 @@ public class PaymentFollowUpService(AppDbContext db, MarketService market, Notif
         await db.SaveChangesAsync();
     }
 
-    private string DueText(Booking b, PackageInfo? pkg, DateTime? onDay = null)
+    private string DueText(Booking b, DateTime? onDay = null)
     {
         var today = onDay ?? (b.Buyer != null ? AgencyTime.Today(AgencyTime.ZoneOf(b.Buyer)) : DateTime.UtcNow.Date);
-        var next = Schedule(b, pkg).FirstOrDefault(i => i.Paid < i.Amount);
+        var next = Schedule(b).FirstOrDefault(i => i.Paid < i.Amount);
         if (next == null) return $"{b.Currency} {Outstanding(b):N0}";
         var amt = $"{b.Currency} {next.Amount - next.Paid:N0}";
         return next.Due == null ? $"{amt} ({next.Label})"
@@ -428,10 +392,9 @@ public class PaymentFollowUpService(AppDbContext db, MarketService market, Notif
         if (b != null)
         {
             if (Outstanding(b) <= 0) throw new AppException("This booking is already paid.");
-            var pkg = (await PackagesAsync([b.Inventory])).GetValueOrDefault(b.InventoryId);
-            text = $"{b.Seller.AgencyName} reminds you to pay {DueText(b, pkg)} for {b.Reference} ({b.Inventory.Title}).{extra}";
+            text = $"{b.Seller.AgencyName} reminds you to pay {DueText(b)} for {b.Reference} ({b.Inventory.Title}).{extra}";
             await notify.NotifyAsync(b.BuyerId, "payment.reminder", "Payment reminder", text, "/app/payments?tab=pay", email: true, sms: true, whatsapp: true,
-                facts: [new("Booking", b.Reference), new("Product", b.Inventory.Title), new("Amount", DueText(b, pkg)), new("Pay to", b.Seller.AgencyName)]);
+                facts: [new("Booking", b.Reference), new("Product", b.Inventory.Title), new("Amount", DueText(b)), new("Pay to", b.Seller.AgencyName)]);
         }
         else
         {
@@ -546,12 +509,11 @@ public class PaymentFollowUpService(AppDbContext db, MarketService market, Notif
             .Where(b => b.PaymentMethod == BookingPaymentMethod.Direct && b.PaymentStatus != BookingPaymentStatus.Paid && b.Source != BookingSource.InHouse
                         && (b.Status == BookingStatus.Confirmed || (b.Status == BookingStatus.Pending && b.PaymentStatus == BookingPaymentStatus.Requested)) && !b.PayOnline)
             .Take(2000).ToListAsync();
-        var pkgs = await PackagesAsync(bookings.Select(b => b.Inventory));
         var terms = await TermsAsync(bookings);
         var keys = (await db.PaymentNotes.AsNoTracking().Where(n => n.Key != null && n.CreatedAt > today.AddDays(-400)).Select(n => n.Key!).ToListAsync()).ToHashSet();
         foreach (var b in bookings)
         {
-            var sch = Schedule(b, pkgs.GetValueOrDefault(b.InventoryId), terms.GetValueOrDefault((b.BuyerId, b.SellerId)));
+            var sch = Schedule(b, terms.GetValueOrDefault((b.BuyerId, b.SellerId)));
             var idx = sch.FindIndex(i => i.Paid < i.Amount);
             if (idx < 0 || sch[idx].Due is not { } due) continue;
             var buyerDay = AgencyTime.Today(AgencyTime.ZoneOf(b.Buyer), now); // "due today" on the buyer's own calendar
@@ -561,9 +523,9 @@ public class PaymentFollowUpService(AppDbContext db, MarketService market, Notif
             if (step == null) continue;
             var key = $"auto:b:{b.Id}:{idx}:{step}";
             if (!keys.Add(key)) continue;
-            var text = $"Payment reminder from {b.Seller.AgencyName}: {DueText(b, pkgs.GetValueOrDefault(b.InventoryId), buyerDay)} for {b.Reference} ({b.Inventory.Title}).";
+            var text = $"Payment reminder from {b.Seller.AgencyName}: {DueText(b, buyerDay)} for {b.Reference} ({b.Inventory.Title}).";
             await notify.NotifyAsync(b.BuyerId, "payment.reminder", days < 0 ? "Payment overdue" : "Payment due", text, "/app/payments?tab=pay", email: true, sms: s.WhatsApp, whatsapp: s.WhatsApp,
-                facts: [new("Booking", b.Reference), new("Product", b.Inventory.Title), new("Amount", DueText(b, pkgs.GetValueOrDefault(b.InventoryId), buyerDay)),
+                facts: [new("Booking", b.Reference), new("Product", b.Inventory.Title), new("Amount", DueText(b, buyerDay)),
                         new("Due date", due.ToString("ddd, dd MMM yyyy") + (days < 0 ? $" ({-days} day{(days == -1 ? "" : "s")} late)" : days == 0 ? " (today)" : "")), new("Pay to", b.Seller.AgencyName)]);
             if (s.NotifySeller && days == -s.OverdueEvery)
                 await notify.NotifyAsync(b.SellerId, "payment.overdue", "Payment overdue", $"{b.Buyer.AgencyName} is {-days} day(s) late paying {sch[idx].Label} for {b.Reference}. We reminded them; follow up on Payments follow-up.", "/app/payments");

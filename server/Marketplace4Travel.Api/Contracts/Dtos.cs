@@ -84,7 +84,7 @@ public record InventoryUpsertRequest(
     bool AllMarkets = false, List<string>? Markets = null, bool AllowResale = false,
     decimal? PurchaseCost = null, int? LowStockAlert = null,
     bool AdvertiseDeal = true, decimal? MarketReferencePrice = null, string? MarketReferenceSource = null, bool AllowPartnerChannels = false,
-    RateCard? RateCard = null, PackageInfo? Package = null,
+    RateCard? RateCard = null,
     /// <summary>Platform fee: true = the buyer pays it, false = I pay it, null = my default.</summary>
     bool? FeeFromBuyer = null, EventInfo? Event = null);
 
@@ -105,7 +105,7 @@ public record InventoryDto(
     bool AllMarkets, List<string> Markets, bool AllowResale, ResaleInfoDto? Resale,
     decimal? PurchaseCost, int? LowStockAlert, int LowStockLevel, bool LowStock,
     bool AdvertiseDeal, decimal? MarketReferencePrice, string? MarketReferenceSource, bool AllowPartnerChannels, RateCard? RateCard,
-    int ContentScore = 0, List<string>? ContentMissing = null, bool TrustHold = false, string? TrustHoldReason = null, PackageInfo? Package = null,
+    int ContentScore = 0, List<string>? ContentMissing = null, bool TrustHold = false, string? TrustHoldReason = null,
     bool? FeeFromBuyer = null, EventInfo? Event = null, int BlockedQuantity = 0)
 {
     public static InventoryDto From(Inventory i, int bookingsCount = 0, ResaleInfoDto? resale = null, decimal? costOverride = null, int? availableOverride = null) => new(
@@ -123,7 +123,7 @@ public record InventoryDto(
         StockRules.Level(i.LowStockAlert, i.UseRateCalendar ? i.Rates.Select(r => r.TotalQuantity).DefaultIfEmpty(0).Max() : i.TotalQuantity),
         StockRules.NeedsAttention(i),
         i.AdvertiseDeal, i.MarketReferencePrice, i.MarketReferenceSource, i.AllowPartnerChannels, RateCards.Parse(i.RateCardJson),
-        TrustService.Content(i).Score, TrustService.Content(i).Missing, i.TrustHold, i.TrustHoldReason, Packages.Parse(i.PackageJson), i.FeeFromBuyer, Events.Parse(i.EventJson), i.BlockedQuantity);
+        TrustService.Content(i).Score, TrustService.Content(i).Missing, i.TrustHold, i.TrustHoldReason, i.FeeFromBuyer, Events.Parse(i.EventJson), i.BlockedQuantity);
 }
 
 // ---------- Stock & break-even ----------
@@ -166,8 +166,6 @@ public record MarketItemDto(
     string? SellerPays = null,
     /// <summary>The seller's trust score and badges (Verified, Fast responder, Reliable, Refunds on time, Top rated).</summary>
     TrustBadgesDto? Trust = null,
-    /// <summary>Package details (itinerary, add-ons at the buyer's price, FAQs…) for holidays / activities / sightseeing.</summary>
-    object? Package = null,
     /// <summary>Event (venue sections, shows, content) with ticket prices at the buyer's level (seats taken: GET /marketplace/{id}/event-seats?show=).</summary>
     object? Event = null,
     /// <summary>Travellers' documents this buyer is asked for (by product, the seller's setting, the buyer's market's ID types).</summary>
@@ -453,7 +451,7 @@ public record PayoutRequest(string Reference);
 /// <summary>A product as a portal customer or API partner sees it: their price only, no supplier details.</summary>
 public record ChannelItemDto(int Id, InventoryCategory Category, string Title, string? Description, string? Origin, string? Destination,
     DateTime? StartDate, DateTime? EndDate, int Available, string Unit, string Currency, decimal Price, bool IsPerNight, bool UseRateCalendar,
-    JsonNode? Attributes, List<string> Images, string? Inclusions, string? Exclusions, string? CancellationPolicy, bool Instant, RateCardView? RateCard = null, object? Package = null, object? Event = null);
+    JsonNode? Attributes, List<string> Images, string? Inclusions, string? Exclusions, string? CancellationPolicy, bool Instant, RateCardView? RateCard = null, object? Event = null);
 public record ChannelRateDto(DateTime Date, decimal Price, int Available);
 public record ChannelQuoteRequest(int InventoryId, int Quantity, DateTime? TravelDate, int? Nights, RateSelection? Rate = null);
 public record ChannelQuoteDto(decimal UnitPrice, decimal Total, int Nights, string Currency, string? Details = null);

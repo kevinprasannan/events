@@ -233,18 +233,6 @@ public class MarketService(AppDbContext db, NotificationService notify, IService
         return RateCards.View(card, visible ? b => PriceFor(leaf, access, c, rv?.Chain.LeafBase(b) ?? b)!.Value : null);
     }
 
-    /// <summary>The package of a listing (from the original listing for resale) with add-on prices at the viewer's level.</summary>
-    public static object? PackageFor(Inventory leaf, int viewerId, Connection? c, ResaleView? rv)
-    {
-        var stock = rv?.Chain.Root ?? leaf;
-        var p = Packages.Parse(stock.PackageJson);
-        if (p == null) return null;
-        var access = AccessFor(viewerId, leaf, c);
-        var visible = PriceFor(leaf, access, c, 1m) != null;
-        var reference = stock.NetPrice;
-        return Packages.View(p, visible ? b => PriceFor(leaf, access, c, rv?.Chain.LeafBase(b) ?? b)!.Value : null, reference);
-    }
-
     /// <summary>Event: seats taken on a show and tickets left per standing section (pending and confirmed bookings at the original listing hold them).</summary>
     public async Task<EventTakenDto> EventTakenAsync(int stockId, string showId)
     {
@@ -273,19 +261,6 @@ public class MarketService(AppDbContext db, NotificationService notify, IService
         var access = AccessFor(viewerId, leaf, c);
         var visible = PriceFor(leaf, access, c, 1m) != null;
         return Events.View(ev, visible ? b => PriceFor(leaf, access, c, rv?.Chain.LeafBase(b) ?? b)!.Value : null);
-    }
-
-    /// <summary>Tours: places left in each time slot on a date (bookings pending or confirmed at the original listing).</summary>
-    public async Task<List<TourSlotLeft>> TourSlotsAsync(int stockId, DateTime day)
-    {
-        var stock = await db.Inventories.AsNoTracking().Where(i => i.Id == stockId).Select(i => new { i.PackageJson }).FirstAsync();
-        var slots = Packages.Parse(stock.PackageJson)?.Slots ?? [];
-        if (slots.Count == 0) return [];
-        var booked = await db.Bookings.AsNoTracking()
-            .Where(b => b.InventoryId == stockId && b.TimeSlot != null && (b.Status == BookingStatus.Pending || b.Status == BookingStatus.Confirmed)
-                        && b.TravelDate != null && b.TravelDate.Value.Date == day.Date)
-            .GroupBy(b => b.TimeSlot!).Select(g => new { g.Key, N = g.Sum(b => b.Quantity) }).ToDictionaryAsync(x => x.Key, x => x.N);
-        return slots.Select(s => new TourSlotLeft(s.Id, s.Time, s.Label, s.Capacity, Math.Max(0, s.Capacity - booked.GetValueOrDefault(s.Id)))).ToList();
     }
 
     /// <summary>A whole-number listing detail (e.g. a car's seats / bags).</summary>
@@ -387,69 +362,6 @@ public class MarketService(AppDbContext db, NotificationService notify, IService
             return new Quote(unitNetE, Math.Round(eGross / quantity, 2) - unitNetE, [], 1, stock, eventSummary, show.Start.Date, show.Id);
         }
 
-        // Tours (sightseeing / activities): a time slot with its own places, and ticket types priced on their own (per person, plus add-ons).
-        if (Packages.Parse(stock.PackageJson) is { } tour && Packages.IsTour(tour))
-        {
-            var day = (stock.UseRateCalendar ? travelDate : travelDate ?? stock.StartDate)?.Date;
-            if (day == null) throw new AppException("Pick a date.");
-            if (day < AgencyTime.EarliestToday) throw new AppException("The date is in the past.");
-            if (!stock.UseRateCalendar && (stock.StartDate?.Date > day || stock.EndDate?.Date < day)) throw new AppException($"Not available on {day:dd MMM yyyy}.");
-            List<InventoryRate> tourRates = [];
-            if (stock.UseRateCalendar)
-            {
-                var r = await db.InventoryRates.FirstOrDefaultAsync(x => x.InventoryId == stock.Id && x.Date == day);
-                if (r == null || r.IsClosed) throw new AppException($"Not available on {day:dd MMM yyyy}.");
-                if (r.AvailableQuantity < quantity) throw new AppException($"Only {r.AvailableQuantity} place(s) left on {day:dd MMM yyyy}.");
-                tourRates = [r];
-            }
-            else if (stock.AvailableQuantity < quantity) throw new AppException($"Only {stock.AvailableQuantity} place(s) left.");
-            var listing = stock.UseRateCalendar ? tourRates[0].NetPrice : stock.NetPrice;
-            var pick = rate?.Tour;
-            var parts = new List<string>();
-            var slots = tour.Slots ?? [];
-            if (slots.Count > 0)
-            {
-                var slot = slots.FirstOrDefault(x => x.Id == pick?.SlotId);
-                if (slot == null && (booking || pick?.SlotId != null)) throw new AppException("Choose a time.");
-                if (slot != null)
-                {
-                    var left = (await TourSlotsAsync(stock.Id, day.Value)).First(x => x.Id == slot.Id).Left;
-                    if (left < quantity) throw new AppException(left == 0 ? $"The {slot.Time} tour is full. Please choose another time." : $"Only {left} place(s) left at {slot.Time}.");
-                    parts.Add($"{slot.Time}{(slot.Label != null ? $" ({slot.Label})" : "")}");
-                }
-            }
-            // People and their ticket prices (seller's net); without ticket types everyone pays the listing price.
-            var people = new List<decimal>();
-            var tickets = tour.Tickets ?? [];
-            if (tickets.Count > 0)
-            {
-                var counts = (pick?.Tickets ?? []).Where(x => x.Value > 0).ToList();
-                if (counts.Count == 0)
-                {
-                    if (booking) throw new AppException("Choose the tickets (adult, child...).");
-                    people.AddRange(Enumerable.Repeat(tickets[0].Price, quantity));
-                }
-                else
-                {
-                    foreach (var (id, n) in counts)
-                    {
-                        var t = tickets.FirstOrDefault(x => x.Id == id) ?? throw new AppException("A ticket type you chose is no longer offered.");
-                        if (n > 100) throw new AppException("Check the number of tickets.");
-                        people.AddRange(Enumerable.Repeat(t.Price, n));
-                        parts.Add($"{n} × {t.Name}");
-                    }
-                    if (people.Count != quantity) throw new AppException($"{people.Count} ticket(s) for {quantity} traveller(s): they must match.");
-                }
-            }
-            else people.AddRange(Enumerable.Repeat(listing, quantity));
-            var (tourAddon, tourAddonSummary) = Packages.Addons(tour, rate?.Extras);
-            if (tourAddonSummary != null) parts.Add(tourAddonSummary);
-            decimal tNet = 0, tGross = 0;
-            foreach (var p in people) { var c = Cost(p + tourAddon); tNet += c; tGross += UnitPrice(inv, tier, conn, c); }
-            var unitNetT = Math.Round(tNet / quantity, 2);
-            return new Quote(unitNetT, Math.Round(tGross / quantity, 2) - unitNetT, tourRates, 1, stock, parts.Count > 0 ? string.Join(" · ", parts) : null);
-        }
-
         // Transfer request: the price the supplier quoted (or the first-to-accept price), as the seller's own price for this buyer.
         if (await TransferRequestService.AcceptedQuoteAsync(db, rate?.OptionId, stock.Id, null) is { } agreed)
             return new Quote(agreed.Price, 0, [], 1, stock, agreed.Summary);
@@ -479,66 +391,11 @@ public class MarketService(AppDbContext db, NotificationService notify, IService
             return new Quote(cost, unit - cost, [], 1, stock, summary);
         }
 
-        // Holiday prices by occupancy: each traveller at the price of their type (twin, single, triple, child with / without bed),
-        // infants charged but not taking a place; add-ons per traveller (not infants). Prices at the viewer's level.
-        if (!stock.UseRateCalendar && Packages.Parse(stock.PackageJson) is { Fares: { } fares } occPkg && rate?.Package is { } occ)
-        {
-            if (new[] { occ.Twin, occ.Single, occ.Triple, occ.ChildBed, occ.ChildNoBed, occ.Infant }.Any(x => x is < 0 or > 200)) throw new AppException("Check the number of travellers.");
-            if (occ.Twin % 2 != 0) throw new AppException("Twin / double share is for 2 adults per room: enter an even number, or book one as single.");
-            if (occ.Triple % 3 != 0) throw new AppException("Triple share is for 3 adults per room: enter 3, 6, 9...");
-            if (occ.Single > 0 && fares.SingleSupplement == null) throw new AppException("This package has no single room price.");
-            if (occ.Triple > 0 && fares.Triple == null) throw new AppException("This package has no triple share price.");
-            if (occ.ChildBed > 0 && fares.ChildWithBed == null) throw new AppException("This package has no child-with-bed price.");
-            if (occ.ChildNoBed > 0 && fares.ChildNoBed == null) throw new AppException("This package has no child-without-bed price.");
-            if (occ.Infant > 0 && fares.Infant == null) throw new AppException("This package has no infant price.");
-            var seats = occ.Twin + occ.Single + occ.Triple + occ.ChildBed + occ.ChildNoBed;
-            if (seats == 0) throw new AppException("Add at least one adult.");
-            if (occ.Twin + occ.Single + occ.Triple == 0) throw new AppException("Children travel with at least one adult.");
-            if (seats != quantity) throw new AppException($"{seats} traveller(s) by room type for {quantity} place(s): they must match.");
-            if (stock.AvailableQuantity < quantity) throw new AppException($"Only {stock.AvailableQuantity} {inv.Unit}(s) available.");
-            var (occAddon, occAddonSummary) = Packages.Addons(occPkg, rate.Extras);
-            // Package choices (hotel category, flights, transport, meals): spread over the persons who take a place; infants their own part.
-            var (chPersons, chInfants, chSummary) = Packages.Choices(occPkg, rate.Choices, occ.Twin + occ.Single + occ.Triple, occ.ChildBed, occ.ChildNoBed, occ.Infant);
-            var chEach = Math.Round(chPersons / seats, 2);
-            decimal oNet = 0, oGross = 0;
-            void People(int n, decimal price) { for (var k = 0; k < n; k++) { var c = Cost(price + occAddon + chEach); oNet += c; oGross += UnitPrice(inv, tier, conn, c); } }
-            People(occ.Twin, fares.Twin); People(occ.Single, fares.Twin + (fares.SingleSupplement ?? 0)); People(occ.Triple, fares.Triple ?? 0);
-            People(occ.ChildBed, fares.ChildWithBed ?? 0); People(occ.ChildNoBed, fares.ChildNoBed ?? 0);
-            for (var k = 0; k < occ.Infant; k++) { var c = Cost((fares.Infant ?? 0) + (occ.Infant > 0 ? Math.Round(chInfants / occ.Infant, 2) : 0)); oNet += c; oGross += UnitPrice(inv, tier, conn, c); }
-            if (oNet < 0) throw new AppException("Check the package choice prices.");
-            var parts = new List<string>();
-            void Part(int n, string what) { if (n > 0) parts.Add($"{n} {what}"); }
-            Part(occ.Twin, "adult(s) twin share"); Part(occ.Single, "adult(s) single room"); Part(occ.Triple, "adult(s) triple share");
-            Part(occ.ChildBed, "child(ren) with bed"); Part(occ.ChildNoBed, "child(ren) without bed"); Part(occ.Infant, "infant(s)");
-            if (chSummary != null) parts.Add(chSummary);
-            if (occAddonSummary != null) parts.Add(occAddonSummary);
-            if (fares.Gst) parts.Add("GST as applicable"); if (fares.Tcs) parts.Add("TCS as applicable");
-            var unitNetO = Math.Round(oNet / quantity, 2);
-            return new Quote(unitNetO, Math.Round(oGross / quantity, 2) - unitNetO, [], 1, stock, string.Join(" · ", parts));
-        }
-
-        // Package add-ons (per person): added to the unit cost; the summary goes on the booking.
-        var (addonNet, addonSummary) = Packages.Addons(Packages.Parse(stock.PackageJson), rate?.Extras);
-        // Package choices on a holiday priced per person (no occupancy fares): the difference per person joins the add-ons.
-        if (Packages.Parse(stock.PackageJson) is { Options: not null } chPkg && rate?.Package == null && quantity > 0)
-        {
-            var (cp, _, cs) = Packages.Choices(chPkg, rate?.Choices, quantity, 0, 0, 0);
-            addonNet += Math.Round(cp / quantity, 2);
-            addonSummary = string.Join(" · ", new[] { cs, addonSummary }.Where(x => x != null));
-            if (!stock.UseRateCalendar && stock.NetPrice + addonNet < 0) throw new AppException("Check the package choice prices.");
-        }
         if (!stock.UseRateCalendar)
         {
             if (stock.AvailableQuantity < quantity) throw new AppException($"Only {stock.AvailableQuantity} {inv.Unit}(s) available.");
             var cost = Cost(stock.NetPrice);
             var unit = UnitPrice(inv, tier, conn, cost);
-            if (addonNet != 0)
-            {
-                // Add-ons once per person (not per night): priced at the viewer's level on top of the base.
-                var withAddons = Cost(stock.NetPrice + addonNet);
-                var extraUnit = UnitPrice(inv, tier, conn, withAddons) - unit;
-                return new Quote(cost * nights + (withAddons - cost), (unit - cost) * nights + (extraUnit - (withAddons - cost)), [], nights, stock, addonSummary);
-            }
             return new Quote(cost * nights, (unit - cost) * nights, [], nights, stock);
         }
 
@@ -555,13 +412,6 @@ public class MarketService(AppDbContext db, NotificationService notify, IService
         }
         var unitNet = rates.Sum(r => Cost(r.NetPrice));
         var unitPrice = rates.Sum(r => UnitPrice(inv, tier, conn, Cost(r.NetPrice)));
-        if (addonNet != 0)
-        {
-            var first = rates.OrderBy(r => r.Date).First().NetPrice;
-            var addCost = Cost(first + addonNet) - Cost(first);
-            var addPrice = UnitPrice(inv, tier, conn, Cost(first + addonNet)) - UnitPrice(inv, tier, conn, Cost(first));
-            return new Quote(unitNet + addCost, unitPrice + addPrice - unitNet - addCost, rates, nights, stock, addonSummary);
-        }
         return new Quote(unitNet, unitPrice - unitNet, rates, nights, stock);
     }
 
@@ -740,7 +590,7 @@ public class MarketService(AppDbContext db, NotificationService notify, IService
             Notes = req.Notes,
             // Connecting flights: every leg with the layovers, so the booking, alerts and voucher carry the whole journey (26 Nov 2026).
             ServiceDetails = quote.ServiceDetails,
-            TimeSlot = quote.Slot ?? req.Rate?.Tour?.SlotId,
+            TimeSlot = quote.Slot,
             Tickets = req.Rate?.Event is { } evPick && quote.StockListing.EventJson != null ? Events.Stored(evPick) : null,
             Source = inHouse ? BookingSource.InHouse : BookingSource.Network,
             ConnectionId = method == BookingPaymentMethod.Credit ? conn?.Id : null,

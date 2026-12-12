@@ -93,15 +93,12 @@ public static class DocRules
         var set = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         void Add(string? place) { if (CountryOf(place) is { } c) set.Add(c); }
         Add(i.Origin); Add(i.Destination);
-        if (Packages.Parse(i.PackageJson) is { } p)
-            foreach (var d in p.Destinations ?? []) { if (Places.HomeOf(d.City).Country is { } hc) set.Add(hc); else if (!string.IsNullOrWhiteSpace(d.Country)) set.Add(d.Country); }
         return set;
     }
 
     /// <summary>International for this buyer: a place of the listing is outside the buyer agency's country (a package typed International counts too).</summary>
     public static bool IsInternational(Inventory i, string buyerCountry)
     {
-        if (Packages.Parse(i.PackageJson)?.PackageType is { } t && t.Equals("International", StringComparison.OrdinalIgnoreCase)) return true;
         return Countries(i).Any(c => !c.Equals(buyerCountry, StringComparison.OrdinalIgnoreCase));
     }
 

@@ -142,7 +142,6 @@ export interface Inventory {
   contentMissing?: string[] | null
   trustHold: boolean
   trustHoldReason?: string | null
-  package?: import('../components/PackageView').PackageInfo | null
 }
 
 export interface MarketItem {
@@ -185,7 +184,6 @@ export interface MarketItem {
   /** How a buyer without credit pays on an Online listing: the seller's own gateway, their payment link, or neither. */
   sellerPays?: 'gateway' | 'link' | null
   trust?: import('../components/TrustBadges').TrustBadges | null
-  package?: import('../components/PackageView').PackageInfo | null
 }
 
 export interface Paged<T> {
@@ -750,7 +748,6 @@ export interface ChannelItem {
   cancellationPolicy?: string | null
   instant: boolean
   rateCard?: RateCardView | null
-  package?: import('../components/PackageView').PackageInfo | null
   event?: import('../components/Event').EventView | null
 }
 export interface ChannelOrder {

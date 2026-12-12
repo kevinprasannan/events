@@ -20,10 +20,7 @@ public record ProductOfferDto(int InventoryId, string? SellerName, decimal? Pric
     public string? Tier { get; init; }
 }
 public record ProductResultDto(string Key, InventoryCategory Category, string Title, string? Subtitle, string? Place, DateTime? Start, DateTime? End,
-    List<ProductFactDto> Facts, Dictionary<string, string> Facets, string? Image, List<ProductOfferDto> Offers, int TotalLeft = 0, string Unit = "",
-    /// <summary>Sightseeing / activities: what the attractive card shows.</summary>
-    TourCardDto? Tour = null);
-public record TourCardDto(string? Category, string? Duration, List<string> Badges, List<string> Languages, List<string> Times, List<string> Highlights, int Stops, List<string> Images);
+    List<ProductFactDto> Facts, Dictionary<string, string> Facets, string? Image, List<ProductOfferDto> Offers, int TotalLeft = 0, string Unit = "");
 /// <summary>Transfers: a pickup point and the drops it serves. Kind = Airport transfer / Train station / Bus station, or Zone (going to the airport).</summary>
 public record TransferPlaceDto(string From, string Kind, List<string> To);
 public record TransferOptionsDto(List<TransferPlaceDto> Pickups);
@@ -188,21 +185,8 @@ public class ProductSearch(CatalogService flights, MarketService market, IServic
             var images = Json.ParseList(inv.ImagesJson);
             var title = inv.Category == InventoryCategory.Hotel ? CatalogService.Attr(inv, "hotelName") ?? inv.Title : inv.Title;
             var subtitle = route ? $"{Show(inv.Origin)} → {Show(inv.Destination)}" : string.Join(" · ", PlacesOf(inv).Select(Show).Distinct());
-            TourCardDto? tour = null;
-            if (inv.Category is InventoryCategory.Sightseeing or InventoryCategory.Activity && Packages.Parse(inv.PackageJson) is { } pk)
-            {
-                var badges = new List<string>();
-                if (pk.FreeCancelHours is > 0) badges.Add("Free cancellation");
-                if (offers[0].Instant) badges.Add("Instant confirmation");
-                if (pk.SkipLine) badges.Add("Skip the line");
-                if (pk.Pickup) badges.Add("Hotel pickup");
-                if (pk.MobileTicket) badges.Add("Mobile ticket");
-                if (pk.Guide) badges.Add("Guided");
-                tour = new TourCardDto(pk.TourCategory, pk.DurationText, badges, pk.Languages ?? [], (pk.Slots ?? []).Select(x => x.Time).ToList(), (pk.Highlights ?? []).Take(3).ToList(),
-                    pk.Stops?.Count ?? 0, images.Concat((pk.Stops ?? []).Select(x => x.Image).Where(x => x != null).Select(x => x!)).Distinct().Take(4).ToList());
-            }
             return new ProductResultDto(g.Key, inv.Category, title, subtitle, Show(PlacesOf(inv).FirstOrDefault()), inv.StartDate, inv.EndDate, facts, facets,
-                images.FirstOrDefault(), offers, offers.Sum(o => o.Left ?? 0), inv.Unit, tour);
+                images.FirstOrDefault(), offers, offers.Sum(o => o.Left ?? 0), inv.Unit);
         }).OrderBy(x => x.Offers[0].Price ?? decimal.MaxValue).ToList();
         return new ProductSearchResultDto(r.Category, grouped, hidden, canBook, nights, qty,
             grouped.Count == 0 ? "Nothing available for this search. Try another date or place." : null);

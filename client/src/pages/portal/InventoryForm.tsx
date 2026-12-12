@@ -16,17 +16,14 @@ import { InvTabs } from '../../components/InventoryChrome'
 import { PlaceInput } from '../../components/PlaceInput'
 import { ListingChangeButton } from '../../components/BookingChanges'
 import { EventDesigner, newEvent, sellable, type EventInfo } from '../../components/Event'
-import { PackageBuilder, emptyPackage } from './PackageBuilder'
-import type { PackageInfo } from '../../components/PackageView'
 import { SeatsModal } from '../../components/Seats'
 import { DocRuleEditor } from '../../components/TravellerDocs'
 import { TripCheckEditor } from '../../components/TripChecklist'
 import { StopSaleField } from '../../components/ListingExpiry'
-import { listingTour, packageTour, TIPS } from '../../lib/listingGuide'
+import { listingTour, TIPS } from '../../lib/listingGuide'
 import { runTour, usePageGuide } from '../../components/Tours'
-import { ArrowLeft, ArrowRight, BookOpen, Boxes, Car, CheckCircle2, Circle, Compass, Eye, FileText, LayoutGrid, Lightbulb, ListChecks, ScrollText, Send, Tags, TrendingDown } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Boxes, Car, CheckCircle2, Circle, Compass, Eye, FileText, LayoutGrid, Lightbulb, ListChecks, ScrollText, Send, Tags, TrendingDown } from 'lucide-react'
 
-const PACKAGE_CATS = ['Holidays', 'Activity', 'Sightseeing']
 // Fare buckets, also with date-wise rates (25 Nov 2026: then each bucket's price is a step over the date's fare).
 
 interface FormState {
@@ -60,7 +57,6 @@ interface FormState {
   useRateCalendar: boolean
   /** Car rate card (services + extras); null = one price. */
   rateCard: RateCardData | null
-  pkg: PackageInfo | null
   /** Flights: fare buckets sold cheapest first (empty = one price for all seats). */
   event: EventInfo | null
   purchaseCost: string
@@ -88,7 +84,7 @@ const empty = (category: InventoryCategory = CATEGORIES[0]?.key ?? 'Event'): For
   totalQuantity: '1', unit: CATEGORY_MAP[category].unit, currency: 'INR', netPrice: '',
   visibility: 'Private', bookingMode: 'Offline', apiDistribution: false, status: 'Active',
   attributes: {}, images: [], inclusions: '', exclusions: '', cancellationPolicy: '', terms: '', selectedAgentIds: [],
-  gstPercent: '0', useRateCalendar: false, rateCard: null, pkg: null, event: null, purchaseCost: '', lowStockAlert: '', advertiseDeal: true, allowPartnerChannels: false, feeFromBuyer: 'default', marketReferencePrice: '', marketReferenceSource: '',
+  gstPercent: '0', useRateCalendar: false, rateCard: null, event: null, purchaseCost: '', lowStockAlert: '', advertiseDeal: true, allowPartnerChannels: false, feeFromBuyer: 'default', marketReferencePrice: '', marketReferenceSource: '',
   agentPrice: '', handshakePrice: '', openPrice: '',
   agentRule: noRule, handshakeRule: noRule, openRule: noRule,
   allMarkets: false, markets: [], allowResale: false, isResale: false,
@@ -101,7 +97,7 @@ const fromInventory = (i: Inventory): FormState => ({
   apiDistribution: i.apiDistribution, status: i.status, attributes: i.attributes ?? {}, images: i.images,
   inclusions: i.inclusions ?? '', exclusions: i.exclusions ?? '', cancellationPolicy: i.cancellationPolicy ?? '', terms: i.terms ?? '',
   selectedAgentIds: i.selectedAgents.map((a) => a.id),
-  gstPercent: String(i.gstPercent ?? 0), useRateCalendar: i.useRateCalendar, rateCard: i.rateCard ?? null, pkg: i.package ?? null, event: i.event ?? null,
+  gstPercent: String(i.gstPercent ?? 0), useRateCalendar: i.useRateCalendar, rateCard: i.rateCard ?? null, event: i.event ?? null,
   advertiseDeal: i.advertiseDeal ?? true, allowPartnerChannels: i.allowPartnerChannels ?? false, feeFromBuyer: i.feeFromBuyer == null ? 'default' : i.feeFromBuyer ? 'buyer' : 'me', marketReferencePrice: i.marketReferencePrice != null ? String(i.marketReferencePrice) : '', marketReferenceSource: i.marketReferenceSource ?? '',
   purchaseCost: i.purchaseCost != null ? String(i.purchaseCost) : '', lowStockAlert: i.lowStockAlert != null ? String(i.lowStockAlert) : '',
   allMarkets: i.allMarkets, markets: i.markets, allowResale: i.allowResale, isResale: !!i.resale,
@@ -183,7 +179,6 @@ export default function InventoryForm() {
         totalQuantity: f.useRateCalendar ? 0 : usesEvent(f) ? Math.max(1, f.event!.sections.reduce((n, s) => n + sellable(s), 0) * f.event!.shows.length) : Number(f.totalQuantity),
         netPrice: f.useRateCalendar ? 0 : usesRateCard(f) && f.rateCard!.options.length ? cardFrom(f.rateCard!) : Number(f.netPrice),
         rateCard: usesRateCard(f) ? f.rateCard : null,
-        package: PACKAGE_CATS.includes(f.category) && !f.isResale ? f.pkg : null,
         event: usesEvent(f) ? f.event : null,
         gstPercent: Number(f.gstPercent || 0),
         purchaseCost: f.purchaseCost === '' ? null : Number(f.purchaseCost),
@@ -229,12 +224,12 @@ export default function InventoryForm() {
 
   const submit = (e: FormEvent) => { e.preventDefault(); save.mutate() }
   const checks = checklist(f, def, { isEdit })
-  const extra = usesRateCard(f) ? 'Rate card' : PACKAGE_CATS.includes(f.category) && !f.isResale ? 'Package page' : ''
+  const extra = usesRateCard(f) ? 'Rate card' : ''
   const steps: WizStep[] = [
     { id: 'product', label: 'Product', hint: def.label, icon: LayoutGrid },
     { id: 'basics', label: 'Basics', hint: 'Title, places, dates', icon: FileText },
     { id: 'details', label: 'Details', hint: `${def.label} facts`, icon: ListChecks },
-    ...(extra ? [{ id: 'extra', label: extra, hint: 'What buyers see on the page', icon: extra === 'Rate card' ? Car : BookOpen }] : []),
+    ...(extra ? [{ id: 'extra', label: extra, hint: 'What buyers see on the page', icon: Car }] : []),
     { id: 'stock', label: f.isResale ? 'Supply' : 'Stock & price', hint: 'Quantity and net price', icon: Boxes },
     { id: 'prices', label: 'Prices', hint: 'By customer type', icon: Tags },
     { id: 'photos', label: 'Photos', hint: 'Cover first', icon: ImagePlus },
@@ -421,15 +416,6 @@ export default function InventoryForm() {
 
 
 
-          {PACKAGE_CATS.includes(f.category) && !f.isResale && (
-            <StepCard Icon={BookOpen} title="Package page" hint="Itinerary, hotels, choices, add-ons and payments." tour="inv-package" action={f.pkg ? <Button type="button" size="sm" variant="ghost" onClick={() => void runTour(packageTour())} data-guide-package><Compass className="size-4" /> Guide: package page</Button> : undefined}>
-              <label className={cx('mb-3 flex cursor-pointer items-start gap-3 rounded-lg border p-3', f.pkg ? 'border-brand bg-brand-light' : 'border-line')}>
-                <input type="checkbox" className="mt-1 accent-brand" checked={!!f.pkg} onChange={(e) => set('pkg', e.target.checked ? emptyPackage() : null)} />
-                <span className="text-sm"><b>Build a full package page</b><span className="block text-xs text-muted">Quick facts, day-by-day itinerary, optional add-ons with a live total, FAQs and good-to-know. Buyers see it on the listing.</span></span>
-              </label>
-              {f.pkg && <PackageBuilder value={f.pkg} onChange={(v) => set('pkg', v)} currency={f.currency} light={f.category !== 'Holidays'} currencies={user?.tradeCurrencies ?? []} onCurrency={(c) => set('currency', c)} />}
-            </StepCard>
-          )}
 
           </div>
           <div data-wiz="prices" className={wz('prices')}>
@@ -470,8 +456,8 @@ export default function InventoryForm() {
             <div className="mt-4 border-t border-line pt-4">
               {f.isResale
                 ? <p className="text-xs text-muted" data-doc-setting="resale">Travellers' documents follow your supplier's listing.</p>
-                : <DocRuleEditor category={f.category} origin={f.origin} destination={f.destination} packageType={f.pkg?.packageType ?? null}
-                    places={(f.pkg?.destinations ?? []).map((d) => d.city).filter(Boolean)} value={(f.attributes.docRule as string | undefined) ?? ''} onChange={(v) => setAttr('docRule', v)} />}
+                : <DocRuleEditor category={f.category} origin={f.origin} destination={f.destination}
+                    value={(f.attributes.docRule as string | undefined) ?? ''} onChange={(v) => setAttr('docRule', v)} />}
             </div>
             {/* Before-travel checklist (3 Dec 2026): product default, the seller's own items or none; resale listings follow the supplier's. */}
             {!f.isResale && (
@@ -858,19 +844,13 @@ function checklist(f: FormState, def: (typeof CATEGORY_MAP)[InventoryCategory], 
   // Price 0 = no price shown (e.g. booked on the seller's own website from a mini-site): fine only while the listing is Private.
   else if (!f.isResale) add('price', 'Quantity and net price', Number(f.totalQuantity) >= 1 && (Number(f.netPrice) > 0 || (f.netPrice.trim() !== '' && Number(f.netPrice) === 0 && f.visibility === 'Private')), true, S('inv-stock'))
   // The product's own extras
-  if (f.category === 'Holidays' && !f.isResale) {
-    add('pkg', 'Package page: day-by-day itinerary', !!f.pkg?.itinerary?.length, false, S('inv-package'))
-    add('pkgfares', 'Prices per room type (occupancy)', !!f.pkg?.fares, false, S('inv-package'))
-    add('pkgpay', 'Payment milestones and cancellation', !!f.pkg?.payments?.length && !!f.pkg?.cancellation?.length, false, S('inv-package'))
-  }
-  if ((f.category === 'Activity' || f.category === 'Sightseeing') && !f.isResale) add('pkg', 'Package / tour page', !!f.pkg, false, S('inv-package'))
   if (f.category === 'Car' && !f.isResale) add('rc', 'Rate card (transfers, tours, per km)', !!f.rateCard, false, S('inv-ratecard-toggle'))
   const hl = def.fields.filter((x) => x.highlight && !x.required)
   if (hl.length) add('key', `Key details (${hl.filter((x) => attr(x.key)).length} of ${hl.length})`, hl.every((x) => attr(x.key)), false, S('inv-details'))
   add('desc', 'Description (2–3 lines)', f.description.trim().length >= 60, false, S('inv-basic'))
   add('photos', `Photos (${f.images.length} of 3)`, f.images.length >= 3, false, S('inv-photos'))
   add('incl', 'Inclusions and exclusions', has(f.inclusions) && has(f.exclusions), false, S('inv-policies'))
-  add('cancel', 'Cancellation policy', has(f.cancellationPolicy) || !!f.pkg?.cancellation?.length, false, S('inv-policies'))
+  add('cancel', 'Cancellation policy', has(f.cancellationPolicy), false, S('inv-policies'))
   if (!f.isResale) add('cost', 'Buying cost (private, for profit)', has(f.purchaseCost), false, S('inv-stock'))
   return items
 }
@@ -953,7 +933,7 @@ function ListingHero({ title, product, Icon, checks, onGuide }: { title: string;
 interface WizStep { id: string; label: string; hint: string; icon: ComponentType<{ className?: string }> }
 /** Which step a checklist item belongs to (by its data-tour target). */
 const STEP_OF: Record<string, string> = {
-  'inv-category': 'product', 'inv-basic': 'basics', 'inv-details': 'details', 'inv-connections': 'details', 'inv-ratecard': 'extra', 'inv-package': 'extra',
+  'inv-category': 'product', 'inv-basic': 'basics', 'inv-details': 'details', 'inv-connections': 'details', 'inv-ratecard': 'extra',
   'inv-stock': 'stock', 'inv-calendar': 'stock', 'inv-prices': 'prices', 'inv-market': 'prices', 'inv-photos': 'photos', 'inv-policies': 'policies', 'inv-tripchecks': 'policies', 'inv-sharing': 'sharing', 'inv-mode': 'sharing',
 }
 

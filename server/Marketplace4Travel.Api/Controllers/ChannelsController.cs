@@ -340,14 +340,6 @@ public class SitesController(AppDbContext db, ChannelService channels, PaymentGa
         return Ok(new { message = "Thank you! The agency will contact you shortly." });
     }
 
-    [HttpGet("{slug}/catalog/{id:int}/tour-slots")]
-    public async Task<List<TourSlotLeft>> TourSlots(string slug, int id, [FromQuery] DateTime date, [FromServices] MarketService market)
-    {
-        var p = await LivePortalAsync(slug);
-        var e = await channels.FindAsync(await ContextAsync(p), id);
-        return await market.TourSlotsAsync(e.Inv.Id, date);
-    }
-
     [HttpGet("{slug}/catalog/{id:int}/rates")]
     public async Task<List<ChannelRateDto>> Rates(string slug, int id)
     {
@@ -860,16 +852,6 @@ public abstract class ApiSurfaceController(ChannelService channels) : Controller
         if (Events.Parse(e.Inv.EventJson) is not { } ev) throw new AppException("This product is not an event.");
         if (string.IsNullOrWhiteSpace(show) || ev.Shows.All(x => x.Id != show)) throw new AppException("Send one of the event's show ids: ?show=...");
         return await market.EventTakenAsync(e.Inv.Id, show);
-    }
-
-    /// <summary>Sightseeing / activities: places left per time slot on a date (send rate.tour.slotId).</summary>
-    [HttpGet("catalog/{id:int}/tour-slots")]
-    public async Task<List<TourSlotLeft>> TourSlots([FromHeader(Name = "X-Api-Key")] string? key, int id, [FromQuery] DateTime? date, [FromServices] MarketService market)
-    {
-        var e = await channels.FindAsync(await Ctx(key), id);
-        if (Packages.Parse(e.Inv.PackageJson) is not { } t || !Packages.IsTour(t)) throw new AppException("This product has no time slots.");
-        if (date is not { } d || d.Year < 2000) throw new AppException("Send the date: ?date=yyyy-MM-dd.");
-        return await market.TourSlotsAsync(e.Inv.Id, d.Date);
     }
 
     /// <summary>Select: the exact price for what you are about to book (refuses whatever the booking would refuse).</summary>

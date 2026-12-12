@@ -1,4 +1,3 @@
-import { ChoicePicker, ChoicesView, type GroupView } from '../../components/PackageChoices'
 import { LocationMap } from '../../components/BubbleMap'
 import { useEffect, useId, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
@@ -11,7 +10,6 @@ import { SlaLine, TrustBadgeRow } from '../../components/TrustBadges'
 import { ListingOffers } from '../../components/Offers'
 import { CustomerInput, fillTravellers, type CustomerMatch } from '../../components/CustomerLookup'
 import { getBookFor, noteBookedFor } from '../../lib/bookFor'
-import { PackageView } from '../../components/PackageView'
 import { CATEGORY_MAP, PRIVATE_ATTRIBUTES, categoryIcon } from '../../lib/categories'
 import { TIER_LABELS, date, money, toDateInput, bookableRange, plural } from '../../lib/format'
 import { useAccountWith } from '../../components/AgencyAccount'
@@ -23,18 +21,16 @@ import { useAuth } from '../../auth/AuthContext'
 import { DealCompare } from '../../components/Deals'
 import { ScanButton, ScanOffNote, ageFrom, type OcrResult } from '../../components/Ocr'
 import { IdDocPicker, idComplete, uploadTravellerDoc, type DocRule, type IdFiles } from '../../components/TravellerDocs'
-import { TourBooker, TourView, isTour, tourPeople, type TourPick, type TourSlotLeft } from '../../components/TourView'
 import { EventBooker, EventPage, focusSeatPicker, pickCount, type EventPick, type EventTaken } from '../../components/Event'
 import { TripMap, transferPlan } from '../../components/TripMap'
 import { RateCardPicker, TransferTripForm, isTransferGroup, kmOption, selectionFromParam, vehicleCard, vehiclesFor, withTrip, type RateSelection } from '../../components/RateCard'
 import { useCheckout } from '../../components/Checkout'
 import type { MarkupType, Visibility as Vis } from '../../lib/types'
-import { Cake, Footprints, Repeat, UserCheck } from 'lucide-react'
-import { pickSeats, type PackageFares, type PackagePick } from '../../components/PackageView'
+import { Repeat } from 'lucide-react'
 import { StopSaleNote } from '../../components/ListingExpiry'
 import { SupplierTag } from '../../components/Handshake'
-import { TemplateSwitch, TripShowcase, isShowcaseCategory, isTripCategory, useTripTemplate, type TripSection } from '../../components/TripTemplate'
-import { BedDouble, Coffee, Compass, Globe2, Info, Layers, ListChecks, Route, ShieldCheck, Sparkles, Star, Ticket, Users } from 'lucide-react'
+import { TemplateSwitch, TripShowcase, isShowcaseCategory, useTripTemplate, type TripSection } from '../../components/TripTemplate'
+import { BedDouble, Coffee, Info, ListChecks, ShieldCheck, Sparkles, Star, Ticket } from 'lucide-react'
 
 export default function MarketItemPage() {
   const { id } = useParams()
@@ -45,7 +41,6 @@ export default function MarketItemPage() {
   const [requestOpen, setRequestOpen] = useState(false)
   const [sp] = useSearchParams()
   const [bookOpen, setBookOpen] = useState(sp.get('book') === '1')
-  const [addons, setAddons] = useState<string[]>([])
   const [pickedDate, setPickedDate] = useState<string | null>(sp.get('date'))
   const [pickedShow, setPickedShow] = useState<string | null>(sp.get('show'))
   const [resellOpen, setResellOpen] = useState(false)
@@ -187,19 +182,15 @@ export default function MarketItemPage() {
       })()}
       <RequestModal open={requestOpen} onClose={() => setRequestOpen(false)} item={item} />
       {resellOpen && <ResellModal item={item} onClose={() => setResellOpen(false)} />}
-      {bookOpen && <BookModal item={item} initialRate={selectionFromParam(sp.get('transfer'))} initialAddons={addons} initialDate={pickedDate} initialQty={Number(sp.get('qty')) || 1} initialNights={Number(sp.get('nights')) || 1} initialShow={pickedShow} rates={rates.data} onClose={() => { setBookOpen(false); setPickedDate(null); setPickedShow(null) }} />}
+      {bookOpen && <BookModal item={item} initialRate={selectionFromParam(sp.get('transfer'))} initialDate={pickedDate} initialQty={Number(sp.get('qty')) || 1} initialNights={Number(sp.get('nights')) || 1} initialShow={pickedShow} rates={rates.data} onClose={() => { setBookOpen(false); setPickedDate(null); setPickedShow(null) }} />}
     </>
   )
 
   // Template 2 · Showcase when chosen (owner, 27 Nov 2026): trips, then hotels and events ("build as per table").
   const trip = isShowcaseCategory(item.category)
   if (trip && tpl === '2') {
-    const pk = item.package
-    const tour = isTour(pk)
-    const tripLike = isTripCategory(item.category)
-    const pics = [...(item.event?.banner ? [item.event.banner] : []), ...item.images, ...(pk?.stops ?? []).map((x) => x.image), ...(pk?.itinerary ?? []).map((d) => d.image)].filter((x): x is string => !!x)
-    const duration = tour ? pk?.durationText : pk && (pk.nights != null || pk.days != null) ? `${pk.nights ?? 0}N / ${pk.days ?? (pk.nights ?? 0) + 1}D` : null
-    const places = (pk?.destinations ?? []).map((d) => d.city).join(' · ') || [item.origin, item.destination].filter(Boolean).join(' → ')
+    const pics = [...(item.event?.banner ? [item.event.banner] : []), ...item.images].filter((x): x is string => !!x)
+    const places = [item.origin, item.destination].filter(Boolean).join(' → ')
     const from = item.event?.from ?? item.price
     const fromUnit = item.event ? 'ticket' : item.unit
     const about = item.event ? <EventPage ev={item.event} currency={item.currency} onPick={item.isOwn || item.canRequest ? (sid) => { setPickedShow(sid); setBookOpen(true); focusSeatPicker(400) } : undefined} />
@@ -211,15 +202,10 @@ export default function MarketItemPage() {
     if (item.category === 'Hotel' && item.attributes?.checkInTime) genericFacts.push({ icon: Clock, label: 'Check-in', value: String(item.attributes.checkInTime) })
     const bookLabel = item.access === 'connected' ? 'Book now' : item.access === 'own' ? 'Book in-house'
       : item.canRequest ? (item.bookingMode === 'Online' && item.sellerPays === 'gateway' ? 'Book & pay now' : item.bookingMode === 'Online' && item.sellerPays === 'link' ? 'Book now' : 'Send booking request') : null
-    const toggle = (x: string) => setAddons((a) => a.includes(x) ? a.filter((y) => y !== x) : [...a, x])
-    const overview = [pk?.overview, item.description].filter(Boolean).join('\n\n')
+    const overview = item.description ?? ''
     const sections: TripSection[] = [
       { id: 'overview', title: 'Overview', icon: Sparkles, content: overview ? <p className="text-[15px] leading-7 whitespace-pre-line">{overview}</p> : null },
       { id: 'about', title: aboutTitle, icon: Info, content: about },
-      { id: 'plan', title: tour ? 'Tour details' : 'Trip plan', icon: Route, content: pk ? (tour
-        ? <TourView p={pk} currency={item.currency} instant={item.bookingMode === 'Online'} selected={addons} onToggle={toggle} showcase />
-        : <PackageView p={pk} currency={item.currency} unit={item.unit} price={item.price} selected={addons} onToggle={toggle} showcase />) : null },
-      { id: 'choices', title: 'Choose your package', icon: Layers, content: Array.isArray(pk?.options) && pk.options.length > 0 ? <ChoicesView groups={pk.options as GroupView[]} currency={item.currency} /> : null },
       { id: 'dates', title: 'Available dates', icon: CalendarDays, content: item.useRateCalendar ? (rates.isLoading ? <Spinner /> : !rates.data?.length ? <p className="text-sm text-muted">No open dates right now.</p> : (
         <div className="flex gap-2 overflow-x-auto pb-2">
           {rates.data.map((r) => {
@@ -264,26 +250,13 @@ export default function MarketItemPage() {
           <TemplateSwitch value={tpl} onChange={choose} />
         </div>
         <TripShowcase
-          title={item.title} images={pics} label={pk?.label} category={def.label} places={item.event ? [...new Set([item.attributes?.venue, item.attributes?.city ?? item.destination].filter(Boolean).map(String))].join(', ') || places : places}
+          title={item.title} images={pics} category={def.label} places={item.event ? [...new Set([item.attributes?.venue, item.attributes?.city ?? item.destination].filter(Boolean).map(String))].join(', ') || places : places}
           dates={item.startDate ? `${date(item.startDate)}${item.endDate && item.endDate !== item.startDate ? ` – ${date(item.endDate)}` : ''}` : null}
           badges={<SupplierTag onDark sellerId={item.seller.id} tier={item.priceTier} name={item.seller.agencyName} credit={item.access === 'connected' ? item.creditAvailable : null} currency={item.currency} price={item.price} own={item.access === 'own'} instant={item.access === 'connected' && item.bookingMode === 'Online'} label={item.bookingMode === 'RequestOnly' ? 'Request only' : null} />}
           price={from != null ? <>{item.useRateCalendar || item.event ? <span className="mr-1 text-sm font-medium text-white/80">from</span> : null}{money(from, item.currency)}</> : <span className="text-lg">Price on request</span>}
           priceNote={from != null ? `${item.access === 'own' ? 'Your own price' : 'Your price'} per ${fromUnit}${item.isPerNight && !item.rateCard ? ' / night' : ''}` : null}
           cta={bookLabel ? <button type="button" onClick={() => setBookOpen(true)} disabled={item.availableQuantity < 1} className="tt-cta rounded-full bg-accent-dark px-6 py-2.5 text-sm font-bold text-white shadow-cta transition hover:scale-[1.03] hover:bg-accent-ink disabled:opacity-60" data-tt-book>{item.availableQuantity < 1 ? 'Sold out' : bookLabel}</button> : null}
-          facts={!tripLike ? [...genericFacts, { icon: Ticket, label: 'Available', value: plural(item.availableQuantity, item.unit) }] : [
-            { icon: Clock, label: 'Duration', value: duration },
-            { icon: MapPin, label: tour ? 'Where' : 'Destinations', value: places || null },
-            { icon: Compass, label: 'Type', value: tour ? pk?.tourCategory : pk?.packageType },
-            { icon: BedDouble, label: 'Stay', value: tour ? null : pk?.hotelCategory ?? (pk?.starRating ? `${pk.starRating}★ hotels` : null) },
-            { icon: Users, label: 'Group', value: pk?.groupSize },
-            { icon: tour ? Globe2 : Coffee, label: tour ? 'Languages' : 'Meals', value: tour ? pk?.languages?.join(', ') : pk?.meals },
-            { icon: CheckCircle2, label: 'Departure', value: item.attributes?.departureType },
-            { icon: UserCheck, label: 'Guiding', value: item.attributes?.guidingMethod },
-            { icon: Footprints, label: 'Physical level', value: item.attributes?.physicalLevel ?? item.attributes?.difficulty ?? pk?.difficulty },
-            { icon: Cake, label: 'Age', value: item.attributes?.ageLimit },
-            { icon: Ticket, label: 'Available', value: plural(item.availableQuantity, item.unit) },
-          ]}
-          highlights={pk?.highlights}
+          facts={[...genericFacts, { icon: Ticket, label: 'Available', value: plural(item.availableQuantity, item.unit) }]}
           sections={sections}
           aside={asidePanel}
         />
@@ -301,16 +274,7 @@ export default function MarketItemPage() {
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-6">
-          {isTour(item.package) ? (() => {
-            const pics = [...new Set([...item.images, ...(item.package!.stops ?? []).map((x) => x.image).filter((x): x is string => !!x)])]
-            return pics.length > 0 && (
-              <div className="relative grid gap-2 overflow-hidden rounded-2xl sm:grid-cols-4 sm:grid-rows-2">
-                <img src={pics[0]} alt="" className="h-[15.3rem] w-full object-cover sm:col-span-2 sm:row-span-2 sm:h-[18.7rem]" />
-                {pics.slice(1, 5).map((src) => <img key={src} src={src} alt="" className="hidden h-[9.1rem] w-full object-cover sm:block" />)}
-                {item.package!.label && <span className="absolute top-3 left-3 rounded-full bg-accent px-3 py-1 text-xs font-bold text-deep shadow">{item.package!.label}</span>}
-              </div>
-            )
-          })() : item.event?.banner ? (
+          {item.event?.banner ? (
             <img src={item.event.banner} alt="" className="h-[13.6rem] w-full rounded-2xl object-cover sm:h-[17rem]" />
           ) : item.images.length > 0 && (
             <div className="grid gap-2 overflow-hidden rounded-xl sm:grid-cols-3">
@@ -345,18 +309,6 @@ export default function MarketItemPage() {
                   </div>
                 ))}
               </dl>
-            </Card>
-          )}
-
-          {item.package && isTour(item.package) && (
-            <Card title={<span className="flex items-center gap-2">About this tour{item.package.tourCategory && <span className="rounded-full bg-brand-light px-2 py-0.5 text-xs text-brand">{item.package.tourCategory}</span>}</span>}>
-              <TourView p={item.package} currency={item.currency} instant={item.bookingMode === 'Online'} selected={addons} onToggle={(id) => setAddons((a) => a.includes(id) ? a.filter((x) => x !== id) : [...a, id])} />
-            </Card>
-          )}
-          {item.package && !isTour(item.package) && (
-            <Card title={<span className="flex items-center gap-2">Package details{item.package.label && <span className="rounded-full bg-accent-light px-2 py-0.5 text-xs text-accent">{item.package.label}</span>}</span>}>
-              {Array.isArray(item.package.options) && item.package.options.length > 0 && <Card title="Choose your package: hotels, flights, transport, meals"><ChoicesView groups={item.package.options as GroupView[]} currency={item.currency} /></Card>}
-              <PackageView p={item.package} currency={item.currency} unit={item.unit} price={item.price} selected={addons} onToggle={(id) => setAddons((a) => a.includes(id) ? a.filter((x) => x !== id) : [...a, id])} />
             </Card>
           )}
 
@@ -459,7 +411,7 @@ function RequestModal({ open, onClose, item }: { open: boolean; onClose: () => v
   )
 }
 
-function BookModal({ item, initialDate, initialQty = 1, initialNights = 1, rates, onClose, initialAddons = [], initialRate = null, initialShow = null }: { item: MarketItem; initialDate?: string | null; initialQty?: number; initialNights?: number; rates?: MarketRate[]; onClose: () => void; initialAddons?: string[]; initialRate?: RateSelection | null; initialShow?: string | null }) {
+function BookModal({ item, initialDate, initialQty = 1, initialNights = 1, rates, onClose, initialRate = null, initialShow = null }: { item: MarketItem; initialDate?: string | null; initialQty?: number; initialNights?: number; rates?: MarketRate[]; onClose: () => void; initialAddons?: string[]; initialRate?: RateSelection | null; initialShow?: string | null }) {
   const qc = useQueryClient()
   const nav = useNavigate()
   const [quantity, setQuantity] = useState(Math.max(1, initialQty))
@@ -485,28 +437,13 @@ function BookModal({ item, initialDate, initialQty = 1, initialNights = 1, rates
   const [done, setDone] = useState<Booking | null>(null)
   const checkout = useCheckout(() => { if (done) void api.get<Booking>(`/bookings/${done.id}`).then(setDone) })
   const [cardRate, setRate] = useState<RateSelection | null>(initialRate && item.rateCard ? withTrip(item.rateCard, initialRate) : null)
-  const [pkgAddons, setPkgAddons] = useState<string[]>(initialAddons)
-  // Holiday choices (hotel category, flights, transport, meals): one per group; a group not picked = its included first choice.
-  const choiceGroups: GroupView[] = Array.isArray(item.package?.options) ? item.package!.options as GroupView[] : []
-  const [choices, setChoices] = useState<Record<string, string>>({})
-  // Holidays priced by occupancy: travellers by room type (twin, single, triple, child with / without bed, infant).
-  const fares = item.package?.fares && !isTour(item.package) && !item.useRateCalendar ? item.package.fares : null
-  const [occ, setOcc] = useState<PackagePick>({ twin: Math.max(2, initialQty - (initialQty % 2)), single: 0, triple: 0, childBed: 0, childNoBed: 0, infant: 0 })
-  const occSeats = pickSeats(occ)
-  // Hotels priced by occupancy: one entry per room (adults, children with / without extra bed).
-  useEffect(() => { if (fares) setTravellers((ts) => Array.from({ length: Math.max(1, occSeats + occ.infant) }, (_, k) => ts[k] ?? { name: '', age: null, gender: '', documentNumber: '' })) }, [occSeats, occ.infant]) // eslint-disable-line react-hooks/exhaustive-deps
-  // Tours: a time slot and ticket types; one traveller per ticket.
-  const tourInfo = isTour(item.package) ? item.package! : null
-  const [tour, setTour] = useState<TourPick>({ slotId: null, tickets: tourInfo?.tickets?.length ? { [tourInfo.tickets[0].id]: Math.max(1, initialQty) } : {} })
-  const tourPax = tourInfo?.tickets?.length ? tourPeople(tour) : quantity
   // Event: a show, exact seats and standing tickets.
   const eventInfo = item.event ?? null
   const [evPick, setEvPick] = useState<EventPick>(() => ({ showId: eventInfo?.shows.find((s) => s.id === initialShow)?.id ?? eventInfo?.shows.find((s) => initialDate && s.start.slice(0, 10) === initialDate)?.id ?? eventInfo?.shows[0]?.id ?? null, seats: [], standing: {} }))
   const eventShow = eventInfo?.shows.find((s) => s.id === evPick.showId) ?? null
   const evCount = pickCount(evPick)
-  // Package add-ons travel as "extras" of the selection (priced per person on the server).
-  const rate: RateSelection | null = eventInfo ? (evCount ? { optionId: 'event', guided: false, extras: [], event: evPick } : null) : tourInfo ? { optionId: 'tour', guided: false, extras: pkgAddons, tour }
-    : item.rateCard ? cardRate : fares ? { optionId: 'package', guided: false, extras: pkgAddons, package: occ, choices } : pkgAddons.length || choiceGroups.length ? { optionId: 'package', guided: false, extras: pkgAddons, choices } : null
+  const rate: RateSelection | null = eventInfo ? (evCount ? { optionId: 'event', guided: false, extras: [], event: evPick } : null)
+    : item.rateCard ? cardRate : null
   const perNight = item.isPerNight && !item.rateCard
   // Transfers: the journey (date and time, passengers, bags) sets the date; seats and bags decide how many vehicles.
   const tOption = (item.rateCard ? vehicleCard(item.rateCard, cardRate?.vehicleId) : null)?.options.find((o) => o.id === cardRate?.optionId) ?? (cardRate?.optionId === 'km' ? kmOption(item.rateCard, cardRate.trip) : undefined)
@@ -516,7 +453,7 @@ function BookModal({ item, initialDate, initialQty = 1, initialNights = 1, rates
   const bags = chosenVehicle?.bags ?? (Number(item.attributes?.bags) || null)
   const baseVehicle = { name: [item.attributes?.vehicleType, item.attributes?.model].filter(Boolean).join(' · ') || 'Standard vehicle', seats: Number(item.attributes?.seats) || null, bags: Number(item.attributes?.bags) || null }
   const trip = cardRate?.trip ?? null
-  const qtyUsed = eventInfo ? evCount : tourInfo ? tourPax : fares ? occSeats : isTransfer && tOption?.shared ? 1 : quantity
+  const qtyUsed = eventInfo ? evCount : isTransfer && tOption?.shared ? 1 : quantity
   const dateUsed = eventShow ? eventShow.start.slice(0, 10) : isTransfer && trip?.pickupAt ? trip.pickupAt.slice(0, 10) : travelDate
 
   // Offers & vouchers: a code the buyer applies (else the best automatic offer is in the quote).
@@ -528,7 +465,7 @@ function BookModal({ item, initialDate, initialQty = 1, initialNights = 1, rates
   const quote = useQuery({
     queryKey: ['quote', item.id, qtyUsed, dateUsed, nights, rate, promoCode],
     queryFn: () => api.post<Quote>('/marketplace/quote', { inventoryId: item.id, quantity: qtyUsed, travelDate: dateUsed || null, nights, rate, promoCode }),
-    enabled: qtyUsed > 0 && (!eventInfo || (!!eventShow && evCount > 0)) && (!item.useRateCalendar || !!travelDate) && (!item.rateCard || (!!rate && !!rate.optionId && (rate.optionId !== 'km' || (!!rate.trip?.from && !!rate.trip?.to)))) && (!tourInfo || (tourPax > 0 && (!tourInfo.slots?.length || !!tour.slotId))),
+    enabled: qtyUsed > 0 && (!eventInfo || (!!eventShow && evCount > 0)) && (!item.useRateCalendar || !!travelDate) && (!item.rateCard || (!!rate && !!rate.optionId && (rate.optionId !== 'km' || (!!rate.trip?.from && !!rate.trip?.to)))),
     retry: false,
   })
   const total = quote.data?.total ?? 0
@@ -674,7 +611,7 @@ function BookModal({ item, initialDate, initialQty = 1, initialNights = 1, rates
         )}
 
         <div className={cx('grid gap-4', perNight ? 'sm:grid-cols-[110px_1.6fr_90px_1fr]' : isTransfer ? 'sm:grid-cols-[160px_1fr]' : 'sm:grid-cols-[120px_1.6fr_1fr]')}>
-          {eventInfo ? <div><span className="label">Tickets</span><p className="py-2 text-sm">{plural(evCount, 'ticket')}</p></div> : tourInfo?.tickets?.length ? <div><span className="label">Travellers</span><p className="py-2 text-sm">{plural(tourPax, 'ticket')}</p></div> : fares ? <div><span className="label">Travellers</span><p className="py-2 text-sm">{plural(occSeats, item.unit)}{occ.infant ? ` + ${plural(occ.infant, 'infant')}` : ''}</p></div> : isTransfer && tOption?.shared ? <div><span className="label">Booking</span><p className="py-2 text-sm">1 shared transfer for {plural((trip?.adults ?? 1) + (trip?.children ?? 0), 'passenger')}</p></div> : (
+          {eventInfo ? <div><span className="label">Tickets</span><p className="py-2 text-sm">{plural(evCount, 'ticket')}</p></div> : isTransfer && tOption?.shared ? <div><span className="label">Booking</span><p className="py-2 text-sm">1 shared transfer for {plural((trip?.adults ?? 1) + (trip?.children ?? 0), 'passenger')}</p></div> : (
             <Input label={isTransfer ? 'Vehicles' : `Quantity (${item.unit}s)`} type="number" min={1} max={item.useRateCalendar ? undefined : item.availableQuantity} value={quantity} onChange={(e) => setQuantity(Math.max(1, Number(e.target.value)))} required />
           )}
           {eventInfo ? <div><span className="label">Show</span><p className="py-2 text-sm">{eventShow ? new Date(eventShow.start).toLocaleString('en-IN', { weekday: 'short', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Pick below'}</p></div> : isTransfer ? null : item.useRateCalendar && rates?.length ? (
@@ -726,21 +663,6 @@ function BookModal({ item, initialDate, initialQty = 1, initialNights = 1, rates
         {quote.error && <ErrorNote error={quote.error} />}
         {eventInfo && quote.data?.details && <p className="-mt-3 text-xs text-muted">{quote.data.details}</p>}
         {eventInfo && <EventBooker ev={eventInfo} currency={item.currency} value={evPick} onChange={setEvPick} loadTaken={(s) => api.get<EventTaken>(`/marketplace/${item.id}/event-seats?show=${s}`)} />}
-        {fares && <OccupancyPicker f={fares} value={occ} onChange={setOcc} currency={item.currency} />}
-        {tourInfo && (
-          <TourBooker p={tourInfo} date={travelDate} currency={item.currency} value={tour}
-            loadSlots={(d) => api.get<TourSlotLeft[]>(`/marketplace/${item.id}/tour-slots?date=${d}`)}
-            onChange={(v) => { setTour(v); const n = tourInfo.tickets?.length ? tourPeople(v) : quantity; setTravellers((ts) => Array.from({ length: Math.max(1, n) }, (_, k) => ts[k] ?? { name: '', age: null, gender: '', documentNumber: '' })) }} />
-        )}
-        {choiceGroups.length > 0 && <ChoicePicker groups={choiceGroups} value={choices} onChange={setChoices} currency={item.currency} />}
-        {!!item.package?.addons?.length && (
-          <div><p className="label">Add-ons (per {item.unit})</p>
-            <div className="space-y-1">{item.package.addons.map((a) => (
-              <label key={a.id} className="flex items-center gap-2 text-sm"><input type="checkbox" className="accent-brand" checked={pkgAddons.includes(a.id)} onChange={() => setPkgAddons((x) => x.includes(a.id) ? x.filter((y) => y !== a.id) : [...x, a.id])} />
-                <span className="flex-1">{a.name}</span>{a.price != null && <span className="tabular-nums">+ {money(a.price, item.currency)}</span>}</label>
-            ))}</div>
-          </div>
-        )}
 
         <BookStep title="Customer" />
         <div className="grid gap-4 sm:grid-cols-2">
@@ -923,29 +845,3 @@ function SellerReviews({ sellerId }: { sellerId: number }) {
 
 
 /** Holidays priced by occupancy: how many travellers of each room type (only the types the seller offers). */
-function OccupancyPicker({ f, value, onChange, currency }: { f: PackageFares; value: PackagePick; onChange: (v: PackagePick) => void; currency: string }) {
-  const rows: [keyof PackagePick, string, number | null | undefined, boolean, number][] = [
-    ['twin', 'Adults, twin / double share', f.twin, true, 2], ['single', 'Adults, single room', f.singleSupplement != null && f.twin != null ? f.twin + f.singleSupplement : null, !!f.hasSingle, 1],
-    ['triple', 'Adults, triple share', f.triple, !!f.hasTriple, 3], ['childBed', 'Children with bed', f.childWithBed, !!f.hasChildBed, 1],
-    ['childNoBed', 'Children without bed', f.childNoBed, !!f.hasChildNoBed, 1], ['infant', 'Infants (under 2)', f.infant, !!f.hasInfant, 1],
-  ]
-  return (
-    <div className="rounded-lg border border-line p-3">
-      <p className="label">Travellers by room type</p>
-      <div className="space-y-2">
-        {rows.filter(([, , , offered]) => offered).map(([k, label, price, , step]) => (
-          <div key={k} className="flex items-center justify-between gap-3 text-sm">
-            <span>{label}{price != null && <span className="ml-1 text-muted">· {money(price, currency)} each</span>}{step > 1 && <span className="block text-xs text-muted">{step} per room</span>}</span>
-            <span className="flex items-center gap-2">
-              <button type="button" className="size-8 rounded-full border border-line font-bold disabled:opacity-40" disabled={value[k] < step} onClick={() => onChange({ ...value, [k]: value[k] - step })} aria-label={`Fewer: ${label}`}>−</button>
-              <span className="w-6 text-center font-semibold tabular-nums">{value[k]}</span>
-              <button type="button" className="size-8 rounded-full border border-line font-bold" onClick={() => onChange({ ...value, [k]: value[k] + step })} aria-label={`More: ${label}`}>+</button>
-            </span>
-          </div>
-        ))}
-      </div>
-      {(f.gst || f.tcs) && <p className="mt-2 text-xs text-muted">{[f.gst && 'GST applies', f.tcs && 'TCS applies'].filter(Boolean).join(' · ')}</p>}
-    </div>
-  )
-}
-

@@ -9,7 +9,6 @@ import { api } from '../lib/api'
 import { loadGoogleMaps, useMapsConfig } from './BubbleMap'
 import { placeLabel } from './TransferMap'
 import { cx } from './ui'
-import type { PackageInfo } from './PackageView'
 import type { RateCardView } from './RateCard'
 import { isTransferGroup } from './RateCard'
 
@@ -27,47 +26,7 @@ export interface TripPlan { kind: 'route' | 'network'; hubs: TripHub[]; legs: Tr
 interface Located { name: string; lat?: number | null; lng?: number | null; city?: string | null; country?: string | null }
 
 const key = (s?: string | null) => placeLabel(s ?? '').trim().toLowerCase()
-const range = (a: number, b: number) => (a === b ? `Day ${a}` : `Day ${a}–${b}`)
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`
-
-/** A holiday / package: consecutive days at the same place make one hub ("Day 2–4 · 2 nights · Hotel …"). */
-export function packagePlan(p: PackageInfo): TripPlan | null {
-  const days = [...(p.itinerary ?? [])].sort((a, b) => a.day - b.day)
-  const groups: { name: string; days: typeof days }[] = []
-  for (const d of days) {
-    const at = d.location?.trim() || d.hotel?.location?.trim() || ''
-    const last = groups[groups.length - 1]
-    if (!at) { if (last) last.days.push(d); continue }
-    if (last && key(last.name) === key(at)) last.days.push(d)
-    else groups.push({ name: at, days: [d] })
-  }
-  const legs: TripLeg[] = []
-  if (!groups.length) {
-    // No day places: the package's destinations in the order given.
-    const dest = (p.destinations ?? []).map((x) => x.city).filter(Boolean)
-    if (!dest.length) return null
-    dest.slice(1).forEach((c, i) => legs.push({ from: dest[i], to: c, mode: 'road' }))
-    return { kind: 'route', hubs: dest.map((c) => ({ name: c, label: placeLabel(c) })), legs }
-  }
-  const hubs: TripHub[] = groups.map((g, i) => {
-    const first = g.days[0].day, lastDay = g.days[g.days.length - 1].day
-    const withHotel = g.days.filter((d) => d.hotel?.name)
-    const nights = withHotel.length ? withHotel.reduce((n, d) => n + (d.hotel?.nights ?? 1), 0) : i === groups.length - 1 ? g.days.length - 1 : g.days.length
-    const stays = [...new Set(withHotel.map((d) => d.hotel!.name!))]
-    return { name: g.name, label: placeLabel(g.name), detail: [range(first, lastDay), nights > 0 ? plural(nights, 'night') : null, stays.length ? `Stay: ${stays.join(', ')}` : null].filter(Boolean).join(' · ') }
-  })
-  // How each hub is reached: a flight that day, an inter-city transfer, else by road.
-  groups.forEach((g, i) => {
-    const d = g.days[0]
-    const inter = (d.transfers ?? []).find((t) => t.kind === 'Inter-city')
-    if (i > 0 && !(d.flight?.from && d.flight.to)) legs.push({ from: groups[i - 1].name, to: g.name, mode: 'road', label: inter?.vehicle ?? undefined })
-  })
-  for (const d of days) {
-    if (d.flight?.from && d.flight.to) legs.push({ from: d.flight.from, to: d.flight.to, mode: 'flight', label: [d.flight.airline, d.flight.flightNumber].filter(Boolean).join(' ') || undefined })
-    for (const t of d.transfers ?? []) if (t.from && t.to && t.kind !== 'Inter-city') legs.push({ from: t.from, to: t.to, mode: 'transfer', label: `Day ${d.day} · ${t.kind}${t.vehicle ? ` · ${t.vehicle}` : ''}` })
-  }
-  return { kind: 'route', hubs, legs }
-}
 
 /** A car listing's transfer routes: each pickup point is a hub, its drop areas the spokes. */
 export function transferPlan(card?: RateCardView | null): TripPlan | null {

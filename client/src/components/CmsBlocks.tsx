@@ -11,7 +11,7 @@ import { useAuth } from '../auth/AuthContext'
 import { AdBanner } from './Ads'
 import { GarudaWings } from './GarudaWings'
 import { SEARCH_TABS } from './ProductSearch'
-import { HomeDeals, HomeNetworkMap, HomePackages, HomeThemes } from './HomeShowcase'
+import { HomeDeals, HomeNetworkMap, HomePackages } from './HomeShowcase'
 import { Notice, cx } from './ui'
 import { AgentSignupForm } from '../pages/public/BecomeAgent'
 import { ContactForm } from '../pages/public/StaticPages'
@@ -60,7 +60,7 @@ function render(b: Block, { t, ts }: Tr): ReactNode {
     case 'fareStrip': return null
     case 'ad': return <div className="mx-auto max-w-7xl px-4 pt-10"><AdBanner placement="Public" /></div>
     case 'deals': return <HomeDeals eyebrow={ts(b.eyebrow)} title={ts(b.title) || t("Today's best deals from our suppliers")} text={ts(b.text)} />
-    case 'packages': return <><HomeThemes /><HomePackages eyebrow={ts(b.eyebrow)} title={ts(b.title) || t('Holiday packages and experiences')} text={ts(b.text)} /></>
+    case 'packages': return <HomePackages eyebrow={ts(b.eyebrow)} title={ts(b.title) || t('Upcoming events')} text={ts(b.text)} />
     case 'networkMap': return <HomeNetworkMap eyebrow={ts(b.eyebrow)} title={ts(b.title)} text={ts(b.text)} />
     case 'text': return <TextBlock b={b} />
     case 'cards': return <Cards b={b} />

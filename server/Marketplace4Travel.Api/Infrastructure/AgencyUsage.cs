@@ -45,14 +45,12 @@ public class AgencyUsageService(AppDbContext db, RoeService roe)
         ("offers", "Offers & vouchers", "Selling", "count", null),
         ("gift_cards", "Coupons & vouchers sold", "Selling", "count", "Food coupons, service vouchers and gift cards issued (not cancelled)"),
         ("announcements", "Deal announcements", "Selling", "count", null),
-        ("brochures", "Brochures", "Selling", "count", null),
         ("mini_sites", "Mini-sites", "Own setup", "count", "Mini-sites (event / product websites) not released"),
         ("site_chat", "Chat on their website", "Own setup", "yes", "Website chat add-on switched on"),
         ("bought", "Bookings bought", "Activity", "count", "Confirmed in the period"),
         ("sold", "Bookings sold", "Activity", "count", "Confirmed in the period"),
         ("crm", "CRM leads", "Activity", "count", "New leads in the period (spam left out)"),
         ("ai", "AI requests", "Activity", "count", "Successful AI answers in the period"),
-        ("planner", "Trip planner trips", "Activity", "count", "Made in the period"),
         ("paid_plan", "On a paid plan", "Subscriptions & add-ons", "yes", "Any plan above Basic"),
         ("plan_ending", "Plan ends in 30 days", "Subscriptions & add-ons", "yes", null),
         ("auto_renew", "Plan auto-renew on", "Subscriptions & add-ons", "yes", "Razorpay card / UPI mandate active"),
@@ -138,14 +136,12 @@ public class AgencyUsageService(AppDbContext db, RoeService roe)
             .Select(k => int.TryParse(k["sitechat.on.".Length..], out var n) ? (n, 1d) : (0, 0d)).Where(x => x.Item1 > 0));
         Put("gift_cards", (await db.GiftCards.AsNoTracking().Where(c => c.IssuerId > 0 && c.Status != "Cancelled").GroupBy(c => c.IssuerId).Select(g => new { g.Key, N = g.Count() }).ToListAsync()).Select(x => (x.Key, (double)x.N)));
         Put("mini_sites", (await db.MiniSites.AsNoTracking().Where(m => m.ReleasedAt == null).GroupBy(m => m.OwnerId).Select(g => new { g.Key, N = g.Count() }).ToListAsync()).Select(x => (x.Key, (double)x.N)));
-        Put("brochures", (await db.Brochures.AsNoTracking().Where(b => b.DeletedAt == null).GroupBy(b => b.OwnerId).Select(g => new { g.Key, N = g.Count() }).ToListAsync()).Select(x => (x.Key, (double)x.N)));
 
         var confirmed = db.Bookings.AsNoTracking().Where(b => b.Status == BookingStatus.Confirmed && b.ConfirmedAt >= since);
         Put("bought", (await confirmed.Where(b => b.BuyerId != b.SellerId).GroupBy(b => b.BuyerId).Select(g => new { g.Key, N = g.Count() }).ToListAsync()).Select(x => (x.Key, (double)x.N)));
         Put("sold", (await confirmed.GroupBy(b => b.SellerId).Select(g => new { g.Key, N = g.Count() }).ToListAsync()).Select(x => (x.Key, (double)x.N)));
         Put("crm", (await db.CrmLeads.AsNoTracking().Where(l => l.CreatedAt >= since && l.SpamAt == null).GroupBy(l => l.OwnerId).Select(g => new { g.Key, N = g.Count() }).ToListAsync()).Select(x => (x.Key, (double)x.N)));
         Put("ai", (await db.AiUsages.AsNoTracking().Where(a => a.Ok && a.At >= since && a.UserId != null).GroupBy(a => a.UserId!.Value).Select(g => new { g.Key, N = g.Count() }).ToListAsync()).Select(x => (x.Key, (double)x.N)));
-        Put("planner", (await db.PlannerTrips.AsNoTracking().Where(t => t.Channel == "agent" && t.OwnerId != null && t.CreatedAt >= since).GroupBy(t => t.OwnerId!.Value).Select(g => new { g.Key, N = g.Count() }).ToListAsync()).Select(x => (x.Key, (double)x.N)));
 
         var now = DateTime.UtcNow;
         Put("paid_plan", users.Where(u => u.Plan != PlanTier.Basic).Select(u => (u.Id, 1d)));

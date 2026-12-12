@@ -5,7 +5,7 @@ keywords: add-ons, my add-ons, extras, whatsapp, own email, website, partner api
 ---
 **Money → My add-ons** shows every add-on in one place: what it does, whether you have it, the price and this month's use and cost.
 
-Add-ons listed there include WhatsApp alerts, your own email, email enquiries, your own website, partner API, price insights subscription, your own payment gateway, deal announcements, the trip & payment tracker, AI requests, AI Trip Planner, the document scanner and CRM usage.
+Add-ons listed there include WhatsApp alerts, your own email, email enquiries, your own website, partner API, price insights subscription, your own payment gateway, deal announcements, the trip & payment tracker, AI requests, the document scanner and CRM usage.
 
 Each card shows a state:
 - **On** / **Off**: available to you; switch it on or off on its own page.

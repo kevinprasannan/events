@@ -201,9 +201,7 @@ public class SampleDataJob(IServiceScopeFactory scopes, IConfiguration config, I
         await Run("staff logins", sp => StaffSampleData.AlreadyAsync(sp.GetRequiredService<AppDbContext>()), sp => StaffSampleData.RunAsync(sp.GetRequiredService<AppDbContext>()));
         await Run("staff SLA", sp => sp.GetRequiredService<StaffSlaService>().SampleAlreadyAsync(), sp => sp.GetRequiredService<StaffSlaService>().SampleAsync());
         await Run("product requests", sp => ProductRequestSampleData.AlreadyAsync(sp.GetRequiredService<AppDbContext>()), ProductRequestSampleData.RunAsync);
-        await Run("AI trip planner trips", sp => sp.GetRequiredService<PlannerService>().SampleAlreadyAsync(), sp => sp.GetRequiredService<PlannerService>().SampleAsync());
         await Run("mini-sites", sp => MiniSiteSamples.AlreadyAsync(sp.GetRequiredService<AppDbContext>()), MiniSiteSamples.RunAsync);
         await Run("home page opt-in", sp => HomeShowcaseService.SampleOptInDoneAsync(sp.GetRequiredService<AppDbContext>()), sp => sp.GetRequiredService<HomeShowcaseService>().SampleOptInAsync());
-        await Run("travel themes", sp => ThemeSamples.AlreadyAsync(sp.GetRequiredService<AppDbContext>()), ThemeSamples.RunAsync);
     }
 }

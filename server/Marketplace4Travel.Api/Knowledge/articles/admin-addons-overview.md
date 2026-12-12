@@ -14,7 +14,7 @@ For each add-on you see:
 - wallet revenue this month;
 - a link to its own settings.
 
-Add-ons covered include WhatsApp alerts, own email, email enquiries, own website, partner API, price insights subscription, own gateway, deal announcements, the trip & payment tracker, AI requests, AI Trip Planner, the document scanner and CRM usage.
+Add-ons covered include WhatsApp alerts, own email, email enquiries, own website, partner API, price insights subscription, own gateway, deal announcements, the trip & payment tracker, AI requests, the document scanner and CRM usage.
 
 Steps:
 1. Open **Settings → All settings → Add-ons**.

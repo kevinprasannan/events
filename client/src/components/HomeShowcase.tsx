@@ -13,7 +13,6 @@ import type { InventoryCategory, PublicDeal } from '../lib/types'
 import { ago, PublicDealCard } from './Deals'
 import { Badge, Button, Card, ErrorNote, Input, cx } from './ui'
 import { useT } from '../lib/i18n'
-import { useThemes } from './Themes'
 
 interface HomePackage { id: number; category: InventoryCategory; title: string; destination?: string | null; duration?: string | null; price: number; currency: string; unit: string; image?: string | null; sellerMarket: string; featured: boolean }
 interface MapRow { place?: string | null; country?: string | null; market: string; category: InventoryCategory; count: number }
@@ -90,39 +89,6 @@ export function HomePackages({ eyebrow, title, text }: { eyebrow?: string; title
   )
 }
 
-/** "Travel by theme" (9 Dec 2026): the admin's themes with how many holidays, tours and activities are on sale for each;
- *  a tile opens the search for that theme (the product with the most of it). Only themes with something on sale. */
-export function HomeThemes() {
-  const { data } = useThemes()
-  const { t, tc } = useT()
-  if (!data?.enabled || !data.onHome) return null
-  const rows = data.themes.filter((x) => x.count > 0).sort((a, b) => b.count - a.count).slice(0, 12)
-  if (rows.length === 0) return null
-  const soon = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10)
-  return (
-    <section className="mx-auto max-w-7xl px-4 py-16" data-home-themes>
-      <SectionHead eyebrow={t('Travel by theme')} icon={<Sparkles className="size-3.5" />} title={t('Find trips by what your travellers love')}
-        text={t('Holidays, tours and activities from our suppliers, grouped by theme. Agents log in to see every option and book.')} />
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-        {rows.map((x, i) => {
-          const cat = Object.entries(x.byCategory).sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'Holidays'
-          return (
-            <Reveal key={x.name} delay={(i % 4) * 80}>
-              <Link to={`/search?cat=${cat}&theme=${encodeURIComponent(x.name)}&date=${soon}&qty=2`} data-home-theme={x.name}
-                className="group m4t-lift flex h-full items-center gap-3 rounded-2xl border border-line-soft bg-white p-4 shadow-card transition hover:border-brand/40">
-                <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-brand-light text-2xl transition group-hover:scale-110" aria-hidden>{x.emoji ?? '🧭'}</span>
-                <span className="min-w-0">
-                  <span className="block font-bold leading-tight">{tc(x.name)}</span>
-                  <span className="block text-xs text-muted">{x.count} {x.count === 1 ? t('tour or activity') : t('tours & activities')}</span>
-                </span>
-              </Link>
-            </Reveal>
-          )
-        })}
-      </div>
-    </section>
-  )
-}
 
 /** Our network on a world map: products per country, click a country for its cities. Counts only. */
 export function HomeNetworkMap({ eyebrow, title, text }: { eyebrow?: string; title?: string; text?: string }) {

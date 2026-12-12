@@ -4,7 +4,7 @@ import { LocationMap } from '../../components/BubbleMap'
 import { useEffect, useId, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Gift, ArrowLeft, BookOpen, Building2, CalendarDays, CheckCircle2, Clock, Handshake, Lock, MapPin, MessageSquarePlus, Moon, Plus, Trash2, Zap } from 'lucide-react'
+import { Gift, ArrowLeft, Building2, CalendarDays, CheckCircle2, Clock, Handshake, Lock, MapPin, MessageSquarePlus, Moon, Plus, Trash2, Zap } from 'lucide-react'
 import type { GiftCardRow } from '../../components/GiftCards'
 import { ListingRewards } from '../../components/Rewards'
 import { api } from '../../lib/api'
@@ -109,11 +109,6 @@ export default function MarketItemPage() {
             <p className="mt-1 text-sm text-muted">{plural(item.availableQuantity, item.unit)} available</p>
             <DealCompare item={item} />
             {item.access !== 'own' && <ListingOffers inventoryId={item.id} />}
-            {['Holidays', 'Sightseeing', 'Activity'].includes(item.category) && (
-              <Link to={`/app/brochures/new?listing=${item.id}`} className="mt-3 mr-4 inline-flex items-center gap-1.5 text-sm font-semibold text-brand" data-make-brochure>
-                <BookOpen className="size-4" /> Make a brochure for your customers
-              </Link>
-            )}
             {item.access !== 'own' && (
               <Link to={`/app/product-requests?from=${item.id}`} className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-brand">
                 <MessageSquarePlus className="size-4" /> Need it customised? Request offers from suppliers

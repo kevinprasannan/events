@@ -85,24 +85,13 @@ const AdminUploads = lazy(() => import('./pages/admin/AdminUploads'))
 const AdminListingExpiry = lazy(() => import('./pages/admin/AdminListingExpiry'))
 const AdminBeforeTravel = lazy(() => import('./pages/admin/AdminBeforeTravel'))
 const BeforeTravel = lazy(() => import('./pages/portal/BeforeTravel'))
-const AdminPlanner = lazy(() => import('./pages/admin/AdminPlanner'))
-// AI Travel Planner (27 Nov 2026): agent, public, print pages
-const AgentPlannerPage = lazy(() => import('./pages/planner/PlannerPages').then((m) => ({ default: m.AgentPlannerPage })))
-const BrochuresPage = lazy(() => import('./pages/portal/Brochures'))
 const MiniSiteEditor = lazy(() => import('./pages/portal/MiniSites').then((m) => ({ default: m.MiniSiteEditor })))
 const AdminMiniSites = lazy(() => import('./pages/admin/AdminMiniSites'))
-const BrochureEditor = lazy(() => import('./pages/portal/Brochures').then((m) => ({ default: m.BrochureEditor })))
-const PublicBrochure = lazy(() => import('./pages/public/PublicBrochure'))
-const AgentPlannerTrip = lazy(() => import('./pages/planner/PlannerPages').then((m) => ({ default: m.AgentPlannerTrip })))
-const PublicPlannerPage = lazy(() => import('./pages/planner/PlannerPages').then((m) => ({ default: m.PublicPlannerPage })))
-const PublicPlannerTrip = lazy(() => import('./pages/planner/PlannerPages').then((m) => ({ default: m.PublicPlannerTrip })))
-const PlannerPrint = lazy(() => import('./pages/planner/PlannerPages').then((m) => ({ default: m.PlannerPrint })))
 const Productivity = lazy(() => import('./pages/portal/Productivity'))
 const AdminOnboarding = lazy(() => import('./pages/admin/AdminOnboarding'))
 const AdminSignupInterest = lazy(() => import('./pages/admin/AdminSignupInterest'))
 const AdminAgencyUsage = lazy(() => import('./pages/admin/AdminAgencyUsage'))
 const AdminTripTracker = lazy(() => import('./pages/admin/AdminTripTracker'))
-const AdminThemes = lazy(() => import('./pages/admin/AdminThemes'))
 const AdminBadges = lazy(() => import('./pages/admin/AdminBadges'))
 const AdminAddOns = lazy(() => import('./pages/admin/AdminAddOns'))
 const AddOnsPage = lazy(() => import('./pages/portal/AddOns'))
@@ -196,8 +185,6 @@ function MainApp() {
             <Route path="become-an-agent" element={<CmsPage slug="become-an-agent" />} />
             <Route path="flights" element={<Navigate to="/search" replace />} />
             <Route path="search" element={<PublicSearch />} />
-            <Route path="planner" element={<PublicPlannerPage />} />
-            <Route path="planner/:key" element={<PublicPlannerTrip />} />
             <Route path="about" element={<CmsPage slug="about" />} />
             <Route path="contact" element={<CmsPage slug="contact" />} />
             <Route path="page/:slug" element={<CmsPage />} />
@@ -264,16 +251,11 @@ function MainApp() {
             <Route path="productivity" element={<Productivity />} />
             <Route path="staff-sla" element={<StaffSlaPage />} />
             <Route path="staff-roles" element={<StaffRolesPage />} />
-            <Route path="planner" element={<AgentPlannerPage />} />
-            <Route path="brochures" element={<BrochuresPage />} />
             <Route path="mini-sites" element={<ToWebsites site="mini" />} />
             <Route path="mini-sites/new" element={<MiniSiteEditor />} />
             <Route path="mini-sites/:id" element={<MiniSiteEditor />} />
             <Route path="announcements" element={<AnnouncementsPage />} />
             <Route path="trip-tracker" element={<TripTrackerPage />} />
-            <Route path="brochures/new" element={<BrochureEditor />} />
-            <Route path="brochures/:id" element={<BrochureEditor />} />
-            <Route path="planner/:key" element={<AgentPlannerTrip />} />
             <Route path="sales-pulse" element={<SalesPulsePage />} />
             <Route path="targets" element={<TargetsPage />} />
             <Route path="transfer-requests" element={<TransferRequests />} />
@@ -289,7 +271,6 @@ function MainApp() {
           </Route>
 
           <Route path="print/:kind/:id" element={<PrintDocument />} />
-          <Route path="planner/print/:key" element={<PlannerPrint />} />
           <Route path="ads/*" element={<AdvertiserApp />} />
           <Route path="p/:slug/*" element={<I18nScope><PortalSiteBySlug /></I18nScope>} />
           <Route path="e/:slug/*" element={<I18nScope><MiniSiteBySlug /></I18nScope>} />
@@ -298,7 +279,6 @@ function MainApp() {
           <Route path="voucher/:token" element={<I18nScope><PublicVoucher /></I18nScope>} />
           <Route path="gift/:code" element={<I18nScope><GiftCardPage /></I18nScope>} />
           <Route path="reward/:token" element={<I18nScope><RewardPage /></I18nScope>} />
-          <Route path="b/:token" element={<I18nScope><PublicBrochure /></I18nScope>} />
           <Route path="print/ticket/:reference" element={<TicketInvoiceRoute />} />
 
           <Route path="admin" element={<PortalLayout admin />}>
@@ -342,7 +322,6 @@ function MainApp() {
             <Route path="signup-interest" element={<AdminSignupInterest />} />
             <Route path="agency-usage" element={<AdminAgencyUsage />} />
             <Route path="trip-tracker" element={<AdminTripTracker />} />
-            <Route path="themes" element={<AdminThemes />} />
             <Route path="search-settings" element={<AdminSearchSettings />} />
             <Route path="badges" element={<AdminBadges />} />
             <Route path="addons" element={<AdminAddOns />} />
@@ -375,7 +354,6 @@ function MainApp() {
             <Route path="roles" element={<AdminRolesPage />} />
             <Route path="listing-expiry" element={<AdminListingExpiry />} />
             <Route path="before-travel" element={<AdminBeforeTravel />} />
-            <Route path="planner" element={<AdminPlanner />} />
             <Route path="profile" element={<Profile />} />
             <Route path="insurance" element={<div><PageHeaderInsurance /><AdminInsuranceLicences /></div>} />
             <Route path="roe" element={<AdminRoe />} />

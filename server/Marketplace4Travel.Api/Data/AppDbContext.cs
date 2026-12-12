@@ -80,8 +80,6 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<StaffAssignment> StaffAssignments => Set<StaffAssignment>();
     public DbSet<TripCheck> TripChecks => Set<TripCheck>();
     public DbSet<StaffSlaAlert> StaffSlaAlerts => Set<StaffSlaAlert>();
-    public DbSet<PlannerTrip> PlannerTrips => Set<PlannerTrip>();
-    public DbSet<Brochure> Brochures => Set<Brochure>();
     public DbSet<MiniSite> MiniSites => Set<MiniSite>();
     public DbSet<GiftCardType> GiftCardTypes => Set<GiftCardType>();
     public DbSet<GiftCard> GiftCards => Set<GiftCard>();
@@ -90,7 +88,6 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<RewardCode> RewardCodes => Set<RewardCode>();
     public DbSet<RewardRule> RewardRules => Set<RewardRule>();
     public DbSet<RewardGrant> RewardGrants => Set<RewardGrant>();
-    public DbSet<PlannerUsage> PlannerUsages => Set<PlannerUsage>();
     public DbSet<AdCampaign> AdCampaigns => Set<AdCampaign>();
     public DbSet<AdEvent> AdEvents => Set<AdEvent>();
     public DbSet<AdReward> AdRewards => Set<AdReward>();
@@ -494,7 +491,6 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.HasIndex(x => new { x.AnnouncementId, x.AgentId }).IsUnique();
             e.HasIndex(x => x.AgentId);
         });
-        // Brochures (27 Nov 2026): holidays / sightseeing / activities brochures, flyers and catalogues with a share link.
         // Gift cards & vouchers (2 Dec 2026)
         b.Entity<GiftCardType>(e => e.HasIndex(x => x.IssuerId));
         b.Entity<GiftCard>(e => { e.HasIndex(x => x.Code).IsUnique(); e.HasIndex(x => x.IssuerId); e.HasIndex(x => x.HolderAgencyId); e.HasIndex(x => x.TypeId); });
@@ -514,29 +510,6 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.Property(x => x.VenueName).HasMaxLength(200); e.Property(x => x.VenueAddress).HasMaxLength(400); e.Property(x => x.ListingsJson).HasMaxLength(8000);
             e.Property(x => x.NoticesJson).HasMaxLength(16000); e.Property(x => x.ContentJson).HasMaxLength(20000); e.Property(x => x.Status).HasMaxLength(10);
             e.Property(x => x.SuspendReason).HasMaxLength(300); e.Property(x => x.PreviewKey).HasMaxLength(20); e.Property(x => x.MarkupPercent).HasPrecision(18, 2);
-        });
-        b.Entity<Brochure>(e =>
-        {
-            e.HasIndex(x => x.Token).IsUnique(); e.HasIndex(x => new { x.OwnerId, x.UpdatedAt });
-            e.Property(x => x.Kind).HasMaxLength(12); e.Property(x => x.Title).HasMaxLength(200); e.Property(x => x.Subtitle).HasMaxLength(300); e.Property(x => x.Intro).HasMaxLength(2000);
-            e.Property(x => x.ItemsJson).HasMaxLength(2000); e.Property(x => x.PriceMode).HasMaxLength(10); e.Property(x => x.Theme).HasMaxLength(20); e.Property(x => x.CoverImage).HasMaxLength(500);
-            e.Property(x => x.Footer).HasMaxLength(500); e.Property(x => x.Token).HasMaxLength(20);
-            e.Property(x => x.MarkupPercent).HasPrecision(18, 2); e.Property(x => x.MarkupAmount).HasPrecision(18, 2);
-        });
-        // AI Travel Planner (27 Nov 2026): trips (JSON content, long) and daily use.
-        b.Entity<PlannerTrip>(e =>
-        {
-            e.HasIndex(x => x.Key).IsUnique(); e.HasIndex(x => new { x.OwnerId, x.Channel }); e.HasIndex(x => new { x.SiteOwnerId, x.Channel }); e.HasIndex(x => x.UpdatedAt);
-            e.Property(x => x.Key).HasMaxLength(40); e.Property(x => x.Channel).HasMaxLength(10); e.Property(x => x.Title).HasMaxLength(200);
-            e.Property(x => x.InputText).HasMaxLength(4000); e.Property(x => x.SettingsJson).HasMaxLength(20000); e.Property(x => x.DaysJson).HasMaxLength(400000);
-            e.Property(x => x.BudgetJson).HasMaxLength(2000); e.Property(x => x.ProposalJson).HasMaxLength(500000); e.Property(x => x.Status).HasMaxLength(10);
-            e.Property(x => x.ContactName).HasMaxLength(120); e.Property(x => x.ContactPhone).HasMaxLength(40); e.Property(x => x.ContactEmail).HasMaxLength(200);
-            e.Property(x => x.MapsSource).HasMaxLength(20); e.Property(x => x.Ip).HasMaxLength(64);
-        });
-        b.Entity<PlannerUsage>(e =>
-        {
-            e.HasIndex(x => new { x.At, x.Kind }); e.HasIndex(x => new { x.UserId, x.At }); e.HasIndex(x => new { x.Ip, x.At });
-            e.Property(x => x.Ip).HasMaxLength(64); e.Property(x => x.Channel).HasMaxLength(10); e.Property(x => x.Kind).HasMaxLength(10); e.Property(x => x.Charged).HasPrecision(18, 2);
         });
         b.Entity<StaffSlaAlert>(e => { e.HasIndex(x => new { x.AgencyId, x.Key }).IsUnique(); e.Property(x => x.Key).HasMaxLength(120); e.HasIndex(x => x.SentAt); });
         b.Entity<DataProtectionKey>().Property(x => x.Xml).HasMaxLength(20000);

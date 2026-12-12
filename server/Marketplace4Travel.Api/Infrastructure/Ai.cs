@@ -57,7 +57,6 @@ public class AiService(AppDbContext db, IHttpClientFactory http, IDataProtection
         ("writer", "AI listing & package writer", "Sellers get descriptions, itineraries, inclusions and FAQs drafted from a few lines."),
         ("assistant", "AI agent assistant", "A chat that answers from the agency's own bookings, payments, visas and requests."),
         ("insights", "AI for suppliers & admin", "Price suggestions, summaries of reviews and complaints, unusual patterns flagged."),
-        ("planner", "AI Travel Planner", "Trips planned from plain words (agents, the public website, agency websites): questions, day plans, the trip assistant. Places are checked against Google Maps / the place list."),
         ("support", "AI support answers", "Answers agencies' and visitors' support questions from MP4's own help articles, FAQ and website pages (support chat, Ask Vimal (payment help), the website help bubble, tickets), with the sources it used."),
         ("translate", "AI translation", "Arabic / Chinese / Hindi drafts of the website texts for your reviewer, and sellers' listings translated for visitors (saved, so each text is translated once)."),
     ];

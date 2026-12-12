@@ -132,7 +132,6 @@ export default function PortalLayout({ admin = false }: { admin?: boolean }) {
       { to: '/app/search', label: 'Search', icon: Search },
       { to: '/app/transfer-requests', label: 'Transfer requests', icon: CarTaxiFront },
       { to: '/app/product-requests', label: 'Product requests', icon: MessageSquarePlus },
-      { to: '/app/planner', label: 'AI Trip Planner', icon: MapPinned },
       { to: '/app/suppliers', label: 'Suppliers', icon: Users },
       { to: '/app/tickets', label: 'Movie & Event Tickets', icon: Ticket },
     ] },
@@ -157,7 +156,6 @@ export default function PortalLayout({ admin = false }: { admin?: boolean }) {
     { section: 'Network & channels', items: [
       { to: '/app/network', label: 'Handshakes', icon: Handshake, badge: dash?.pendingHandshakes, end: true },
       { to: '/app/websites', label: 'My websites', icon: Globe },
-      { to: '/app/brochures', label: 'Brochures', icon: BookOpen },
       { to: '/app/network/api', label: 'API & partners', icon: Plug },
     ] },
     { section: 'Money', items: [

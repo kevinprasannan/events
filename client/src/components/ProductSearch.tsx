@@ -13,7 +13,6 @@ import { Button, Empty, ErrorNote, Spinner, cx } from './ui'
 import { StockMeter, plural } from './StockMeter'
 import { SlaLine, type TrustBadges } from './TrustBadges'
 import { useT } from '../lib/i18n'
-import { ThemeTiles, useThemes } from './Themes'
 
 type TFn = ReturnType<typeof useT>['t']
 
@@ -125,9 +124,6 @@ export function ProductSearchForm({ category, options, loading, initial, onSubmi
   const [date, setDate] = useState(initial?.date ?? plusDays(7))
   const [nights, setNights] = useState(initial?.nights ?? 1)
   const [qty, setQty] = useState(initial?.quantity ?? 1)
-  const [theme, setTheme] = useState(initial?.theme ?? '')
-  const themes = useThemes()
-  const themed = !!themes.data?.onSearch && !!themes.data.categories.includes(category) && themes.data.themes.some((x) => (x.byCategory[category] ?? 0) > 0)
   const route = options?.mode === 'route' || category === 'Bus' || category === 'Helicopter'
   const froms = useMemo(() => [...new Set(options?.routes.map((r) => r.from) ?? [])], [options])
   const tos = useMemo(() => options?.routes.filter((r) => !from || r.from === from).map((r) => r.to) ?? [], [options, from])
@@ -138,16 +134,10 @@ export function ProductSearchForm({ category, options, loading, initial, onSubmi
   const empty = options && (route ? options.routes.length === 0 : options.places.length === 0)
   const submit = (e: FormEvent) => {
     e.preventDefault()
-    onSubmit({ category, place: route ? undefined : place, from: route ? from : undefined, to: route ? to : undefined, date, nights: cfg.nights ? nights : undefined, quantity: qty, theme: themed && theme ? theme : undefined })
-  }
-  // Travel by theme: a tile searches at once (every place unless one is chosen).
-  const pickTheme = (name: string | null) => {
-    setTheme(name ?? '')
-    if (name || place) onSubmit({ category, place: place || undefined, date, nights: cfg.nights ? nights : undefined, quantity: qty, theme: name ?? undefined })
+    onSubmit({ category, place: route ? undefined : place, from: route ? from : undefined, to: route ? to : undefined, date, nights: cfg.nights ? nights : undefined, quantity: qty })
   }
   return (
     <form onSubmit={submit} className="rounded-2xl border border-line bg-white p-4 shadow-sm sm:p-5">
-      {themed && !route && <div className="mb-3" data-search-themes><p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-muted">{t('Travel by theme')}</p><ThemeTiles data={themes.data} category={category} selected={theme || null} onPick={pickTheme} /></div>}
       <div className={cx('grid items-end gap-3', route ? 'lg:grid-cols-[1fr_1fr_1fr_auto_auto]' : cfg.nights ? 'lg:grid-cols-[1.4fr_1fr_110px_110px_auto]' : 'lg:grid-cols-[1.6fr_1fr_120px_auto]')}>
         {route ? <>
           <label className="block"><span className="label">{t('From')}</span>
@@ -160,8 +150,8 @@ export function ProductSearchForm({ category, options, loading, initial, onSubmi
             </select></label>
         </> : (
           <label className="block"><span className="label">{w(cfg.place)}</span>
-            <select className="input py-3" required={!(themed && theme)} value={place} onChange={(e) => setPlace(e.target.value)}>
-              <option value="">{themed && theme ? t('Anywhere') : options ? t('Select ({n} with availability)', { n: options.places.length }) : t('Loading…')}</option>
+            <select className="input py-3" required value={place} onChange={(e) => setPlace(e.target.value)}>
+              <option value="">{options ? t('Select ({n} with availability)', { n: options.places.length }) : t('Loading…')}</option>
               {options?.places.map((p) => <option key={p.value} value={p.value}>{p.label}{p.listings > 0 ? ` · ${p.listings === 1 ? t('{n} listing', { n: p.listings }) : t('{n} listings', { n: p.listings })}` : ''}{p.units > 0 ? ` · ${p.units} ${plural(p.unit, p.units)}` : ''}</option>)}
             </select></label>
         )}

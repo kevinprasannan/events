@@ -160,16 +160,6 @@ public class AddOnService(AppDbContext db, IServiceProvider services)
         });
         await Add(list, async () =>
         {
-            var s = await PlannerSettingsStore.GetAsync(db, S<Microsoft.Extensions.Caching.Memory.IMemoryCache>());
-            if (!s.Enabled || !s.Agents) return null;
-            var free = s.Pricing != "paid" || s.FreePlans.Contains(u.Plan.ToString());
-            var n = await db.PlannerTrips.AsNoTracking().CountAsync(t => t.OwnerId == id && t.Channel == "agent" && t.CreatedAt >= MonthStart);
-            return new("planner", "AI Trip Planner", "Plan a trip from plain words: route, days, budget, matching listings.", "AI & data", "on",
-                free ? (s.Pricing == "paid" ? "Included in your plan" : null) : null, free ? "Included" : $"{Inr(s.Price)} per {(s.PriceUnit == "month" ? "month" : "new trip")}",
-                n > 0 ? $"{n} trips this month" : null, C(UsageKind.Planner), "/app/planner", "Open");
-        });
-        await Add(list, async () =>
-        {
             var v = await S<OcrService>().StatusAsync(id);
             return new("scanner", "Document scanner", "Reads passports and PAN cards into the booking and visa forms.", "AI & data",
                 v.Available ? "on" : !(await S<OcrService>().GetSettingsAsync()).Enabled ? "unavailable" : "not_included", v.Available ? (v.OwnKey ? "Your own scanner key" : $"{v.FreeLeft} free scans left this month") : v.Reason,
@@ -284,14 +274,6 @@ public class AddOnService(AppDbContext db, IServiceProvider services)
                 : ["Free within the per-feature daily caps (booking credits off)"];
             return new("ai", "AI requests", "AI & data", true, null, s.Enabled ? "Free per day + booking credits, then per request" : "Free within daily limits", usage.GetValueOrDefault("ai"), C(UsageKind.Ai), "/admin/ai",
                 "AI search, reading client emails, the trip planner and the writer.", amounts);
-        });
-        await Add(list, async () =>
-        {
-            var s = await PlannerSettingsStore.GetAsync(db, S<Microsoft.Extensions.Caching.Memory.IMemoryCache>());
-            List<string> amounts = s.Pricing == "paid" ? [$"Price: {Inr(s.Price)} per {(s.PriceUnit == "month" ? "month" : "new trip")}", $"Free on: {Plans(s.FreePlans)}"] : ["Free within the daily limits"];
-            return new("planner", "AI Trip Planner", "AI & data", s.Enabled && s.Agents, s.Pricing == "paid" ? $"Free on {Plans(s.FreePlans)}" : null, s.Pricing == "paid" ? $"{Inr(s.Price)} per {(s.PriceUnit == "month" ? "month" : "trip")}" : "Free within limits",
-                usage.GetValueOrDefault("planner"), C(UsageKind.Planner), "/admin/planner",
-                "Plan a trip from plain words: route on a map, days, budget, matching listings; save as a package or send as a request.", amounts);
         });
         await Add(list, async () =>
         {

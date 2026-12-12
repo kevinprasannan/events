@@ -25,7 +25,6 @@ import { PackageBuilder, emptyPackage } from './PackageBuilder'
 import type { PackageInfo } from '../../components/PackageView'
 import { SeatsModal } from '../../components/Seats'
 import { DocRuleEditor } from '../../components/TravellerDocs'
-import { ThemePicker } from '../../components/Themes'
 import { TripCheckEditor } from '../../components/TripChecklist'
 import { StopSaleField } from '../../components/ListingExpiry'
 import { listingTour, packageTour, TIPS } from '../../lib/listingGuide'
@@ -771,7 +770,6 @@ function AttrField({ field, value, onChange }: { field: FieldDef; value: string;
       </div>
     )
   }
-  if (field.type === 'themes') return <ThemePicker label={field.label} value={value} onChange={onChange} />
   if (field.type === 'country') return <PlaceInput mode="country" label={field.label} value={value} onChange={onChange} placeholder={field.placeholder} required={field.required} />
   if (field.type === 'textarea') {
     return <Textarea label={field.label} className="sm:col-span-2 lg:col-span-3" value={value} onChange={(e) => onChange(e.target.value)} placeholder={field.placeholder} required={field.required} />

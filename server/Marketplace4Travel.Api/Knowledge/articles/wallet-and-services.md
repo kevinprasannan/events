@@ -11,7 +11,6 @@ It pays for things such as:
 - product request fees (held, then charged only if the deal is confirmed);
 - WhatsApp alerts on MP4's number after your free messages;
 - AI requests after your free daily amount and booking credits (when MP4 has AI charging on);
-- AI Trip Planner trips (when it is a paid feature);
 - deal announcements;
 - CRM usage over your free amount (when MP4 has it on).
 

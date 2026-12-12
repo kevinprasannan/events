@@ -189,11 +189,11 @@ const b = (type: string, rest: Record<string, unknown>): Block => ({ id: `${type
 export const DEFAULT_SITE: SiteContent = {
   phone: '9047177477', email: 'operations@marketplace4travel.com', whatsapp: '919047177477', whatsappMessage: 'Hi, I would like to know more about Marketplace4Travel.', address: 'India',
   announcement: '', announcementLink: '', loginLabel: 'Sign in',
-  headerLinks: [{ label: 'Search', link: '/search' }, { label: 'Trip planner', link: '/planner' }, { label: 'How it works', link: '/#how' }, { label: 'Plans', link: '/#plans' }, { label: 'About', link: '/about' }, { label: 'Contact', link: '/contact' }],
+  headerLinks: [{ label: 'Search', link: '/search' }, { label: 'How it works', link: '/#how' }, { label: 'Plans', link: '/#plans' }, { label: 'About', link: '/about' }, { label: 'Contact', link: '/contact' }],
   ctaLabel: 'Join free', ctaLink: '/become-an-agent',
   footerAbout: 'TripGaruda is the B2B travel exchange where agencies find hidden suppliers, sell their own stock and book every travel product with partners they trust.',
   footerColumns: [
-    { title: 'Explore', links: [{ label: 'Search', link: '/search' }, { label: 'Trip planner', link: '/planner' }, { label: 'How it works', link: '/#how' }, { label: 'Plans', link: '/#plans' }] },
+    { title: 'Explore', links: [{ label: 'Search', link: '/search' }, { label: 'How it works', link: '/#how' }, { label: 'Plans', link: '/#plans' }] },
     { title: 'Company', links: [{ label: 'About', link: '/about' }, { label: 'Contact', link: '/contact' }, { label: 'Join free', link: '/become-an-agent' }, { label: 'Advertise with us', link: '/ads/register' }] },
     { title: 'Legal', links: [{ label: 'Terms & Conditions', link: '/terms' }, { label: 'Privacy Policy', link: '/privacy' }, { label: 'Disclaimer', link: '/disclaimer' }] },
   ],

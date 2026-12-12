@@ -26,7 +26,6 @@ import { PackageView } from '../../components/PackageView'
 import { TripShowcase, isTripCategory, useSiteModel, useSiteTripTemplate, type TripSection } from '../../components/TripTemplate'
 import { CheckCircle2 as TtCheck, Clock as TtClock, Compass as TtCompass, Globe2 as TtGlobe, MapPin as TtPin, Route as TtRoute, ShieldCheck as TtShield, Sparkles as TtSparkles, Users as TtUsers } from 'lucide-react'
 import { openGateway } from '../../components/Checkout'
-import { SitePlanner } from '../planner/PlannerPages'
 import { I18nExtra, LangSwitch, useListingTexts, useT } from '../../lib/i18n'
 import { MiniBookAlt, MiniFooter, MiniHeader, MiniHome, MiniOver, type MiniPublic } from './MiniSite'
 
@@ -124,7 +123,6 @@ export default function PortalSite({ slug, base }: { slug: string; base: string 
             <Route path="bookings" element={box(<MyBookings />)} />
             <Route path="booking" element={box(<FindBooking />)} />
             <Route path="enquiry" element={box(<EnquiryPage />)} />
-            <Route path="planner/*" element={box(<SitePlanner slug={slug} base={base} />)} />
             <Route path="booking/:reference" element={box(<BookingPage />)} />
             <Route path="search" element={box(<SiteSearch slug={slug} base={base} req={req} token={token} loggedIn={!!me.data} pricesHidden={!me.data && !site.data.b2CEnabled} />)} />
             <Route path="tickets" element={box(<SiteTicketList slug={slug} base={base} req={req} site={site.data} />)} />
@@ -162,7 +160,6 @@ function Header() {
         <nav className="flex flex-wrap items-center gap-4 text-sm font-semibold">
           {searchOn.data?.enabled && searchOn.data.portalSearch && <Link to={`${base}/search`} className="hover:underline">{t('Search')}</Link>}
           {tickets.isSuccess && <Link to={`${base}/tickets`} className="hover:underline">{t('Movie & event tickets')}</Link>}
-          <Link to={`${base}/planner`} className="hover:underline">{t('Plan a trip')}</Link>
           <Link to={`${base}/enquiry`} className="hover:underline">{t('Enquire')}</Link>
           {customer ? (
             <>

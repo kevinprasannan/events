@@ -184,7 +184,6 @@ public class ProductSearch(CatalogService flights, MarketService market, IServic
         {
             var i = c.Inv;
             if (route ? Norm(i.Origin) != Norm(r.From) || Norm(i.Destination) != Norm(r.To) : !string.IsNullOrWhiteSpace(r.Place) && !PlacesOf(i).Any(p => Norm(p) == Norm(r.Place))) continue;
-            if (theme != null && !ThemeService.Has(i, theme)) continue;
             // Dates: calendar dates are checked by the price; fixed departures must match; ranges must cover the whole stay.
             if (!c.Calendar)
             {

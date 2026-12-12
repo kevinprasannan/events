@@ -162,7 +162,6 @@ builder.Services.AddScoped<SalesPulseService>();
 builder.Services.AddScoped<OnboardingService>();
 builder.Services.AddScoped<AgencyUsageService>();
 builder.Services.AddScoped<TripTrackerService>();
-builder.Services.AddScoped<ThemeService>();
 builder.Services.AddScoped<CustomerBadgeService>();
 builder.Services.AddScoped<AddOnService>();
 builder.Services.AddScoped<TranslationService>();
@@ -199,8 +198,6 @@ builder.Services.AddOnceJob<ProductivityReportJob>(); // once-only job (one serv
 builder.Services.AddScoped<HomeShowcaseService>();
 builder.Services.AddScoped<CmsService>();
 builder.Services.AddScoped<GoogleMapsService>();
-builder.Services.AddScoped<PlannerMaps>(); // AI Travel Planner: Google Places (New) / Routes, simulated, own place list
-builder.Services.AddScoped<PlannerService>();
 builder.Services.AddOnceJob<HomeShowcaseJob>(); // once-only job (one server in cluster mode)
 // Supplier APIs: JCP answers are large (100+ KB per route) and can take a few seconds.
 builder.Services.AddHttpClient("supplierapi", c => { c.Timeout = TimeSpan.FromSeconds(40); c.MaxResponseContentBufferSize = 8 * 1024 * 1024; })
@@ -266,7 +263,6 @@ builder.Services.AddScoped<TripCheckService>(); // before-travel checklist (3 De
 builder.Services.AddScoped<CashFlowService>(); // cash flow: agencies' money in vs out, MP4's own money forecast (3 Dec 2026)
 builder.Services.AddScoped<ListingExpiryService>();
 builder.Services.AddScoped<CustomerMessageService>();
-builder.Services.AddScoped<BrochureService>();
 builder.Services.AddOnceJob<CustomerMessageJob>(); // WhatsApp to end customers: ticket / voucher copy, travel reminder (one server in cluster mode)
 builder.Services.AddOnceJob<ListingExpiryJob>(); // listing expiry: alerts N days before the last sale time, then off sale (one server in cluster mode)
 builder.Services.AddOnceJob<TripCheckJob>(); // before-travel checklist: reminders, late alerts, traveller messages

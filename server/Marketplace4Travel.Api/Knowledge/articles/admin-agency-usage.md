@@ -8,7 +8,7 @@ keywords: agency usage, who uses whatsapp, own email, suppliers, adoption, finan
 Groups of tiles:
 - **Own setup**: WhatsApp alerts (own account or MP4's number), own email, email enquiries, own gateway, own website, domain, own API key, partner keys, callbacks, staff logins, Staff SLA.
 - **Network**: handshake suppliers and buyers, My agents, joined by join link.
-- **Selling**: active listings, fares on the home page, offers, deal announcements, brochures.
+- **Selling**: active listings, fares on the home page, offers, deal announcements.
 - **Subscriptions & add-ons**: paid plan, plan ending in 30 days, auto-renew, add-ons bought, WhatsApp to customers, price service, wallet money.
 - **Advertising** and **Activity** in the period (bookings, CRM leads, AI requests, planner trips).
 

@@ -76,7 +76,7 @@ public static class DocRules
     public static string? CountryOf(string? text)
     {
         if (string.IsNullOrWhiteSpace(text)) return null;
-        if (FlightMaster.CodeOf(text) is { } code && FlightMaster.Airport(code) is { } a) return a.Country;
+        if (AirportList.CodeOf(text) is { } code && AirportList.Airport(code) is { } a) return a.Country;
         foreach (var part in Places.StripPin(text).Split(',').Select(x => x.Trim()).Where(x => x.Length > 0).Reverse())
         {
             if (Places.Tree.FirstOrDefault(c => c.Name.Equals(part, StringComparison.OrdinalIgnoreCase)) is { } c) return c.Name;
@@ -84,7 +84,7 @@ public static class DocRules
         }
         if (Places.Find(text) is { } p && !string.IsNullOrWhiteSpace(p.Country)) return p.Country;
         var first = Places.StripPin(text).Split(',')[0].Trim();
-        return FlightMaster.Airports.Values.FirstOrDefault(x => x.City.Equals(first, StringComparison.OrdinalIgnoreCase))?.Country;
+        return AirportList.Airports.Values.FirstOrDefault(x => x.City.Equals(first, StringComparison.OrdinalIgnoreCase))?.Country;
     }
 
     /// <summary>The countries a listing goes to: origin / destination, package destinations, cruise ports, visa country.</summary>

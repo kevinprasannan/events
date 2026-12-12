@@ -59,10 +59,6 @@ public class SettingsHubController(IServiceProvider sp, AppDbContext db) : Contr
         await Try(d, "escalation", async () => OnOff((await S<EscalationService>().GetSettingsAsync()).Enabled));
         await Try(d, "l2b", async () => OnOff((await S<LookToBook>().GetSettingsAsync()).Enabled));
         await Try(d, "ocr", async () => OnOff((await S<OcrService>().GetSettingsAsync()).Enabled));
-        await Try(d, "supplier-apis", async () => OnOff((await S<SupplierApiService>().SettingsAsync()).Enabled));
-        await Try(d, "airport", async () => { var m = await S<AirportService>().Mp4Async(); return !m.Enabled ? new HubStatus("off") : m.Status == "Live" ? new HubStatus("on", m.Simulated ? "Simulated Airssist" : $"Margin {m.MarginPercent}%") : new HubStatus("setup", m.Status); });
-        await Try(d, "airportzo", async () => { var m = await S<AirportzoService>().Mp4Async(); return !m.Enabled ? new HubStatus("off") : m.Status == "Live" ? new HubStatus("on", m.Simulated ? "Simulated Airportzo" : $"Margin {m.MarginPercent}%") : new HubStatus("setup", m.Status); });
-        await Try(d, "sports365", async () => { var m = await S<Sports365Service>().Mp4Async(); return !m.Enabled ? new HubStatus("off") : m.Status == "Live" ? new HubStatus("on", m.Simulated ? "Simulated Sports Events 365" : $"Margin {m.MarginPercent}%") : new HubStatus("setup", m.Status); });
         await Try(d, "offers", async () => OnOff((await S<PromotionService>().SettingsAsync()).Enabled));
         await Try(d, "product-requests", async () => OnOff((await S<ProductRequestService>().SettingsAsync()).Enabled));
         await Try(d, "tours", async () => OnOff((await S<TourService>().SettingsAsync()).Enabled));

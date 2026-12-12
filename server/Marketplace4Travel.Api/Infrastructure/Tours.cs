@@ -81,7 +81,7 @@ public class TourService(AppDbContext db)
         };
         if (seller)
             items.Add(new("listing", "Add your first listing", "Put your own product on My Inventory.", "/app/inventory",
-                await db.Inventories.AnyAsync(i => i.SellerId == me && i.SupplierConnectionId == null)));
+                await db.Inventories.AnyAsync(i => i.SellerId == me)));
         if (u.Plan >= PlanTier.Premium)
             items.Add(new("handshake", "Connect with a handshake", "A trusted buyer or supplier, with credit.", "/app/network",
                 await db.Connections.AnyAsync(c => (c.BuyerId == me || c.SellerId == me) && c.Status == ConnectionStatus.Accepted)));

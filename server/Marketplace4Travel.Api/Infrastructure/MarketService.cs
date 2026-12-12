@@ -61,7 +61,7 @@ public class MarketService(AppDbContext db, NotificationService notify, IService
         // books its own stock for itself or a walk-in customer from Buy too); sent by the portal screens only (X-M4T-Own header).
         var on = Products.Active;
         return db.Inventories.Where(i => on.Contains(i.Category)).Where(i =>
-            (own && i.SellerId == viewerId && i.Status == InventoryStatus.Active && i.SupplierConnectionId == null && i.SourceInventoryId == null && i.IssuedForId == null) ||
+            (own && i.SellerId == viewerId && i.Status == InventoryStatus.Active && i.SourceInventoryId == null && i.IssuedForId == null) ||
             i.SellerId != viewerId &&
             i.Status == InventoryStatus.Active &&
             (i.Category != InventoryCategory.Insurance || i.Seller.InsuranceVerifiedAt != null) && // insurance only from licence-verified agencies
@@ -355,16 +355,6 @@ public class MarketService(AppDbContext db, NotificationService notify, IService
         return Visas.View(v, visible ? b => PriceFor(leaf, access, c, rv?.Chain.LeafBase(b) ?? b)!.Value : null);
     }
 
-    /// <summary>The hotel's room prices by occupancy (from the original listing for resale) at the viewer's level.</summary>
-    public static object? HotelFor(Inventory leaf, int viewerId, Connection? c, ResaleView? rv)
-    {
-        var stock = rv?.Chain.Root ?? leaf;
-        if (Hotels.Parse(stock.HotelJson) is not { } h) return null;
-        var access = AccessFor(viewerId, leaf, c);
-        var visible = PriceFor(leaf, access, c, 1m) != null;
-        return Hotels.View(h, stock.NetPrice, visible ? b => PriceFor(leaf, access, c, rv?.Chain.LeafBase(b) ?? b)!.Value : null);
-    }
-
     /// <summary>The cruise of a listing (from the original listing for resale) with fares at the viewer's level.</summary>
     public static object? CruiseFor(Inventory leaf, int viewerId, Connection? c, ResaleView? rv)
     {
@@ -422,36 +412,16 @@ public class MarketService(AppDbContext db, NotificationService notify, IService
 
     /// <remarks>UnitNet is the seller's own (Mine) cost; UnitMarkup is what the buyer pays above it. Rates are the root's dates.</remarks>
     /// <summary>
-    /// The seats a sale takes: their PNR(s) and buying cost, for the seller only (owner, 25 Nov 2026: per-date and per-fare-bucket PNR and cost,
-    /// "then only p&l will calculate and break even"). Cost per seat: the date's bucket cost, else the date's cost, else the bucket's default,
-    /// else the listing's purchase cost. Call before the stock is taken.
+    /// The buying cost of a sale, for the seller only (owner, 25 Nov 2026: "then only p&l will calculate and break even"): the date's cost,
+    /// else the listing's purchase cost. Call before the stock is taken. (The PNR part went with the flights' fare buckets.)
     /// </summary>
     public static (string? Pnr, decimal? Cost) SupplyOf(Inventory stock, Quote q, int qty)
     {
-        var fb = FareBuckets.Parse(stock.FareBucketsJson);
-        var pnrs = new List<(string Pnr, int Seats)>();
         decimal cost = 0; var anyCost = false;
-        void Add(string? pnr, decimal? unitCost, int n)
-        {
-            if (!string.IsNullOrWhiteSpace(pnr)) { var k = pnrs.FindIndex(p => p.Pnr == pnr); if (k >= 0) pnrs[k] = (pnr, pnrs[k].Seats + n); else pnrs.Add((pnr, n)); }
-            if (unitCost is { } c) { cost += c * n; anyCost = true; }
-        }
-        if (stock.UseRateCalendar)
-            foreach (var r in q.Rates)
-            {
-                if (fb == null) { Add(null, r.PurchaseCost ?? stock.PurchaseCost, qty); continue; }
-                var over = FareBuckets.ParseRate(r.BucketsJson);
-                foreach (var (b, n) in FareBuckets.Take(FareBuckets.ForDate(fb, r), Math.Max(0, r.TotalQuantity - r.AvailableQuantity), qty))
-                {
-                    var o = over?.FirstOrDefault(x => x.Id == b.Id);
-                    Add(o?.Pnr ?? b.Pnr, o?.Cost ?? r.PurchaseCost ?? b.Cost ?? stock.PurchaseCost, n);
-                }
-            }
-        else if (fb != null)
-            foreach (var (b, n) in FareBuckets.Take(fb, Math.Max(0, stock.TotalQuantity - stock.AvailableQuantity), qty)) Add(b.Pnr, b.Cost ?? stock.PurchaseCost, n);
-        else Add(null, stock.PurchaseCost, qty * Math.Max(1, q.Nights));
-        var pnrText = pnrs.Count == 0 ? null : string.Join(" · ", pnrs.Select(p => pnrs.Count == 1 ? p.Pnr : $"{p.Pnr} ×{p.Seats}"));
-        return (pnrText, anyCost ? Math.Round(cost, 2) : null);
+        void Add(decimal? unitCost, int n) { if (unitCost is { } c) { cost += c * n; anyCost = true; } }
+        if (stock.UseRateCalendar) foreach (var r in q.Rates) Add(r.PurchaseCost ?? stock.PurchaseCost, qty);
+        else Add(stock.PurchaseCost, qty * Math.Max(1, q.Nights));
+        return (null, anyCost ? Math.Round(cost, 2) : null);
     }
 
     public record Quote(decimal UnitNet, decimal UnitMarkup, List<InventoryRate> Rates, int Nights, Inventory StockListing, string? ServiceDetails = null, DateTime? Day = null, string? Slot = null);
@@ -509,18 +479,6 @@ public class MarketService(AppDbContext db, NotificationService notify, IService
             var seatNet = Cost(Math.Round(privatePrice / privateSeats, 2));
             return new Quote(seatNet, UnitPrice(inv, tier, conn, seatNet) - seatNet, pRates, 1, stock, Helicopters.Summary(privateSeats), day);
         }
-
-        // Airport services (26 Nov 2026): a live Airssist package (sealed at booking time after the live re-check) for the whole party, per passenger.
-        if (services.GetRequiredService<AirportService>().Fare(rate?.OptionId, stock, quantity) is { } airFare)
-            return new Quote(airFare.UnitNet, UnitPrice(inv, tier, conn, airFare.UnitNet) - airFare.UnitNet, [], 1, stock, airFare.Summary, airFare.Date);
-
-        // Airportzo (27 Nov 2026): a live Airportzo airport service, priced like the Airssist one.
-        if (services.GetRequiredService<AirportzoService>().Fare(rate?.OptionId, stock, quantity) is { } azoFare)
-            return new Quote(azoFare.UnitNet, UnitPrice(inv, tier, conn, azoFare.UnitNet) - azoFare.UnitNet, [], 1, stock, azoFare.Summary, azoFare.Date);
-
-        // Sports Events 365 (26 Nov 2026): a live ticket category (sealed at booking time after the live re-check), price per ticket.
-        if (services.GetRequiredService<Sports365Service>().Fare(rate?.OptionId, stock, quantity) is { } sportsFare)
-            return new Quote(sportsFare.UnitNet, UnitPrice(inv, tier, conn, sportsFare.UnitNet) - sportsFare.UnitNet, [], 1, stock, sportsFare.Summary, sportsFare.Date);
 
         // Event: the show and the seats / standing tickets set the price (section price, early-bird and group offers); seats are held per show.
         if (Events.Parse(stock.EventJson) is { } ev)
@@ -788,30 +746,11 @@ public class MarketService(AppDbContext db, NotificationService notify, IService
             addonSummary = string.Join(" · ", new[] { cs, addonSummary }.Where(x => x != null));
             if (!stock.UseRateCalendar && stock.NetPrice + addonNet < 0) throw new AppException("Check the package choice prices.");
         }
-        // Hotel rooms by occupancy: each room's difference from the double rate (single, extra adults, children), averaged per room and night.
-        decimal roomDelta = 0;
-        if (Hotels.Parse(stock.HotelJson) is { } hotelRooms && rate?.Hotel is { Rooms.Count: > 0 } hp)
-        {
-            if (hp.Rooms.Count != quantity) throw new AppException($"{hp.Rooms.Count} room(s) chosen for {quantity} room(s): they must match.");
-            roomDelta = Math.Round(hp.Rooms.Sum(r => Hotels.Delta(hotelRooms, r, stock.NetPrice)) / quantity, 2);
-            addonSummary = string.Join(" · ", new[] { Hotels.Summary(hp), addonSummary }.Where(x => x != null));
-            if (!stock.UseRateCalendar && stock.NetPrice + roomDelta < 0) throw new AppException("Check the room prices.");
-        }
         if (!stock.UseRateCalendar)
         {
             if (stock.AvailableQuantity < quantity) throw new AppException($"Only {stock.AvailableQuantity} {inv.Unit}(s) available.");
-            if (roomDelta != 0 || rate?.Hotel != null)
-            {
-                var oc = Cost(stock.NetPrice + roomDelta);
-                var ou = UnitPrice(inv, tier, conn, oc);
-                return new Quote(oc * nights, (ou - oc) * nights, [], nights, stock, addonSummary);
-            }
-            // Flights with fare buckets: priced seat by seat from the cheapest open bucket (a booking may span two buckets).
-            var fb = FareBuckets.Parse(stock.FareBucketsJson);
-            var fbSold = Math.Max(0, stock.TotalQuantity - stock.AvailableQuantity);
-            var cost = Cost(fb != null ? FareBuckets.Average(fb, fbSold, quantity) : stock.NetPrice);
+            var cost = Cost(stock.NetPrice);
             var unit = UnitPrice(inv, tier, conn, cost);
-            if (fb != null && addonNet == 0) return new Quote(cost * nights, (unit - cost) * nights, [], nights, stock, FareBuckets.Summary(fb, fbSold, quantity));
             if (addonNet != 0)
             {
                 // Add-ons once per person (not per night): priced at the viewer's level on top of the base.
@@ -833,25 +772,8 @@ public class MarketService(AppDbContext db, NotificationService notify, IService
             if (r == null || r.IsClosed) throw new AppException($"Not available on {d:dd MMM yyyy}.");
             if (r.AvailableQuantity < quantity) throw new AppException($"Only {r.AvailableQuantity} {inv.Unit}(s) left on {d:dd MMM yyyy}.");
         }
-        // Fare buckets on a calendar flight (25 Nov 2026): the date's fare + the open bucket's step, seat by seat across buckets on that date.
-        if (FareBuckets.Parse(stock.FareBucketsJson) is { } cfb && rate?.Hotel == null && addonNet == 0)
-        {
-            var cNet = 0m; var cPrice = 0m; string? summary = null;
-            foreach (var r in rates)
-            {
-                var sold = Math.Max(0, r.TotalQuantity - r.AvailableQuantity);
-                var dfb = FareBuckets.ForDate(cfb, r);
-                if (FareBuckets.Take(dfb, sold, quantity).Any(t => r.NetPrice + t.Bucket.Price <= 0))
-                    throw new AppException($"The fare on {r.Date:dd MMM yyyy} is too low for one of the fare buckets. Ask the seller to check it.");
-                var c = Cost(r.NetPrice + FareBuckets.Average(dfb, sold, quantity));
-                cNet += c; cPrice += UnitPrice(inv, tier, conn, c);
-                summary ??= FareBuckets.Summary(dfb, sold, quantity);
-            }
-            return new Quote(cNet, cPrice - cNet, rates, nights, stock, summary);
-        }
-        var unitNet = rates.Sum(r => Cost(r.NetPrice + roomDelta));
-        var unitPrice = rates.Sum(r => UnitPrice(inv, tier, conn, Cost(r.NetPrice + roomDelta)));
-        if (rate?.Hotel != null) return new Quote(unitNet, unitPrice - unitNet, rates, nights, stock, addonSummary);
+        var unitNet = rates.Sum(r => Cost(r.NetPrice));
+        var unitPrice = rates.Sum(r => UnitPrice(inv, tier, conn, Cost(r.NetPrice)));
         if (addonNet != 0)
         {
             var first = rates.OrderBy(r => r.Date).First().NetPrice;
@@ -877,9 +799,7 @@ public class MarketService(AppDbContext db, NotificationService notify, IService
             .OrderBy(r => r.Date).ToListAsync();
         var open = await services.GetRequiredService<ListingExpiryService>().OpenFilterAsync(stock); // dates past the stop-sale time are not offered
         rates = rates.Where(r => open(r.Date)).ToList();
-        var fb = FareBuckets.Parse(stock.FareBucketsJson); // calendar flight with buckets: the date's fare + the open bucket's step
-        decimal Net(InventoryRate r) => r.NetPrice + (fb != null ? FareBuckets.Next(FareBuckets.ForDate(fb, r), Math.Max(0, r.TotalQuantity - r.AvailableQuantity)) : 0);
-        return rates.Select(r => new MarketRateDto(r.Date, PriceFor(inv, access, c, chain?.LeafBase(Net(r)) ?? Net(r)), r.AvailableQuantity)).ToList();
+        return rates.Select(r => new MarketRateDto(r.Date, PriceFor(inv, access, c, chain?.LeafBase(r.NetPrice) ?? r.NetPrice), r.AvailableQuantity)).ToList();
     }
 
     // ---------------- Booking ----------------
@@ -938,7 +858,7 @@ public class MarketService(AppDbContext db, NotificationService notify, IService
             .FirstOrDefaultAsync(i => i.Id == req.InventoryId)
             ?? throw new AppException("Inventory not found.", 404);
 
-        if (inv.Status != InventoryStatus.Active && !(isChainLeg && inv.Status == InventoryStatus.SoldOut) && inv.SupplierConnectionId == null)
+        if (inv.Status != InventoryStatus.Active && !(isChainLeg && inv.Status == InventoryStatus.SoldOut))
             throw new AppException("This inventory is not available for booking.");
         if (!inv.UseRateCalendar && !inv.IsResale && inv.EndDate.HasValue && inv.EndDate.Value.Date < DateTime.UtcNow.Date)
             throw new AppException("This inventory has expired.");
@@ -958,13 +878,9 @@ public class MarketService(AppDbContext db, NotificationService notify, IService
             else
             {
                 // A supplier's quote on the buyer's transfer request opens that car to the buyer.
-                // A supplier-API fare: handshake buyers, or every agent when the seller opened the connection.
                 if (!(inv.IssuedForId == buyerId && req.Rate?.OptionId == IssuedBookingService.Option)
                     && !await CanSeeAsync(buyerId, inv.Id) && await TransferRequestService.AcceptedQuoteAsync(db, req.Rate?.OptionId, inv.Id, buyerId) == null
-                    && await ProductRequestService.AgreedAsync(db, req.Rate?.OptionId, inv.Id, buyerId) == null
-                    && !await services.GetRequiredService<AirportService>().CanBookAsync(req.Rate?.OptionId, inv, buyerId)
-                    && !await services.GetRequiredService<AirportzoService>().CanBookAsync(req.Rate?.OptionId, inv, buyerId)
-                    && !await services.GetRequiredService<Sports365Service>().CanBookAsync(req.Rate?.OptionId, inv, buyerId))
+                    && await ProductRequestService.AgreedAsync(db, req.Rate?.OptionId, inv.Id, buyerId) == null)
                     throw new AppException("You do not have access to this inventory.", 403);
                 conn = await db.Connections.FirstOrDefaultAsync(c => c.BuyerId == buyerId && c.SellerId == inv.SellerId);
                 if (conn?.Status == ConnectionStatus.Blocked) throw new AppException("This seller is not accepting bookings from you.", 403);
@@ -1013,9 +929,7 @@ public class MarketService(AppDbContext db, NotificationService notify, IService
         // Online listing, buyer without credit: pay the seller's own gateway now (confirmed once paid),
         // or, if the seller only has a payment link, the booking goes live at once and the buyer pays on that link.
         var payOnline = false; string? sellerLink = null;
-        if (!inHouse && !isChainLeg && method == BookingPaymentMethod.Direct && inv.BookingMode == BookingMode.Online && PlatformSellers.Is(inv.Seller))
-            payOnline = true; // MP4's own Airssist / Sports Events 365 account: paid online first through MP4's gateway, then sent to the supplier
-        else if (!inHouse && !isChainLeg && method == BookingPaymentMethod.Direct && inv.BookingMode == BookingMode.Online)
+        if (!inHouse && !isChainLeg && method == BookingPaymentMethod.Direct && inv.BookingMode == BookingMode.Online)
         {
             var gatewaysOn = await db.SiteSettings.Where(s => s.Key == "payments.sellerGateways").Select(s => s.Value).FirstOrDefaultAsync() != "false";
             if (gatewaysOn && await db.SellerGateways.AnyAsync(g => g.UserId == inv.SellerId && g.Status == SellerGatewayStatus.Active)) payOnline = true;
@@ -1065,7 +979,7 @@ public class MarketService(AppDbContext db, NotificationService notify, IService
             CustomerEmail = string.IsNullOrWhiteSpace(req.CustomerEmail) ? null : req.CustomerEmail.Trim().ToLowerInvariant(),
             Notes = req.Notes,
             // Connecting flights: every leg with the layovers, so the booking, alerts and voucher carry the whole journey (26 Nov 2026).
-            ServiceDetails = inv.Category == InventoryCategory.Airline ? FlightMaster.WithJourney(quote.ServiceDetails, inv.AttributesJson) : quote.ServiceDetails,
+            ServiceDetails = quote.ServiceDetails,
             TimeSlot = quote.Slot ?? req.Rate?.Tour?.SlotId,
             Tickets = req.Rate?.Event is { } evPick && quote.StockListing.EventJson != null ? Events.Stored(evPick) : null,
             Seats = req.Rate?.Bus?.Seats is { Count: > 0 } busSeats ? string.Join(",", busSeats.Select(x => x.Trim().ToUpperInvariant())) : null,
@@ -1076,7 +990,7 @@ public class MarketService(AppDbContext db, NotificationService notify, IService
             CustomerTier = tier,
             PaymentStatus = method == BookingPaymentMethod.Direct ? BookingPaymentStatus.Awaiting : BookingPaymentStatus.NotRequired,
             UpstreamBookingId = upstream?.Id,
-            HoldsStock = !inv.IsResale && inv.SupplierConnectionId == null // API fares: the supplier holds the seats
+            HoldsStock = !inv.IsResale // API fares: the supplier holds the seats
                 && !(inv.Category == InventoryCategory.Charter && !inv.UseRateCalendar), // charters: the fleet is counted per date
             PayOnline = payOnline,
             // Events hold the seats only for the event's hold time while the buyer pays.
@@ -1155,7 +1069,7 @@ public class MarketService(AppDbContext db, NotificationService notify, IService
         }
 
         // Seller only: the PNR(s) and buying cost of the seats taken (own stock, not a reseller's copy).
-        if (!inv.IsResale && inv.SupplierConnectionId == null)
+        if (!inv.IsResale)
             (booking.SupplierPnr, booking.CostAmount) = SupplyOf(quote.StockListing, quote, req.Quantity);
         if (booking.HoldsStock) HoldStock(inv, quote.Rates, req.Quantity);
         db.Bookings.Add(booking);
@@ -1429,9 +1343,6 @@ public class MarketService(AppDbContext db, NotificationService notify, IService
     {
         var b = await db.Bookings.Include(x => x.Inventory).Include(x => x.Seller).FirstOrDefaultAsync(x => x.Id == bookingId && x.SellerId == sellerId) ?? throw new AppException("Not found", 404);
         if (b.Status != BookingStatus.Pending) return;
-        await services.GetRequiredService<AirportService>().BeforeConfirmAsync(b.Id); // a live Airssist package is booked with Airssist first
-        await services.GetRequiredService<AirportzoService>().BeforeConfirmAsync(b.Id); // a live Airportzo service is booked with Airportzo first
-        await services.GetRequiredService<Sports365Service>().BeforeConfirmAsync(b.Id); // live sports tickets are ordered from Sports Events 365 first
         b.Status = BookingStatus.Confirmed; b.ConfirmedAt = DateTime.UtcNow; b.RespondedAt ??= DateTime.UtcNow;
         b.SellerNotes = note ?? b.SellerNotes; b.SupplierReference = supplierReference ?? b.SupplierReference; b.TicketDetails = ticketDetails ?? b.TicketDetails; b.AttachmentUrl = attachmentUrl ?? b.AttachmentUrl;
         if (b.SupplierReference != null || b.TicketDetails != null || b.AttachmentUrl != null) b.FulfilledAt ??= DateTime.UtcNow;

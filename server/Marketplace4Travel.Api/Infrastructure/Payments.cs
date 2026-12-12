@@ -119,8 +119,7 @@ public class PaymentFulfilment(AppDbContext db, MarketService market, Notificati
             db.PaymentNotes.Add(new PaymentNote { SellerId = b.SellerId, BuyerId = b.BuyerId, BookingId = b.Id, Kind = PaymentNoteKind.Received, Amount = p.Amount,
                 Text = $"Paid online: {b.Currency} {p.Amount:N2} ({gatewayPaymentId}).{(await roe.InfoAsync(b.BuyerId, p.Amount, b.Currency) is { } fx ? $" {fx}" : "")}" });
             var ownGateway = p.SellerGatewayId != null;
-            var mp4Sale = PlatformSellers.Is(b.Seller); // MP4's own Airssist / Sports Events 365 account: MP4 keeps the money, no payout
-            p.PayoutStatus = ownGateway || mp4Sale ? PayoutStatus.NotApplicable : PayoutStatus.Pending;
+            p.PayoutStatus = ownGateway ? PayoutStatus.NotApplicable : PayoutStatus.Pending;
             if (b.PayOnline && b.Status == BookingStatus.Pending)
             {
                 b.PayBy = null;
@@ -133,20 +132,12 @@ public class PaymentFulfilment(AppDbContext db, MarketService market, Notificati
                     await market.PropagateConfirmedAsync(b);
                 }
             }
-            if (mp4Sale && b.Status == BookingStatus.Confirmed)
-            {
-                // Paid: book it with Airssist now (a refusal cancels it and makes the refund due for MP4 Finance).
-                await db.SaveChangesAsync();
-                await services.GetRequiredService<AirportService>().AfterPaidAsync(b.Id);
-                await services.GetRequiredService<AirportzoService>().AfterPaidAsync(b.Id);
-                await services.GetRequiredService<Sports365Service>().AfterPaidAsync(b.Id); // each does nothing for the other's bookings
-            }
-            if (!mp4Sale) await notify.NotifyAsync(b.SellerId, "booking.paid", "Booking paid online",
+            await notify.NotifyAsync(b.SellerId, "booking.paid", "Booking paid online",
                 $"{payer.AgencyName} paid {b.Currency} {p.Amount:N0} for {b.Reference} ({b.Inventory.Title})." +
                 (b.Status == BookingStatus.Confirmed ? "" : " Please issue the ticket."), "/app/sales", sms: true);
             await notify.NotifyAsync(payer.Id, "booking.paid", "Payment successful",
-                mp4Sale ? $"{b.Currency} {p.Amount:N0} paid for {b.Reference}." : $"{b.Currency} {p.Amount:N0} paid for {b.Reference}. {b.Seller.AgencyName} will issue your ticket.", "/app/trips");
-            if (!ownGateway && !mp4Sale)
+                $"{b.Currency} {p.Amount:N0} paid for {b.Reference}. {b.Seller.AgencyName} will issue your ticket.", "/app/trips");
+            if (!ownGateway)
                 await notify.NotifyAdminsAsync("payment.booking", "Payout due to seller",
                     $"{payer.AgencyName} paid INR {p.Amount:N0} for booking {b.Reference} with {b.Seller.AgencyName}. Transfer it and mark the payout as settled.", "/admin/payments");
         }

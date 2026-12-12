@@ -70,14 +70,14 @@ public class BrochureService(AppDbContext db, MarketService market, Notification
 
     /// <summary>Listings this agency may put in a brochure: its own (not supplier-API / one-off listings) or ones it can see on the marketplace.</summary>
     private async Task<bool> MayUseAsync(int ownerId, Inventory inv) =>
-        Categories.Contains(inv.Category) && inv.SupplierConnectionId == null && inv.IssuedForId == null
+        Categories.Contains(inv.Category) && inv.IssuedForId == null
         && (inv.SellerId == ownerId ? inv.Status != InventoryStatus.Draft : await market.CanSeeAsync(ownerId, inv.Id));
 
     public async Task<List<BrochureListing>> ListingsAsync(int ownerId, string? q, string? category)
     {
         var market0 = await market.MarketOf(ownerId);
         var cats = Categories.Where(c => category == null || c.ToString() == category).ToList();
-        var own = db.Inventories.Where(i => i.SellerId == ownerId && cats.Contains(i.Category) && i.SupplierConnectionId == null && i.IssuedForId == null
+        var own = db.Inventories.Where(i => i.SellerId == ownerId && cats.Contains(i.Category) && i.IssuedForId == null
                                             && (i.Status == InventoryStatus.Active || i.Status == InventoryStatus.SoldOut || i.Status == InventoryStatus.Paused));
         var seen = market.VisibleTo(ownerId, market0).Where(i => cats.Contains(i.Category));
         if (!string.IsNullOrWhiteSpace(q))

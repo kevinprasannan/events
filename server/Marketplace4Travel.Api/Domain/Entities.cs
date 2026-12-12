@@ -161,10 +161,6 @@ public class Inventory
     public string? BusJson { get; set; }
     /// <summary>Cruise: ship, day-by-day itinerary, cabin categories, sail dates with per-person fares and cabins for sale (Infrastructure/Cruises.cs).</summary>
     public string? CruiseJson { get; set; }
-    /// <summary>Hotel room prices by occupancy (Infrastructure/Hotels.cs).</summary>
-    public string? HotelJson { get; set; }
-    /// <summary>Flights: fare buckets sold cheapest first, each with its seats, price and optional PNR (Infrastructure/FlightMaster.cs).</summary>
-    public string? FareBucketsJson { get; set; }
     /// <summary>Event: venue sections (seated / tables / standing), shows, offers, content and channels (Infrastructure/Events.cs).</summary>
     public string? EventJson { get; set; }
     /// <summary>Visa product: country, type, fees, processing, documents checklist (Infrastructure/Visas.cs).</summary>
@@ -222,8 +218,6 @@ public class Inventory
 
     public bool IsResale => SourceInventoryId != null;
 
-    /// <summary>Supplier APIs: the hidden listing of a seller's API connection (books live API fares; never shown in lists or search).</summary>
-    public int? SupplierConnectionId { get; set; }
 
     /// <summary>Manual booking for an agent (owner, 25 Nov 2026): the one-off private listing a seller made to issue a booking of a product that
     /// isn't on the platform to this buyer agency. Never shown in lists or search; only that buyer can book it, once.</summary>
@@ -292,8 +286,6 @@ public class InventoryRate
     public bool IsClosed { get; set; }
     /// <summary>Owner, 25 Nov 2026 ("p&l will calculate and break even"): the seller's buying cost per unit on this date (private).</summary>
     public decimal? PurchaseCost { get; set; }
-    /// <summary>Fare buckets on this date: PNR and buying cost per bucket ([{id, pnr, cost}]), private; empty = the listing's defaults.</summary>
-    public string? BucketsJson { get; set; }
 }
 
 public class Notification
@@ -640,64 +632,6 @@ public class SiteSetting
 {
     public string Key { get; set; } = "";
     public string Value { get; set; } = "";
-}
-
-/// <summary>A cached market price from an outside source (Google Flights / Google Hotels via SerpApi, or simulated in dev).</summary>
-public class MarketPriceQuote
-{
-    public int Id { get; set; }
-    /// <summary>What was searched, e.g. "flight:DEL-DXB:2026-12-07:OW:INR".</summary>
-    public string Key { get; set; } = "";
-    public InventoryCategory Category { get; set; }
-    public string Source { get; set; } = "";
-    public string Currency { get; set; } = "INR";
-    public decimal? LowestPrice { get; set; }
-    public decimal? TypicalLow { get; set; }
-    public decimal? TypicalHigh { get; set; }
-    /// <summary>Google's verdict: low / typical / high.</summary>
-    public string? PriceLevel { get; set; }
-    /// <summary>Airline or hotel the lowest price belongs to.</summary>
-    public string? Carrier { get; set; }
-    public string? Link { get; set; }
-    public string? Error { get; set; }
-    public DateTime FetchedAt { get; set; } = DateTime.UtcNow;
-}
-
-/// <summary>An outside price API configured by the admin (SerpApi, a custom JSON API, or simulated in development).</summary>
-public class PriceProvider
-{
-    public int Id { get; set; }
-    public string Name { get; set; } = "";
-    /// <summary>"SerpApi", "Custom" or "Simulated".</summary>
-    public string Kind { get; set; } = "SerpApi";
-    /// <summary>Encrypted with ASP.NET Data Protection. Never sent back to the browser.</summary>
-    public string? ApiKeyEncrypted { get; set; }
-    public string? ApiKeyHint { get; set; }
-    public bool IsActive { get; set; } = true;
-    /// <summary>What one call costs the platform (for the admin's margin reports).</summary>
-    public decimal CostPerCall { get; set; }
-    /// <summary>Free calls per month on the provider's plan (e.g. SerpApi free plan).</summary>
-    public int FreeCallsPerMonth { get; set; }
-    /// <summary>Shown to agents, e.g. "Skyscanner". SerpApi shows Google Flights / Google Hotels.</summary>
-    public string? Label { get; set; }
-    /// <summary>Custom APIs: categories served, as ",Airline,Hotel,".</summary>
-    public string Categories { get; set; } = ",Airline,Hotel,";
-    /// <summary>Custom APIs: URL with placeholders such as {from} {to} {date} {return} {currency} {hotel} {city} {checkin} {checkout} {title} {key}.</summary>
-    public string? UrlTemplate { get; set; }
-    /// <summary>Custom APIs: where the price is in the JSON, e.g. "data[0].price" or "min:offers[].price".</summary>
-    public string? PricePath { get; set; }
-    public string? CarrierPath { get; set; }
-    public string? LinkPath { get; set; }
-    /// <summary>Custom APIs: send the key in this header instead of the URL (e.g. "X-API-Key").</summary>
-    public string? AuthHeader { get; set; }
-    /// <summary>STSNP: login URL, user name, login body, token path, agent / tenant (JSON). The password is the encrypted API key.</summary>
-    public string? ConfigJson { get; set; }
-    /// <summary>Call counters (reset when the day / month changes).</summary>
-    public int CallsToday { get; set; }
-    public string CallsDay { get; set; } = "";
-    public int CallsMonth { get; set; }
-    public string CallsMonthKey { get; set; } = "";
-    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }
 
 /// <summary>A seller's price-service account: billing method, wallet and subscription.</summary>

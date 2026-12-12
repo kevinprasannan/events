@@ -17,11 +17,6 @@ public class InventoryWriter(AppDbContext db, TrustService trust, ListingExpiryS
         if (!isNew && req.Category != inv.Category) throw new AppException("The category can't be changed after creation.");
         var resale = inv.IsResale;
         if (resale) req = req with { UseRateCalendar = inv.UseRateCalendar, NetPrice = 0, TotalQuantity = 1, Currency = inv.Currency, ApiDistribution = false };
-        // Flights: fare buckets set the seats for sale (their total) and the price (the cheapest open bucket).
-        // With date-wise rates (25 Nov 2026) the buckets split each date's seats and add a step to the date's fare.
-        var buckets = !resale && req.Category == InventoryCategory.Airline ? FareBuckets.Normalize(req.FareBuckets, req.UseRateCalendar) : null;
-        if (buckets != null && !req.UseRateCalendar)
-            req = req with { TotalQuantity = FareBuckets.Seats(buckets), NetPrice = buckets[0].Price };
         // Event: the shows set the dates, seats per show × upcoming shows the stock and the cheapest section the "from" price;
         // the event fills the type / venue / language / age / duration details.
         EventInfo? ev = null;
@@ -71,7 +66,7 @@ public class InventoryWriter(AppDbContext db, TrustService trust, ListingExpiryS
         // Price 0 = "no price" (e.g. booked on the seller's own website from a mini-site, 2 Dec 2026): only on a Private listing, so nobody books it free.
         // Products whose price comes from their own tables (rate card, seat map, cabins, fare buckets, date-wise rates) are not affected.
         if (req.NetPrice == 0 && req.Visibility != Visibility.Private && !req.UseRateCalendar && req.RateCard == null && req.Bus == null && req.Event == null
-            && req.Cruise == null && (req.FareBuckets?.Count ?? 0) == 0 && req.Category is not (InventoryCategory.Insurance or InventoryCategory.Rail or InventoryCategory.Visa))
+            && req.Cruise == null && req.Category is not (InventoryCategory.Insurance or InventoryCategory.Rail or InventoryCategory.Visa))
             throw new AppException("A listing with price 0 can only be Private (Sharing), so it can't be booked for free. Enter a price or make it Private.");
         if (!req.UseRateCalendar && req.TotalQuantity < 1) throw new AppException("Total quantity must be at least 1.");
         if (req.StartDate.HasValue && req.EndDate.HasValue && req.EndDate < req.StartDate)
@@ -115,8 +110,6 @@ public class InventoryWriter(AppDbContext db, TrustService trust, ListingExpiryS
             var v = attrs[f.Key]?.ToString();
             if (string.IsNullOrWhiteSpace(v)) throw new AppException($"{f.Label} is required.");
         }
-        // Flights: airline from the flight code, day change and duration from both airports' time zones (when not typed).
-        if (req.Category == InventoryCategory.Airline) FlightMaster.FillAttributes(attrs, req.Origin, req.Destination, req.StartDate, req.EndDate);
         // Insurance: only agencies with an insurance licence on file (MP4 verifies it before others see the plans); price table checked.
         if (req.Category == InventoryCategory.Insurance && string.IsNullOrWhiteSpace(me.InsuranceLicence))
             throw new AppException("Insurance plans need your IRDAI licence / POSP number: add it on My Profile → Insurance licence first.");
@@ -225,17 +218,6 @@ public class InventoryWriter(AppDbContext db, TrustService trust, ListingExpiryS
             inv.VisaJson = Visas.Serialize(visa);
             if (visa != null) inv.NetPrice = Visas.Adult(visa);
             inv.CruiseJson = Cruises.Serialize(cruise);
-            inv.HotelJson = req.Category == InventoryCategory.Hotel ? Hotels.Serialize(Hotels.Normalize(req.Hotel)) : null;
-            inv.FareBucketsJson = FareBuckets.Serialize(buckets);
-            FareBuckets.Sync(inv);
-            // Calendar flight: each upcoming date's seats follow the buckets' total (seats already sold are kept).
-            if (buckets != null && req.UseRateCalendar)
-                foreach (var r in inv.Rates.Where(r => r.Date >= DateTime.UtcNow.Date))
-                {
-                    var sold = r.TotalQuantity - r.AvailableQuantity;
-                    r.TotalQuantity = Math.Max(FareBuckets.Seats(buckets) - FareBuckets.DateBlocked(r), sold);
-                    r.AvailableQuantity = r.TotalQuantity - sold;
-                }
             inv.EventJson = Events.Serialize(ev);
             // Bus seat map: the number of seats for sale is the stock (per date for date-wise buses).
             var bus = Buses.Normalize(req.Bus);
@@ -376,13 +358,9 @@ public class InventoryWriter(AppDbContext db, TrustService trust, ListingExpiryS
         if (req.NetPrice is < 0) throw new AppException("Price can't be negative.");
         if (req.Quantity is < 0) throw new AppException("Quantity can't be negative.");
         if (req.PurchaseCost is < 0) throw new AppException("A buying cost can't be negative.");
-        var costRows = req.Buckets == null ? null : FareBuckets.SerializeRate(req.Buckets); // validates
-        var costsGiven = req.PurchaseCost != null || req.Buckets != null || req.ClearCosts;
+        var costsGiven = req.PurchaseCost != null || req.ClearCosts;
         if (req.NetPrice == null && req.Quantity == null && req.Closed == null && !costsGiven) throw new AppException("Nothing to change.");
 
-        // Fare buckets on a calendar flight: every date has the buckets' total seats (a price alone is enough for a new date).
-        var bucketSeats = FareBuckets.Parse(inv.FareBucketsJson) is { } fb ? FareBuckets.Seats(fb) : (int?)null;
-        if (bucketSeats != null && (req.Quantity != null || req.NetPrice != null)) req = req with { Quantity = bucketSeats };
         var weekdays = req.Weekdays is { Count: > 0 } ? req.Weekdays.ToHashSet() : null;
         var changed = 0;
         for (var d = from; d <= to; d = d.AddDays(1))
@@ -397,26 +375,13 @@ public class InventoryWriter(AppDbContext db, TrustService trust, ListingExpiryS
                 inv.Rates.Add(rate);
             }
             if (req.NetPrice.HasValue) rate.NetPrice = req.NetPrice.Value;
-            // Buying cost and the buckets' PNR / cost on this date (private to the seller).
-            // Seats blocked on this date (Seats button) stay when the costs / PNRs are changed or cleared.
-            var keepBlocked = FareBuckets.ParseRate(rate.BucketsJson)?.Where(x => x.Blocked > 0).ToList() ?? [];
-            if (req.ClearCosts) { rate.PurchaseCost = null; rate.BucketsJson = null; }
+            // Buying cost on this date (private to the seller).
+            if (req.ClearCosts) rate.PurchaseCost = null;
             if (req.PurchaseCost.HasValue) rate.PurchaseCost = req.PurchaseCost.Value > 0 ? Math.Round(req.PurchaseCost.Value, 2) : null;
-            if (req.Buckets != null) rate.BucketsJson = costRows;
-            if (keepBlocked.Count > 0)
-            {
-                var rows = FareBuckets.ParseRate(rate.BucketsJson) ?? [];
-                foreach (var k in keepBlocked)
-                {
-                    var i = rows.FindIndex(x => x.Id == k.Id);
-                    if (i >= 0) rows[i] = rows[i] with { Blocked = k.Blocked }; else rows.Add(new RateBucket(k.Id, null, null, k.Blocked));
-                }
-                rate.BucketsJson = FareBuckets.SerializeRate(rows);
-            }
             if (req.Quantity.HasValue)
             {
                 var sold = rate.TotalQuantity - rate.AvailableQuantity;
-                var total = Math.Max(bucketSeats != null ? bucketSeats.Value - FareBuckets.DateBlocked(rate) : req.Quantity.Value, sold);
+                var total = Math.Max(req.Quantity.Value - rate.BlockedQuantity, sold);
                 rate.TotalQuantity = total;
                 rate.AvailableQuantity = total - sold;
             }

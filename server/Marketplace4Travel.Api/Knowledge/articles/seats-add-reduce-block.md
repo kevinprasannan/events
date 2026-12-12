@@ -1,7 +1,7 @@
 ---
 title: How do I add, reduce, block or release seats on a listing?
 audience: agency
-keywords: seats, stock, add seats, reduce seats, block seats, release, quantity, inventory, fare bucket, date
+keywords: seats, stock, add seats, reduce seats, block seats, release, quantity, inventory, date
 ---
 Use the **Seats** button to change stock on a listing that is already on sale.
 
@@ -13,11 +13,10 @@ Steps:
    - **Reduce**: fewer for sale (only unsold units; booked ones are never touched).
    - **Block**: hold units back, not for sale, with a note.
    - **Release**: put blocked units back on sale.
-4. Pick the fare bucket if there are several, and the date or date range on date-wise listings.
+4. Pick the date or date range on date-wise listings.
 5. Save. Every change is kept in the **History** with who did it.
 
 Good to know:
-- On series fares, adding or reducing a bucket changes every upcoming date; blocking is per date per bucket.
 - A change over a date range is all or nothing.
 - Bus seat maps, events and cruises use their own maps instead.
 - Read-only staff can't change seats.

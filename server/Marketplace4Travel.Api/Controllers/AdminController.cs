@@ -36,7 +36,7 @@ public class AdminController(AppDbContext db, NotificationService notify) : Cont
     [HttpGet("inventory-map")]
     public async Task<IActionResult> InventoryMap()
     {
-        var rows = await db.Inventories.AsNoTracking().Where(i => i.SourceInventoryId == null && i.SupplierConnectionId == null && i.IssuedForId == null && Products.On.Contains(i.Category))
+        var rows = await db.Inventories.AsNoTracking().Where(i => i.SourceInventoryId == null && i.IssuedForId == null && Products.On.Contains(i.Category))
             .Select(i => new { i.Category, i.Status, i.Origin, i.Destination, i.VisaJson, i.AttributesJson, Market = i.Seller.MarketCode, i.SellerId, i.Visibility }).ToListAsync();
         string? Clean(string? s) => string.IsNullOrWhiteSpace(s) ? null : System.Text.RegularExpressions.Regex.Replace(s, @"\s*\([^)]*\)", "").Split('→', '|', ',')[0].Trim();
         var places = rows.Select(r =>
@@ -87,14 +87,14 @@ public class AdminController(AppDbContext db, NotificationService notify) : Cont
             .Select(b => b.TotalAmount).ToListAsync();
         var plans = await db.Users.Where(u => u.Role == UserRole.Agent).GroupBy(u => u.Plan)
             .Select(g => new { plan = g.Key, count = g.Count() }).ToListAsync();
-        var categories = await db.Inventories.Where(i => i.SupplierConnectionId == null && Products.On.Contains(i.Category)).GroupBy(i => i.Category)
+        var categories = await db.Inventories.Where(i => Products.On.Contains(i.Category)).GroupBy(i => i.Category)
             .Select(g => new { category = g.Key, count = g.Count() }).ToListAsync();
 
         return Ok(new
         {
             agents = await db.Users.CountAsync(u => u.Role == UserRole.Agent),
             pendingAgents = await db.Users.CountAsync(u => u.Status == AccountStatus.Pending),
-            inventory = await db.Inventories.CountAsync(i => i.SupplierConnectionId == null),
+            inventory = await db.Inventories.CountAsync(),
             marketplaceInventory = await db.Inventories.CountAsync(i => i.Visibility == Visibility.Marketplace && i.Status == InventoryStatus.Active),
             bookings = await db.Bookings.CountAsync(),
             networkBookingValue = bookingValues.Sum(),
@@ -252,7 +252,7 @@ public class AdminController(AppDbContext db, NotificationService notify) : Cont
     [HttpGet("inventory")]
     public async Task<IActionResult> Inventory([FromQuery] string? q, [FromQuery] InventoryCategory? category)
     {
-        var query = db.Inventories.Include(i => i.Seller).Where(i => i.SupplierConnectionId == null && i.IssuedForId == null && Products.On.Contains(i.Category));
+        var query = db.Inventories.Include(i => i.Seller).Where(i => i.IssuedForId == null && Products.On.Contains(i.Category));
         if (category.HasValue) query = query.Where(i => i.Category == category);
         if (!string.IsNullOrWhiteSpace(q)) query = query.Where(i => i.Title.ToLower().Contains(q.ToLower()) || i.Seller.AgencyName.ToLower().Contains(q.ToLower()));
         var list = await query.OrderByDescending(i => i.Id).Take(300).ToListAsync();

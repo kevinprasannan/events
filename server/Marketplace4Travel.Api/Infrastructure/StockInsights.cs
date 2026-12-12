@@ -101,20 +101,8 @@ public class StockInsights(AppDbContext db, MarketService market)
         var avgIsEstimate = sold == 0;
         var avg = sold > 0 ? revenue / sold : inv.TierPrice(CustomerTier.Open, inv.NetPrice);
 
-        // Buying cost (25 Nov 2026): per date and per fare bucket when set (date bucket → date → bucket default → listing), else the listing's.
-        var fbk = FareBuckets.Parse(inv.FareBucketsJson);
-        decimal? UnitCostOf(InventoryRate? r, FareBucket? b)
-        {
-            var o = b != null && r != null ? FareBuckets.ParseRate(r.BucketsJson)?.FirstOrDefault(x => x.Id == b.Id) : null;
-            return o?.Cost ?? r?.PurchaseCost ?? b?.Cost ?? inv.PurchaseCost;
-        }
-        decimal? CostOf(InventoryRate? r, int units)
-        {
-            if (fbk == null) return UnitCostOf(r, null) is { } u ? u * units : null;
-            decimal sum = 0; var any = false;
-            foreach (var b in FareBuckets.ForDate(fbk, r)) if (UnitCostOf(r, b) is { } c) { sum += c * b.Seats; any = true; }
-            return any ? sum : null;
-        }
+        // Buying cost (25 Nov 2026): per date when set, else the listing's.
+        decimal? CostOf(InventoryRate? r, int units) => (r?.PurchaseCost ?? inv.PurchaseCost) is { } u ? u * units : null;
         decimal? totalCost;
         List<DatePnlDto>? datePnl = null;
         if (inv.UseRateCalendar)

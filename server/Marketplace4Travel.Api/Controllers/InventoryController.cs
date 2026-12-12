@@ -20,7 +20,7 @@ public class InventoryController(AppDbContext db, InventoryWriter writer, Market
     {
         var id = User.UserId();
         var query = db.Inventories.Include(i => i.SelectedAgents).ThenInclude(s => s.Agent).Include(i => i.Rates)
-            .Where(i => i.SellerId == id && i.SupplierConnectionId == null && i.IssuedForId == null && Products.On.Contains(i.Category)); // supplier-API listings live on Supplier APIs
+            .Where(i => i.SellerId == id && i.IssuedForId == null && Products.On.Contains(i.Category)); // supplier-API listings live on Supplier APIs
         if (category.HasValue) query = query.Where(i => i.Category == category);
         if (status.HasValue) query = query.Where(i => i.Status == status);
         if (!string.IsNullOrWhiteSpace(q))
@@ -53,22 +53,10 @@ public class InventoryController(AppDbContext db, InventoryWriter writer, Market
     public async Task<ActionResult<InventoryPerformanceDto>> Performance(int id, [FromServices] StockInsights insights) =>
         await insights.BuildAsync(await Load(id));
 
-    /// <summary>How this listing compares with the market (price API or my own reference price), what the next check costs, and featuring.</summary>
+    /// <summary>How this listing compares with the market (the seller's own reference price; price APIs were removed with flights and hotels) and featuring.</summary>
     [HttpGet("{id:int}/market-check")]
-    public async Task<ActionResult<ListingMarketCheckDto>> MarketCheck(int id, [FromServices] DealSettings settings, [FromServices] MarketPriceService prices,
-        [FromServices] ServiceBilling billing) => await BuildMarketCheck(await Load(id), settings, prices, billing, null);
-
-    /// <summary>"Check now": a paid (or plan-covered) price check on this listing.</summary>
-    [HttpPost("{id:int}/market-check")]
-    public async Task<ActionResult<ListingMarketCheckDto>> RunMarketCheck(int id, [FromServices] DealSettings settings, [FromServices] MarketPriceService prices,
-        [FromServices] ServiceBilling billing, CancellationToken ct)
-    {
-        var inv = await Load(id);
-        if (inv.IsResale) throw new AppException("Resale listings use the original listing's price check.");
-        var (charge, _) = await prices.CheckListingAsync(inv, manual: true, ct);
-        if (!charge.Allowed) throw new AppException(charge.Message, 402);
-        return await BuildMarketCheck(inv, settings, prices, billing, charge.Message);
-    }
+    public async Task<ActionResult<ListingMarketCheckDto>> MarketCheck(int id, [FromServices] DealSettings settings, [FromServices] ServiceBilling billing) =>
+        await BuildMarketCheck(await Load(id), settings, billing);
 
     /// <summary>Feature this listing in the lowest-fare deals (paid from the wallet or the pay-later bill).</summary>
     [HttpPost("{id:int}/feature")]
@@ -79,33 +67,17 @@ public class InventoryController(AppDbContext db, InventoryWriter writer, Market
         return Ok(new { featuredUntil = until, message = $"Featured until {until:dd MMM yyyy}." });
     }
 
-    private async Task<ListingMarketCheckDto> BuildMarketCheck(Inventory inv, DealSettings settings, MarketPriceService prices, ServiceBilling billing, string? chargeMessage)
+    private static async Task<ListingMarketCheckDto> BuildMarketCheck(Inventory inv, DealSettings settings, ServiceBilling billing)
     {
-        var me = await db.Users.FindAsync(User.UserId());
         var s = await settings.GetAsync();
         var bill = await billing.GetSettingsAsync();
-        var mode = s.Compare[inv.Category];
-        var active = await prices.ActiveProvidersAsync();
-        var capable = active.SelectMany(prices.CategoriesOf).ToHashSet();
-        var provider = MarketPriceService.ProviderFor(inv.Category, s, active, prices.CategoriesOf);
-        var lookup = provider != null && !inv.IsResale ? prices.BuildLookup(inv, me!.MarketCode, provider) : null;
-        string? reason = null;
-        if (inv.IsResale) reason = "Resale listings use the original listing's price check.";
-        else if (!capable.Contains(inv.Category)) reason = "No price API covers this kind of product yet. Enter the market price you've seen elsewhere.";
-        else if (mode != CompareSource.Api) reason = "The admin compares this category with the seller's own price, not an API.";
-        else if (lookup == null) reason = inv.Category == InventoryCategory.Airline
-            ? "Needs airport codes in From/To, e.g. 'New Delhi (DEL)', and a future departure date."
-            : "This listing is missing details the price API needs (name, city or a future date).";
-
-        var quote = lookup == null ? null : await db.MarketPriceQuotes.FirstOrDefaultAsync(q => q.Key == lookup.Key);
-        var entitled = !bill.Enabled || inv.MarketCheckValidUntil > DateTime.UtcNow;
-        var preview = reason == null ? await billing.PreviewCheckAsync(me!.Id, manual: true) : null;
+        var mode = s.Compare[inv.Category] == CompareSource.Off ? CompareSource.Off : CompareSource.Manual;
+        var reason = inv.IsResale ? "Resale listings use the original listing's market price." : "Enter the market price you've seen elsewhere.";
         var featureOn = bill.Enabled && bill.ChargeFeatured;
-        return new ListingMarketCheckDto(mode.ToString(), capable.Contains(inv.Category), reason, provider?.Name, lookup?.Label,
-            quote == null || !entitled ? null : MarketQuoteDto.From(quote), inv.MarketReferencePrice, inv.MarketReferenceSource,
-            inv.TierPrice(CustomerTier.Open, inv.NetPrice), preview, inv.MarketCheckValidUntil, inv.FeaturedUntil,
+        return new ListingMarketCheckDto(mode.ToString(), false, reason, null, null, null, inv.MarketReferencePrice, inv.MarketReferenceSource,
+            inv.TierPrice(CustomerTier.Open, inv.NetPrice), null, null, inv.FeaturedUntil,
             featureOn && bill.PrepaidEnabled ? bill.FeaturedPrepaid : featureOn ? null : 0,
-            featureOn && bill.PayLaterEnabled ? bill.FeaturedPayLater : null, bill.FeaturedDays, chargeMessage);
+            featureOn && bill.PayLaterEnabled ? bill.FeaturedPayLater : null, bill.FeaturedDays, null);
     }
 
     /// <summary>Resell a supplier's listing to your own buyers (resale chain). Premium plan and above, with a handshake.</summary>
@@ -142,7 +114,6 @@ public class InventoryController(AppDbContext db, InventoryWriter writer, Market
         await writer.ApplyAsync(inv, req, me, isNew: true);
         db.Inventories.Add(inv);
         await db.SaveChangesAsync();
-        MarketPriceService.QueueWatch(HttpContext.RequestServices.GetRequiredService<IServiceScopeFactory>(), inv.Id);
         return CreatedAtAction(nameof(Get), new { id = inv.Id }, await ToDto(await Load(inv.Id), 0));
     }
 
@@ -153,7 +124,6 @@ public class InventoryController(AppDbContext db, InventoryWriter writer, Market
         var inv = await Load(id, withRates: true);
         await writer.ApplyAsync(inv, req, me, isNew: false);
         await db.SaveChangesAsync();
-        MarketPriceService.QueueWatch(HttpContext.RequestServices.GetRequiredService<IServiceScopeFactory>(), inv.Id);
         var count = await db.Bookings.CountAsync(b => b.InventoryId == id);
         return await ToDto(await Load(id), count);
     }
@@ -212,7 +182,7 @@ public class InventoryController(AppDbContext db, InventoryWriter writer, Market
         var f = (from ?? DateTime.UtcNow.Date.AddDays(-7)).Date;
         var t = (to ?? f.AddDays(120)).Date;
         var rates = await db.InventoryRates.Where(r => r.InventoryId == id && r.Date >= f && r.Date <= t).OrderBy(r => r.Date).ToListAsync();
-        return rates.Select(r => new RateDto(r.Date, r.NetPrice, r.TotalQuantity, r.AvailableQuantity, r.IsClosed, r.PurchaseCost, FareBuckets.ParseRate(r.BucketsJson), r.BlockedQuantity)).ToList();
+        return rates.Select(r => new RateDto(r.Date, r.NetPrice, r.TotalQuantity, r.AvailableQuantity, r.IsClosed, r.PurchaseCost, r.BlockedQuantity)).ToList();
     }
 
     [HttpPost("{id:int}/rates/bulk")]

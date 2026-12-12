@@ -36,7 +36,6 @@ const PrintDocument = lazy(() => import('./pages/portal/PrintDocument'))
 const RateCalendar = lazy(() => import('./pages/portal/RateCalendar'))
 const InventoryPerformance = lazy(() => import('./pages/portal/InventoryPerformance'))
 const AdminDeals = lazy(() => import('./pages/admin/AdminDeals'))
-const AdminProviders = lazy(() => import('./pages/admin/AdminProviders'))
 const AdminBilling = lazy(() => import('./pages/admin/AdminBilling'))
 const PriceService = lazy(() => import('./pages/portal/PriceService'))
 const PlatformFees = lazy(() => import('./pages/portal/PlatformFees'))
@@ -124,8 +123,6 @@ const VisaDesk = lazy(() => import('./pages/portal/VisaDesk'))
 const AdminEscalation = lazy(() => import('./pages/admin/AdminEscalation'))
 const WebsitesPage = lazy(() => import('./pages/portal/Websites'))
 const ApiHub = lazy(() => import('./pages/portal/ApiHub'))
-const SupplierApis = lazy(() => import('./pages/portal/SupplierApis'))
-const AdminSupplierApis = lazy(() => import('./pages/admin/AdminSupplierApis'))
 const AdminWebsite = lazy(() => import('./pages/admin/AdminWebsite'))
 const AdminChannels = lazy(() => import('./pages/admin/AdminChannels'))
 const AdminTickets = lazy(() => import('./pages/admin/AdminTickets'))
@@ -282,7 +279,6 @@ function MainApp() {
             <Route path="transfer-requests" element={<TransferRequests />} />
             <Route path="events/checkin" element={<PlanGate min="BasicPlus"><EventCheckIn /></PlanGate>} />
             <Route path="partner-api" element={<Navigate to="/app/network/api?tab=partners" replace />} />
-            <Route path="supplier-apis" element={<SupplierApis />} />
             <Route path="inventory/:id" element={<PlanGate min="BasicPlus"><InventoryForm /></PlanGate>} />
             <Route path="network" element={<Network />} />
             <Route path="network/api" element={<ApiHub />} />
@@ -311,8 +307,6 @@ function MainApp() {
             <Route path="plan-requests" element={<AdminPlanRequests />} />
             <Route path="plan-pricing" element={<AdminPlanPricing />} />
             <Route path="deals" element={<AdminDeals />} />
-            <Route path="price-apis" element={<AdminProviders />} />
-            <Route path="supplier-apis" element={<AdminSupplierApis />} />
             <Route path="website" element={<AdminWebsite />} />
             <Route path="billing" element={<AdminBilling />} />
             <Route path="platform-fees" element={<AdminPlatformFees />} />

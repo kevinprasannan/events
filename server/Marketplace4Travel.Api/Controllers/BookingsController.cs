@@ -164,11 +164,6 @@ public class BookingsController(AppDbContext db, MarketService market, Notificat
         if (b.UpstreamBookingId != null &&
             await db.Bookings.Where(x => x.Id == b.UpstreamBookingId).Select(x => x.Status).FirstAsync() != BookingStatus.Confirmed)
             throw new AppException("Waiting for your supplier to confirm this stock. You'll be notified as soon as they do.");
-        // Airport services: a live Airssist package is sent to Airssist first; if Airssist refuses, the request stays pending.
-        await HttpContext.RequestServices.GetRequiredService<AirportService>().BeforeConfirmAsync(b.Id);
-        await HttpContext.RequestServices.GetRequiredService<AirportzoService>().BeforeConfirmAsync(b.Id); // Airportzo: same, booked there first
-        // Sports Events 365: live sports tickets are ordered from the broker first; if it refuses, the request stays pending.
-        await HttpContext.RequestServices.GetRequiredService<Sports365Service>().BeforeConfirmAsync(b.Id);
         b.Status = BookingStatus.Confirmed;
         b.ConfirmedAt = DateTime.UtcNow;
         b.RespondedAt ??= DateTime.UtcNow;
@@ -244,8 +239,6 @@ public class BookingsController(AppDbContext db, MarketService market, Notificat
         var network = b.Source == BookingSource.Network;
         if (isSeller || b.Status == BookingStatus.Pending)
         {
-            // Airportzo: a booking already booked there is cancelled with Airportzo first (their fee); if Airportzo refuses, nothing changes.
-            await HttpContext.RequestServices.GetRequiredService<AirportzoService>().BeforeCancelAsync(b.Id);
             var wasRequested = b.CancellationRequested;
             var wasConfirmed = b.Status == BookingStatus.Confirmed;
             b.Status = BookingStatus.Cancelled;

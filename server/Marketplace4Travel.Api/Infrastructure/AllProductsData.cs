@@ -85,10 +85,9 @@ public class AllProductsData(AppDbContext db, MarketService market)
             ["airline"] = airline, ["flightNumber"] = no, ["departureTime"] = dep, ["arrivalTime"] = arr, ["duration"] = dur, ["stops"] = "Non-stop",
             ["cabinClass"] = "Economy", ["baggage"] = "30 kg + 7 kg cabin", ["fareType"] = fare, ["tripType"] = "One way", ["refundable"] = "Non-refundable",
         };
-        // Fare buckets (owner, 22 Nov 2026): 50 seats sold cheapest first, 20 + 20 + 10, each with its own PNR.
+        // A series fare (sample data only; flights are off).
         var bucketFlight = Base(InventoryCategory.Airline, "DEL → DXB Series fare | IndiGo 6E 1461 (Online)", "New Delhi (DEL)", "Dubai (DXB)", 20, 20, 50, 16500, BookingMode.Online,
             Fl("IndiGo", "6E 1461", "06:30", "08:45", "3h 45m", "Series fare"), [Img + "plane.svg"], "Instant booking on handshake credit. 50 seats in three fare buckets: the cheapest sells first.", "Taxes, 30 kg baggage", "Meals", "Non-refundable. Name change up to 72 hours before.");
-        bucketFlight.FareBucketsJson = FareBuckets.Serialize(FareBuckets.Normalize([new("", "Saver", 20, 16500, "GRP6E1"), new("", "Value", 20, 17900, "GRP6E2"), new("", "Last seats", 10, 19900, "GRP6E3")]));
         list.Add(bucketFlight);
         list.Add(Base(InventoryCategory.Airline, "MAA → BOM Group block | Air India AI 572 (Offline)", "Chennai (MAA)", "Mumbai (BOM)", 15, 15, 40, 5200, BookingMode.Offline,
             Fl("Air India", "AI 572", "09:10", "11:05", "1h 55m", "Group block"), [Img + "plane.svg"], "Offline request: the seller confirms and sends a payment link.", "Taxes, 25 kg baggage", "Seat selection", null));
@@ -104,7 +103,6 @@ public class AllProductsData(AppDbContext db, MarketService market)
         var hotel = Base(InventoryCategory.Hotel, "Marina Grand Chennai | Deluxe Room, rooms by occupancy (Online)", "Chennai", null, 1, 180, 15, 8500, BookingMode.Online,
             Ht("Marina Grand", "Deluxe Room", "Breakfast", "Nungambakkam"), [Img + "resort.svg", Img + "hotel-room.svg", Img + "hotel-pool.svg"],
             "Book room by room: single, double, extra adult, child with or without bed.", "Breakfast\nWi-Fi", "Airport transfers", "Free cancellation up to 3 days before check-in.");
-        hotel.HotelJson = Hotels.Serialize(Hotels.Normalize(new HotelRooms(7200, 2500, 1800, 900, 3, 2, 11)));
         list.Add(hotel);
         list.Add(Base(InventoryCategory.Hotel, "Hill View Ooty | Cottage (Request only)", "Ooty", null, 1, 180, 6, 6200, BookingMode.RequestOnly,
             new JsonObject { ["hotelName"] = "Hill View", ["starRating"] = "4 Star", ["roomType"] = "Cottage", ["mealPlan"] = "Breakfast and dinner", ["location"] = "Fern Hill" },
@@ -550,44 +548,5 @@ public class AllProductsData(AppDbContext db, MarketService market)
         db.SiteSettings.Add(new SiteSetting { Key = SportsMarker, Value = DateTime.UtcNow.ToString("O") });
         await db.SaveChangesAsync();
         return [$"1 sports event listing for {S.AgencyName}"];
-    }
-    // ---------------- Connecting flights (26 Nov 2026), added once on top of the pair (marker demo.allproducts.connections) ----------------
-    private const string ConnectionsMarker = "demo.allproducts.connections";
-    public async Task<bool> ConnectionsAlreadyAsync() => await db.SiteSettings.AnyAsync(s => s.Key == ConnectionsMarker) || !await db.Users.AnyAsync(u => u.Email == SellerEmail);
-
-    /// <summary>Two connecting flights: DEL → SIN via Dubai (1 connection) and BOM → JFK via Dubai and London (2 connections); layovers, stops and
-    /// the whole journey's time are worked out from the legs like a seller's save (<see cref="FlightMaster.FillAttributes"/>).</summary>
-    public async Task<List<string>> RunConnectionsAsync()
-    {
-        if (await db.SiteSettings.AnyAsync(s => s.Key == ConnectionsMarker)) throw new AppException("Connecting flight test listings were already added.");
-        S = await db.Users.FirstOrDefaultAsync(u => u.Email == SellerEmail) ?? throw new AppException($"{SellerEmail} is not on this server.");
-        Inventory Conn(string title, string from, string to, int startIn, int qty, decimal net, BookingMode mode, string airline, string no, string dep, string arr, string fare, FlightLeg[] legs, string description)
-        {
-            var attrs = new JsonObject
-            {
-                ["airline"] = airline, ["flightNumber"] = no, ["departureTime"] = dep, ["arrivalTime"] = arr, ["aircraft"] = "Boeing 777-300ER",
-                ["cabinClass"] = "Economy", ["baggage"] = "30 kg + 7 kg cabin", ["fareType"] = fare, ["tripType"] = "One way", ["refundable"] = "Non-refundable",
-                [FlightMaster.LegsKey] = Json.Serialize(legs.ToList()),
-            };
-            FlightMaster.FillAttributes(attrs, from, to, D.AddDays(startIn));
-            return Base(InventoryCategory.Airline, title, from, to, startIn, startIn, qty, net, mode, attrs, [Img + "plane.svg", Img + "dubai.svg"], description,
-                "Taxes, 30 kg baggage, meals on board", "Transit visa if your passport needs one", "Non-refundable. Name change up to 72 hours before.");
-        }
-        var list = new List<Inventory>
-        {
-            Conn("DEL → SIN via DXB | Emirates EK 511 + EK 354 (Online)", "New Delhi (DEL)", "Singapore (SIN)", 22, 30, 24500, BookingMode.Online,
-                "Emirates", "EK 511", "04:15", "20:10", "Series fare",
-                [new("EK 511", "Emirates", "New Delhi (DEL)", "Dubai (DXB)", "04:15", "06:35"), new("EK 354", "Emirates", "Dubai (DXB)", "Singapore (SIN)", "08:50", "20:10")],
-                "Connecting flight: one change in Dubai (2h 15m), same ticket, bags checked through to Singapore."),
-            Conn("BOM → JFK via DXB and LHR | EK 501 + EK 3 + BA 117 (Request only)", "Mumbai (BOM)", "New York (JFK)", 30, 12, 68900, BookingMode.RequestOnly,
-                "Emirates", "EK 501", "04:00", "17:20", "Special fare",
-                [new("EK 501", "Emirates", "Mumbai (BOM)", "Dubai (DXB)", "04:00", "05:45"), new("EK 3", "Emirates", "Dubai (DXB)", "London (LHR)", "07:45", "11:55"),
-                 new("BA 117", "British Airways", "London (LHR)", "New York (JFK)", "14:20", "17:20", Aircraft: "Boeing 777-200ER")],
-                "Two connections (Dubai, London): the seller confirms the fare and the through-checked bags."),
-        };
-        db.Inventories.AddRange(list);
-        db.SiteSettings.Add(new SiteSetting { Key = ConnectionsMarker, Value = DateTime.UtcNow.ToString("O") });
-        await db.SaveChangesAsync();
-        return [$"{list.Count} connecting flight listings for {S.AgencyName}"];
     }
 }

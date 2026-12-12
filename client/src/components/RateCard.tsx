@@ -39,7 +39,7 @@ export interface TransferTrip {
   /** Price by km: the pickup and drop places (the server works out the km). */
   from?: string | null; to?: string | null; km?: number | null
 }
-export interface RateSelection { optionId: string; guided: boolean; extras: string[]; trip?: TransferTrip | null; bus?: import('./Bus').BusPick | null; tour?: import('./TourView').TourPick | null; visa?: import('./Visa').VisaPick | null; cruise?: import('./Cruise').CruisePick | null; event?: import('./Event').EventPick | null; package?: import('./PackageView').PackagePick | null; hotel?: { rooms: import('./HotelRooms').HotelRoomPick[] } | null; vehicleId?: string | null; insurance?: { days: number; ages: number[] } | null; rail?: import('./InsuranceRail').RailPick | null; charter?: import('./Charter').CharterPick | null; choices?: Record<string, string> | null }
+export interface RateSelection { optionId: string; guided: boolean; extras: string[]; trip?: TransferTrip | null; bus?: import('./Bus').BusPick | null; tour?: import('./TourView').TourPick | null; visa?: import('./Visa').VisaPick | null; cruise?: import('./Cruise').CruisePick | null; event?: import('./Event').EventPick | null; package?: import('./PackageView').PackagePick | null; vehicleId?: string | null; insurance?: { days: number; ages: number[] } | null; rail?: import('./InsuranceRail').RailPick | null; charter?: import('./Charter').CharterPick | null; choices?: Record<string, string> | null }
 
 const hasPlace = (g: string) => isTransferGroup(g)
 const hasGuided = (g: string) => g === 'Tour' || g === 'Day trip'

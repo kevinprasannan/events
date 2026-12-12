@@ -152,28 +152,6 @@ public class TodoService(AppDbContext db, EscalationService escalation, TrustSer
                 $"/app/sales?q={b.Reference}"));
         }
 
-        // ---- Selling: live sports tickets on the agency's own Sports Events 365 account: not ordered, cancelled by the broker, or late ----
-        var spOwn = await db.Sports365Orders.AsNoTracking().Where(x => !x.Mp4Account && x.DeliveredAt == null
-                && (x.Status == "Failed" || x.Status == "Ordered" || x.Status == "NotReceived" || x.Status == "BrokerCancelled")
-                && db.Bookings.Any(b => b.Id == x.BookingId && b.SellerId == me && b.Status == BookingStatus.Confirmed))
-            .OrderBy(x => x.EventDate).Take(100).ToListAsync();
-        var spOwnIds = spOwn.Select(x => x.BookingId).ToList();
-        var spOwnB = await db.Bookings.AsNoTracking().Include(b => b.Buyer).Where(b => spOwnIds.Contains(b.Id)).ToDictionaryAsync(b => b.Id);
-        foreach (var x in spOwn.Where(x => spOwnB.ContainsKey(x.BookingId)))
-        {
-            var bk = spOwnB[x.BookingId];
-            var link = $"/app/sales?booking={bk.Id}";
-            if (x.Status == "Failed")
-                list.Add(new($"sportsfail:{x.Id}", "Sports tickets not ordered", "Selling", "Order again from Sports Events 365, or cancel", $"{x.EventName} · {x.TicketCategory} × {x.Quantity}",
-                    x.Error, bk.Reference, bk.Buyer.AgencyName, x.EventDate.AddDays(-3), now > x.EventDate.AddDays(-3), true, x.UpdatedAt, link));
-            else if (x.Status == "BrokerCancelled")
-                list.Add(new($"sportscancel:{x.Id}", "Sports order cancelled", "Selling", "Tell the buyer and cancel / refund the booking", $"{x.EventName} · {x.TicketCategory} × {x.Quantity}",
-                    $"Sports Events 365 cancelled order {x.BrokerOrderId}", bk.Reference, bk.Buyer.AgencyName, null, true, true, x.UpdatedAt, link));
-            else if (now > Sports365Service.LateAt(x))
-                list.Add(new($"sportslate:{x.Id}", "Tickets not received", "Selling", "Chase Sports Events 365 for the tickets", $"{x.EventName} · {x.EventDate:dd MMM yyyy}",
-                    $"Order {x.BrokerOrderId}{(x.ExpectedDelivery is { } ed ? $", expected by {ed:dd MMM yyyy}" : "")}", bk.Reference, bk.Buyer.AgencyName, x.EventDate.AddDays(-1), true, true, x.UpdatedAt, link));
-        }
-
         // ---- Selling: cancellation requests ----
         var cancels = await db.Bookings.AsNoTracking().Include(b => b.Inventory).Include(b => b.Buyer)
             .Where(b => b.SellerId == me && b.CancellationRequested && (b.Status == BookingStatus.Pending || b.Status == BookingStatus.Confirmed))
@@ -460,38 +438,6 @@ public class TodoService(AppDbContext db, EscalationService escalation, TrustSer
                     due, now > due, pl != null, t.CreatedAt, "/admin/support"));
             }
 
-            // MP4's own Airssist account: paid, but Airssist gave no clear answer → check in Airssist, then send again or cancel and refund.
-            var airFailed = await db.AirssistBookings.AsNoTracking().Where(x => x.Mp4Account && x.Status == "Failed" && x.Uid == null).OrderBy(x => x.UpdatedAt).Take(50).ToListAsync();
-            var afIds = airFailed.Select(x => x.BookingId).ToList();
-            var afBookings = await db.Bookings.AsNoTracking().Include(b => b.Buyer).Where(b => afIds.Contains(b.Id) && b.Status == BookingStatus.Confirmed).ToDictionaryAsync(b => b.Id);
-            foreach (var x in airFailed.Where(x => afBookings.ContainsKey(x.BookingId)))
-                list.Add(new($"a-airfail:{x.Id}", "Airport service not sent", "Support", "Check in Airssist, then send again or cancel and refund", $"{x.PackageName} · {x.Airport} {x.ServiceTime:dd MMM yyyy, HH:mm}",
-                    x.Error, afBookings[x.BookingId].Reference, afBookings[x.BookingId].Buyer.AgencyName, x.ServiceTime.AddHours(-6), now > x.ServiceTime.AddHours(-6), true, x.UpdatedAt, "/admin/supplier-apis?tab=airport"));
-
-            // MP4's own Airportzo account: paid, but Airportzo gave no clear answer → check with Airportzo, then send again or cancel and refund.
-            var azoFailed = await db.AirportzoBookings.AsNoTracking().Where(x => x.Mp4Account && x.Status == "Failed" && x.BookingNumber == null).OrderBy(x => x.UpdatedAt).Take(50).ToListAsync();
-            var azfIds = azoFailed.Select(x => x.BookingId).ToList();
-            var azfBookings = await db.Bookings.AsNoTracking().Include(b => b.Buyer).Where(b => azfIds.Contains(b.Id) && b.Status == BookingStatus.Confirmed).ToDictionaryAsync(b => b.Id);
-            foreach (var x in azoFailed.Where(x => azfBookings.ContainsKey(x.BookingId)))
-                list.Add(new($"a-azofail:{x.Id}", "Airport service not sent", "Support", "Check with Airportzo, then send again or cancel and refund", $"{x.PackageName} · {x.Airport} {x.ServiceTime:dd MMM yyyy, HH:mm}",
-                    x.Error, azfBookings[x.BookingId].Reference, azfBookings[x.BookingId].Buyer.AgencyName, x.ServiceTime.AddHours(-6), now > x.ServiceTime.AddHours(-6), true, x.UpdatedAt, "/admin/supplier-apis?tab=airportzo"));
-
-            // MP4's own Sports Events 365 account: no clear answer on the order, or the tickets are late / never came.
-            var sp = await db.Sports365Orders.AsNoTracking().Where(x => x.Mp4Account && x.DeliveredAt == null && (x.Status == "Failed" || x.Status == "Ordered" || x.Status == "NotReceived"))
-                .OrderBy(x => x.EventDate).Take(100).ToListAsync();
-            var spIds = sp.Select(x => x.BookingId).ToList();
-            var spBookings = await db.Bookings.AsNoTracking().Include(b => b.Buyer).Where(b => spIds.Contains(b.Id) && b.Status == BookingStatus.Confirmed).ToDictionaryAsync(b => b.Id);
-            foreach (var x in sp.Where(x => spBookings.ContainsKey(x.BookingId)))
-            {
-                var bk = spBookings[x.BookingId];
-                if (x.Status == "Failed")
-                    list.Add(new($"a-sportsfail:{x.Id}", "Sports tickets not ordered", "Support", "Check with Sports Events 365, then order again or cancel and refund", $"{x.EventName} · {x.TicketCategory} × {x.Quantity}",
-                        x.Error, bk.Reference, bk.Buyer.AgencyName, x.EventDate.AddDays(-3), now > x.EventDate.AddDays(-3), true, x.UpdatedAt, "/admin/supplier-apis?tab=sports365"));
-                else if (now > Sports365Service.LateAt(x))
-                    list.Add(new($"a-sportslate:{x.Id}", "Tickets not received", "Support", "Chase Sports Events 365 for the tickets", $"{x.EventName} · {x.EventDate:dd MMM yyyy}",
-                        $"Order {x.BrokerOrderId}{(x.ExpectedDelivery is { } ed ? $", expected by {ed:dd MMM yyyy}" : "")}", bk.Reference, bk.Buyer.AgencyName, x.EventDate.AddDays(-1), true, true, x.UpdatedAt, "/admin/supplier-apis?tab=sports365"));
-            }
-
             var signups = await db.Users.AsNoTracking().Where(u => u.Role == UserRole.Agent && u.Status == AccountStatus.Pending).OrderBy(u => u.CreatedAt).Take(100).ToListAsync();
             // What each one wants (sign-up interest, 11 Dec 2026), so the approver sees it without opening the agency.
             var wants = await interest.BriefAsync(signups.Select(u => u.Id).ToList());
@@ -534,42 +480,6 @@ public class TodoService(AppDbContext db, EscalationService escalation, TrustSer
             foreach (var b in refunds)
                 list.Add(new($"a-refund:{b.Id}", "Refund dispute", "Finance", "Check the refund", b.Inventory.Title, b.RefundDisputeNote, b.Reference,
                     $"{b.Buyer.AgencyName} ↔ {b.Seller.AgencyName}", null, false, true, b.RefundDisputedAt!.Value, $"/admin/bookings?q={b.Reference}"));
-
-            // Airport services on MP4's own Airssist account: paid online, Airssist refused it → MP4 refunds the buyer (no automatic gateway refund).
-            var airRefunds = await db.AirssistBookings.AsNoTracking().Where(x => x.Status == "RefundDue").OrderBy(x => x.UpdatedAt).Take(50).ToListAsync();
-            var airIds = airRefunds.Select(x => x.BookingId).ToList();
-            var airBookings = await db.Bookings.AsNoTracking().Include(b => b.Buyer).Where(b => airIds.Contains(b.Id)).ToDictionaryAsync(b => b.Id);
-            foreach (var x in airRefunds.Where(x => airBookings.ContainsKey(x.BookingId)))
-            {
-                var b = airBookings[x.BookingId];
-                list.Add(new($"a-airrefund:{x.Id}", "Airport service refund", "Finance", "Refund the buyer, then mark it refunded", $"{x.PackageName} · {x.Airport}",
-                    $"{b.Currency} {b.PaidAmount:N2} paid online; Airssist could not book it", b.Reference, b.Buyer.AgencyName, x.UpdatedAt.AddHours(24), now > x.UpdatedAt.AddHours(24), true,
-                    x.UpdatedAt, "/admin/supplier-apis?tab=airport"));
-            }
-
-            // Airportzo on MP4's own account: paid online, then refused or cancelled → MP4 refunds the buyer.
-            var azoRefunds = await db.AirportzoBookings.AsNoTracking().Where(x => x.Status == "RefundDue").OrderBy(x => x.UpdatedAt).Take(50).ToListAsync();
-            var azrIds = azoRefunds.Select(x => x.BookingId).ToList();
-            var azrBookings = await db.Bookings.AsNoTracking().Include(b => b.Buyer).Where(b => azrIds.Contains(b.Id)).ToDictionaryAsync(b => b.Id);
-            foreach (var x in azoRefunds.Where(x => azrBookings.ContainsKey(x.BookingId)))
-            {
-                var b = azrBookings[x.BookingId];
-                list.Add(new($"a-azorefund:{x.Id}", "Airport service refund", "Finance", "Refund the buyer, then mark it refunded", $"{x.PackageName} · {x.Airport}",
-                    $"{b.Currency} {b.PaidAmount:N2} paid online; Airportzo booking cancelled or refused" + (x.RefundedAmount != null ? $" (Airportzo refunds {x.Currency} {x.RefundedAmount:N2})" : ""),
-                    b.Reference, b.Buyer.AgencyName, x.UpdatedAt.AddHours(24), now > x.UpdatedAt.AddHours(24), true, x.UpdatedAt, "/admin/supplier-apis?tab=airportzo"));
-            }
-
-            // Sports Events 365 on MP4's own account: paid online, the broker refused / cancelled → MP4 refunds the buyer.
-            var spRefunds = await db.Sports365Orders.AsNoTracking().Where(x => x.Status == "RefundDue").OrderBy(x => x.UpdatedAt).Take(50).ToListAsync();
-            var sprIds = spRefunds.Select(x => x.BookingId).ToList();
-            var sprBookings = await db.Bookings.AsNoTracking().Include(b => b.Buyer).Where(b => sprIds.Contains(b.Id)).ToDictionaryAsync(b => b.Id);
-            foreach (var x in spRefunds.Where(x => sprBookings.ContainsKey(x.BookingId)))
-            {
-                var b = sprBookings[x.BookingId];
-                list.Add(new($"a-sportsrefund:{x.Id}", "Sports tickets refund", "Finance", "Refund the buyer, then mark it refunded", $"{x.EventName} · {x.TicketCategory} × {x.Quantity}",
-                    $"{b.Currency} {b.PaidAmount:N2} paid online; Sports Events 365 could not supply it", b.Reference, b.Buyer.AgencyName, x.UpdatedAt.AddHours(24), now > x.UpdatedAt.AddHours(24), true,
-                    x.UpdatedAt, "/admin/supplier-apis?tab=sports365"));
-            }
 
             var overdue = await db.PlatformBills.AsNoTracking().Where(b => b.Status == PlatformBillStatus.Overdue).Select(b => new { b.DueAt, b.Amount }).ToListAsync();
             if (overdue.Count > 0)

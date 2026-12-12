@@ -274,7 +274,7 @@ public class PlaceLocateController : Microsoft.AspNetCore.Mvc.ControllerBase
     public record LocatedDto(string Name, double? Lat, double? Lng, string? City, string? Country);
 
     private static ILookup<string, AirportInfo>? _byCity;
-    private static ILookup<string, AirportInfo> ByCity => _byCity ??= FlightMaster.Airports.Values
+    private static ILookup<string, AirportInfo> ByCity => _byCity ??= AirportList.Airports.Values
         .Where(a => a.Lat != null && a.Lng != null).ToLookup(a => a.City.Trim().ToLowerInvariant());
 
     /// <summary>Cruise ports and island stops that are not in the place or airport lists (or are spelt differently there).</summary>
@@ -304,7 +304,7 @@ public class PlaceLocateController : Microsoft.AspNetCore.Mvc.ControllerBase
         if (Places.Find(text) is { } p) return new(text, p.Lat, p.Lng, p.City, p.Country);
         foreach (var part in text.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
             if (Ports.TryGetValue(part, out var port)) return new(text, port.Lat, port.Lng, part, port.Country);
-        if (FlightMaster.Airport(FlightMaster.CodeOf(text)) is { Lat: not null, Lng: not null } ap) return new(text, ap.Lat, ap.Lng, ap.City, ap.Country);
+        if (AirportList.Airport(AirportList.CodeOf(text)) is { Lat: not null, Lng: not null } ap) return new(text, ap.Lat, ap.Lng, ap.City, ap.Country);
         // "Penang, Malaysia", "Zurich" → a world city from the airport list.
         foreach (var part in text.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {

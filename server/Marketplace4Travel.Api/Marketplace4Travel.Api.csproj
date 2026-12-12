@@ -24,7 +24,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Airport and airline master (OpenFlights open data, ODbL), see Infrastructure/FlightMaster.cs -->
+    <!-- World airport list (OpenFlights open data, ODbL), see Infrastructure/AirportList.cs -->
     <EmbeddedResource Include="Data\Master\*.json" />
     <!-- Support knowledge (RAG, 30 Nov 2026): the training guide and the help articles, built into the app. See Infrastructure/Knowledge.cs -->
     <EmbeddedResource Include="..\..\docs\training\0*.md" LogicalName="kb.training.%(Filename)%(Extension)" />

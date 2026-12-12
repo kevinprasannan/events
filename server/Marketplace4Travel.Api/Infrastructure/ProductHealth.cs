@@ -97,7 +97,7 @@ public class ProductHealthService(AppDbContext db, TrustService trust)
         var since = DateTime.UtcNow.Date.AddDays(-days + 1);
         var today = DateTime.UtcNow.Date;
         var contentMin = (await trust.GetSettingsAsync()).ContentMin;
-        var inv = db.Inventories.AsNoTracking().Where(i => i.SupplierConnectionId == null && i.IssuedForId == null && i.Status != InventoryStatus.Draft);
+        var inv = db.Inventories.AsNoTracking().Where(i => i.IssuedForId == null && i.Status != InventoryStatus.Draft);
         if (Enum.TryParse<InventoryCategory>(category, true, out var cat)) inv = inv.Where(i => i.Category == cat);
         if (!string.IsNullOrWhiteSpace(q)) { var t = q.Trim().ToLower(); inv = inv.Where(i => i.Title.ToLower().Contains(t) || i.Seller.AgencyName.ToLower().Contains(t)); }
         var items = await inv.Select(i => new

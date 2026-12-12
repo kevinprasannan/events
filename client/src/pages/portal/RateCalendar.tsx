@@ -35,9 +35,8 @@ export default function RateCalendar() {
   const [seats, setSeats] = useState(false)
   const [form, setForm] = useState({ from: iso(today), to: iso(new Date(today.getFullYear(), today.getMonth() + 2, 0)), price: '', quantity: '', weekdays: [] as number[] })
   const [msg, setMsg] = useState<string | null>(null)
-  // Buying cost and the fare buckets' PNR / cost for these dates (private; 25 Nov 2026: profit and break-even per date).
+  // Buying cost for these dates (private; 25 Nov 2026: profit and break-even per date).
   const [cost, setCost] = useState('')
-  const [rows, setRows] = useState<Record<string, { pnr: string; cost: string }>>({})
 
   const invalidate = () => {
     void qc.invalidateQueries({ queryKey: ['rates', id] })
@@ -55,16 +54,12 @@ export default function RateCalendar() {
   if (inv.isLoading) return <Spinner />
   if (!inv.data) return <ErrorNote error={inv.error} />
   const item = inv.data
-  // Calendar flight with fare buckets (25 Nov 2026): every date has the buckets' seats; the price is the cheapest bucket's fare.
-  const buckets = item?.fareBuckets?.length ? item.fareBuckets : null
-  const bucketSeats = buckets?.reduce((n, b) => n + b.seats, 0) ?? 0
   const def = CATEGORY_MAP[item.category]
 
   const pickDay = (d: string) => {
     const r = byDate.get(d)
     setForm((f) => ({ ...f, from: d, to: d, price: r ? String(r.netPrice) : f.price, quantity: r ? String(r.totalQuantity) : f.quantity, weekdays: [] }))
     setCost(r?.purchaseCost != null ? String(r.purchaseCost) : '')
-    setRows(Object.fromEntries((r?.buckets ?? []).map((b) => [b.id, { pnr: b.pnr ?? '', cost: b.cost != null ? String(b.cost) : '' }])))
     setMsg(null)
   }
 
@@ -76,7 +71,6 @@ export default function RateCalendar() {
       netPrice: form.price === '' ? null : Number(form.price),
       quantity: form.quantity === '' ? null : Number(form.quantity),
       purchaseCost: cost === '' ? null : Number(cost),
-      buckets: buckets && Object.values(rows).some((x) => x.pnr || x.cost) ? buckets.map((b) => ({ id: b.id, pnr: rows[b.id]?.pnr || null, cost: rows[b.id]?.cost ? Number(rows[b.id].cost) : null })) : null,
       ...extra,
     })
   }
@@ -171,17 +165,8 @@ export default function RateCalendar() {
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <Input label={`Base price, Mine (${item.currency})`} type="number" min={0} step="0.01" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} />
-                {buckets ? (
-                  <div data-bucket-seats><span className="label">{item.unit}s per date</span><p className="rounded-lg border border-line bg-paper px-3 py-2 text-sm"><b>{bucketSeats}</b> from the fare buckets</p></div>
-                ) : <Input label={`${item.unit}s per date`} type="number" min={0} value={form.quantity} onChange={(e) => setForm({ ...form, quantity: e.target.value })} />}
+                <Input label={`${item.unit}s per date`} type="number" min={0} value={form.quantity} onChange={(e) => setForm({ ...form, quantity: e.target.value })} />
               </div>
-              {buckets && (
-                <p className="rounded-lg bg-brand-light/50 p-2 text-xs" data-bucket-steps>
-                  Fare buckets: the price here is the date's fare for the cheapest bucket; the others add their step:{' '}
-                  {buckets.map((b) => `${b.seats} ${b.name} ${b.price > 0 ? `+${money(b.price, item.currency)}` : b.price < 0 ? `−${money(-b.price, item.currency)}` : '(date fare)'}`).join(' · ')}.
-                  {form.price !== '' && <> On this date: {buckets.map((b) => `${b.name} ${money(Number(form.price) + b.price, item.currency)}`).join(', ')}.</>}
-                </p>
-              )}
               {form.price !== '' && (
                 <div className="grid grid-cols-2 gap-1 rounded-lg bg-paper p-2 text-xs">
                   {([['Mine', 'Own'], ['My agent', 'MyAgent'], ['Handshake', 'Handshake'], ['Open', 'Open']] as const).map(([l, t]) => {
@@ -193,20 +178,12 @@ export default function RateCalendar() {
                 </div>
               )}
               <div className="space-y-2 rounded-lg border border-dashed border-line p-2" data-date-costs>
-                <p className="text-xs font-semibold">Your buying cost{buckets ? ' and PNR per fare bucket' : ''} <span className="font-normal text-muted">· private, for profit and break-even</span></p>
-                {buckets ? buckets.map((b) => (
-                  <div key={b.id} className="grid grid-cols-[70px_1fr_1fr] items-center gap-1.5">
-                    <span className="truncate text-xs font-semibold" title={b.name}>{b.name}</span>
-                    <input className="input py-1 text-xs" placeholder={b.pnr ? `PNR (${b.pnr})` : 'PNR'} value={rows[b.id]?.pnr ?? ''} onChange={(e) => setRows((x) => ({ ...x, [b.id]: { pnr: e.target.value, cost: x[b.id]?.cost ?? '' } }))} aria-label={`${b.name} PNR`} />
-                    <input className="input py-1 text-xs" type="number" min={0} step="0.01" placeholder={b.cost != null ? money(b.cost, item.currency) : 'Cost / seat'} title="Buying cost per seat on these dates (empty = the bucket default)" value={rows[b.id]?.cost ?? ''} onChange={(e) => setRows((x) => ({ ...x, [b.id]: { pnr: x[b.id]?.pnr ?? '', cost: e.target.value } }))} aria-label={`${b.name} buying cost`} />
-                  </div>
-                )) : (
+                <p className="text-xs font-semibold">Your buying cost <span className="font-normal text-muted">· private, for profit and break-even</span></p>
                   <Input label={`Buying cost per ${item.unit} (${item.currency})`} type="number" min={0} step="0.01" value={cost} onChange={(e) => setCost(e.target.value)} placeholder={item.purchaseCost != null ? `Default ${money(item.purchaseCost, item.currency)}` : 'Optional'} />
-                )}
                 <p className="text-[11px] text-muted">Empty = the listing's default. Saved with Save rates for the dates above.{' '}
-                  <button type="button" className="font-semibold text-brand underline" onClick={() => submit({ netPrice: null, quantity: null, purchaseCost: null, buckets: null, clearCosts: true })}>Clear for these dates</button></p>
+                  <button type="button" className="font-semibold text-brand underline" onClick={() => submit({ netPrice: null, quantity: null, purchaseCost: null, clearCosts: true })}>Clear for these dates</button></p>
               </div>
-              <p className="text-xs text-muted">{buckets ? 'New dates need a price. ' : 'New dates need both price and quantity. '}Leave a field empty to keep the current value on existing dates. Stock already sold is never reduced.</p>
+              <p className="text-xs text-muted">New dates need both price and quantity. Leave a field empty to keep the current value on existing dates. Stock already sold is never reduced.</p>
               {msg && <Notice tone="green">{msg}</Notice>}
               <ErrorNote error={bulk.error || del.error} />
               <Button className="w-full" onClick={() => submit()} loading={bulk.isPending} disabled={!item.useRateCalendar}>Save rates</Button>

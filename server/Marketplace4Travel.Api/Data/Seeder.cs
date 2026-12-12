@@ -918,9 +918,7 @@ public static class Seeder
             Cab("Goa cab: SUV (Innova Crysta), per km", "SUV", "Toyota Innova Crysta", 6, 4, 250, 22, 650, 4));
         await db.SaveChangesAsync();
 
-        // ---------------- Hotel rooms by occupancy (Taj Fort Aguada) and vehicle choices on the Goa sedan cab ----------------
-        var tajGoa = await db.Inventories.FirstOrDefaultAsync(i => i.Title.StartsWith("Taj Fort Aguada Resort"));
-        if (tajGoa != null) tajGoa.HotelJson = Hotels.Serialize(Hotels.Normalize(new HotelRooms(12500, 4500, 3000, 1500, 3, 2, 11)));
+        // ---------------- Vehicle choices on the Goa sedan cab ----------------
         var goaSedan = await db.Inventories.FirstOrDefaultAsync(i => i.Title.StartsWith("Goa cab: Sedan"));
         if (goaSedan != null && RateCards.Parse(goaSedan.RateCardJson) is { } sedanCard)
         {

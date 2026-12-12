@@ -149,14 +149,14 @@ public class ChannelService(AppDbContext db, MarketService market, NotificationS
         {
             var ids = only.ToList();
             var picked = await db.Inventories.AsNoTracking().Include(i => i.Rates)
-                .Where(i => i.SellerId == ownerId && ids.Contains(i.Id) && i.SourceInventoryId == null && i.SupplierConnectionId == null && i.IssuedForId == null && i.Status == InventoryStatus.Active).ToListAsync();
+                .Where(i => i.SellerId == ownerId && ids.Contains(i.Id) && i.SourceInventoryId == null && i.IssuedForId == null && i.Status == InventoryStatus.Active).ToListAsync();
             return picked.Where(Bookable).OrderBy(i => ids.IndexOf(i.Id)).Select(i => new CatalogEntry(i, null, i.NetPrice)).ToList();
         }
         if (includeOwn)
         {
             var own = await db.Inventories.AsNoTracking().Include(i => i.Rates)
                 .Where(i => i.SellerId == ownerId && (apiDistribution ? i.ApiDistribution : i.AllowPartnerChannels) && i.SourceInventoryId == null
-                            && i.SupplierConnectionId == null && i.IssuedForId == null && i.Status == InventoryStatus.Active).ToListAsync();
+                            && i.IssuedForId == null && i.Status == InventoryStatus.Active).ToListAsync();
             list.AddRange(own.Where(Bookable).Select(i => new CatalogEntry(i, null, i.NetPrice)));
         }
         if (includeSuppliers)

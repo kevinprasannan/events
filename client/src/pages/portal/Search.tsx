@@ -10,8 +10,6 @@ import BusSearch, { type BusResults } from '../../components/BusSearch'
 import VisaSearch from '../../components/VisaSearch'
 import CruiseSearch, { type CruiseResults } from '../../components/CruiseSearch'
 import EventSearch, { type EventResults } from '../../components/EventSearch'
-import type { SportsLiveResults } from '../../components/Sports365'
-import AirportSearch from '../../components/AirportServices'
 import { LookSwitch, useSearchLook } from '../../components/TripTemplate'
 import { cx } from '../../components/ui'
 
@@ -65,15 +63,13 @@ export default function Search() {
           onBook={(o, _r, q) => nav(`/app/marketplace/${o.inventoryId}?book=1&qty=${q.quantity}`)}
           onView={(o, _r, q) => nav(`/app/marketplace/${o.inventoryId}?qty=${q.quantity}`)} />
       ) : cat === 'Event' ? (
-        <EventSearch cacheKey="agent" search={() => api.post<EventResults>('/search/events', {})} live={(q) => api.post<SportsLiveResults>('/sports365/search', q)}
+        <EventSearch cacheKey="agent" search={() => api.post<EventResults>('/search/events', {})}
           onBook={(o, s) => nav(`/app/marketplace/${o.inventoryId}?book=1&show=${s.showId}&date=${s.start.slice(0, 10)}`)}
           onView={(o, s) => nav(`/app/marketplace/${o.inventoryId}?show=${s.showId}&date=${s.start.slice(0, 10)}`)} />
       ) : cat === 'Cruise' ? (
         <CruiseSearch cacheKey="agent" search={(q) => api.post<CruiseResults>('/search/cruises', q)}
           onBook={(o, d, g) => nav(`/app/marketplace/${o.inventoryId}?book=1&date=${d.date.slice(0, 10)}&sailing=${d.sailingId}&guests=${g}`)}
           onView={(o, d, g) => nav(`/app/marketplace/${o.inventoryId}?date=${d.date.slice(0, 10)}&sailing=${d.sailingId}&guests=${g}`)} />
-      ) : cat === 'AirportService' ? (
-        <AirportSearch onBookListing={(id, q) => nav(`/app/marketplace/${id}?book=1&date=${q.date}&qty=${q.adults + q.children}`)} />
       ) : cat === 'Bus' ? (
         <BusSearch cacheKey="agent" loadOptions={() => api.get<SearchOptions>('/search/options?category=Bus')} search={(q) => api.post<BusResults>('/search/buses', q)}
           onBook={(o, q) => nav(`/app/marketplace/${o.inventoryId}?book=1&date=${q.date}&qty=${q.seats}`)} />

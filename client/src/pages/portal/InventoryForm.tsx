@@ -3,8 +3,7 @@ import { useEffect, useRef, useState, type ComponentType, type FormEvent, type R
 import { RateCardEditor, type RateCardData } from '../../components/RateCard'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { BadgePercent, CalendarDays, Clock, Code2, ExternalLink, Globe2, ImagePlus, Lock, MapPin, RefreshCw, Repeat, Users, X, Zap, MessageSquareReply } from 'lucide-react'
-import { ago } from '../../components/Deals'
+import { BadgePercent, CalendarDays, Clock, Code2, Globe2, ImagePlus, Lock, MapPin, Repeat, Users, X, Zap, MessageSquareReply } from 'lucide-react'
 import { MarketPicker } from './MarketItemPage'
 import { useAuth } from '../../auth/AuthContext'
 import { api } from '../../lib/api'
@@ -24,9 +23,6 @@ import { EventDesigner, newEvent, sellable, type EventInfo } from '../../compone
 import { VisaEditor, newVisa, type VisaInfo } from '../../components/Visa'
 import { PackageBuilder, emptyPackage } from './PackageBuilder'
 import type { PackageInfo } from '../../components/PackageView'
-import { HotelRoomsEditor, newHotelRooms, type HotelRooms } from '../../components/HotelRooms'
-import { ConnectionsEditor, FareBucketsEditor, FlightHelper, FlightNumberField, type FareBucket } from '../../components/FlightTools'
-import { parseLegs } from '../../components/FlightJourney'
 import { SeatsModal } from '../../components/Seats'
 import { DocRuleEditor } from '../../components/TravellerDocs'
 import { ThemePicker } from '../../components/Themes'
@@ -38,7 +34,6 @@ import { ArrowLeft, ArrowRight, BookOpen, Boxes, Bus, Car, CheckCircle2, Circle,
 
 const PACKAGE_CATS = ['Holidays', 'Activity', 'Sightseeing', 'Mice']
 // Fare buckets, also with date-wise rates (25 Nov 2026: then each bucket's price is a step over the date's fare).
-const usesBuckets = (f: { category: string; isResale: boolean; useRateCalendar: boolean; fareBuckets: FareBucket[] }) => f.category === 'Airline' && !f.isResale && f.fareBuckets.length > 0
 
 interface FormState {
   category: InventoryCategory
@@ -75,9 +70,7 @@ interface FormState {
   bus: BusInfo | null
   visa: VisaInfo | null
   cruise: CruiseInfo | null
-  hotel: HotelRooms | null
   /** Flights: fare buckets sold cheapest first (empty = one price for all seats). */
-  fareBuckets: FareBucket[]
   event: EventInfo | null
   purchaseCost: string
   lowStockAlert: string
@@ -104,7 +97,7 @@ const empty = (category: InventoryCategory = CATEGORIES[0]?.key ?? 'Event'): For
   totalQuantity: '1', unit: CATEGORY_MAP[category].unit, currency: 'INR', netPrice: '',
   visibility: 'Private', bookingMode: 'Offline', apiDistribution: false, status: 'Active',
   attributes: {}, images: [], inclusions: '', exclusions: '', cancellationPolicy: '', terms: '', selectedAgentIds: [],
-  gstPercent: '0', useRateCalendar: false, rateCard: null, pkg: null, bus: null, visa: null, cruise: null, hotel: null, fareBuckets: [], event: null, purchaseCost: '', lowStockAlert: '', advertiseDeal: true, allowPartnerChannels: false, feeFromBuyer: 'default', marketReferencePrice: '', marketReferenceSource: '',
+  gstPercent: '0', useRateCalendar: false, rateCard: null, pkg: null, bus: null, visa: null, cruise: null, event: null, purchaseCost: '', lowStockAlert: '', advertiseDeal: true, allowPartnerChannels: false, feeFromBuyer: 'default', marketReferencePrice: '', marketReferenceSource: '',
   agentPrice: '', handshakePrice: '', openPrice: '',
   agentRule: noRule, handshakeRule: noRule, openRule: noRule,
   allMarkets: false, markets: [], allowResale: false, isResale: false,
@@ -117,7 +110,7 @@ const fromInventory = (i: Inventory): FormState => ({
   apiDistribution: i.apiDistribution, status: i.status, attributes: i.attributes ?? {}, images: i.images,
   inclusions: i.inclusions ?? '', exclusions: i.exclusions ?? '', cancellationPolicy: i.cancellationPolicy ?? '', terms: i.terms ?? '',
   selectedAgentIds: i.selectedAgents.map((a) => a.id),
-  gstPercent: String(i.gstPercent ?? 0), useRateCalendar: i.useRateCalendar, rateCard: i.rateCard ?? null, pkg: i.package ?? null, bus: i.bus ?? null, visa: i.visa ?? null, cruise: i.cruise ?? null, hotel: i.hotel ?? null, fareBuckets: i.fareBuckets ?? [], event: i.event ?? null,
+  gstPercent: String(i.gstPercent ?? 0), useRateCalendar: i.useRateCalendar, rateCard: i.rateCard ?? null, pkg: i.package ?? null, bus: i.bus ?? null, visa: i.visa ?? null, cruise: i.cruise ?? null, event: i.event ?? null,
   advertiseDeal: i.advertiseDeal ?? true, allowPartnerChannels: i.allowPartnerChannels ?? false, feeFromBuyer: i.feeFromBuyer == null ? 'default' : i.feeFromBuyer ? 'buyer' : 'me', marketReferencePrice: i.marketReferencePrice != null ? String(i.marketReferencePrice) : '', marketReferenceSource: i.marketReferenceSource ?? '',
   purchaseCost: i.purchaseCost != null ? String(i.purchaseCost) : '', lowStockAlert: i.lowStockAlert != null ? String(i.lowStockAlert) : '',
   allMarkets: i.allMarkets, markets: i.markets, allowResale: i.allowResale, isResale: !!i.resale,
@@ -205,9 +198,6 @@ export default function InventoryForm() {
         bus: f.category === 'Bus' && !f.isResale ? f.bus : null,
         visa: f.category === 'Visa' && !f.isResale ? f.visa : null,
         cruise: f.category === 'Cruise' && usesCruise(f) ? f.cruise : null,
-        hotel: f.category === 'Hotel' ? f.hotel : null,
-        fareBuckets: usesBuckets(f) ? f.fareBuckets : null,
-        ...(usesBuckets(f) && !f.useRateCalendar ? { totalQuantity: f.fareBuckets.reduce((n, b) => n + (Number(b.seats) || 0), 0), netPrice: Math.min(...f.fareBuckets.map((b) => Number(b.price) || 0)) } : {}),
         event: usesEvent(f) ? f.event : null,
         gstPercent: Number(f.gstPercent || 0),
         purchaseCost: f.purchaseCost === '' ? null : Number(f.purchaseCost),
@@ -302,7 +292,7 @@ export default function InventoryForm() {
           {!source.data?.resale && <Button type="button" size="sm" variant="outline" className="ml-auto" onClick={() => setSeatsOpen(true)} data-seats-open-edit>Seats: add / reduce / block</Button>}
         </div>
       )}
-      {seatsOpen && id && <SeatsModal inventoryId={Number(id)} onClose={() => { setSeatsOpen(false); void source.refetch().then((r) => r.data && setF((s) => ({ ...s, totalQuantity: String(r.data!.totalQuantity), fareBuckets: r.data!.fareBuckets ?? s.fareBuckets }))) }} />}
+      {seatsOpen && id && <SeatsModal inventoryId={Number(id)} onClose={() => { setSeatsOpen(false); void source.refetch().then((r) => r.data && setF((s) => ({ ...s, totalQuantity: String(r.data!.totalQuantity) }))) }} />}
 
       <form ref={formRef} onSubmit={submit} onInvalidCapture={onInvalid} className={cx('grid gap-6', !showAll && 'lg:grid-cols-[236px_minmax(0,1fr)]')} data-wizard={showAll ? 'all' : 'steps'}>
         {!showAll && <WizNav steps={steps} cur={cur} onGo={goTo} checks={checks} onAll={() => setAll(true)} />}
@@ -372,25 +362,8 @@ export default function InventoryForm() {
             {usesEvent(f) ? <EventDesigner value={f.event!} onChange={(v) => set('event', v)} currency={f.currency} /> : usesCruise(f) ? <CruiseEditor value={f.cruise!} onChange={(v) => set('cruise', v)} currency={f.currency} /> : (
             <>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {def.fields.map((field) => f.category === 'Airline' && !f.isResale && field.key === 'flightNumber'
-                ? <FlightNumberField key={field.key} label={field.label} value={f.attributes[field.key] ?? ''} onChange={(v) => setAttr(field.key, v)} required={field.required} placeholder={field.placeholder}
-                    origin={f.origin} destination={f.destination} attrs={f.attributes as Record<string, string>} setAttr={setAttr}
-                    setPlace={(o, d) => setF((s) => ({ ...s, origin: o ?? s.origin, destination: d ?? s.destination }))} />
-                : f.category === 'Airline' && !f.isResale && field.key === 'stops' && parseLegs(f.attributes.legs)
-                  ? <Input key={field.key} label={field.label} value={f.attributes.stops ?? ''} readOnly hint="Set by the connections below." data-stops-readonly />
-                : <AttrField key={field.key} field={field} value={f.attributes[field.key] ?? ''} onChange={(v) => setAttr(field.key, v)} />)}
+              {def.fields.map((field) => <AttrField key={field.key} field={field} value={f.attributes[field.key] ?? ''} onChange={(v) => setAttr(field.key, v)} />)}
             </div>
-            {f.category === 'Airline' && !f.isResale && (
-              <FlightHelper origin={f.origin} destination={f.destination} date={f.startDate} attrs={f.attributes as Record<string, string>} setAttr={setAttr}
-                setPlace={(o, d) => setF((s) => ({ ...s, origin: o ?? s.origin, destination: d ?? s.destination }))} connections={!!parseLegs(f.attributes.legs)} />
-            )}
-            {/* Connecting flights (26 Nov 2026): up to 3 connections each way, layovers worked out from the airports' time zones. */}
-            {f.category === 'Airline' && !f.isResale && (
-              <ConnectionsEditor dir="out" origin={f.origin} destination={f.destination} date={f.startDate} attrs={f.attributes as Record<string, string>} setAttr={setAttr} />
-            )}
-            {f.category === 'Airline' && !f.isResale && f.attributes.tripType === 'Round trip' && (
-              <ConnectionsEditor dir="back" origin={f.origin} destination={f.destination} date={f.endDate || f.startDate} attrs={f.attributes as Record<string, string>} setAttr={setAttr} />
-            )}
             {def.fields.some((x) => x.key === 'latitude') && (
               <FindOnMap address={[f.attributes.hotelName, f.attributes.address, f.attributes.location, f.origin].filter(Boolean).join(', ')}
                 lat={f.attributes.latitude ?? ''} lng={f.attributes.longitude ?? ''} onFound={(la, lo) => { setAttr('latitude', String(la)); setAttr('longitude', String(lo)) }} />
@@ -435,45 +408,21 @@ export default function InventoryForm() {
                   <span className="text-xs text-muted">Price each service: airport/station transfers by zone, full/half day, tours, day trips, and extras like meet &amp; assist. Buyers pick one and the price is worked out for them.</span></span>
               </label>
             )}
-            {f.category === 'Hotel' && !f.isResale && (
-              <div data-tour="inv-hotel" className={cx('mb-4 rounded-lg border p-3', f.hotel ? 'border-brand bg-brand-light/40' : 'border-line')}>
-                <label className="flex cursor-pointer items-start gap-3">
-                  <input type="checkbox" className="mt-1 accent-brand" checked={!!f.hotel} onChange={(e) => set('hotel', e.target.checked ? newHotelRooms() : null)} />
-                  <span className="text-sm"><b>Room prices by occupancy</b><span className="block text-xs text-muted">Single, double (the price below), extra adult, child with or without extra bed. Buyers book room by room with adults and children.</span></span>
-                </label>
-                {f.hotel && <div className="mt-3"><HotelRoomsEditor value={f.hotel} onChange={(v) => set('hotel', v)} currency={f.currency} /></div>}
-              </div>
-            )}
-            {f.category === 'Airline' && !f.isResale && (
-              <div data-tour="inv-buckets" className={cx('mb-4 rounded-lg border p-3', f.fareBuckets.length ? 'border-brand bg-brand-light/40' : 'border-line')}>
-                <label className="flex cursor-pointer items-start gap-3">
-                  <input type="checkbox" className="mt-1 accent-brand" checked={f.fareBuckets.length > 0}
-                    onChange={(e) => setF((x) => ({ ...x, fareBuckets: e.target.checked ? [{ id: '', name: 'Saver', seats: Number(x.totalQuantity) || 20, price: x.useRateCalendar ? 0 : Number(x.netPrice) || 0, pnr: x.attributes?.pnr ?? '' }] : [] }))} />
-                  <span className="text-sm"><b>Fare buckets (seats at different prices)</b><span className="block text-xs text-muted">E.g. 50 seats: 20 at one price, 20 at a higher price and the last 10 higher still. Buyers always get the cheapest open bucket; when it is sold out the price moves up.</span></span>
-                </label>
-                {f.fareBuckets.length > 0 && <div className="mt-3"><FareBucketsEditor value={f.fareBuckets} onChange={(v) => set('fareBuckets', v)} currency={f.currency} steps={f.useRateCalendar} /></div>}
-              </div>
-            )}
             {usesEvent(f) ? <p className="mb-3 text-sm text-muted">Shows, seats and section prices are set in the event details above. The listing price is the cheapest section.</p> : usesCruise(f) && <p className="mb-3 text-sm text-muted">Sail dates, cabins for sale and fares are set in the cruise details above. The listing price is the cheapest cabin for 2.</p>}
             <label data-tour="inv-calendar" className={cx('mb-4 flex cursor-pointer items-start gap-3 rounded-lg border p-3', f.useRateCalendar ? 'border-brand bg-brand-light' : 'border-line', (usesRateCard(f) || usesCruise(f)) && 'hidden')}>
-              <input type="checkbox" className="mt-1 accent-brand" checked={f.useRateCalendar} onChange={(e) => { const on = e.target.checked; setF((x) => {
-                // Fare buckets: prices become steps over the date's fare (and back), e.g. 16,500 / 17,900 → +0 / +1,400.
-                if (!x.fareBuckets.length) return { ...x, useRateCalendar: on }
-                const base = on ? Math.min(...x.fareBuckets.map((b) => Number(b.price) || 0)) : Number(x.netPrice) || 0
-                return { ...x, useRateCalendar: on, netPrice: on ? String(base) : x.netPrice, fareBuckets: x.fareBuckets.map((b) => ({ ...b, price: on ? Math.max(0, (Number(b.price) || 0) - base) : (Number(b.price) || 0) + base })) }
-              }) }} />
+              <input type="checkbox" className="mt-1 accent-brand" checked={f.useRateCalendar} onChange={(e) => { const on = e.target.checked; setF((x) => ({ ...x, useRateCalendar: on })) }} />
               <span>
                 <span className="flex items-center gap-1.5 text-sm font-semibold"><CalendarDays className="size-4" /> Date-wise rates (rate calendar)</span>
                 <span className="text-xs text-muted">Set a different price and {f.unit} count for each date, e.g. series fares on several departure dates or hotel night rates with weekend pricing.{def.key === 'Hotel' || def.key === 'Car' ? ` Buyers book a range of ${def.key === 'Car' ? 'days' : 'nights'}.` : ''}</span>
               </span>
             </label>
             <div className="grid gap-4 sm:grid-cols-5">
-              {!f.useRateCalendar && !usesCruise(f) && !usesBuckets(f) && <Input label="Total quantity" type="number" min={1} value={f.totalQuantity} onChange={(e) => set('totalQuantity', e.target.value)} required hint={source.data?.blockedQuantity ? `+ ${source.data.blockedQuantity} blocked (Seats button)` : isEdit ? 'Or use the Seats button above' : undefined} />}
+              {!f.useRateCalendar && !usesCruise(f) && <Input label="Total quantity" type="number" min={1} value={f.totalQuantity} onChange={(e) => set('totalQuantity', e.target.value)} required hint={source.data?.blockedQuantity ? `+ ${source.data.blockedQuantity} blocked (Seats button)` : isEdit ? 'Or use the Seats button above' : undefined} />}
               <Input label="Unit" value={f.unit} onChange={(e) => set('unit', e.target.value)} required />
               <Select label="Currency" value={f.currency} onChange={(e) => set('currency', e.target.value)}>
                 {Array.from(new Set([...(user.tradeCurrencies ?? []), f.currency])).map((c) => <option key={c}>{c}</option>)}
               </Select>
-              {!f.useRateCalendar && !usesRateCard(f) && !usesCruise(f) && !usesBuckets(f) && <Input label={`Net price / ${f.unit}${def.key === 'Hotel' ? ' / night' : def.key === 'Car' ? ' / day' : ''}`} type="number" min={0} step="0.01" value={f.netPrice} onChange={(e) => set('netPrice', e.target.value)} required
+              {!f.useRateCalendar && !usesRateCard(f) && !usesCruise(f) && <Input label={`Net price / ${f.unit}${def.key === 'Hotel' ? ' / night' : def.key === 'Car' ? ' / day' : ''}`} type="number" min={0} step="0.01" value={f.netPrice} onChange={(e) => set('netPrice', e.target.value)} required
                 hint={f.netPrice.trim() !== '' && Number(f.netPrice) === 0 ? (f.visibility === 'Private' ? 'Price 0: no price shown (e.g. booked on your own website from a mini-site).' : 'Price 0 can be booked for free: keep it Private (Sharing) or enter a price.') : undefined} />}
               <Input label="GST % (included)" type="number" min={0} max={28} step="0.01" value={f.gstPercent} onChange={(e) => set('gstPercent', e.target.value)} hint="For the invoice" />
             </div>
@@ -542,7 +491,7 @@ export default function InventoryForm() {
           {/* Images */}
           {!f.isResale && (
             <StepCard Icon={TrendingDown} title="Market price check" hint="Compare with the price buyers see elsewhere." tour="inv-market">
-              {isEdit && <MarketCheck id={id!} currency={f.currency} />}
+              {isEdit && <MarketCheck id={id!} />}
               <div className="mt-3 grid gap-4 sm:grid-cols-2">
                 <Input label={`Market price / ${f.unit} you've seen (optional)`} type="number" min={0} step="0.01" value={f.marketReferencePrice}
                   onChange={(e) => set('marketReferencePrice', e.target.value)}
@@ -895,58 +844,21 @@ function titlePlaceholder(c: InventoryCategory) {
   }[c]
 }
 
-/** Shows how the listing compares with the market API (or why it can't), what a check costs, and featured placement. */
-function MarketCheck({ id, currency }: { id: string; currency: string }) {
+/** The market comparison note (the seller's own market price; price APIs were removed) and featured placement. */
+function MarketCheck({ id }: { id: string }) {
   const qc = useQueryClient()
   const check = useQuery({ queryKey: ['market-check', id], queryFn: () => api.get<ListingMarketCheck>(`/inventory/${id}/market-check`) })
-  const run = useMutation({
-    mutationFn: () => api.post<ListingMarketCheck>(`/inventory/${id}/market-check`, {}),
-    onSuccess: (d) => { qc.setQueryData(['market-check', id], d); void qc.invalidateQueries({ queryKey: ['price-service'] }) },
-  })
   const feature = useMutation({
     mutationFn: (payWith: 'Prepaid' | 'PayLater') => api.post<{ message: string }>(`/inventory/${id}/feature`, { payWith }),
     onSuccess: () => { void qc.invalidateQueries({ queryKey: ['market-check', id] }); void qc.invalidateQueries({ queryKey: ['price-service'] }) },
   })
   const c = check.data
   if (!c) return check.isLoading ? <Spinner /> : null
-  const q = c.quote
-  const diff = q?.lowestPrice != null ? q.lowestPrice - c.openPrice : null
   const featured = c.featuredUntil && new Date(c.featuredUntil) > new Date()
   return (
     <div className="space-y-3">
       <div className="rounded-lg border border-line bg-paper/60 p-3 text-sm">
-        {q?.lowestPrice != null ? (
-          <>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span>{c.label} lowest{q.carrier ? ` (${q.carrier})` : ''}: <b>{money(q.lowestPrice, q.currency)}</b></span>
-              <span className="text-xs text-muted">Your Open price {money(c.openPrice, currency)}</span>
-            </div>
-            {diff != null && (
-              <p className={cx('mt-1 font-semibold', diff > 0 ? 'text-emerald-700' : 'text-amber-700')}>
-                {diff > 0 ? `You're ${money(diff, currency)} (${Math.round((diff / q.lowestPrice) * 100)}%) cheaper than ${c.label}, so it can be advertised.` : `You're ${money(-diff, currency)} dearer than ${c.label}, so it won't be advertised as a deal while the "only when cheaper" rule is on.`}
-              </p>
-            )}
-            <p className="mt-1 flex flex-wrap gap-x-3 text-[11px] text-muted">
-              {q.priceLevel && <span>Google says prices are <b>{q.priceLevel}</b>{q.typicalLow != null && q.typicalHigh != null ? ` (typical ${money(q.typicalLow, q.currency)} – ${money(q.typicalHigh, q.currency)})` : ''}</span>}
-              <span>Checked {ago(q.fetchedAt)}{q.source === 'Simulated' ? ' · simulated (test mode)' : ''}</span>
-              {c.validUntil && <span>Shown to buyers until {new Date(c.validUntil).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>}
-              {q.link && <a href={q.link} target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 font-semibold text-brand">View <ExternalLink className="size-3" /></a>}
-            </p>
-          </>
-        ) : c.reason ? (
-          <p className="text-muted">{c.reason}</p>
-        ) : (
-          <p className="text-muted">No current check. Buyers see your own market price (below) until this listing is checked.</p>
-        )}
-        {!c.reason && c.nextCheck && (
-          <div className="mt-2 flex flex-wrap items-center gap-2">
-            <Button type="button" size="sm" variant="outline" onClick={() => run.mutate()} loading={run.isPending} disabled={!c.nextCheck.allowed}><RefreshCw className="size-3.5" /> Check now</Button>
-            <span className={cx('text-xs', c.nextCheck.allowed ? 'text-muted' : 'text-amber-800')}>{c.nextCheck.message}</span>
-            {!c.nextCheck.allowed && <Link to="/app/price-service" className="text-xs font-semibold text-brand underline">Price service</Link>}
-          </div>
-        )}
-        {c.chargeMessage && <p className="mt-1 text-xs font-semibold text-emerald-700">Checked: {c.chargeMessage}</p>}
-        <ErrorNote error={run.error} />
+        {c.reason && <p className="text-muted">{c.reason}</p>}
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-accent/30 bg-accent-light/50 p-3 text-sm">
@@ -990,16 +902,10 @@ function checklist(f: FormState, def: (typeof CATEGORY_MAP)[InventoryCategory], 
   if (f.category === 'Airline' && !f.isResale) {
     add('flightno', 'Flight number + times', attr('flightNumber') && attr('departureTime'), false, S('inv-details'))
     add('baggage', 'Baggage and cabin class', attr('baggage') && attr('cabinClass'), false, S('inv-details'))
-    // Connecting flights: a stop needs its via airport and times (26 Nov 2026).
-    const stopsN = Number(String(f.attributes.stops ?? '').match(/\d+/)?.[0] ?? 0)
-    const legs = parseLegs(f.attributes.legs)
-    if (stopsN > 0 || legs) add('connections', 'Connections: via airport and times for each',
-      !!legs && legs.length - 1 >= stopsN && legs.every((l, k) => !!l.to && !!l.departTime && !!l.arriveTime && (k === 0 || !!l.flightNumber)), false, S('inv-connections'))
   }
   if (f.category === 'Insurance') add('ins', 'Price table (trip days × age)', attr('insuranceRates'), true, S('inv-details'))
   // Stock and price
-  if (usesBuckets(f)) add('buckets', 'Fare buckets: seats and a price each', f.fareBuckets.every((b) => (Number(b.seats) || 0) + (b.blocked ?? 0) > 0 && (f.useRateCalendar || Number(b.price) > 0)), true, S('inv-buckets'))
-  else if (usesEvent(f)) add('event', 'Venue sections and shows', !!f.event?.sections.length && !!f.event?.shows.length, true, S('inv-details'))
+  if (usesEvent(f)) add('event', 'Venue sections and shows', !!f.event?.sections.length && !!f.event?.shows.length, true, S('inv-details'))
   else if (usesCruise(f)) add('cruise', 'Sail dates with cabins and fares', !!f.cruise?.sailings.length, true, S('inv-details'))
   else if (usesRateCard(f)) add('ratecard', 'Rate card: at least one service with a price', !!f.rateCard?.options.length, true, S('inv-ratecard'))
   else if (f.useRateCalendar) add('calendar', o.isEdit ? 'Prices and stock per date (rate calendar)' : 'After saving: prices and stock per date on the rate calendar', o.isEdit, false, S('inv-calendar'))
@@ -1012,7 +918,6 @@ function checklist(f: FormState, def: (typeof CATEGORY_MAP)[InventoryCategory], 
     add('pkgpay', 'Payment milestones and cancellation', !!f.pkg?.payments?.length && !!f.pkg?.cancellation?.length, false, S('inv-package'))
   }
   if ((f.category === 'Activity' || f.category === 'Sightseeing' || f.category === 'Mice') && !f.isResale) add('pkg', 'Package / tour page', !!f.pkg, false, S('inv-package'))
-  if (f.category === 'Hotel') add('hotel', 'Room prices by occupancy', !!f.hotel, false, S('inv-hotel'))
   if (f.category === 'Bus' && !f.isResale) add('bus', 'Seat map', !!f.bus, false, S('inv-bus'))
   if (f.category === 'Visa' && !f.isResale) add('visa', 'Visa product: fees and documents', !!f.visa, false, S('inv-visa'))
   if (f.category === 'Car' && !f.isResale) add('rc', 'Rate card (transfers, tours, per km)', !!f.rateCard, false, S('inv-ratecard-toggle'))
@@ -1022,7 +927,7 @@ function checklist(f: FormState, def: (typeof CATEGORY_MAP)[InventoryCategory], 
   add('photos', `Photos (${f.images.length} of 3)`, f.images.length >= 3, false, S('inv-photos'))
   add('incl', 'Inclusions and exclusions', has(f.inclusions) && has(f.exclusions), false, S('inv-policies'))
   add('cancel', 'Cancellation policy', has(f.cancellationPolicy) || !!f.pkg?.cancellation?.length, false, S('inv-policies'))
-  if (!f.isResale) add('cost', 'Buying cost (private, for profit)', has(f.purchaseCost) || f.fareBuckets.some((b) => b.cost), false, S('inv-stock'))
+  if (!f.isResale) add('cost', 'Buying cost (private, for profit)', has(f.purchaseCost), false, S('inv-stock'))
   return items
 }
 
@@ -1105,7 +1010,7 @@ interface WizStep { id: string; label: string; hint: string; icon: ComponentType
 /** Which step a checklist item belongs to (by its data-tour target). */
 const STEP_OF: Record<string, string> = {
   'inv-category': 'product', 'inv-basic': 'basics', 'inv-details': 'details', 'inv-connections': 'details', 'inv-ratecard': 'extra', 'inv-visa': 'extra', 'inv-bus': 'extra', 'inv-package': 'extra',
-  'inv-stock': 'stock', 'inv-buckets': 'stock', 'inv-hotel': 'stock', 'inv-calendar': 'stock', 'inv-prices': 'prices', 'inv-market': 'prices', 'inv-photos': 'photos', 'inv-policies': 'policies', 'inv-tripchecks': 'policies', 'inv-sharing': 'sharing', 'inv-mode': 'sharing',
+  'inv-stock': 'stock', 'inv-calendar': 'stock', 'inv-prices': 'prices', 'inv-market': 'prices', 'inv-photos': 'photos', 'inv-policies': 'policies', 'inv-tripchecks': 'policies', 'inv-sharing': 'sharing', 'inv-mode': 'sharing',
 }
 
 /** Left: the numbered steps with a tick when done and a red count of required items left. */

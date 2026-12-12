@@ -56,7 +56,7 @@ public class SignupInterestService(AppDbContext db, NotificationService notify)
     public static readonly List<InterestChoice> StaffSizes = [new("1", "Just me"), new("2-5", "2 – 5"), new("6-20", "6 – 20"), new("20+", "More than 20")];
     public static readonly List<InterestChoice> Needs =
     [
-        new("website", "My own booking website"), new("api", "An API for my partners"), new("supplierapi", "Connect my supplier API"),
+        new("website", "My own booking website"), new("api", "An API for my partners"),
         new("crm", "CRM for enquiries"), new("staff", "Logins for my staff"), new("whatsapp", "WhatsApp alerts"), new("accounts", "Accounts & GST"),
     ];
 
@@ -172,7 +172,6 @@ public class SignupInterestService(AppDbContext db, NotificationService notify)
         PlanTier? best = null; string? why = null;
         void Up(PlanTier t, string w) { if (best == null || t > best) { best = t; why = w; } }
         if (r.Wants != "buy") Up(PlanTier.BasicPlus, "you want to sell your own products");
-        if (r.Needs.Contains("supplierapi")) Up(PlanTier.Premium, "you want to connect your supplier API");
         if (r.Needs.Contains("website")) Up(PlanTier.PremiumPlus, "you want your own booking website");
         if (r.Needs.Contains("api")) Up(PlanTier.PremiumPlusApi, "you want an API for your partners");
         if (r.Plan is { } p && Enum.TryParse<PlanTier>(p, out var picked) && picked > PlanTier.Basic) Up(picked, $"you picked {PlanRules.Name(picked)} when you signed up");
@@ -259,7 +258,7 @@ public class SignupInterestService(AppDbContext db, NotificationService notify)
         var bought = await conf.Where(b => b.BuyerId == id).Select(b => new { b.Inventory.Category, b.ConfirmedAt }).ToListAsync();
         var sold = await conf.Where(b => b.SellerId == id).Select(b => new { b.Inventory.Category, b.ConfirmedAt }).ToListAsync();
         var listings = await db.Inventories.AsNoTracking()
-            .Where(i => i.SellerId == id && i.Status == InventoryStatus.Active && i.SourceInventoryId == null && i.SupplierConnectionId == null && i.IssuedForId == null)
+            .Where(i => i.SellerId == id && i.Status == InventoryStatus.Active && i.SourceInventoryId == null && i.IssuedForId == null)
             .GroupBy(i => i.Category).Select(g => new { g.Key, N = g.Count() }).ToDictionaryAsync(x => x.Key, x => x.N);
         var conns = db.Connections.AsNoTracking().Where(c => c.Status == ConnectionStatus.Accepted);
         var suppliers = await conns.CountAsync(c => c.BuyerId == id);
@@ -268,7 +267,6 @@ public class SignupInterestService(AppDbContext db, NotificationService notify)
         var staff = await db.StaffMembers.AsNoTracking().CountAsync(x => x.AgencyId == id && x.Active);
         var website = await db.Portals.AsNoTracking().Where(p => p.OwnerId == id).Select(p => new { p.IsActive, p.Slug }).FirstOrDefaultAsync();
         var partnerKeys = await db.ApiPartners.AsNoTracking().CountAsync(p => p.OwnerId == id);
-        var supplierApis = await db.SupplierConnections.AsNoTracking().CountAsync(c => c.SellerId == id && c.Active && !c.AdminSuspended);
         var waRaw = await db.SiteSettings.AsNoTracking().Where(x => x.Key == $"wa.agency.{id}").Select(x => x.Value).FirstOrDefaultAsync();
         var wa = waRaw == null ? null : Json.Deserialize<WaAgency>(waRaw);
         var acctEntries = await db.AcctEntries.AsNoTracking().CountAsync(e => e.BookId == id && e.SourceKey == null);
@@ -281,7 +279,6 @@ public class SignupInterestService(AppDbContext db, NotificationService notify)
         {
             new("website", L(Needs, "website"), wantNeeds.Contains("website"), website?.IsActive == true, website == null ? "No website set up" : website.IsActive ? $"Website live (/p/{website.Slug})" : "Website set up, not live"),
             new("api", L(Needs, "api"), wantNeeds.Contains("api"), partnerKeys > 0 || u.ApiKeyHash != null, $"{N(partnerKeys, "partner key", "partner keys")}{(u.ApiKeyHash != null ? " · own API key" : "")}"),
-            new("supplierapi", L(Needs, "supplierapi"), wantNeeds.Contains("supplierapi"), supplierApis > 0, N(supplierApis, "supplier API connection", "supplier API connections")),
             new("crm", L(Needs, "crm"), wantNeeds.Contains("crm"), crm > 0, N(crm, "CRM lead", "CRM leads")),
             new("staff", L(Needs, "staff"), wantNeeds.Contains("staff"), staff > 0, N(staff, "active staff login", "active staff logins")),
             new("whatsapp", L(Needs, "whatsapp"), wantNeeds.Contains("whatsapp"), wa?.On == true, wa?.On == true ? (wa.Mode == "Own" ? "On (own account)" : "On (MP4's number)") : "Off"),

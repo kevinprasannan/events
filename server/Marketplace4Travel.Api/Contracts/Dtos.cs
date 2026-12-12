@@ -86,7 +86,7 @@ public record InventoryUpsertRequest(
     bool AdvertiseDeal = true, decimal? MarketReferencePrice = null, string? MarketReferenceSource = null, bool AllowPartnerChannels = false,
     RateCard? RateCard = null, PackageInfo? Package = null, BusInfo? Bus = null, VisaInfo? Visa = null,
     /// <summary>Platform fee: true = the buyer pays it, false = I pay it, null = my default.</summary>
-    bool? FeeFromBuyer = null, CruiseInfo? Cruise = null, EventInfo? Event = null, HotelRooms? Hotel = null, List<FareBucket>? FareBuckets = null);
+    bool? FeeFromBuyer = null, CruiseInfo? Cruise = null, EventInfo? Event = null);
 
 /// <summary>Reason (24 Nov 2026): when an admin changes a listing's status, the seller is told why.</summary>
 public record InventoryStatusRequest(InventoryStatus Status, string? Reason = null);
@@ -106,7 +106,7 @@ public record InventoryDto(
     decimal? PurchaseCost, int? LowStockAlert, int LowStockLevel, bool LowStock,
     bool AdvertiseDeal, decimal? MarketReferencePrice, string? MarketReferenceSource, bool AllowPartnerChannels, RateCard? RateCard,
     int ContentScore = 0, List<string>? ContentMissing = null, bool TrustHold = false, string? TrustHoldReason = null, PackageInfo? Package = null, BusInfo? Bus = null, VisaInfo? Visa = null,
-    bool? FeeFromBuyer = null, CruiseInfo? Cruise = null, EventInfo? Event = null, HotelRooms? Hotel = null, List<FareBucket>? FareBuckets = null, int BlockedQuantity = 0)
+    bool? FeeFromBuyer = null, CruiseInfo? Cruise = null, EventInfo? Event = null, int BlockedQuantity = 0)
 {
     public static InventoryDto From(Inventory i, int bookingsCount = 0, ResaleInfoDto? resale = null, decimal? costOverride = null, int? availableOverride = null) => new(
         i.Id, i.Category, i.Title, i.Description, i.Origin, i.Destination, i.StartDate, i.EndDate,
@@ -123,7 +123,7 @@ public record InventoryDto(
         StockRules.Level(i.LowStockAlert, i.UseRateCalendar ? i.Rates.Select(r => r.TotalQuantity).DefaultIfEmpty(0).Max() : i.TotalQuantity),
         StockRules.NeedsAttention(i),
         i.AdvertiseDeal, i.MarketReferencePrice, i.MarketReferenceSource, i.AllowPartnerChannels, RateCards.Parse(i.RateCardJson),
-        TrustService.Content(i).Score, TrustService.Content(i).Missing, i.TrustHold, i.TrustHoldReason, Packages.Parse(i.PackageJson), Buses.Parse(i.BusJson), Visas.Parse(i.VisaJson), i.FeeFromBuyer, Cruises.Parse(i.CruiseJson), Events.Parse(i.EventJson), Hotels.Parse(i.HotelJson), Infrastructure.FareBuckets.Parse(i.FareBucketsJson), i.BlockedQuantity);
+        TrustService.Content(i).Score, TrustService.Content(i).Missing, i.TrustHold, i.TrustHoldReason, Packages.Parse(i.PackageJson), Buses.Parse(i.BusJson), Visas.Parse(i.VisaJson), i.FeeFromBuyer, Cruises.Parse(i.CruiseJson), Events.Parse(i.EventJson), i.BlockedQuantity);
 }
 
 // ---------- Stock & break-even ----------
@@ -176,8 +176,6 @@ public record MarketItemDto(
     object? Cruise = null,
     /// <summary>Event (venue sections, shows, content) with ticket prices at the buyer's level (seats taken: GET /marketplace/{id}/event-seats?show=).</summary>
     object? Event = null,
-    /// <summary>Hotel room prices by occupancy at the buyer's level.</summary>
-    object? Hotel = null,
     /// <summary>Travellers' documents this buyer is asked for (by product, the seller's setting, the buyer's market's ID types).</summary>
     Infrastructure.DocRuleDto? Docs = null);
 
@@ -196,26 +194,13 @@ public record PublicDealDto(int Id, InventoryCategory Category, string Title, st
 public record PublicDealsDto(Infrastructure.PublicDealsMode Mode, List<PublicDealDto> Deals);
 
 public record MarketQuoteDto(int Id, string Key, InventoryCategory Category, string Source, string Currency, decimal? LowestPrice,
-    decimal? TypicalLow, decimal? TypicalHigh, string? PriceLevel, string? Carrier, string? Link, string? Error, DateTime FetchedAt)
-{
-    public static MarketQuoteDto From(MarketPriceQuote q) => new(q.Id, q.Key, q.Category, q.Source, q.Currency, q.LowestPrice, q.TypicalLow, q.TypicalHigh,
-        q.PriceLevel, q.Carrier, q.Link, q.Error, q.FetchedAt);
-}
+    decimal? TypicalLow, decimal? TypicalHigh, string? PriceLevel, string? Carrier, string? Link, string? Error, DateTime FetchedAt);
 /// <summary>The market-price check for one of my listings.</summary>
 public record ListingMarketCheckDto(string Mode, bool ApiSupported, string? Reason, string? Provider, string? Label, MarketQuoteDto? Quote,
     decimal? ManualPrice, string? ManualSource, decimal OpenPrice, CheckPreview? NextCheck, DateTime? ValidUntil, DateTime? FeaturedUntil,
     decimal? FeaturedPrepaid, decimal? FeaturedPayLater, int FeaturedDays, string? ChargeMessage = null);
 
 // ---------- Price-service billing (sellers) ----------
-public record PriceProviderDto(int Id, string Name, string Kind, bool IsActive, bool Usable, string? ApiKeyHint, decimal CostPerCall, int FreeCallsPerMonth,
-    string? Label, List<InventoryCategory> Categories, string? UrlTemplate, string? PricePath, string? CarrierPath, string? LinkPath, string? AuthHeader,
-    int CallsToday, int CallsMonth, StsnpConfig? Stsnp = null);
-public record PriceProviderRequest(string Name, string Kind, bool IsActive, string? ApiKey, bool ClearKey, decimal CostPerCall, int FreeCallsPerMonth,
-    string? Label, List<InventoryCategory>? Categories, string? UrlTemplate, string? PricePath, string? CarrierPath, string? LinkPath, string? AuthHeader,
-    /// <summary>STSNP settings; the password goes in ApiKey (stored encrypted).</summary>
-    StsnpConfig? Stsnp = null);
-public record ProviderTestRequest(int InventoryId);
-
 public record UsageDto(int Id, UsageKind Kind, string Description, decimal Amount, BillingMethod? Method, string? CoveredBy, bool Settled, DateTime CreatedAt)
 {
     public static UsageDto From(ServiceUsage u) => new(u.Id, u.Kind, u.Description, u.Amount, u.Method, u.CoveredBy, u.Settled, u.CreatedAt);
@@ -234,11 +219,10 @@ public record SellerAccountRow(int UserId, string AgencyName, PlanTier Plan, Bil
 
 // ---------- Rate calendar ----------
 public record RateDto(DateTime Date, decimal NetPrice, int TotalQuantity, int AvailableQuantity, bool IsClosed,
-    decimal? PurchaseCost = null, List<RateBucket>? Buckets = null, int BlockedQuantity = 0);
-/// <summary>PurchaseCost / Buckets (25 Nov 2026): the seller's buying cost per unit and, for fare buckets, each bucket's PNR and cost on these dates.
-/// ClearCosts removes both from these dates (back to the listing's defaults).</summary>
+    decimal? PurchaseCost = null, int BlockedQuantity = 0);
+/// <summary>PurchaseCost (25 Nov 2026): the seller's buying cost per unit on these dates. ClearCosts removes it (back to the listing's).</summary>
 public record BulkRateRequest(DateTime From, DateTime To, List<DayOfWeek>? Weekdays, decimal? NetPrice, int? Quantity, bool? Closed,
-    decimal? PurchaseCost = null, List<RateBucket>? Buckets = null, bool ClearCosts = false);
+    decimal? PurchaseCost = null, bool ClearCosts = false);
 public record RateDeleteRequest(DateTime From, DateTime To);
 /// <summary>A date as a buyer sees it. Price includes the buyer's markup and is null until connected.</summary>
 public record MarketRateDto(DateTime Date, decimal? Price, int Available);
@@ -332,8 +316,6 @@ public record BookingDto(
     bool OverCredit = false,
     /// <summary>Seller only: the PNR(s) and buying cost of the seats sold (25 Nov 2026).</summary>
     string? SupplierPnr = null, decimal? CostAmount = null,
-    /// <summary>Connecting flights (26 Nov 2026): every flight of the booked journey with the layovers (outbound / return); null = non-stop.</summary>
-    List<FlightLeg>? Journey = null, List<FlightLeg>? ReturnJourney = null,
     /// <summary>The equal amount in the buyer's currency at the platform ROE of the booking time (2 Dec 2026); information only.</summary>
     BookingFxDto? FxAtBooking = null,
     /// <summary>The website / API order behind an in-house booking (8 Dec 2026: website orders of own stock are listed in Sales); owner only.</summary>
@@ -360,8 +342,6 @@ public record BookingDto(
             b.PaymentLink, b.CounterUnitPrice, b.CounterNote, b.CounterAt, b.PayOnline, b.PayBy, b.Inventory.BookingMode, null,
             b.RefundedAt, b.RefundReference, b.RefundDisputedAt, b.RefundDisputeNote, b.AutoExpiredAt, null, b.AcknowledgedAt, b.EscalatedAt, b.SlaDelayed, b.OfflineCompletedAt, b.OfflineCompletedBy, b.OfflineAmount, b.OfflineNote, b.Seats, b.BuyerFee,
             b.PaymentStatus == BookingPaymentStatus.Paid ? b.TotalAmount : b.PaidAmount, b.Discount, b.DiscountLabel, b.CustomerEmail, b.OverCredit, isSeller ? b.SupplierPnr : null, isSeller ? b.CostAmount : null,
-            b.Inventory.Category == InventoryCategory.Airline ? FlightMaster.ParseLegs(b.Inventory.AttributesJson) : null,
-            b.Inventory.Category == InventoryCategory.Airline ? FlightMaster.ParseLegs(b.Inventory.AttributesJson, FlightMaster.ReturnLegsKey) : null,
             b.BuyerFxCurrency != null && b.BuyerFxRate is > 0 && b.BuyerFxAt != null
                 ? new BookingFxDto(b.BuyerFxCurrency, b.BuyerFxRate.Value, Math.Round(b.TotalAmount * b.BuyerFxRate.Value, 2), b.BuyerFxAt.Value) : null)
         { HeldReason = b.HeldReason, AdvanceUsed = b.AdvanceUsed, CreditPaid = b.CreditPaid };

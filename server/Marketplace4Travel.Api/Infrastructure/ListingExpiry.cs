@@ -203,7 +203,7 @@ public class ListingExpiryService(AppDbContext db, IMemoryCache cache, Notificat
     // ---------------- Alerts and expiry ----------------
 
     private IQueryable<Inventory> Own() => db.Inventories.Include(i => i.Seller)
-        .Where(i => i.SourceInventoryId == null && i.SupplierConnectionId == null && i.IssuedForId == null);
+        .Where(i => i.SourceInventoryId == null && i.IssuedForId == null);
 
     private async Task<ExpiryRowDto?> RowAsync(Inventory inv, ExpirySettings s, DateTime now)
     {

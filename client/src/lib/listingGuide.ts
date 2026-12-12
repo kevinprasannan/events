@@ -48,11 +48,8 @@ const G: Record<InventoryCategory, CatGuide> = {
     stock: 'Seats and your net price per seat. For many dates (series), tick "Date-wise rates" and set each date\'s fare and seats on the rate calendar after saving.',
     policies: 'Inclusions (e.g. 30 kg baggage, meal), exclusions (seat selection), name-change and cancellation rules of the airline / group.',
     extra: [
-      S([['[data-flight-fill]'], ['[data-flight-no]']].flat(), 'Flight number → Fill', 'Type the flight number (e.g. 6E 1461) and press Fill: the airline, airports and times come from our database. Check them.'),
-      S([sec('inv-connections')], 'Connections (connecting flights)', 'Non-stop? Leave it. A change of planes? "Add connection" for each one (up to 3): the via airport, landing time there, the next flight number (Fill works here too) and its take-off time. The layover, whole journey time, arrival day and Stops are worked out from the time zone of each airport; a layover must be 30 minutes to 24 hours.'),
     ],
     extraAfterStock: [
-      S([sec('inv-buckets')], 'Fare buckets', 'Same flight, seats at different prices: e.g. 20 Saver, 20 Value, 10 Last seats. Buyers always get the cheapest open bucket; each bucket can have its own PNR and buying cost (private).'),
       S([sec('inv-calendar')], 'Date-wise rates (series fares)', 'For the same flight on many dates. After saving you open the rate calendar: price and seats per date (or a date range / weekdays). With fare buckets, each bucket becomes a step over the date\'s fare.'),
       S([field('Purchase cost')], 'Buying cost (private)', 'What one seat cost you. Only you see it; it gives profit and break-even on Performance.'),
     ],

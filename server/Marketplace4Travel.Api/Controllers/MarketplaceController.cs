@@ -150,7 +150,7 @@ public class MarketplaceController(AppDbContext db, MarketService market, DealSe
         }
         var badges = await trust.BadgesAsync([inv.SellerId]);
         return dto with { CanResell = canResell, MyResaleId = myResale, RateCard = MarketService.RateCardFor(inv, me, conn, rv), SellerPays = sellerPays, Trust = badges.GetValueOrDefault(inv.SellerId),
-            Package = MarketService.PackageFor(inv, me, conn, rv), Bus = MarketService.BusFor(inv, me, conn, rv), Visa = MarketService.VisaFor(inv, me, conn, rv), Cruise = MarketService.CruiseFor(inv, me, conn, rv), Event = MarketService.EventFor(inv, me, conn, rv), Hotel = MarketService.HotelFor(inv, me, conn, rv),
+            Package = MarketService.PackageFor(inv, me, conn, rv), Bus = MarketService.BusFor(inv, me, conn, rv), Visa = MarketService.VisaFor(inv, me, conn, rv), Cruise = MarketService.CruiseFor(inv, me, conn, rv), Event = MarketService.EventFor(inv, me, conn, rv),
             Docs = DocRules.For(rv?.Chain.Root ?? inv, viewer?.MarketCode, viewer?.Country, await docsDue.AadhaarAllowedAsync()) };
     }
 

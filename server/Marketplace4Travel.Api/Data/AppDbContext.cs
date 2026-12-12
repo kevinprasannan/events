@@ -25,8 +25,6 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<UserFxRate> UserFxRates => Set<UserFxRate>();
     public DbSet<RoeRate> RoeRates => Set<RoeRate>();
     public DbSet<SiteSetting> SiteSettings => Set<SiteSetting>();
-    public DbSet<MarketPriceQuote> MarketPriceQuotes => Set<MarketPriceQuote>();
-    public DbSet<PriceProvider> PriceProviders => Set<PriceProvider>();
     public DbSet<SellerAccount> SellerAccounts => Set<SellerAccount>();
     public DbSet<ServiceUsage> ServiceUsages => Set<ServiceUsage>();
     public DbSet<Portal> Portals => Set<Portal>();
@@ -61,10 +59,6 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<ProductRequestOffer> ProductRequestOffers => Set<ProductRequestOffer>();
     public DbSet<ProductRequestMessage> ProductRequestMessages => Set<ProductRequestMessage>();
     public DbSet<ProductRequestPref> ProductRequestPrefs => Set<ProductRequestPref>();
-    public DbSet<SupplierConnection> SupplierConnections => Set<SupplierConnection>();
-    public DbSet<AirssistBooking> AirssistBookings => Set<AirssistBooking>();
-    public DbSet<AirportzoBooking> AirportzoBookings => Set<AirportzoBooking>();
-    public DbSet<Sports365Order> Sports365Orders => Set<Sports365Order>();
     public DbSet<HomeSnapshot> HomeSnapshots => Set<HomeSnapshot>();
     public DbSet<CmsPage> CmsPages => Set<CmsPage>();
     public DbSet<CmsVersion> CmsVersions => Set<CmsVersion>();
@@ -226,7 +220,6 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         b.Entity<InventoryRate>(e =>
         {
             e.HasIndex(x => new { x.InventoryId, x.Date }).IsUnique();
-            e.Property(x => x.BucketsJson).HasMaxLength(4000);
             e.Property(x => x.PurchaseCost).HasPrecision(18, 2);
             e.HasOne(x => x.Inventory).WithMany(i => i.Rates).HasForeignKey(x => x.InventoryId).OnDelete(DeleteBehavior.Cascade);
         });
@@ -333,7 +326,6 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.Property(x => x.PayloadJson).HasMaxLength(20000);
             e.Property(x => x.LastError).HasMaxLength(1000);
         });
-        b.Entity<PriceProvider>(e => e.Property(x => x.CostPerCall).HasPrecision(18, 4));
         b.Entity<SellerAccount>(e =>
         {
             e.HasKey(x => x.UserId);
@@ -348,13 +340,6 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.Property(x => x.Amount).HasPrecision(18, 2);
         });
         b.Entity<SiteSetting>(e => { e.HasKey(x => x.Key); e.Property(x => x.Key).HasMaxLength(80); });
-        b.Entity<MarketPriceQuote>(e =>
-        {
-            e.HasIndex(x => x.Key).IsUnique();
-            e.Property(x => x.LowestPrice).HasPrecision(18, 2);
-            e.Property(x => x.TypicalLow).HasPrecision(18, 2);
-            e.Property(x => x.TypicalHigh).HasPrecision(18, 2);
-        });
         b.Entity<UserFxRate>(e =>
         {
             e.HasIndex(x => new { x.UserId, x.Currency }).IsUnique();
@@ -384,8 +369,6 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         b.Entity<Inventory>().Property(x => x.PackageJson).HasMaxLength(60000);
         b.Entity<Inventory>().Property(x => x.BusJson).HasMaxLength(60000);
         b.Entity<Inventory>().Property(x => x.CruiseJson).HasMaxLength(200000);
-        b.Entity<Inventory>().Property(x => x.HotelJson).HasMaxLength(4000);
-        b.Entity<Inventory>().Property(x => x.FareBucketsJson).HasMaxLength(4000);
         b.Entity<Inventory>().Property(x => x.EventJson).HasMaxLength(400000);
         b.Entity<Booking>().Property(x => x.Tickets).HasMaxLength(4000);
         b.Entity<EventTicket>().HasIndex(x => x.Code).IsUnique();
@@ -413,79 +396,6 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         b.Entity<TodoTask>().Property(x => x.Reference).HasMaxLength(60);
         b.Entity<TodoTask>().HasIndex(x => new { x.UserId, x.DoneAt });
         b.Entity<TodoTask>().HasIndex(x => x.CreatedById);
-        b.Entity<SupplierConnection>(e =>
-        {
-            e.Property(x => x.Type).HasMaxLength(30);
-            e.Property(x => x.Name).HasMaxLength(80);
-            e.Property(x => x.Environment).HasMaxLength(10);
-            e.Property(x => x.Login).HasMaxLength(120);
-            e.Property(x => x.SecretEncrypted).HasMaxLength(2000);
-            e.Property(x => x.IpAddress).HasMaxLength(60);
-            e.Property(x => x.Airlines).HasMaxLength(200);
-            e.Property(x => x.AdminNote).HasMaxLength(500);
-            e.Property(x => x.LastError).HasMaxLength(400);
-            e.HasOne(x => x.Seller).WithMany().HasForeignKey(x => x.SellerId).OnDelete(DeleteBehavior.Restrict);
-            e.HasIndex(x => x.SellerId);
-        });
-        b.Entity<Inventory>().HasIndex(x => x.SupplierConnectionId);
-        b.Entity<AirssistBooking>(e =>
-        {
-            e.Property(x => x.Uid).HasMaxLength(100);
-            e.Property(x => x.Status).HasMaxLength(20);
-            e.Property(x => x.Error).HasMaxLength(500);
-            e.Property(x => x.RequestJson).HasMaxLength(8000);
-            e.Property(x => x.PartyNet).HasPrecision(18, 2);
-            e.Property(x => x.Currency).HasMaxLength(10);
-            e.Property(x => x.ServiceType).HasMaxLength(20);
-            e.Property(x => x.Airport).HasMaxLength(10);
-            e.Property(x => x.PackageName).HasMaxLength(150);
-            e.Property(x => x.RefundReference).HasMaxLength(100);
-            e.HasIndex(x => x.BookingId).IsUnique();
-            e.HasIndex(x => x.Status);
-        });
-        b.Entity<AirportzoBooking>(e =>
-        {
-            e.Property(x => x.BookingNumber).HasMaxLength(100);
-            e.Property(x => x.Status).HasMaxLength(20);
-            e.Property(x => x.Error).HasMaxLength(500);
-            e.Property(x => x.RequestJson).HasMaxLength(8000);
-            e.Property(x => x.PartyNet).HasPrecision(18, 2);
-            e.Property(x => x.Currency).HasMaxLength(10);
-            e.Property(x => x.ServiceType).HasMaxLength(20);
-            e.Property(x => x.Airport).HasMaxLength(10);
-            e.Property(x => x.Terminal).HasMaxLength(10);
-            e.Property(x => x.PackageName).HasMaxLength(150);
-            e.Property(x => x.ServiceToken).HasMaxLength(50);
-            e.Property(x => x.ETicketPath).HasMaxLength(200);
-            e.Property(x => x.ETicketName).HasMaxLength(150);
-            e.Property(x => x.ETicketHash).HasMaxLength(64);
-            e.Property(x => x.PolicyJson).HasMaxLength(2000);
-            e.Property(x => x.RemoteStatus).HasMaxLength(50);
-            e.Property(x => x.CancellationFee).HasPrecision(18, 2);
-            e.Property(x => x.RefundedAmount).HasPrecision(18, 2);
-            e.Property(x => x.RefundReference).HasMaxLength(100);
-            e.HasIndex(x => x.BookingId).IsUnique();
-            e.HasIndex(x => x.Status);
-            e.HasIndex(x => x.ETicketHash);
-        });
-        b.Entity<Sports365Order>(e =>
-        {
-            e.Property(x => x.BrokerOrderId).HasMaxLength(100);
-            e.Property(x => x.EventId).HasMaxLength(100);
-            e.Property(x => x.EventName).HasMaxLength(200);
-            e.Property(x => x.TicketOptionId).HasMaxLength(100);
-            e.Property(x => x.TicketCategory).HasMaxLength(150);
-            e.Property(x => x.PartyNet).HasPrecision(18, 2);
-            e.Property(x => x.Currency).HasMaxLength(10);
-            e.Property(x => x.Status).HasMaxLength(20);
-            e.Property(x => x.Error).HasMaxLength(500);
-            e.Property(x => x.RequestJson).HasMaxLength(8000);
-            e.Property(x => x.DeliveryMethod).HasMaxLength(100);
-            e.Property(x => x.TicketFiles).HasMaxLength(2000);
-            e.Property(x => x.RefundReference).HasMaxLength(100);
-            e.HasIndex(x => x.BookingId).IsUnique();
-            e.HasIndex(x => x.Status);
-        });
         b.Entity<HomeSnapshot>().Property(x => x.Json).HasMaxLength(2_000_000);
         b.Entity<CmsPage>(e =>
         {
@@ -657,7 +567,6 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         b.Entity<EventTicket>().HasOne(x => x.Booking).WithMany().HasForeignKey(x => x.BookingId).OnDelete(DeleteBehavior.Cascade);
         b.Entity<Inventory>().Property(x => x.VisaJson).HasMaxLength(60000);
         b.Entity<SellerAccount>().Property(x => x.OcrKeyEncrypted).HasMaxLength(2000);
-        b.Entity<PriceProvider>().Property(x => x.ConfigJson).HasMaxLength(4000);
         b.Entity<AuditLog>(e =>
         {
             e.Property(x => x.ChangesJson).HasMaxLength(16000);
@@ -808,8 +717,6 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         b.Entity<LedgerEntry>().Property(x => x.Note).HasMaxLength(1000);
         b.Entity<PlanRequest>(e => { e.Property(x => x.Note).HasMaxLength(1000); e.Property(x => x.AdminNote).HasMaxLength(1000); });
         b.Entity<SiteSetting>().Property(x => x.Value).HasMaxLength(4000);
-        b.Entity<MarketPriceQuote>().Property(x => x.Error).HasMaxLength(1000);
-        b.Entity<PriceProvider>(e => { e.Property(x => x.UrlTemplate).HasMaxLength(2000); e.Property(x => x.PricePath).HasMaxLength(1000); e.Property(x => x.CarrierPath).HasMaxLength(1000); e.Property(x => x.LinkPath).HasMaxLength(1000); });
         b.Entity<ServiceUsage>().Property(x => x.Description).HasMaxLength(1000);
         b.Entity<Portal>(e => { e.Property(x => x.About).HasMaxLength(4000); e.Property(x => x.LogoUrl).HasMaxLength(1000); });
         b.Entity<ChannelOrder>(e =>

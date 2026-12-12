@@ -1,4 +1,3 @@
-import type { FlightLeg } from '../components/FlightJourney'
 import type { RateCardData, RateCardView } from '../components/RateCard'
 // These mirror the API contracts (server/Marketplace4Travel.Api/Contracts/Dtos.cs).
 // Enums arrive as strings.
@@ -138,8 +137,6 @@ export interface Inventory {
   bus?: import('../components/Bus').BusInfo | null
   visa?: import('../components/Visa').VisaInfo | null
   cruise?: import('../components/Cruise').CruiseInfo | null
-  hotel?: import('../components/HotelRooms').HotelRooms | null
-  fareBuckets?: import('../components/FlightTools').FareBucket[] | null
   event?: import('../components/Event').EventInfo | null
   marketReferencePrice?: number | null
   marketReferenceSource?: string | null
@@ -188,7 +185,6 @@ export interface MarketItem {
   bus?: import('../components/Bus').BusView | null
   visa?: import('../components/Visa').VisaView | null
   cruise?: import('../components/Cruise').CruiseView | null
-  hotel?: import('../components/HotelRooms').HotelRoomsView | null
   event?: import('../components/Event').EventView | null
   /** Travellers' documents this buyer is asked for (server DocRules: by product, the seller's setting, ID types by the buyer's market). */
   docs?: import('../components/TravellerDocs').DocRule | null
@@ -327,9 +323,6 @@ export interface Booking {
   /** Seller only: PNR(s) and buying cost of the seats sold. */
   supplierPnr?: string | null
   costAmount?: number | null
-  /** Connecting flights (26 Nov 2026): every flight of the journey with the layovers; null = non-stop. */
-  journey?: FlightLeg[] | null
-  returnJourney?: FlightLeg[] | null
   /** Equal amount in the buyer's currency at the platform ROE when the booking was made (1 booking currency = rate currency); information only. */
   fxAtBooking?: { currency: string; rate: number; amount: number; at: string } | null
   /** The website / API order behind an in-house booking (owner only). */
@@ -767,7 +760,6 @@ export interface ChannelItem {
   bus?: import('../components/Bus').BusView | null
   visa?: import('../components/Visa').VisaView | null
   cruise?: import('../components/Cruise').CruiseView | null
-  hotel?: import('../components/HotelRooms').HotelRoomsView | null
   event?: import('../components/Event').EventView | null
 }
 export interface ChannelOrder {

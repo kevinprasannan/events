@@ -189,7 +189,7 @@ public class AdminChatService(AppDbContext db, KnowledgeService kb)
             var tokens = Regex.Split(t, @"[^\p{L}\p{N}]+").Where(w => w.Length >= 4 && !new[] { "show", "find", "listing", "listings", "product", "products", "inventory", "with", "from", "have", "list" }.Contains(w)).ToList();
             if (tokens.Count > 0)
             {
-                var all = await db.Inventories.AsNoTracking().Include(i => i.Seller).Where(i => i.Status == InventoryStatus.Active && i.SourceInventoryId == null && i.SupplierConnectionId == null && i.IssuedForId == null)
+                var all = await db.Inventories.AsNoTracking().Include(i => i.Seller).Where(i => i.Status == InventoryStatus.Active && i.SourceInventoryId == null && i.IssuedForId == null)
                     .Select(i => new { i.Id, i.Title, i.Category, i.Origin, i.Destination, i.NetPrice, i.Currency, i.Unit, Seller = i.Seller.AgencyName, i.Description }).ToListAsync();
                 var hits = all.Select(i => (i, s: tokens.Count(w => $"{i.Title} {i.Origin} {i.Destination} {i.Description} {i.Seller}".ToLowerInvariant().Contains(w)))).Where(x => x.s > 0)
                     .OrderByDescending(x => x.s).ThenBy(x => x.i.NetPrice).Take(6).Select(x => x.i).ToList();

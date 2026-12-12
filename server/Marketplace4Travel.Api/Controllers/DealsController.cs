@@ -78,161 +78,19 @@ public class PriceServiceController(AppDbContext db, ServiceBilling billing) : C
 [ApiController]
 [Authorize(Roles = nameof(UserRole.Admin))]
 [Route("api/admin/deals")]
-public class AdminDealsController(AppDbContext db, DealSettings settings, MarketPriceService prices, ServiceBilling billing) : ControllerBase
+public class AdminDealsController(AppDbContext db, DealSettings settings, ServiceBilling billing) : ControllerBase
 {
     // ---------- Deal settings ----------
 
     [HttpGet("settings")]
-    public async Task<IActionResult> Get()
-    {
-        var s = await settings.GetAsync();
-        var providers = await db.PriceProviders.AsNoTracking().OrderBy(p => p.Id).ToListAsync();
-        return Ok(new
-        {
-            settings = s,
-            providers = providers.Select(p => new { p.Id, p.Name, p.Kind, usable = prices.Usable(p), categories = prices.CategoriesOf(p) }),
-            apiCategories = await prices.ApiCapableAsync(),
-            callsToday = await prices.CallsTodayAsync(),
-        });
-    }
+    public async Task<IActionResult> Get() => Ok(new { settings = await settings.GetAsync(), providers = Array.Empty<object>(), apiCategories = Array.Empty<string>(), callsToday = 0 });
 
     [HttpPut("settings")]
     public async Task<IActionResult> Save(DealSettingsDto s)
     {
-        var before = await prices.EffectiveProvidersAsync();
-        await settings.SaveAsync(s, await prices.ApiCapableAsync());
-        await prices.ResetChecksIfChangedAsync(before);
+        await settings.SaveAsync(s);
         return Ok(new { message = "Deal settings saved." });
     }
-
-    [HttpGet("quotes")]
-    public async Task<List<MarketQuoteDto>> Quotes()
-    {
-        var list = await db.MarketPriceQuotes.AsNoTracking().OrderByDescending(q => q.FetchedAt).Take(200).ToListAsync();
-        return list.Select(MarketQuoteDto.From).ToList();
-    }
-
-    [HttpPost("refresh")]
-    public async Task<IActionResult> Refresh(CancellationToken ct)
-    {
-        if ((await prices.ActiveProvidersAsync()).Count == 0) throw new AppException("No price API is active. Set one up under Price APIs.");
-        var n = await prices.RefreshDueAsync(50, ct, TimeSpan.FromSeconds(90));
-        return Ok(new { message = n == 0 ? "Nothing due: every advertised listing was checked recently with the current API (or its seller has no credit)." : $"Ran {n} price check(s). Any still due are done by the background job (every 20 minutes)." });
-    }
-
-    [HttpDelete("quotes/{id:int}")]
-    public async Task<IActionResult> Delete(int id)
-    {
-        var q = await db.MarketPriceQuotes.FindAsync(id) ?? throw new AppException("Not found", 404);
-        db.MarketPriceQuotes.Remove(q);
-        await db.SaveChangesAsync();
-        return NoContent();
-    }
-
-    // ---------- Price APIs ----------
-
-    private PriceProviderDto ToDto(PriceProvider p)
-    {
-        var today = DateTime.UtcNow.ToString("yyyyMMdd"); var month = DateTime.UtcNow.ToString("yyyyMM");
-        return new PriceProviderDto(p.Id, p.Name, p.Kind, p.IsActive, prices.Usable(p), p.ApiKeyHint, p.CostPerCall, p.FreeCallsPerMonth, p.Label,
-            prices.CategoriesOf(p).ToList(), p.UrlTemplate, p.PricePath, p.CarrierPath, p.LinkPath, p.AuthHeader,
-            p.CallsDay == today ? p.CallsToday : 0, p.CallsMonthKey == month ? p.CallsMonth : 0,
-            p.Kind is "Stsnp" or "StsnpHotel" ? MarketPriceService.StsnpOf(p) : null);
-    }
-
-    [HttpGet("providers")]
-    public async Task<List<PriceProviderDto>> Providers() =>
-        (await db.PriceProviders.AsNoTracking().OrderBy(p => p.Id).ToListAsync()).Select(ToDto).ToList();
-
-    private void Apply(PriceProvider p, PriceProviderRequest r)
-    {
-        if (string.IsNullOrWhiteSpace(r.Name)) throw new AppException("Give the API a name.");
-        if (!MarketPriceService.Kinds.Contains(r.Kind)) throw new AppException("Unknown API type.");
-        if (r.CostPerCall < 0 || r.FreeCallsPerMonth < 0) throw new AppException("Cost and free calls can't be negative.");
-        if (r.Kind is "Stsnp" or "StsnpHotel")
-        {
-            // An older screen (or a quick on/off save) may leave the login out: keep the one already stored.
-            var c = r.Stsnp ?? (string.IsNullOrWhiteSpace(p.ConfigJson) ? null : MarketPriceService.StsnpOf(p)) ?? throw new AppException("Enter the STSNP login details.");
-            if (string.IsNullOrWhiteSpace(c.LoginUrl) || !Uri.TryCreate(c.LoginUrl.Trim(), UriKind.Absolute, out var lu) || lu.Scheme is not ("https" or "http")) throw new AppException("Enter the STSNP login URL (https://...).");
-            if (string.IsNullOrWhiteSpace(c.Username)) throw new AppException("Enter the STSNP user name.");
-            if (string.IsNullOrWhiteSpace(r.ApiKey) && string.IsNullOrEmpty(p.ApiKeyEncrypted)) throw new AppException("Enter the STSNP password.");
-            if (!string.IsNullOrWhiteSpace(c.LoginBody) && (!c.LoginBody.Contains("{username}") || !c.LoginBody.Contains("{password}"))) throw new AppException("The login body needs {username} and {password}.");
-            if (p.Id > 0) MarketPriceService.ForgetStsnpToken(p.Id);
-            p.ConfigJson = Json.Serialize(new StsnpConfig(c.LoginUrl.Trim(), c.Username.Trim(), string.IsNullOrWhiteSpace(c.LoginBody) ? null : c.LoginBody.Trim(), string.IsNullOrWhiteSpace(c.TokenPath) ? null : c.TokenPath.Trim(),
-                string.IsNullOrWhiteSpace(c.AgentId) ? "web-guest" : c.AgentId.Trim(), c.TenantId?.Trim(), c.Module?.Trim(), string.IsNullOrWhiteSpace(c.Cabin) ? "E" : c.Cabin.Trim()));
-        }
-        if (r.Kind == "Custom")
-        {
-            if (string.IsNullOrWhiteSpace(r.UrlTemplate) || !r.UrlTemplate.Trim().StartsWith("https://", StringComparison.OrdinalIgnoreCase))
-                throw new AppException("Enter the API URL (it must start with https://).");
-            if (string.IsNullOrWhiteSpace(r.PricePath)) throw new AppException("Enter where the price is in the response, e.g. data[0].price.");
-            if (r.Categories == null || r.Categories.Count == 0) throw new AppException("Pick the products this API prices.");
-        }
-        p.Name = r.Name.Trim(); p.Kind = r.Kind; p.IsActive = r.IsActive; p.CostPerCall = r.CostPerCall; p.FreeCallsPerMonth = r.FreeCallsPerMonth;
-        p.Label = string.IsNullOrWhiteSpace(r.Label) ? null : r.Label.Trim();
-        p.Categories = r.Categories is { Count: > 0 } ? $",{string.Join(',', r.Categories.Distinct())}," : p.Categories;
-        p.UrlTemplate = string.IsNullOrWhiteSpace(r.UrlTemplate) && r.Kind is "Stsnp" or "StsnpHotel" ? (r.Kind == "Stsnp" ? MarketPriceService.StsnpDefaultUrl : MarketPriceService.StsnpHotelDefaultUrl) : r.UrlTemplate?.Trim(); p.PricePath = r.PricePath?.Trim(); p.CarrierPath = r.CarrierPath?.Trim(); p.LinkPath = r.LinkPath?.Trim();
-        p.AuthHeader = string.IsNullOrWhiteSpace(r.AuthHeader) ? null : r.AuthHeader.Trim();
-        if (r.ClearKey) { p.ApiKeyEncrypted = null; p.ApiKeyHint = null; }
-        if (!string.IsNullOrWhiteSpace(r.ApiKey))
-        {
-            var key = r.ApiKey.Trim();
-            p.ApiKeyEncrypted = prices.Protect(key);
-            p.ApiKeyHint = r.Kind is "Stsnp" or "StsnpHotel" ? "password saved" : key.Length > 4 ? "…" + key[^4..] : "set";
-        }
-    }
-
-    [HttpPost("providers")]
-    public async Task<PriceProviderDto> AddProvider(PriceProviderRequest r)
-    {
-        var before = await prices.EffectiveProvidersAsync();
-        var p = new PriceProvider();
-        Apply(p, r);
-        db.PriceProviders.Add(p);
-        await db.SaveChangesAsync();
-        await prices.ResetChecksIfChangedAsync(before);
-        return ToDto(p);
-    }
-
-    [HttpPut("providers/{id:int}")]
-    public async Task<PriceProviderDto> UpdateProvider(int id, PriceProviderRequest r)
-    {
-        var before = await prices.EffectiveProvidersAsync();
-        var p = await db.PriceProviders.FindAsync(id) ?? throw new AppException("Not found", 404);
-        Apply(p, r);
-        await db.SaveChangesAsync();
-        await prices.ResetChecksIfChangedAsync(before);
-        return ToDto(p);
-    }
-
-    [HttpDelete("providers/{id:int}")]
-    public async Task<IActionResult> DeleteProvider(int id)
-    {
-        var p = await db.PriceProviders.FindAsync(id) ?? throw new AppException("Not found", 404);
-        var before = await prices.EffectiveProvidersAsync();
-        db.PriceProviders.Remove(p);
-        await db.SaveChangesAsync();
-        await prices.ResetChecksIfChangedAsync(before);
-        return NoContent();
-    }
-
-    /// <summary>Try an API on one listing and see the parsed price and the raw answer (not cached, not charged).</summary>
-    [HttpPost("providers/{id:int}/test")]
-    public async Task<IActionResult> TestProvider(int id, ProviderTestRequest r, CancellationToken ct)
-    {
-        var p = await db.PriceProviders.AsNoTracking().FirstOrDefaultAsync(x => x.Id == id) ?? throw new AppException("Not found", 404);
-        var inv = await db.Inventories.AsNoTracking().Include(i => i.Seller).FirstOrDefaultAsync(i => i.Id == r.InventoryId) ?? throw new AppException("Listing not found.", 404);
-        return Ok(await prices.TestAsync(p, inv, inv.Seller.MarketCode, ct));
-    }
-
-    /// <summary>Listings an admin can test an API against.</summary>
-    [HttpGet("test-listings")]
-    public async Task<IActionResult> TestListings() => Ok(await db.Inventories.AsNoTracking()
-        .Where(i => i.Status == InventoryStatus.Active && i.SourceInventoryId == null)
-        .OrderBy(i => i.Category).ThenBy(i => i.Title)
-        .Select(i => new { i.Id, i.Title, i.Category }).Take(300).ToListAsync());
-
-    // ---------- Seller billing ----------
 
     [HttpGet("billing")]
     public Task<BillingSettingsDto> Billing() => billing.GetSettingsAsync();

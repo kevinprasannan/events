@@ -239,7 +239,7 @@ public class MiniSiteService(AppDbContext db, ServiceBilling billing, Notificati
     public async Task<List<MiniPickListing>> PickListingsAsync(int ownerId)
     {
         var list = await db.Inventories.AsNoTracking()
-            .Where(i => i.SellerId == ownerId && i.SourceInventoryId == null && i.SupplierConnectionId == null && i.IssuedForId == null && i.Status != InventoryStatus.Expired)
+            .Where(i => i.SellerId == ownerId && i.SourceInventoryId == null && i.IssuedForId == null && i.Status != InventoryStatus.Expired)
             .OrderBy(i => i.Category).ThenBy(i => i.Title).Take(500)
             .Select(i => new { i.Id, i.Category, i.Title, i.Origin, i.Destination, i.Status, i.NetPrice, i.Currency, i.ImagesJson }).ToListAsync();
         return list.Select(i => new MiniPickListing(i.Id, i.Category, i.Title, i.Origin, i.Destination, i.Status.ToString(), i.NetPrice, i.Currency, Json.ParseList(i.ImagesJson).FirstOrDefault())).ToList();

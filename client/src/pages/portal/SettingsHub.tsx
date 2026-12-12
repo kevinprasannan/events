@@ -7,10 +7,10 @@ import { pageOn } from '../../lib/products'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import {
-  ArrowLeftRight, BadgePercent, BellRing, Cable, CarTaxiFront, ChevronRight, Code2, Compass, CreditCard, Crown, Flame, Gauge, Globe, Handshake, History, IndianRupee, Inbox,
+  ArrowLeftRight, BadgePercent, BellRing, CarTaxiFront, ChevronRight, Code2, Compass, CreditCard, Crown, Flame, Gauge, Globe, Handshake, History, IndianRupee, Inbox,
   KanbanSquare, KeyRound, Mail, MapPinned, Megaphone, MessageCircle, MessageSquarePlus, MessageSquareWarning, Palette, PlaneTakeoff, Plug, Receipt, ScanLine, Search, ShieldCheck,
   Sparkles, Tags, Ticket, Timer, ImageIcon, User as UserIcon, UserCog, UsersRound, Wallet, X, type LucideIcon,
-  Coins, ConciergeBell, Trophy, FileUp, Crosshair,
+  Coins, FileUp, Crosshair,
   CalendarX, ClipboardCheck,
   PartyPopper,
   Puzzle, Languages, Bot,
@@ -23,7 +23,7 @@ import { PageHeader, cx } from '../../components/ui'
 import { levelOfRoute, useAccess } from '../../lib/access'
 // Brand logos of the integrations (owner, 25 Nov 2026: "admin all settings need icon image"; chose brand logos where they exist), from the
 // open-source Simple Icons set (CC0 drawings; each logo stays its owner's trademark, shown only to name the integration).
-import { siAnthropic, siGooglegemini, siGooglemaps, siGoogle, siMailgun, siOpenai, siPaytm, siQuickbooks, siRazorpay, siSendgrid, siWhatsapp, siZoho, type SimpleIcon } from 'simple-icons'
+import { siAnthropic, siGooglegemini, siGooglemaps, siMailgun, siOpenai, siPaytm, siQuickbooks, siRazorpay, siSendgrid, siWhatsapp, siZoho, type SimpleIcon } from 'simple-icons'
 
 type Status = { state: 'on' | 'off' | 'setup' | 'na'; note?: string | null }
 type Item = { to: string; title: string; text: string; icon: LucideIcon; status?: string; minPlan?: PlanTier; words?: string; brands?: SimpleIcon[]; superOnly?: boolean }
@@ -54,11 +54,6 @@ const ADMIN: Group[] = [
     { to: '/admin/planner', title: 'AI Travel Planner', text: 'Trips from plain words for agents, the public and agency websites: switches, daily limits, pricing, budget rates, listing links.', icon: Sparkles, status: 'planner', words: 'planner itinerary trip route google places routes ai' },
     { to: '/admin/trip-tracker', title: 'Trip & payment tracker', text: 'Holidays after booking: payment collection, traveller details before the trip, vouchers, live tracking, guidance and support. On / off, plans, app address.', icon: MapPinned, status: 'trip-tracker', words: 'trip tracker payment collection voucher live tracking guidance support holiday after booking instalment' },
     { to: '/admin/keys', title: 'Google Maps', text: 'Place search, maps on screens, find on map, daily call limit.', icon: MapPinned, status: 'google', words: 'map places geocode', brands: [siGooglemaps] },
-    { to: '/admin/price-apis', title: 'Price APIs', text: 'SerpApi, STSNP flights / hotels, custom JSON APIs for market fares.', icon: Plug, words: 'serpapi stsnp google flights', brands: [siGoogle] },
-    { to: '/admin/supplier-apis', title: 'Supplier APIs', text: 'JCP and other supplier connections, minimum plan, blocked agencies, search caps.', icon: Cable, status: 'supplier-apis', words: 'jcp justclicknpay airssist' },
-    { to: '/admin/supplier-apis?tab=airport', title: 'Airport services (Airssist)', text: "MP4's own Airssist account: API key, margin, test, bookings and refunds.", icon: ConciergeBell, status: 'airport', words: 'airssist meet greet fast track vip lounge airport' },
-    { to: '/admin/supplier-apis?tab=airportzo', title: 'Airport services (Airportzo)', text: "MP4's own Airportzo account: username / password, margin, test, bookings, cancellations and refunds.", icon: ConciergeBell, status: 'airportzo', words: 'airportzo meet greet porter lounge airport e-ticket' },
-    { to: '/admin/supplier-apis?tab=sports365', title: 'Sports tickets (Sports Events 365)', text: "MP4's own Sports Events 365 account: login, API key, margin, test, orders and refunds.", icon: Trophy, status: 'sports365', words: 'sports events 365 football cricket f1 tennis tickets hospitality broker' },
     { to: '/admin/deals', title: 'Deals & comparison', text: 'Lowest-fare deals, public mode, market fare watch.', icon: BadgePercent, words: 'serp watch' },
   ] },
   { title: 'Products & booking rules', text: 'Rules for each product and how agents book.', tone: 'sky', items: [
@@ -149,7 +144,6 @@ const AGENCY: Group[] = [
   { title: 'Website & APIs', text: 'Your own channels and connections.', tone: 'indigo', items: [
     { to: '/app/websites', title: 'My websites', text: 'Your main website (domain, app, products, agents, chat) and your mini-sites for one event or one product line, with all their orders.', icon: Globe, words: 'website portal domain mini site event bus car fleet landing page' },
     { to: '/app/network/api?tab=partners', title: 'Partner API', text: 'Keys for partners who book through your API, their callbacks.', icon: Plug, words: 'api partner key callback webhook' },
-    { to: '/app/supplier-apis', title: 'Supplier APIs', text: 'Connect your supplier accounts (e.g. JCP, Airssist or Airportzo airport services, Sports Events 365).', icon: Cable, minPlan: 'Premium', words: 'jcp airssist meet greet fast track airport sports events 365 tickets' },
     { to: '/app/network/api?tab=key', title: 'API Access', text: 'Your own API key: availability, price, book, my bookings and callbacks.', icon: Code2, minPlan: 'PremiumPlusApi', words: 'api key callback webhook booking' },
   ] },
   { title: 'Help', text: '', tone: 'violet', items: [

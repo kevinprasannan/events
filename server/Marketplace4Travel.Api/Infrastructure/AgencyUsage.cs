@@ -29,7 +29,6 @@ public class AgencyUsageService(AppDbContext db, RoeService roe)
         ("mail_own", "Own email (SMTP)", "Own setup", "yes", "Emails to their customers go from their own mailbox"),
         ("mail_in", "Email enquiries into CRM", "Own setup", "yes", null),
         ("gateway", "Own payment gateway", "Own setup", "count", "Razorpay / Paytm connected"),
-        ("supplier_api", "Supplier API connections", "Own setup", "count", "Active connections (JCP, Airssist, Airportzo, Sports Events 365…)"),
         ("website", "Own website", "Own setup", "yes", "Agency website at /p/{slug}"),
         ("domain", "Own domain / subdomain", "Own setup", "yes", null),
         ("own_api", "Own API key", "Own setup", "yes", "Distribution API v1"),
@@ -115,7 +114,6 @@ public class AgencyUsageService(AppDbContext db, RoeService roe)
 
         Put("mail_own", (await db.AgencyMailAccounts.AsNoTracking().Where(m => m.Enabled && m.Host != "").Select(m => m.UserId).ToListAsync()).Select(id => (id, 1d)));
         Put("gateway", (await db.SellerGateways.AsNoTracking().GroupBy(g => g.UserId).Select(g => new { g.Key, N = g.Count() }).ToListAsync()).Select(x => (x.Key, (double)x.N)));
-        Put("supplier_api", (await db.SupplierConnections.AsNoTracking().Where(c => c.Active && !c.AdminSuspended).GroupBy(c => c.SellerId).Select(g => new { g.Key, N = g.Count() }).ToListAsync()).Select(x => (x.Key, (double)x.N)));
         var portals = await db.Portals.AsNoTracking().Where(p => p.IsActive).Select(p => new { p.OwnerId, Dom = (p.CustomDomain != null && p.CustomDomainApproved) || p.Subdomain != null }).ToListAsync();
         Put("website", portals.Select(p => (p.OwnerId, 1d)));
         Put("domain", portals.Where(p => p.Dom).Select(p => (p.OwnerId, 1d)));
@@ -131,7 +129,7 @@ public class AgencyUsageService(AppDbContext db, RoeService roe)
         Put("joined", (await conns.Where(c => c.RequestMessage != null && c.RequestMessage.StartsWith("Joined with")).GroupBy(c => c.SellerId).Select(g => new { g.Key, N = g.Count() }).ToListAsync()).Select(x => (x.Key, (double)x.N)));
 
         Put("listings", (await db.Inventories.AsNoTracking()
-            .Where(i => i.Status == InventoryStatus.Active && i.SourceInventoryId == null && i.SupplierConnectionId == null && i.IssuedForId == null)
+            .Where(i => i.Status == InventoryStatus.Active && i.SourceInventoryId == null && i.IssuedForId == null)
             .GroupBy(i => i.SellerId).Select(g => new { g.Key, N = g.Count() }).ToListAsync()).Select(x => (x.Key, (double)x.N)));
         Put("show_home", users.Where(u => u.ShowOnHome).Select(u => (u.Id, 1d)));
         Put("offers", (await db.Promotions.AsNoTracking().Where(p => p.CreatorId != null).GroupBy(p => p.CreatorId!.Value).Select(g => new { g.Key, N = g.Count() }).ToListAsync()).Select(x => (x.Key, (double)x.N)));

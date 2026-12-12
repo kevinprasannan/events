@@ -97,15 +97,6 @@ public class AddOnService(AppDbContext db, IServiceProvider services)
         catch { }
         await Add(list, async () =>
         {
-            var s = await S<SupplierApiService>().SettingsAsync();
-            if (!s.Enabled) return null;
-            var ok = Enum.TryParse<PlanTier>(s.MinPlan, out var min) && u.Plan >= min;
-            var n = await db.SupplierConnections.AsNoTracking().CountAsync(c => c.SellerId == id && c.Active);
-            return new("supplier-apis", "Supplier APIs", "Connect your own supplier accounts (JCP, Airssist, Airportzo, Sports Events 365) and sell their live fares.", "Website & API",
-                !ok ? "not_included" : n > 0 ? "on" : "off", !ok ? $"From the {PlanName(s.MinPlan)} plan" : n > 0 ? $"{n} connection{(n == 1 ? "" : "s")}" : null, "No charge", null, 0, "/app/supplier-apis", n > 0 ? "Manage" : "Connect");
-        });
-        await Add(list, async () =>
-        {
             var n = await db.SellerGateways.AsNoTracking().CountAsync(g => g.UserId == id);
             return new("gateway", "Own payment gateway", "Your own Razorpay / Paytm: buyers pay you online directly.", "Website & API", n > 0 ? "on" : "off", n > 0 ? $"{n} connected" : null, "No charge from MP4", null, 0, "/app/receive-payments", n > 0 ? "Manage" : "Connect");
         });
@@ -234,12 +225,6 @@ public class AddOnService(AppDbContext db, IServiceProvider services)
             var inc = Plans(s.ApiPlans.Where(x => x.Value).Select(x => x.Key.ToString()));
             return new("api", "Partner API add-on", "Website & API", s.ApiAddonEnabled, inc + " (included)", $"₹{s.ApiAddonPrepaid:N0} / 30 days", usage.GetValueOrDefault("own_api"), 0, "/admin/portals",
                 "The agency's own distribution API and keys for its partners, with callbacks.", [$"Add-on price: ₹{s.ApiAddonPrepaid:N0} for 30 days", $"Included in: {inc}", "Premium Plus and up only"]);
-        });
-        await Add(list, async () =>
-        {
-            var s = await S<SupplierApiService>().SettingsAsync();
-            return new("supplier-apis", "Supplier APIs", "Website & API", s.Enabled, $"From {PlanName(s.MinPlan)}", "No charge", usage.GetValueOrDefault("supplier_api"), 0, "/admin/supplier-apis",
-                "Sellers connect their own supplier accounts (JCP, Airssist, Airportzo, Sports Events 365) and sell their live fares.", [$"Minimum plan: {PlanName(s.MinPlan)}", "No charge"]);
         });
         await Add(list, async () =>
         {

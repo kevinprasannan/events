@@ -9,7 +9,6 @@ import { CATEGORY_MAP } from '../../lib/categories'
 import { date, money } from '../../lib/format'
 import type { BookingDocument, Party } from '../../lib/types'
 import { ErrorNote, Spinner } from '../../components/ui'
-import { FlightJourney, parseLegs, withoutJourney } from '../../components/FlightJourney'
 
 /** Indian-system amount in words, e.g. 1,25,000 → "One Lakh Twenty Five Thousand". */
 function inWords(amount: number) {
@@ -63,8 +62,7 @@ export default function PrintDocument() {
   const def = CATEGORY_MAP[b.category]
   const attrs = def.fields.filter((f) => data.attributes?.[f.key] && f.type !== 'textarea')
   const isInvoice = kind === 'invoice'
-  const outLegs = b.category === 'Airline' ? parseLegs(data.attributes?.legs) : null, backLegs = b.category === 'Airline' ? parseLegs(data.attributes?.returnLegs) : null
-  const svc = outLegs || backLegs ? withoutJourney(b.serviceDetails) : b.serviceDetails
+  const svc = b.serviceDetails
   const qtyLabel = `${b.quantity} ${data.unit}${b.quantity > 1 ? 's' : ''}${svc ? ` · ${svc}` : ''}${data.isPerNight && !b.serviceDetails ? ` × ${b.nights} ${b.category === 'Car' ? 'day' : 'night'}${b.nights > 1 ? 's' : ''}` : ''}`
 
   if (isInvoice && !b.invoiceNumber) {
@@ -198,13 +196,6 @@ export default function PrintDocument() {
                 <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-2 sm:grid-cols-3">
                   {attrs.map((f) => <div key={f.key}><dt className="text-[11px] text-gray-500 uppercase">{f.label}</dt><dd className="font-medium">{data.attributes[f.key]}</dd></div>)}
                 </dl>
-              )}
-              {(outLegs || backLegs) && (
-                <div className="mt-3 space-y-2" data-voucher-journey>
-                  <p className="text-[11px] font-semibold tracking-wider text-gray-500 uppercase">Flights &amp; connections (local times)</p>
-                  {outLegs && <FlightJourney legs={outLegs} title={backLegs ? 'Onward' : undefined} />}
-                  {backLegs && <FlightJourney legs={backLegs} title="Return" />}
-                </div>
               )}
             </section>
 

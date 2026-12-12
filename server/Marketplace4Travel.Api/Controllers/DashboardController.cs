@@ -44,7 +44,7 @@ public class DashboardController(AppDbContext db, MarketService market) : Contro
         return Ok(new
         {
             marketplaceListings = await market.VisibleTo(me, await market.MarketOf(me)).CountAsync(),
-            myInventory = await db.Inventories.CountAsync(i => i.SellerId == me && i.SupplierConnectionId == null && i.IssuedForId == null),
+            myInventory = await db.Inventories.CountAsync(i => i.SellerId == me && i.IssuedForId == null),
             myActiveInventory = await db.Inventories.CountAsync(i => i.SellerId == me && i.Status == InventoryStatus.Active),
             upcomingTrips = await db.Bookings.CountAsync(b => b.BuyerId == me && b.Status == BookingStatus.Confirmed && b.TravelDate >= today),
             pendingSales = await db.Bookings.CountAsync(b => b.SellerId == me && b.Source == BookingSource.Network && b.Status == BookingStatus.Pending),

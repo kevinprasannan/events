@@ -280,7 +280,7 @@ public class SalesPulseService(AppDbContext db)
         var utcToday = DateTime.UtcNow.Date;
         var invIds = v.Scope switch
         {
-            "sell" => await db.Inventories.Where(i => i.SellerId == v.AgencyId && i.SupplierConnectionId == null && i.IssuedForId == null).Select(i => i.Id).ToListAsync(),
+            "sell" => await db.Inventories.Where(i => i.SellerId == v.AgencyId && i.IssuedForId == null).Select(i => i.Id).ToListAsync(),
             _ => null,
         };
         var statsQ = db.ListingStats.AsNoTracking().Where(s => s.Day >= viewSince);
@@ -323,7 +323,7 @@ public class SalesPulseService(AppDbContext db)
             }).OrderByDescending(x => x.D7).ThenByDescending(x => x.D30).Take(v.Scope == "sell" ? 200 : 50).ToList();
             var ids = top.Select(t => t.Id).ToList();
             if (v.Scope == "sell" && invIds != null)
-                ids = ids.Concat(await db.Inventories.Where(i => i.SellerId == v.AgencyId && i.SupplierConnectionId == null && i.IssuedForId == null && i.Status == InventoryStatus.Active).Select(i => i.Id).ToListAsync()).Distinct().ToList();
+                ids = ids.Concat(await db.Inventories.Where(i => i.SellerId == v.AgencyId && i.IssuedForId == null && i.Status == InventoryStatus.Active).Select(i => i.Id).ToListAsync()).Distinct().ToList();
             var info = await db.Inventories.Where(i => ids.Contains(i.Id)).Select(i => new { i.Id, i.Title, i.Category, Seller = i.Seller.AgencyName }).ToDictionaryAsync(i => i.Id);
             var b30 = evs.Where(e => e.Confirmed != null && L(e.Confirmed.Value).Date >= today.AddDays(-30)).GroupBy(e => e.InventoryId).ToDictionary(g => g.Key, g => g.Count());
             foreach (var id in ids)

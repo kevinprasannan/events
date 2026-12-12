@@ -149,9 +149,6 @@ public static class AlertCatalog
         new("ticket.review", "Ticket listing to review", Mp4, Now), new("ticket.report", "Ticket listing reported", Mp4, Now),
         new("ads.review", "Ad campaign to review", Mp4, Now), new("ads.advertiser", "New advertiser", Mp4, Now), new("ads.approved", "Ad campaign approved", "The advertiser", Now),
         new("ads.rejected", "Ad campaign rejected", "The advertiser", Now), new("ads.ended", "Ad campaign ended", "The advertiser", Now), new("ads.points", "Reward points earned", Seller, Now),
-        new("supplierapi.suspend", "Supplier API connection suspended", Seller, Now), new("airport.failed", "Airport service not sent to the supplier", "Seller + MP4 admins", Now),
-        new("sports365.failed", "Sports ticket order failed", "Seller + MP4 admins", Now), new("sports365.late", "Sports tickets not received", "Agencies + MP4 admins", "Once, 3 days after the event"),
-        new("sports365.cancelled", "Sports ticket order cancelled", Both, Now), new("resale.new", "Your listing resold", Seller, Now),
         new("resale.failed", "Resale purchase failed", Seller, Now), new("resale.cancelled", "Resale cancelled", Seller, Now),
         // Platform health & security
         new("system.health", "Server / service health problem", Mp4, "Once an hour per problem"), new("security.suspicious", "Suspicious login activity", "Super admins", "Once an hour per case"),
@@ -170,10 +167,10 @@ public static class AlertCatalog
 
     private static readonly HashSet<string> AdminTypes = new(StringComparer.Ordinal)
     {
-        "ads.advertiser", "ads.review", "airport.failed", "autorenew.halted", "autorenew.mismatch", "booking.change.noanswer", "booking.correction", "booking.lost", "chat.support",
+        "ads.advertiser", "ads.review", "autorenew.halted", "autorenew.mismatch", "booking.change.noanswer", "booking.correction", "booking.lost", "chat.support",
         "complaint.new", "contact.message", "escalation.admin", "escalation.refund", "fees.overdue", "flight.enquiry", "payment.attempt", "payment.booking", "payment.disputed",
         "payment.fees", "payment.overdue", "payment.plan", "payment.portal", "payment.recheck", "payment.servicebill", "payment.settlement", "payment.wallet", "penalty.applied",
-        "plan.request", "portal.domain", "pulse.change", "refund.due", "roe.failed", "security.uploads", "security.waf", "security.suspicious", "sports365.failed", "sports365.late", "support.ticket",
+        "plan.request", "portal.domain", "pulse.change", "refund.due", "roe.failed", "security.uploads", "security.waf", "security.suspicious", "support.ticket",
         "system.health", "ticket.dispute", "ticket.payout", "ticket.report", "ticket.review", "trust.dispute", "trust.verify", "visa.delayed", "alert.*", "pulse.daily", "pulse.weekly",
         "target.achieved", "target.weekly", "l2b.*", "signup.interest", "signup.new",
     };

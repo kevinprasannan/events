@@ -300,8 +300,8 @@ const DEFS: CategoryDef[] = [
     ],
   },
   {
-    // Airport services (26 Nov 2026): meet & greet, fast track, VIP / lounge for arrival, departure and transit. Own listings here; live
-    // Airssist packages (MP4's account and agencies' own keys) come in Search → Airport services (components/AirportServices.tsx).
+    // Airport services (26 Nov 2026): meet & greet, fast track, VIP / lounge for arrival, departure and transit (own listings only;
+    // the Airssist / Airportzo live suppliers were removed in the events-only phase 2).
     key: 'AirportService', label: 'Airport services', icon: ConciergeBell, unit: 'pax',
     origin: { label: 'Airport', placeholder: 'Dubai (DXB)', place: 'airport' },
     destination: null,

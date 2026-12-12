@@ -198,7 +198,6 @@ public class SampleDataJob(IServiceScopeFactory scopes, IConfiguration config, I
         await Run("charter and MICE test listings", sp => sp.GetRequiredService<AllProductsData>().CharterMiceAlreadyAsync(), sp => sp.GetRequiredService<AllProductsData>().RunCharterMiceAsync());
         await Run("airport-service test listing", sp => sp.GetRequiredService<AllProductsData>().AirportAlreadyAsync(), sp => sp.GetRequiredService<AllProductsData>().RunAirportAsync());
         await Run("sports event test listing", sp => sp.GetRequiredService<AllProductsData>().SportsAlreadyAsync(), sp => sp.GetRequiredService<AllProductsData>().RunSportsAsync());
-        await Run("connecting flight test listings", sp => sp.GetRequiredService<AllProductsData>().ConnectionsAlreadyAsync(), sp => sp.GetRequiredService<AllProductsData>().RunConnectionsAsync());
         await Run("staff logins", sp => StaffSampleData.AlreadyAsync(sp.GetRequiredService<AppDbContext>()), sp => StaffSampleData.RunAsync(sp.GetRequiredService<AppDbContext>()));
         await Run("staff SLA", sp => sp.GetRequiredService<StaffSlaService>().SampleAlreadyAsync(), sp => sp.GetRequiredService<StaffSlaService>().SampleAsync());
         await Run("product requests", sp => ProductRequestSampleData.AlreadyAsync(sp.GetRequiredService<AppDbContext>()), ProductRequestSampleData.RunAsync);

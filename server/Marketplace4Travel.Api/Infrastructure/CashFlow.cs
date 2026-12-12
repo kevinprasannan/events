@@ -144,9 +144,6 @@ public class CashFlowService(AppDbContext db, PaymentFollowUpService follow, Tic
                 rows.Add(new FlowRowDto($"refund:{kind}:{b.Id}", "out", "refund", $"Refund due: {what}", b.Reference, b.BuyerId, b.Buyer, b.Currency, b.TotalAmount,
                     (b.CancelledAt ?? DateTime.UtcNow).Date, today, "due", true, "", "/admin/supplier-apis"));
         }
-        await Refunds(db.AirssistBookings.Where(x => x.Status == "RefundDue").Select(x => x.BookingId), "airssist", "airport service (Airssist)");
-        await Refunds(db.AirportzoBookings.Where(x => x.Status == "RefundDue").Select(x => x.BookingId), "airportzo", "airport service (Airportzo)");
-        await Refunds(db.Sports365Orders.Where(x => x.Status == "RefundDue").Select(x => x.BookingId), "sports365", "sports tickets");
 
         // OUT 3: ticket resale money held for sellers: completed = due now; paid (held) = after the show + the hold hours.
         var hold = (await tickets.GetSettingsAsync()).HoldHoursAfterShow;

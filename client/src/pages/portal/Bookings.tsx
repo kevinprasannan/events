@@ -14,14 +14,10 @@ import { TravellerDocsBox } from '../../components/TravellerDocs'
 import { Link, useSearchParams } from 'react-router-dom'
 import { api, qs } from '../../lib/api'
 import { categoryIcon } from '../../lib/categories'
-import { AirssistBox } from '../../components/AirportServices'
-import { AirportzoBox } from '../../components/Airportzo'
-import { Sports365Box } from '../../components/Sports365'
 import { TIER_LABELS, date, money } from '../../lib/format'
 import type { Booking } from '../../lib/types'
 import { ToRateCard } from '../../components/Sla'
 import { Badge, Button, ButtonLink, Empty, ErrorNote, Input, Modal, Notice, PageHeader, Spinner, StatusBadge, Tabs, Textarea, cx } from '../../components/ui'
-import { FlightJourney, withoutJourney } from '../../components/FlightJourney'
 import { confirmBox } from '../../components/Dialogs'
 import { PremiumBadge } from '../../components/PremiumBadge'
 import { BookingFx } from '../../lib/fx'
@@ -530,16 +526,8 @@ export function BookingDetail({ booking: b, onClose, onChange }: { booking: Book
           </div>
         )}
 
-        {(b.journey?.length || b.returnJourney?.length) ? (
-          <div data-booking-journey><h4 className="label">Flights &amp; connections</h4>
-            {!!b.journey?.length && <FlightJourney legs={b.journey} title={b.returnJourney?.length ? 'Onward' : undefined} />}
-            {!!b.returnJourney?.length && <FlightJourney legs={b.returnJourney} title="Return" className="mt-2" />}
-          </div>
-        ) : null}
-        {withoutJourney(b.serviceDetails) && <div><h4 className="label">Service</h4><p className="text-sm font-semibold">{(b.journey?.length || b.returnJourney?.length) ? withoutJourney(b.serviceDetails) : b.serviceDetails}</p></div>}
-        {b.category === 'AirportService' && <AirssistBox bookingId={b.id} />}
-        {b.category === 'AirportService' && <AirportzoBox bookingId={b.id} />}
-        {b.category === 'Event' && <Sports365Box bookingId={b.id} onNone={() => b.status !== 'Cancelled' && b.status !== 'Rejected' && <div><h4 className="label">E-tickets</h4><TicketList load={() => api.get(`/events/bookings/${b.id}/tickets`)} /></div>} />}
+        {b.serviceDetails && <div><h4 className="label">Service</h4><p className="text-sm font-semibold">{b.serviceDetails}</p></div>}
+        {b.category === 'Event' && b.status !== 'Cancelled' && b.status !== 'Rejected' && <div><h4 className="label">E-tickets</h4><TicketList load={() => api.get(`/events/bookings/${b.id}/tickets`)} /></div>}
         {b.notes && <div><h4 className="label">Buyer notes</h4><p className="text-sm whitespace-pre-line">{b.notes}</p></div>}
         {b.sellerNotes && <div><h4 className="label">Seller notes</h4><p className="text-sm whitespace-pre-line">{b.sellerNotes}</p></div>}
         {b.isSeller && (b.supplierPnr || b.costAmount != null) && (

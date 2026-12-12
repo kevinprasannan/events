@@ -18,7 +18,6 @@ import { TIER_LABELS, date, money, toDateInput, bookableRange, plural } from '..
 import { useAccountWith } from '../../components/AgencyAccount'
 import type { Booking, MarketItem, MarketRate, Quote, Traveller } from '../../lib/types'
 import { Badge, Button, Card, ErrorNote, Input, Modal, Notice, Select, Spinner, Textarea, cx } from '../../components/ui'
-import { FlightJourney, parseLegs, stopsSummary } from '../../components/FlightJourney'
 import { AccessBadge } from './Marketplace'
 import { Fx, RoeNote, flag, useCurrencySettings, useMarkets as useMarketsList } from '../../lib/fx'
 import { useAuth } from '../../auth/AuthContext'
@@ -37,7 +36,6 @@ import { useCheckout } from '../../components/Checkout'
 import type { MarkupType, Visibility as Vis } from '../../lib/types'
 import { Cake, Footprints, Repeat, UserCheck } from 'lucide-react'
 import { pickSeats, type PackageFares, type PackagePick } from '../../components/PackageView'
-import { HotelRoomsPicker, type HotelRoomPick } from '../../components/HotelRooms'
 import { StopSaleNote } from '../../components/ListingExpiry'
 import { SupplierTag } from '../../components/Handshake'
 import { TemplateSwitch, TripShowcase, isShowcaseCategory, isTripCategory, useTripTemplate, type TripSection } from '../../components/TripTemplate'
@@ -230,8 +228,7 @@ export default function MarketItemPage() {
     const from = item.event?.from ?? item.cruise?.from ?? item.price
     const fromUnit = item.event ? 'ticket' : item.cruise ? 'person (2 sharing)' : item.unit
     const charterV = item.category === 'Charter' ? readCharterView(item.attributes?.charterView) : null
-    const about = item.category === 'Hotel' ? <HotelAbout item={item} />
-      : item.cruise ? <CruisePage c={item.cruise} currency={item.currency} onPick={item.isOwn || item.canRequest ? (sid) => { setPickedSailing(sid); setBookOpen(true) } : undefined} />
+    const about = item.cruise ? <CruisePage c={item.cruise} currency={item.currency} onPick={item.isOwn || item.canRequest ? (sid) => { setPickedSailing(sid); setBookOpen(true) } : undefined} />
       : item.event ? <EventPage ev={item.event} currency={item.currency} onPick={item.isOwn || item.canRequest ? (sid) => { setPickedShow(sid); setBookOpen(true); focusSeatPicker(400) } : undefined} />
       : item.visa ? <VisaPage v={item.visa} currency={item.currency} />
       : charterV ? <CharterTermsCard v={charterV} rate={item.price ?? null} currency={item.currency} />
@@ -396,15 +393,6 @@ export default function MarketItemPage() {
             </Card>
           )}
 
-          {item.category === 'Airline' && (parseLegs(item.attributes?.legs) || parseLegs(item.attributes?.returnLegs)) && (
-            <Card title={`Connecting flight · ${stopsSummary({ stops: String(item.attributes?.stops ?? ''), legs: parseLegs(item.attributes?.legs) })}`}>
-              <div className="space-y-3" data-listing-journey>
-                {parseLegs(item.attributes?.legs) && <FlightJourney legs={parseLegs(item.attributes?.legs)!} title={parseLegs(item.attributes?.returnLegs) ? 'Onward' : undefined} />}
-                {parseLegs(item.attributes?.returnLegs) && <FlightJourney legs={parseLegs(item.attributes?.returnLegs)!} title="Return" />}
-                <p className="text-xs text-muted">Times are local at each airport. Check whether your travellers need a transit visa for the via airports.</p>
-              </div>
-            </Card>
-          )}
           {item.category === 'Insurance' && readTable(item.attributes?.insuranceTable) && <Card title="Price per traveller"><InsuranceTableView t={readTable(item.attributes?.insuranceTable)!} currency={item.currency} /></Card>}
           {item.category === 'Rail' && !!readRail(item.attributes?.railPrices)?.length && <Card title="Pass options"><RailPricesView list={readRail(item.attributes?.railPrices)!} currency={item.currency} /></Card>}
           {item.category === 'Charter' && readCharterView(item.attributes?.charterView) && <Card title="Charter terms"><CharterTermsCard v={readCharterView(item.attributes?.charterView)!} rate={item.price ?? null} currency={item.currency} /></Card>}
@@ -552,8 +540,6 @@ function BookModal({ item, initialDate, initialQty = 1, initialNights = 1, rates
   const [occ, setOcc] = useState<PackagePick>({ twin: Math.max(2, initialQty - (initialQty % 2)), single: 0, triple: 0, childBed: 0, childNoBed: 0, infant: 0 })
   const occSeats = pickSeats(occ)
   // Hotels priced by occupancy: one entry per room (adults, children with / without extra bed).
-  const hotelInfo = item.hotel ?? null
-  const [rooms, setRooms] = useState<HotelRoomPick[]>(() => Array.from({ length: Math.max(1, initialQty) }, () => ({ adults: 2, childBed: 0, childNoBed: 0 })))
   useEffect(() => { if (fares) setTravellers((ts) => Array.from({ length: Math.max(1, occSeats + occ.infant) }, (_, k) => ts[k] ?? { name: '', age: null, gender: '', documentNumber: '' })) }, [occSeats, occ.infant]) // eslint-disable-line react-hooks/exhaustive-deps
   // Bus: exact seats, boarding and dropping point; one traveller per seat.
   const [pick, setPick] = useState<BusPick>({ seats: [], boardingId: null, droppingId: null })
@@ -610,7 +596,7 @@ function BookModal({ item, initialDate, initialQty = 1, initialNights = 1, rates
     : charterV ? { optionId: 'charter', guided: false, extras: [], charter }
     : heli && heliPrivate ? { optionId: 'private', guided: false, extras: [] } : eventInfo ? (evCount ? { optionId: 'event', guided: false, extras: [], event: evPick } : null) : cruiseInfo ? (cruise.rooms.length ? { optionId: 'cruise', guided: false, extras: [], cruise } : null) : visaInfo ? { optionId: 'visa', guided: false, extras: [], visa } : tourInfo ? { optionId: 'tour', guided: false, extras: pkgAddons, tour }
     : isBus ? (pick.seats.length ? { optionId: 'bus', guided: false, extras: [], bus: pick } : null)
-    : item.rateCard ? cardRate : hotelInfo ? { optionId: 'hotel', guided: false, extras: pkgAddons, hotel: { rooms } } : fares ? { optionId: 'package', guided: false, extras: pkgAddons, package: occ, choices } : pkgAddons.length || choiceGroups.length ? { optionId: 'package', guided: false, extras: pkgAddons, choices } : null
+    : item.rateCard ? cardRate : fares ? { optionId: 'package', guided: false, extras: pkgAddons, package: occ, choices } : pkgAddons.length || choiceGroups.length ? { optionId: 'package', guided: false, extras: pkgAddons, choices } : null
   const perNight = item.isPerNight && !item.rateCard
   // Transfers: the journey (date and time, passengers, bags) sets the date; seats and bags decide how many vehicles.
   const tOption = (item.rateCard ? vehicleCard(item.rateCard, cardRate?.vehicleId) : null)?.options.find((o) => o.id === cardRate?.optionId) ?? (cardRate?.optionId === 'km' ? kmOption(item.rateCard, cardRate.trip) : undefined)
@@ -620,7 +606,7 @@ function BookModal({ item, initialDate, initialQty = 1, initialNights = 1, rates
   const bags = chosenVehicle?.bags ?? (Number(item.attributes?.bags) || null)
   const baseVehicle = { name: [item.attributes?.vehicleType, item.attributes?.model].filter(Boolean).join(' · ') || 'Standard vehicle', seats: Number(item.attributes?.seats) || null, bags: Number(item.attributes?.bags) || null }
   const trip = cardRate?.trip ?? null
-  const qtyUsed = insTable ? insCount : rails ? railCount : heli && heliPrivate ? privateSeats : eventInfo ? evCount : cruiseInfo ? cruise.rooms.length : visaInfo ? visaPax : tourInfo ? tourPax : hotelInfo ? rooms.length : fares ? occSeats : isBus ? pick.seats.length : isTransfer && tOption?.shared ? 1 : quantity
+  const qtyUsed = insTable ? insCount : rails ? railCount : heli && heliPrivate ? privateSeats : eventInfo ? evCount : cruiseInfo ? cruise.rooms.length : visaInfo ? visaPax : tourInfo ? tourPax : fares ? occSeats : isBus ? pick.seats.length : isTransfer && tOption?.shared ? 1 : quantity
   const dateUsed = eventShow ? eventShow.start.slice(0, 10) : cruiseSailing ? cruiseSailing.date.slice(0, 10) : isTransfer && trip?.pickupAt ? trip.pickupAt.slice(0, 10) : travelDate
 
   // Offers & vouchers: a code the buyer applies (else the best automatic offer is in the quote).
@@ -819,7 +805,7 @@ function BookModal({ item, initialDate, initialQty = 1, initialNights = 1, rates
         )}
 
         <div className={cx('grid gap-4', perNight ? 'sm:grid-cols-[110px_1.6fr_90px_1fr]' : isTransfer ? 'sm:grid-cols-[160px_1fr]' : 'sm:grid-cols-[120px_1.6fr_1fr]')}>
-          {insTable ? <div><span className="label">Travellers</span><p className="py-2 text-sm">{insCount} · {plural(insDays, 'day')}</p></div> : rails ? <div><span className="label">Travellers</span><p className="py-2 text-sm">{plural(railCount, 'traveller')}</p></div> : eventInfo ? <div><span className="label">Tickets</span><p className="py-2 text-sm">{plural(evCount, 'ticket')}</p></div> : cruiseInfo ? <div><span className="label">Cabins</span><p className="py-2 text-sm">{plural(cruise.rooms.length, 'cabin')}, {plural(cruisePax, 'guest')}</p></div> : visaInfo ? <div><span className="label">Applicants</span><p className="py-2 text-sm">{plural(visaPax, 'applicant')}</p></div> : tourInfo?.tickets?.length ? <div><span className="label">Travellers</span><p className="py-2 text-sm">{plural(tourPax, 'ticket')}</p></div> : hotelInfo ? <div><span className="label">Rooms</span><p className="py-2 text-sm">{plural(rooms.length, 'room')}, {plural(rooms.reduce((n, r) => n + r.adults + r.childBed + r.childNoBed, 0), 'guest')}</p></div> : fares ? <div><span className="label">Travellers</span><p className="py-2 text-sm">{plural(occSeats, item.unit)}{occ.infant ? ` + ${plural(occ.infant, 'infant')}` : ''}</p></div> : isBus ? <div><span className="label">Seats</span><p className="py-2 text-sm">{pick.seats.length ? `${plural(pick.seats.length, 'seat')}: ${pick.seats.join(', ')}` : 'Pick on the map'}</p></div> : isTransfer && tOption?.shared ? <div><span className="label">Booking</span><p className="py-2 text-sm">1 shared transfer for {plural((trip?.adults ?? 1) + (trip?.children ?? 0), 'passenger')}</p></div> : heli && heliPrivate ? <div><span className="label">Booking</span><p className="py-2 text-sm">Whole helicopter · up to {privateSeats} persons</p></div> : (
+          {insTable ? <div><span className="label">Travellers</span><p className="py-2 text-sm">{insCount} · {plural(insDays, 'day')}</p></div> : rails ? <div><span className="label">Travellers</span><p className="py-2 text-sm">{plural(railCount, 'traveller')}</p></div> : eventInfo ? <div><span className="label">Tickets</span><p className="py-2 text-sm">{plural(evCount, 'ticket')}</p></div> : cruiseInfo ? <div><span className="label">Cabins</span><p className="py-2 text-sm">{plural(cruise.rooms.length, 'cabin')}, {plural(cruisePax, 'guest')}</p></div> : visaInfo ? <div><span className="label">Applicants</span><p className="py-2 text-sm">{plural(visaPax, 'applicant')}</p></div> : tourInfo?.tickets?.length ? <div><span className="label">Travellers</span><p className="py-2 text-sm">{plural(tourPax, 'ticket')}</p></div> : fares ? <div><span className="label">Travellers</span><p className="py-2 text-sm">{plural(occSeats, item.unit)}{occ.infant ? ` + ${plural(occ.infant, 'infant')}` : ''}</p></div> : isBus ? <div><span className="label">Seats</span><p className="py-2 text-sm">{pick.seats.length ? `${plural(pick.seats.length, 'seat')}: ${pick.seats.join(', ')}` : 'Pick on the map'}</p></div> : isTransfer && tOption?.shared ? <div><span className="label">Booking</span><p className="py-2 text-sm">1 shared transfer for {plural((trip?.adults ?? 1) + (trip?.children ?? 0), 'passenger')}</p></div> : heli && heliPrivate ? <div><span className="label">Booking</span><p className="py-2 text-sm">Whole helicopter · up to {privateSeats} persons</p></div> : (
             <Input label={isTransfer ? 'Vehicles' : `Quantity (${item.unit}s)`} type="number" min={1} max={item.useRateCalendar ? undefined : item.availableQuantity} value={quantity} onChange={(e) => setQuantity(Math.max(1, Number(e.target.value)))} required />
           )}
           {eventInfo ? <div><span className="label">Show</span><p className="py-2 text-sm">{eventShow ? new Date(eventShow.start).toLocaleString('en-IN', { weekday: 'short', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Pick below'}</p></div> : cruiseInfo ? <div><span className="label">Sail date</span><p className="py-2 text-sm">{cruiseSailing ? date(cruiseSailing.date) : 'Pick below'}</p></div> : isTransfer ? null : item.useRateCalendar && rates?.length ? (
@@ -881,7 +867,6 @@ function BookModal({ item, initialDate, initialQty = 1, initialNights = 1, rates
         )}
         {visaInfo && <VisaPicker v={visaInfo} value={visa} currency={item.currency} onChange={(v) => { setVisa(v); setTravellers((ts) => Array.from({ length: Math.max(1, v.adults + v.children) }, (_, k) => ts[k] ?? { name: '', age: null, gender: '', documentNumber: '' })) }} />}
         {fares && <OccupancyPicker f={fares} value={occ} onChange={setOcc} currency={item.currency} />}
-        {hotelInfo && <HotelRoomsPicker h={hotelInfo} rooms={rooms} onChange={setRooms} base={item.useRateCalendar ? null : item.price} currency={item.currency} />}
         {tourInfo && (
           <TourBooker p={tourInfo} date={travelDate} currency={item.currency} value={tour}
             loadSlots={(d) => api.get<TourSlotLeft[]>(`/marketplace/${item.id}/tour-slots?date=${d}`)}
@@ -1107,36 +1092,3 @@ function OccupancyPicker({ f, value, onChange, currency }: { f: PackageFares; va
   )
 }
 
-/** Showcase · hotel: room prices by occupancy (at the buyer's level) and the amenities. */
-function HotelAbout({ item }: { item: MarketItem }) {
-  const h = item.hotel
-  const base = item.useRateCalendar ? null : item.price
-  const amen = String(item.attributes?.amenities ?? '').split(',').map((x) => x.trim()).filter(Boolean)
-  const rows: [string, number | null | undefined, boolean][] = h ? [
-    ['Double / twin room', base, base != null], ['Single occupancy', h.single, h.hasSingle], ['Extra adult', h.extraAdult, h.hasExtraAdult],
-    [`Child with extra bed (up to ${h.childMaxAge})`, h.childWithBed, h.hasChildBed], [`Child without bed (up to ${h.childMaxAge})`, h.childNoBed, h.hasChildNoBed],
-  ] : []
-  const shown = rows.filter(([, , on]) => on)
-  return (
-    <div className="space-y-5">
-      {shown.length > 0 && (
-        <div>
-          <p className="label">Room prices per night</p>
-          <div className="grid gap-2 sm:grid-cols-2">
-            {shown.map(([label, v]) => (
-              <div key={label} className="flex items-center justify-between rounded-2xl bg-paper px-4 py-3 text-sm"><span>{label}</span><b className="text-brand">{v != null ? money(v, item.currency) : 'Included'}</b></div>
-            ))}
-          </div>
-          {h && <p className="mt-2 text-xs text-muted">Up to {plural(h.maxAdults, 'adult')} and {plural(h.maxChildren, 'child')} per room.{item.useRateCalendar ? ' Room prices follow the date you choose.' : ''}</p>}
-        </div>
-      )}
-      {amen.length > 0 && (
-        <div>
-          <p className="label">Amenities</p>
-          <div className="flex flex-wrap gap-2">{amen.map((a) => <span key={a} className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-sm text-emerald-800"><CheckCircle2 className="size-3.5" />{a}</span>)}</div>
-        </div>
-      )}
-      {!shown.length && !amen.length && <p className="text-sm text-muted">Choose rooms and guests when you book.</p>}
-    </div>
-  )
-}

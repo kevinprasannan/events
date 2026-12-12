@@ -10,7 +10,7 @@ It groups every setup screen as a card:
 - **Messages & alerts**: WhatsApp alerts, Email settings, Email enquiries.
 - **Payments & billing**: Receive payments, Wallet & Services, My add-ons, Trip & payment tracker, Accounts settings, Platform fees.
 - **Selling setup**: Handshakes & join link, Offers & vouchers, Stock risk, Event check-in.
-- **Website & APIs**: My Portal, Partner API, Supplier APIs, API Access.
+- **Website & APIs**: My Portal, Partner API, API Access.
 - **Help**: Guided tours.
 
 How to find something:

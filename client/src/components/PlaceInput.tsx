@@ -114,13 +114,6 @@ export function PlaceInput({ mode, value, onChange, onPick, label, hint, placeho
     enabled: wantGoogle, staleTime: 3_600_000, retry: false,
   })
   const gList = wantGoogle ? (google.data ?? []).filter((g) => !list.some((o) => o.label.toLowerCase() === g.label.toLowerCase())) : []
-  // Airports: the world list on the server (IATA code, city or name) adds what our short list doesn't have.
-  const wantWorld = open && mode === 'airport' && typed.length >= 2 && typed === q && !exact
-  const world = useQuery({
-    queryKey: ['airports-world', typed], queryFn: () => api.get<{ code: string; name: string; city: string; country: string; label: string }[]>(`/flight-master/airports?q=${encodeURIComponent(typed)}&take=12`),
-    enabled: wantWorld, staleTime: 3_600_000, retry: false,
-  })
-  const wList = wantWorld ? (world.data ?? []).filter((w) => !list.some((o) => o.value.endsWith(`(${w.code})`))) : []
   const pickGoogle = (g: { label: string; main?: string | null }) => {
     const v = mode === 'city' ? g.main || g.label : g.label
     onChange(v); onPick?.(v, {}); setOpen(false)
@@ -140,7 +133,7 @@ export function PlaceInput({ mode, value, onChange, onPick, label, hint, placeho
           else if (e.key === 'Escape' || e.key === 'Tab') setOpen(false)
         }} />
       {hint && <p className="mt-1 text-xs text-muted">{hint}</p>}
-      {open && !disabled && (list.length > 0 || gList.length > 0 || wList.length > 0 || (q && !exact)) && (
+      {open && !disabled && (list.length > 0 || gList.length > 0 || (q && !exact)) && (
         <div role="listbox" className="hx-pop absolute z-40 mt-1 max-h-72 w-full min-w-64 overflow-auto rounded-lg border border-line bg-white py-1 shadow-lg">
           {list.map((o, i) => {
             const Icon = KIND_ICON[o.kind ?? 'City']
@@ -152,14 +145,6 @@ export function PlaceInput({ mode, value, onChange, onPick, label, hint, placeho
               </button>
             )
           })}
-          {wList.length > 0 && <p className="border-t border-line px-3 pt-1.5 text-[11px] font-semibold tracking-wide text-muted uppercase">World airports</p>}
-          {wList.map((w) => (
-            <button type="button" role="option" aria-selected={false} key={`w-${w.code}`} onMouseDown={(e) => e.preventDefault()} onClick={() => { onChange(w.label); onPick?.(w.label, { country: w.country }); setOpen(false) }}
-              className="flex w-full items-start gap-2 px-3 py-1.5 text-left text-sm hover:bg-paper">
-              <Plane className="mt-0.5 size-4 shrink-0 text-muted" />
-              <span className="min-w-0"><span className="block truncate font-medium">{w.label}</span><span className="block truncate text-xs text-muted">{w.name} · {w.country}</span></span>
-            </button>
-          ))}
           {gList.length > 0 && <p className="border-t border-line px-3 pt-1.5 text-[11px] font-semibold tracking-wide text-muted uppercase">From Google Maps</p>}
           {gList.map((g) => (
             <button type="button" role="option" aria-selected={false} key={`g-${g.label}`} onMouseDown={(e) => e.preventDefault()} onClick={() => pickGoogle(g)}

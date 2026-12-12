@@ -162,7 +162,6 @@ public class PlatformFees(AppDbContext db, NotificationService notify)
             if (!s.ChargeResaleChain) q = q.Where(b => !db.Bookings.Any(x => x.UpstreamBookingId == b.Id)); // only the sale to the final buyer
             if (!s.ChargeOffline) q = q.Where(b => b.OfflineCompletedAt == null);
             if (!s.ChargeIssued) q = q.Where(b => b.Inventory.IssuedForId == null);
-            q = q.Where(b => b.Seller.Email != AirportService.PlatformEmail && b.Seller.Email != Sports365Service.PlatformEmail); // MP4's own Airssist / Sports Events 365 sales: MP4 doesn't bill itself
             foreach (var b in await q.Take(2000).ToListAsync(ct))
             {
                 // offline deals: the amount the two sides agreed; never the fee line itself; an MP4-funded discount doesn't lower the seller's sale

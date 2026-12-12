@@ -36,7 +36,7 @@ public class JoinLinkService(AppDbContext db, NotificationService notify)
         var s = (raw != null ? Json.Deserialize<JoinSettingsDto>(raw) : null) ?? Defaults;
         if (!s.ShareListings) return 0;
         var listings = await db.Inventories.Include(i => i.SelectedAgents)
-            .Where(i => i.SellerId == sellerId && i.Visibility == Visibility.SelectedAgents && i.IssuedForId == null && i.SupplierConnectionId == null
+            .Where(i => i.SellerId == sellerId && i.Visibility == Visibility.SelectedAgents && i.IssuedForId == null
                         && i.Status != InventoryStatus.Draft && !i.SelectedAgents.Any(a => a.AgentId == buyerId))
             .ToListAsync();
         foreach (var i in listings) i.SelectedAgents.Add(new InventorySelectedAgent { AgentId = buyerId });

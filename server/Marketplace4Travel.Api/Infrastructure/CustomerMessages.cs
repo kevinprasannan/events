@@ -87,7 +87,7 @@ public class VoucherController(AppDbContext db) : ControllerBase
         var status = b.Status switch { BookingStatus.Confirmed => "Confirmed", BookingStatus.Cancelled => "Cancelled", BookingStatus.Rejected => "Not confirmed", _ => "Waiting for confirmation" };
         return Ok(new VoucherDto(b.Reference, status, b.Inventory.Title, b.Inventory.Category.ToString(), b.Inventory.Origin, b.Inventory.Destination, b.TravelDate, b.Nights, b.Quantity, b.Inventory.Unit,
             b.TimeSlot is { Length: < 12 } ts && ts.Contains(':') ? ts : null, b.CustomerName, people, b.Status == BookingStatus.Confirmed ? b.SupplierReference : null,
-            b.Status == BookingStatus.Confirmed ? b.TicketDetails : null, details, b.Inventory.Inclusions, b.Inventory.Category == InventoryCategory.Airline ? FlightMaster.JourneyText(b.Inventory.AttributesJson) : null,
+            b.Status == BookingStatus.Confirmed ? b.TicketDetails : null, details, b.Inventory.Inclusions, null,
             b.Status == BookingStatus.Confirmed ? tickets : [], b.Buyer.AgencyName, Phones.Normalise(b.Buyer.Phone, b.Buyer.MarketCode) ?? b.Buyer.Phone, b.Buyer.Email, b.Buyer.City, b.ConfirmedAt,
             img != null && img.StartsWith('/') ? img : null));
     }

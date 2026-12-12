@@ -82,7 +82,7 @@ public class CatalogService(AppDbContext db, MarketService market, ChannelServic
                 {
                     // The agency's own stock: in-house booking at its own ("Mine") price, confirmed at once.
                     var mine = await db.Inventories.Include(i => i.Seller).Include(i => i.Rates)
-                        .Where(i => i.SellerId == a.UserId && i.Category == category && i.Status == InventoryStatus.Active && i.SupplierConnectionId == null && i.SourceInventoryId == null && i.IssuedForId == null)
+                        .Where(i => i.SellerId == a.UserId && i.Category == category && i.Status == InventoryStatus.Active && i.SourceInventoryId == null && i.IssuedForId == null)
                         .ToListAsync();
                     var ownTier = MarketService.TierFor(null, true);
                     foreach (var i in mine)

@@ -6,7 +6,7 @@ keywords: agency usage, who uses whatsapp, own email, suppliers, adoption, finan
 **Agents & plans → Agency usage** (also an All settings card) shows, agency by agency or as one count, what each agency uses. It is read only.
 
 Groups of tiles:
-- **Own setup**: WhatsApp alerts (own account or MP4's number), own email, email enquiries, own gateway, supplier API connections, own website, domain, own API key, partner keys, callbacks, staff logins, Staff SLA.
+- **Own setup**: WhatsApp alerts (own account or MP4's number), own email, email enquiries, own gateway, own website, domain, own API key, partner keys, callbacks, staff logins, Staff SLA.
 - **Network**: handshake suppliers and buyers, My agents, joined by join link.
 - **Selling**: active listings, fares on the home page, offers, deal announcements, brochures.
 - **Subscriptions & add-ons**: paid plan, plan ending in 30 days, auto-renew, add-ons bought, WhatsApp to customers, price service, wallet money.

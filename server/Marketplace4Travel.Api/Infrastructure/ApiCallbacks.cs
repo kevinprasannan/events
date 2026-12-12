@@ -465,7 +465,7 @@ public class MyApiController(AppDbContext db, ApiCallbackService callbacks) : Co
         var cbs = await db.ApiCallbacks.AsNoTracking().Where(c => c.OwnerId == me).ToListAsync();
         var own = cbs.FirstOrDefault(c => c.ApiPartnerId == null);
         var listings = await db.Inventories.AsNoTracking()
-            .Where(i => i.SellerId == me && i.SourceInventoryId == null && i.SupplierConnectionId == null && i.IssuedForId == null
+            .Where(i => i.SellerId == me && i.SourceInventoryId == null && i.IssuedForId == null
                         && (i.Status == InventoryStatus.Active || i.Status == InventoryStatus.Paused || i.Status == InventoryStatus.SoldOut))
             .OrderByDescending(i => i.ApiDistribution).ThenBy(i => i.Title).Take(500)
             .Select(i => new ApiListingRow(i.Id, i.Title, i.Category, i.Status, i.ApiDistribution, i.Currency, i.NetPrice, i.AvailableQuantity)).ToListAsync();
@@ -487,7 +487,7 @@ public class MyApiController(AppDbContext db, ApiCallbackService callbacks) : Co
         var me = User.UserId();
         var plan = await db.Users.Where(u => u.Id == me).Select(u => u.Plan).FirstAsync();
         if (r.Included && !PlanRules.CanUseApi(plan)) throw new AppException("Your own API needs the Premium Plus API plan.", 403);
-        var i = await db.Inventories.FirstOrDefaultAsync(x => x.Id == id && x.SellerId == me && x.SourceInventoryId == null && x.SupplierConnectionId == null && x.IssuedForId == null)
+        var i = await db.Inventories.FirstOrDefaultAsync(x => x.Id == id && x.SellerId == me && x.SourceInventoryId == null && x.IssuedForId == null)
                 ?? throw new AppException("Not found", 404);
         i.ApiDistribution = r.Included; i.UpdatedAt = DateTime.UtcNow;
         await db.SaveChangesAsync();

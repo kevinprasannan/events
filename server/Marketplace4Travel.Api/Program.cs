@@ -21,7 +21,6 @@ var postgres = provider.Equals("Postgres", StringComparison.OrdinalIgnoreCase) |
 if (postgres) AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddSingleton<AuditInterceptor>();
-builder.Services.AddSingleton<FareBucketSync>();
 builder.Services.AddSingleton<DbTimingInterceptor>();
 // More than one server, spread by code (docs/load-balancer-plan.md): off unless Cluster:Enabled=true.
 Cluster.Configure(config);
@@ -29,7 +28,7 @@ builder.Services.AddSingleton<ClusterSettingsInterceptor>();
 builder.Services.AddSingleton<WebhookInterceptor>(); // API booking callbacks: queued when a booking made through an API key changes
 builder.Services.AddDbContext<AppDbContext>((sp, o) =>
 {
-    o.AddInterceptors(sp.GetRequiredService<FareBucketSync>(), sp.GetRequiredService<AuditInterceptor>(), sp.GetRequiredService<ClusterSettingsInterceptor>(), sp.GetRequiredService<WebhookInterceptor>(), sp.GetRequiredService<DbTimingInterceptor>());
+    o.AddInterceptors(sp.GetRequiredService<AuditInterceptor>(), sp.GetRequiredService<ClusterSettingsInterceptor>(), sp.GetRequiredService<WebhookInterceptor>(), sp.GetRequiredService<DbTimingInterceptor>());
     if (postgres) o.UseNpgsql(connectionString);
     else if (provider.Equals("SqlServer", StringComparison.OrdinalIgnoreCase)) o.UseSqlServer(connectionString);
     else o.UseSqlite(connectionString);
@@ -119,7 +118,6 @@ builder.Services.AddScoped<TokenService>();
 builder.Services.AddScoped<OtpService>();
 builder.Services.AddScoped<MarketService>();
 builder.Services.AddScoped<StockInsights>();
-builder.Services.Configure<PriceCompareOptions>(builder.Configuration.GetSection("PriceCompare"));
 // Encryption keys for saved API keys. On a server keep them outside the app folder (DataProtection:KeysPath) and back them up.
 builder.Services.AddDataProtection().SetApplicationName("Marketplace4Travel")
     .PersistKeysToFileSystem(new DirectoryInfo(config["DataProtection:KeysPath"] ?? Path.Combine(builder.Environment.ContentRootPath, "keys")));
@@ -198,25 +196,6 @@ builder.Services.AddOnceJob<SalesTargetJob>(); // sales targets: achieved / behi
 builder.Services.AddScoped<StaffSlaService>();
 builder.Services.AddOnceJob<StaffSlaJob>(); // Staff SLA: reminders, late alerts, daily summary per agency, every 10 min
 builder.Services.AddOnceJob<ProductivityReportJob>(); // once-only job (one server in cluster mode)
-builder.Services.AddScoped<SupplierApiService>();
-// Airport services (26 Nov 2026): Airssist meet & greet / fast track (MP4's own account + agencies' own keys).
-builder.Services.AddScoped<AirssistClient>();
-builder.Services.AddScoped<AirportService>();
-// Airportzo (27 Nov 2026): a second live airport-services supplier (MP4's own account + agencies' own logins).
-builder.Services.AddScoped<AirportzoClient>();
-builder.Services.AddScoped<AirportzoService>();
-builder.Services.AddHttpClient("airportzo", c => { c.Timeout = TimeSpan.FromSeconds(40); c.MaxResponseContentBufferSize = 10 * 1024 * 1024; })
-    .ConfigurePrimaryHttpMessageHandler(() => SafeHttp.Handler(allowLocal: builder.Environment.IsDevelopment())); // supplier addresses: public internet only (27 Nov 2026)
-// Sports Events 365 (26 Nov 2026): live sports tickets inside Events (MP4's own account + agencies' own accounts), ticket delivery polling.
-builder.Services.AddScoped<Sports365Client>();
-builder.Services.AddSingleton<Sports365Simulated>();
-builder.Services.AddScoped<Sports365Api>();
-builder.Services.AddScoped<Sports365Service>();
-builder.Services.AddOnceJob<Sports365Job>(); // polls undelivered orders for their tickets (one server in cluster mode)
-builder.Services.AddHttpClient("sports365", c => { c.Timeout = TimeSpan.FromSeconds(40); c.MaxResponseContentBufferSize = 20 * 1024 * 1024; })
-    .ConfigurePrimaryHttpMessageHandler(() => SafeHttp.Handler(allowLocal: builder.Environment.IsDevelopment())); // supplier addresses: public internet only (27 Nov 2026)
-builder.Services.AddHttpClient("airssist", c => { c.Timeout = TimeSpan.FromSeconds(40); c.MaxResponseContentBufferSize = 10 * 1024 * 1024; })
-    .ConfigurePrimaryHttpMessageHandler(() => SafeHttp.Handler(allowLocal: builder.Environment.IsDevelopment())); // supplier addresses: public internet only (27 Nov 2026)
 builder.Services.AddScoped<HomeShowcaseService>();
 builder.Services.AddScoped<CmsService>();
 builder.Services.AddScoped<GoogleMapsService>();
@@ -307,12 +286,7 @@ builder.Services.AddScoped<SellerGateways>();
 builder.Services.AddOnceJob<BookingPayJobs>(); // once-only job (one server in cluster mode)
 builder.Services.AddOnceJob<TicketJobs>(); // once-only job (one server in cluster mode)
 builder.Services.AddScoped<DealSettings>();
-builder.Services.AddScoped<MarketPriceService>();
 builder.Services.AddScoped<DealService>();
-builder.Services.AddOnceJob<MarketPriceRefresher>(); // once-only job (one server in cluster mode)
-// Admin-entered API addresses: public internet only, no redirects, answers capped (Infrastructure/SafeHttp.cs).
-builder.Services.AddHttpClient("priceapi", c => { c.Timeout = TimeSpan.FromSeconds(30); c.MaxResponseContentBufferSize = SafeHttp.MaxResponseBytes; })
-    .ConfigurePrimaryHttpMessageHandler(() => SafeHttp.Handler(allowLocal: builder.Environment.IsDevelopment()));
 builder.Services.AddScoped<InventoryWriter>();
 builder.Services.AddScoped<NotificationService>();
 builder.Services.AddScoped<PaymentFulfilment>();
@@ -505,7 +479,6 @@ using (var scope = app.Services.CreateScope())
     {
         using (Marketplace4Travel.Api.Domain.Products.Everything())
         await Seeder.SeedAsync(db, scope.ServiceProvider.GetRequiredService<MarketService>(), config, app.Logger);
-        await scope.ServiceProvider.GetRequiredService<MarketPriceService>().EnsureProvidersAsync();
         if (config.GetValue("Seed:DemoData", false)) await scope.ServiceProvider.GetRequiredService<TicketResale>().SeedDemoAsync();
     }
     await scope.ServiceProvider.GetRequiredService<AuditService>().EnsureRulesAsync();

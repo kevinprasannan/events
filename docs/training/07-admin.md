@@ -52,7 +52,7 @@ The admin does **not** decide deals, booking corrections, complaints about a boo
 | Guided tours | System → Guided tours: tours on / off, the welcome tour on first login, the getting started list, and who finished each tour |
 | AI | System → AI: provider, on / off per feature, daily limits |
 | Keys | Channels & APIs → Keys & Gateways: Razorpay / Paytm, Google Maps, scanner key |
-| Rules | Supplier Trust, Look-to-book, Ticket Resale rules, Offers & vouchers, Product requests, Transfers, Flight Search |
+| Rules | Supplier Trust, Look-to-book, Ticket Resale rules, Offers & vouchers, Product requests, Search |
 
 ## First thing to do
 

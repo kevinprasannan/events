@@ -40,10 +40,5 @@ Buy → **Search** shows every product as a tile, and it opens on the product yo
 
 ---
 
-**🆕 Trip maps**
-Holiday, cruise and transfer pages now show the trip on a map: stops by day, ports in order, and transfer routes.
-
----
-
 **🆕 Ticket resale safety**
 Cricket and IPL tickets are blocked. Every listing has a **Report** button, sellers declare the ticket can be transferred, and ticket files are deleted after the show.

@@ -1,24 +1,16 @@
 ---
-title: Which travel products can I buy and sell on MP4?
+title: What can I buy and sell on MP4?
 audience: public
-keywords: products, categories, flights, hotels, holidays, airport services, visa, insurance, rail, cruise, events, mice, charter, helicopter
+keywords: products, events, tickets, concerts, festivals, comedy, conferences, sports, what can I sell
 ---
-MP4 has 16 products, shown in this order everywhere:
+MP4 sells one product: **event tickets**.
 
-1. **Flights**: seller fares, including connecting flights and fare buckets.
-2. **Hotels**: rooms priced by occupancy.
-3. **Holidays**: day-by-day packages with hotels, transfers, meals and choices.
-4. **Airport services**: meet & greet, fast track, lounge, porter.
-5. **Visa**: with a tracker for each traveller.
-6. **Activities** and **Sightseeing**: time slots and ticket types.
-7. **Insurance**: travel insurance plans from licensed agencies.
-8. **Car** (including **Transfers**): rate cards, routes, price by km, vehicle choices.
-9. **Bus**: seat maps with boarding and dropping points.
-10. **Rail**: rail passes. Indian Railways tickets are not sold.
-11. **Cruise**: cabins and sail dates.
-12. **Events**: seats, tables or standing; live sports tickets too.
-13. **MICE**: group packages and MICE enquiries.
-14. **Charter**: private jets, helicopters, yachts, coaches.
-15. **Helicopter**: per person or a private flight.
+Organisers, venues and promoters list their events: concerts, festivals, comedy nights, theatre, conferences, workshops, exhibitions, parties and sports matches. Each event can have:
+- **Seats, tables or standing zones** on a venue map, with a price per section.
+- **Several shows** (dates and times), each with its own prices.
+- **Offers**: early-bird and group prices, and a most-per-order limit.
+- **E-tickets with a QR code** and gate check-in for the organiser.
 
-Agencies find all of them under **Buy → Search**, one tile per product. Visitors can try the search on the public website and see a short preview.
+Agencies and resellers find every event under **Search & book → Search**. Visitors can try the search on the public website and see a short preview.
+
+Organisers can also put an event on its own small website (**My websites → Mini-sites**) that closes by itself after the event.

@@ -177,7 +177,6 @@ public class SampleDataJob(IServiceScopeFactory scopes, IConfiguration config, I
     {
         if (!config.GetValue("SampleData:Auto", false)) return;
         try { await Task.Delay(TimeSpan.FromSeconds(5), ct); } catch (OperationCanceledException) { return; }
-        using var all = Products.Everything(); // demo data of every product, until phase 2 removes the other products
         async Task Run(string name, Func<IServiceProvider, Task<bool>> already, Func<IServiceProvider, Task> run)
         {
             try

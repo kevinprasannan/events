@@ -1,20 +1,20 @@
 ---
-title: How do I search, open a product's view page and book it?
+title: How do I search for events, open an event page and book it?
 audience: agency
-keywords: search, view details, book now, results, classic, showcase, filters, view page, product page
+keywords: search, events, view details, book, choose seats, results, classic, showcase, sports, event page
 ---
-**Buy → Search** has one tile per product. It opens on the product you searched last, and after a search the page scrolls to the results.
+**Search & book → Search** lists every event you may book, at your own price. Switch between **All events** and **Sports** (sport, tournament, team, country, city, dates).
 
-For most products the result card's main button is **View details**: it opens the product page with your date and travellers, so you can read everything first. **Book now** is a small shortcut on the card.
-- View first: holidays, sightseeing, activities, hotels, cruise, events, MICE, charter, visa, helicopter and insurance.
-- Book straight away: car, transfers, bus, rail, flights and airport services.
+On each result:
+- **View details** opens the event page with the shows, ticket prices per section and the venue.
+- **Choose seats** opens the booking window straight away for the show you picked.
 
 Look and feel:
 - **Results: Classic / Showcase** at the top of Search switches between plain lists and photo cards.
-- On trip and hotel pages, the **Classic / Showcase** switch changes the page template. Your choice is remembered in this browser. You can also set it on **Settings → Appearance**.
+- On event pages, the **Classic / Showcase** switch changes the page template. Your choice is remembered in this browser; you can also set it on **Settings → Appearance**.
 
-Each result shows the supplier tag: the agency name, Instant or Seller confirms, and Handshake / My agent / Your stock where it applies.
+Each result shows the organiser tag: the agency name, Instant or Seller confirms, and Handshake / My agent / Your stock where it applies.
 
-Booking windows open as a panel from the right side of the screen.
+Booking windows open as a panel from the right side of the screen. You pick the show, then your seats on the venue map or the number of standing tickets.
 
-Can't find a product? Try **Buy → Product requests** to ask suppliers directly.
+Can't find an event? Try **Product requests** to ask organisers directly.

@@ -23,7 +23,7 @@ A new **travel date** is not a correction. It's a booking change (see below).
 
 In a resale chain, each agency asks **its own** supplier.
 
-## Booking changes (schedule, date, flight number, cancellation)
+## Booking changes (schedule, date, venue, cancellation)
 
 The supplier sends the change from the booking, or from a listing to update all its bookings. The change goes down the resale chain and reaches end customers by WhatsApp and email.
 
@@ -31,7 +31,7 @@ The buyer then **accepts** it or **rejects** it (asking for a refund or an alter
 
 ## Request to supplier (a problem with the service)
 
-For problems like the PNR not received, a delay or a hotel issue:
+For problems like tickets not received, a changed show time or a venue issue:
 1. Open the booking and press **Request to supplier**.
 2. Follow it on **My bookings → Requests to suppliers**. There are two tabs: Sent by me and Sent to me.
 3. The supplier marks it **in progress** or **resolved**, saying what they did.
@@ -43,7 +43,7 @@ If a request is closed as **not solved**, it counts against the supplier's SLA s
 
 ## Cancellations
 
-**My bookings → My Cancellations**. Refunds follow the listing's cancellation terms. For holidays, refunds follow the schedule of days before departure.
+**My bookings → My Cancellations**. Refunds follow the listing's cancellation terms.
 
 ## Complaints (technical only)
 

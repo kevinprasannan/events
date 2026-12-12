@@ -1,6 +1,6 @@
 # Marketplace4Travel: start here
 
-Marketplace4Travel (MP4) is a B2B marketplace where **travel agencies buy and sell travel products with each other**: flights, hotels, holidays, buses, cars and transfers, visas, activities, sightseeing, helicopters, cruises and events.
+Marketplace4Travel (MP4) is a platform for **event tickets**: organisers, venues and promoters sell their events, and agencies and resellers sell them on to their own customers.
 
 Many good suppliers are hard to find. MP4 is the bridge: suppliers list their stock, and agencies find it, book it and sell it to their own customers.
 
@@ -58,8 +58,8 @@ You can change these colours on **Settings → Appearance**.
 | Menu | What's there |
 |---|---|
 | Overview | Dashboard, CRM |
-| Buy | Marketplace, Search, Transfer requests, Product requests, Suppliers, Movie & Event Tickets |
-| My bookings | My Trips, Upcoming Trips, Cancellations, Visa applications, Customers, Requests to suppliers |
+| Buy | Marketplace, Search, Product requests, Suppliers, Movie & Event Tickets |
+| My bookings | My Trips, Upcoming Trips, Cancellations, Customers, Requests to suppliers |
 | Sell | My Inventory, Sales, Stock risk, Offers & vouchers, Event check-in |
 | Network & channels | Handshakes, My Portal, Partner API, Supplier APIs, API Access |
 | Money | Payments follow-up, Receive payments, Platform fees, Wallet & Services |

@@ -33,7 +33,7 @@ Working with leads:
 
 ## To-do
 
-The **checklist icon** next to the bell holds all your waiting work: requests to answer, tickets to issue, payments to chase, corrections to decide, visas, and more. You can add your own tasks too.
+The **checklist icon** next to the bell holds all your waiting work: requests to answer, tickets to issue, payments to chase, corrections to decide, and more. You can add your own tasks too.
 
 The icon turns red when something is overdue. Press **See all** for the full list.
 

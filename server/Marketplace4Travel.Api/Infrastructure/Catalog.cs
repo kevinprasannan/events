@@ -55,7 +55,7 @@ public class CatalogService(AppDbContext db, MarketService market, ChannelServic
     internal async Task<List<Candidate>> CandidatesAsync(CatalogViewer viewer, InventoryCategory category)
     {
         var list = new List<Candidate>();
-        if (!Products.IsActive(category)) return list; // events-only platform (Domain/Products.cs)
+        if (!Products.IsOn(category)) return list; // events-only platform (Domain/Products.cs)
         switch (viewer)
         {
             case CatalogViewer.Agent a:

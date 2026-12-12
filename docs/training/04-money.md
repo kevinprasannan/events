@@ -33,7 +33,7 @@ Rules for manual payments:
 | **To collect** | Sellers | Overdue, this week, later. Press **Remind** (bell, email, WhatsApp) or **Received** (part or all). Add private notes and the date the buyer promised. |
 | **To pay** | Buyers | Pay an instalment online, use the seller's link, or send proof. |
 
-Holiday packages with payment milestones show each instalment with its due date. Reminders are sent automatically before the due date, on the day and while overdue.
+Reminders are sent automatically before the due date, on the day and while overdue.
 
 ## Receive payments
 

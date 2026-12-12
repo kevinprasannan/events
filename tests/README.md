@@ -1,5 +1,10 @@
 # Tests
 
+> **EventGaruda (events only, 12 Dec 2026):** the other products were removed in phase 2. These suites still use a hotel, flight,
+> holiday, car or other removed product as their sample booking and need porting to an event listing before they pass again
+> (the features they test are kept): `accountcheck.py`, `acctsettingscheck.py`, `adscheck.py`, `aicheck.py`, `aicreditcheck.py`, `api_test3.py`, `api_test4.py`, `apibookingcheck.py`, `auditcheck.py`, `beforetravelcheck.py`, `billingcheck.py`, `boughtcheck.py`, `cashflowcheck.py`, `crmstaffcheck.py`, `custcheck.py`, `eaglecheck.py`, `expirycheck.py`, `feecheck.py`, `forecastcheck.py`, `giftcardcheck.py`, `healthcheck.py`, `homecheck.py`, `interestcheck.py`, `issuecheck.py`, `l2bcheck.py`, `messagingcheck.py`, `minisitecheck.py`, `modelcheck.py`, `ocrcheck.py`, `offlinecheck.py`, `overcreditcheck.py`, `preqcheck.py`, `productivitycheck.py`, `promocheck.py`, `publicviewcheck.py`, `pulsecheck.py`, `ratecalcheck.py`, `rewardcheck.py`, `seatscheck.py`, `targetscheck.py`, `tdoccheck.py`, `techprovidercheck.py`, `timelinecheck.py`, `triptrackcheck.py`, `trustcheck.py`, `tzcheck.py`, `whatsappcheck.py`, `account.mjs`, `agencyinterest.mjs`, `beforetravel.mjs`, `bought.mjs`, `cashflow.mjs`, `crminsight.mjs`, `csp.mjs`, `customer.mjs`, `designmodel.mjs`, `giftcards.mjs`, `handshakeui.mjs`, `home.mjs`, `listingguide.mjs`, `lookupall.mjs`, `minisite.mjs`, `mobile.mjs`, `mobilefix.mjs`, `orbit.mjs`, `payforecast.mjs`, `preq.mjs`, `publicview.mjs`, `run.mjs`, `run2.mjs`, `suppliertag.mjs`, `targets.mjs`, `timeline.mjs`.
+> `eventcheck.py` expects 3 demo events (there are 6 with sample data): an old expectation.
+
 These are end-to-end checks against a running app at `http://localhost:5082`, using the Development settings and demo data. They aren't unit tests.
 
 ## Before each suite: start from fresh demo data
@@ -92,10 +97,8 @@ node run.mjs ./shots # screenshots go to the folder you pass
 | `run4.mjs` | Markets and resale chain |
 | `run5.mjs` | Stock alerts and break-even page |
 | `run6.mjs` | Deals and comparison screens |
-| `run7.mjs` | Price service, price APIs and billing screens |
 | `run8.mjs` | Own portal: owner screens, portal website (traveller pays, sub-agent books), partner API, admin |
 | `run11.mjs` | Car rate card: seller editor, buyer view, booking with service + extras |
-| `run10.mjs` | Flight search: airport picker, compare sellers, return booking on credit, round-trip fares, admin, public page, portal |
 | `newbuyer.mjs` | A new agent registers (Basic plan) and looks around; locked seller pages |
 | `run9.mjs` | Ticket resale: agent buys and sells, invoice, price-cap message, portal traveller purchase, admin |
 

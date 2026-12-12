@@ -33,7 +33,6 @@ On Premium and above, you can resell a handshake supplier's stock to your own bu
 |---|---|
 | **Partner API** | Give your partners an API key, with a markup and credit per partner |
 | **API Access** (Premium Plus API) | Your own distribution API |
-| **Supplier APIs** | Connect your own supplier account (for example JCP flights) and show its fares to your handshake buyers or to all agents |
 
 ## Look-to-book
 

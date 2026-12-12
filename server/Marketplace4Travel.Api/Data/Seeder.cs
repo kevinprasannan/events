@@ -255,12 +255,7 @@ public static class Seeder
         SellerId = seller.Id, Category = cat, Title = title, Origin = origin, Destination = dest,
         StartDate = start, EndDate = end, TotalQuantity = qty, AvailableQuantity = qty, NetPrice = net,
         Visibility = vis, BookingMode = mode, ApiDistribution = api, AttributesJson = attrs.ToJsonString(),
-        Unit = cat switch
-        {
-            InventoryCategory.Hotel => "room", InventoryCategory.Car => "vehicle", InventoryCategory.Visa => "application",
-            InventoryCategory.Cruise => "cabin", InventoryCategory.Event => "ticket", InventoryCategory.Holidays or InventoryCategory.Activity or InventoryCategory.Sightseeing => "pax",
-            _ => "seat"
-        },
+        Unit = CategoryFields.UnitFor(cat),
         Description = $"{title}. Offered by {seller.AgencyName}. Contact the seller for group requirements.",
         Inclusions = inclusions, Exclusions = exclusions, CancellationPolicy = cancellation,
         Terms = "Rates are net to agent. Prices are subject to availability at the time of confirmation."

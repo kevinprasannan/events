@@ -1,17 +1,18 @@
 ---
 title: What is Marketplace4Travel (MP4)?
 audience: public
-keywords: about, what is mp4, marketplace4travel, b2b, travel agencies, suppliers
+keywords: about, what is mp4, marketplace4travel, b2b, events, organisers, resellers, agencies
 ---
-Marketplace4Travel (MP4) is a B2B marketplace where travel agencies buy and sell travel products with each other. Many good suppliers are hard to find; MP4 is the bridge that lets agencies find them, book their stock and sell it on to their own customers.
+Marketplace4Travel (MP4) is a platform for **event tickets**. Organisers, venues and promoters sell their events; agencies and resellers sell them on to their own customers, on credit or with their own markup.
 
 What you can do on MP4:
-1. Search and book flights, hotels, holidays, airport services, transfers, visas, activities, sightseeing, insurance, cars, buses, rail passes, cruises, events, MICE, charters and helicopter tours.
-2. List your own stock and sell it to agents you know, to trusted "handshake" agents on credit, or to every agent on the open marketplace.
-3. Run your agency: CRM, staff logins, payments follow-up, accounts, your own branded website and API.
+1. List your events with seats, tables or standing zones, several shows, offers and QR e-tickets with gate check-in.
+2. Sell them to agents you know, to trusted "handshake" agents on credit, or to every agent on the open network.
+3. Sell to the public on your own branded website, or a small website for one event.
+4. Run your business: CRM, staff logins, payments follow-up, accounts and your own API.
 
-MP4 is only for travel agencies. Website visitors see a short preview of products; full prices, suppliers and booking need an agency login.
+Website visitors see a short preview of events; full prices, organisers and booking need a login.
 
-MP4 is a technical provider: it runs the platform. The deal itself (price, payment, ticket and any problem with the service) is between the buyer agency and the supplier.
+MP4 is a technical provider: it runs the platform. The deal itself (price, payment, tickets and any problem with the event) is between the buyer and the organiser.
 
 To join, press **Become an agent** on the website and sign up.

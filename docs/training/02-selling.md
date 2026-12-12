@@ -4,20 +4,15 @@
 
 ## Add a listing
 
-**Sell → My Inventory → Add listing**. Every product has its own fields:
+**My inventory → Add a listing**. An event listing has:
 
-| Product | Special features |
+| Part | What it does |
 |---|---|
-| Flights | Airport and airline lists, arrival day and flight time worked out for you, **fare buckets** (for example 20 seats at one price, 20 at the next; the cheapest sells first) |
-| Hotels | Room prices by occupancy: single, double, extra adult, child with or without bed |
-| Holidays | Package builder: day by day, hotels, meals, coach and guide, tours, prices by occupancy, payment milestones, cancellation schedule |
-| Buses | Seat map (seater or sleeper, decks), boarding and dropping points |
-| Car / transfers | Rate card, routes, price per km, vehicle choices (car, SUV, van) |
-| Cruises | Ports day by day, cabins, sail dates, fares per person |
-| Events | Seat map with seated, tables or standing sections, shows, QR e-tickets |
-| Activities / sightseeing | Time slots, ticket types, stops with photos |
-| Helicopter | Price per person or a private flight |
-| Visa | Fees per adult or child, express option, documents checklist |
+| Venue and seating | Seated rows, banquet tables and standing zones on a venue map; templates for auditoriums, halls and grounds |
+| Shows | Several dates and times, each with its own prices per section |
+| Offers | Early-bird and group prices, most tickets per order, seats held while the buyer pays |
+| E-tickets | A QR e-ticket per guest once the booking is confirmed; gate check-in for you |
+| Sports (optional) | Sport, tournament, home and away team, so agents can filter in Search → Sports |
 
 For each listing you choose:
 - the **four prices**;
@@ -26,7 +21,7 @@ For each listing you choose:
 
 To add many listings at once, use **bulk upload** (Excel or CSV) on My Inventory.
 
-Tick **"Show my fares on the Marketplace4Travel home page"** if you want your fares in the public showcase.
+Tick **"Show my fares on the Marketplace4Travel home page"** if you want your events in the public showcase.
 
 ## Who sees your stock
 
@@ -42,7 +37,7 @@ Tick **"Show my fares on the Marketplace4Travel home page"** if you want your fa
 
 - **Acknowledge** a request quickly, then confirm and issue the ticket within the ticket hours.
 - Slow answers count against your **SLA score**. Buyers see your answer time, SLA score and rating on every listing.
-- Buyers are asked to rate you after travel.
+- Buyers are asked to rate you after the event.
 
 See your own score on **Settings → All settings → Trust & verification → My SLA**.
 
@@ -70,5 +65,5 @@ MP4 charges the **seller** a platform fee on each confirmed sale, collected on a
 ## Try it
 
 1. Log in as **Test Agency - Premium Plus API**.
-2. Open My Inventory and look at the "ALL - …" listings.
+2. Open My Inventory and look at the "ALL - …" events (concert, music festival, T20 final).
 3. Open Sales to see the bookings from Test Agency - Basic.

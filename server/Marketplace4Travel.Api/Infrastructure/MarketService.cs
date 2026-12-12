@@ -59,7 +59,7 @@ public class MarketService(AppDbContext db, NotificationService notify, IService
         var token = $",{viewerMarket},";
         // own = also the viewer's own active stock (owner, 24 Nov 2026: "why my stock not able issue / show on buy in marketplace": a seller
         // books its own stock for itself or a walk-in customer from Buy too); sent by the portal screens only (X-M4T-Own header).
-        var on = Products.Active;
+        var on = Products.On;
         return db.Inventories.Where(i => on.Contains(i.Category)).Where(i =>
             (own && i.SellerId == viewerId && i.Status == InventoryStatus.Active && i.SourceInventoryId == null && i.IssuedForId == null) ||
             i.SellerId != viewerId &&

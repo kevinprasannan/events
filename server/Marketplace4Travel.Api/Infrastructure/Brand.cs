@@ -34,6 +34,8 @@ public static class Brand
     /// <summary>The company that issues invoices: the company name, else the brand name.</summary>
     public static string Company => string.IsNullOrWhiteSpace(_current.Company) ? _current.Name : _current.Company;
     /// <summary>The site's own address (https://domain), or empty when no domain is set yet.</summary>
+    /// <summary>Text with {brand} in it (website pages, help articles) with the brand name filled in.</summary>
+    public static string Fill(string text) => text.Replace("{brand}", _current.Name);
     public static string SiteUrl => string.IsNullOrWhiteSpace(_current.Domain) ? "" : $"https://{_current.Domain}";
 
     public static BrandSettings Defaults(IConfiguration config)

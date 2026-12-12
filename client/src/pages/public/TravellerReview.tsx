@@ -35,7 +35,7 @@ export default function TravellerReview() {
               <div className="py-6 text-center">
                 <CheckCircle2 className="m4t-pop-in mx-auto mb-2 size-12 text-emerald-600" />
                 <p className="text-lg font-semibold text-ink">{q.data.customer ? t('Thank you, {name}!', { name: q.data.customer }) : t('Thank you!')}</p>
-                <p className="mt-1 text-sm text-muted">{t('Your review helps {agency} and other travellers.', { agency: q.data.agency })}</p>
+                <p className="mt-1 text-sm text-muted">{t('Your review helps {agency} and other guests.', { agency: q.data.agency })}</p>
               </div>
             ) : (
               <>

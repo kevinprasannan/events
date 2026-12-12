@@ -275,12 +275,12 @@ public class CmsSeoMiddleware(RequestDelegate next, IWebHostEnvironment env)
         // Every page gets the brand name as its title (the brand setting); published pages their own SEO title, description and picture.
         seo.TryGetValue(key, out var s);
         _shell ??= await File.ReadAllTextAsync(file);
-        var title = WebUtility.HtmlEncode(s.Title ?? Brand.Name);
+        var title = WebUtility.HtmlEncode(Brand.Fill(s.Title ?? Brand.Name));
         var html = TitleRx.Replace(_shell, $"<title>{title}</title>", 1);
         var tags = $"<meta property=\"og:title\" content=\"{title}\" />";
         if (s.Description != null)
         {
-            var d = WebUtility.HtmlEncode(s.Description);
+            var d = WebUtility.HtmlEncode(Brand.Fill(s.Description));
             html = DescRx.Replace(html, $"<meta name=\"description\" content=\"{d}\" />", 1);
             tags += $"<meta property=\"og:description\" content=\"{d}\" />";
         }

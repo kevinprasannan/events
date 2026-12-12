@@ -5,6 +5,7 @@ import {
   Layers, Lock, Mail, MapPin, Network, Palmtree, Phone, Plane, Rocket, Search, ShieldCheck, Ship, ShoppingCart, Sparkles, Star, Store, Ticket, TrendingUp,
   UserPlus, Users, Wallet, Zap, type LucideIcon,
 } from 'lucide-react'
+import { brand } from './brand'
 
 /**
  * Website CMS: pages are lists of blocks. This file holds the block catalogue (fields drive the editor), the original content of the
@@ -119,7 +120,7 @@ export const COMMON: Field[] = [BG, ANCHOR, { key: 'hidden', label: 'Hide this b
 
 const t = (key: string, label: string, hint?: string): Field => ({ key, label, kind: 'text', hint })
 const ta = (key: string, label: string, hint?: string): Field => ({ key, label, kind: 'textarea', hint })
-const md = (key: string, label: string): Field => ({ key, label, kind: 'markdown', hint: 'Blank line = new paragraph. # Heading, - list, **bold**, *italic*, [link](/contact).' })
+const md = (key: string, label: string): Field => ({ key, label, kind: 'markdown', hint: 'Blank line = new paragraph. # Heading, - list, **bold**, *italic*, [link](/contact). {brand} = the brand name.' })
 const img = (key: string, label: string): Field => ({ key, label, kind: 'image' })
 const icon = (key = 'icon'): Field => ({ key, label: 'Icon', kind: 'icon' })
 const link = (key: string, label: string): Field => ({ key, label, kind: 'link', hint: 'A page (/about), a section (#how), "#login", or https://…' })
@@ -187,97 +188,95 @@ export const newId = () => Math.random().toString(36).slice(2, 10)
 const b = (type: string, rest: Record<string, unknown>): Block => ({ id: `${type}-${Math.random().toString(36).slice(2, 7)}`, type, ...rest })
 
 export const DEFAULT_SITE: SiteContent = {
-  phone: '9047177477', email: 'operations@marketplace4travel.com', whatsapp: '919047177477', whatsappMessage: 'Hi, I would like to know more about Marketplace4Travel.', address: 'India',
+  phone: '9047177477', email: '', whatsapp: '919047177477', whatsappMessage: 'Hi, I would like to know more about {brand}.', address: 'India',
   announcement: '', announcementLink: '', loginLabel: 'Sign in',
-  headerLinks: [{ label: 'Search', link: '/search' }, { label: 'How it works', link: '/#how' }, { label: 'Plans', link: '/#plans' }, { label: 'About', link: '/about' }, { label: 'Contact', link: '/contact' }],
+  headerLinks: [{ label: 'Events', link: '/search' }, { label: 'How it works', link: '/#how' }, { label: 'Plans', link: '/#plans' }, { label: 'About', link: '/about' }, { label: 'Contact', link: '/contact' }],
   ctaLabel: 'Join free', ctaLink: '/become-an-agent',
-  footerAbout: 'TripGaruda is the B2B travel exchange where agencies find hidden suppliers, sell their own stock and book every travel product with partners they trust.',
+  footerAbout: '{brand} is the ticketing platform for organisers, venues, promoters and agencies: sell your own events on your own website and share them with partners who resell them.',
   footerColumns: [
-    { title: 'Explore', links: [{ label: 'Search', link: '/search' }, { label: 'How it works', link: '/#how' }, { label: 'Plans', link: '/#plans' }] },
+    { title: 'Explore', links: [{ label: 'Events', link: '/search' }, { label: 'How it works', link: '/#how' }, { label: 'Plans', link: '/#plans' }] },
     { title: 'Company', links: [{ label: 'About', link: '/about' }, { label: 'Contact', link: '/contact' }, { label: 'Join free', link: '/become-an-agent' }, { label: 'Advertise with us', link: '/ads/register' }] },
     { title: 'Legal', links: [{ label: 'Terms & Conditions', link: '/terms' }, { label: 'Privacy Policy', link: '/privacy' }, { label: 'Disclaimer', link: '/disclaimer' }] },
   ],
-  social: [], copyright: 'TripGaruda', poweredByLabel: 'TeSePr', poweredByLink: 'https://tesepr.com',
+  social: [], copyright: '{brand}', poweredByLabel: 'TeSePr', poweredByLink: 'https://tesepr.com',
 }
 
-/** MP4 is the technology provider (23 Nov 2026), stated on Terms and Disclaimer until the final texts are published. */
-const PLATFORM_ROLE = '**Marketplace4Travel is a technology platform.** It connects travel agencies and gives them the tools to list, find, book and pay. ' +
-  'The products are sold by the supplier agencies. Complaints, PNR / ticket problems, schedule changes, refunds and delays are handled between the buyer agency and the supplier; ' +
-  'A problem with a booking can only be sent to the supplier as a request; a reply or a solution is not guaranteed. Complaints to Marketplace4Travel are only for technical problems with the platform. Marketplace4Travel does not resolve service issues, but keeps the chats, alerts and SLA scores that help both sides. Marketplace4Travel gives technical support for using the platform.'
+/** The platform is the technology provider (23 Nov 2026), stated on Terms and Disclaimer until the final texts are published. {brand} = the brand name. */
+const PLATFORM_ROLE = '**{brand} is a technology platform.** It gives event organisers, venues, promoters and agencies the tools to list events, sell tickets, share them with partners and take payments. ' +
+  'The tickets are sold by the organiser or the agency that lists them. Questions about an event, changes, cancellations, refunds and entry are handled between the buyer and the seller of the ticket. ' +
+  'A problem with a booking can only be sent to the seller as a request; a reply or a solution is not guaranteed. Complaints to {brand} are only for technical problems with the platform. {brand} does not resolve service issues, but keeps the chats, alerts and SLA scores that help both sides, and gives technical support for using the platform.'
 /** Ticket resale (24 Nov 2026, "ticket resale any legal issue"): stated on the Terms until the final text is published. */
-const RESALE_TERMS = '**Movie & event ticket resale.** Marketplace4Travel only provides the technology for agencies and travellers to resell tickets they cannot use. ' +
+const RESALE_TERMS = '**Ticket resale.** {brand} only provides the technology for agencies and ticket holders to resell tickets they cannot use. ' +
   'Tickets may be resold only at or below the printed price, with the original ticket or invoice, and only when the organiser allows the ticket to be transferred (no name or ID checked at entry). ' +
   'Events whose organisers do not allow resale (for example cricket and IPL matches) cannot be listed. The seller confirms this when listing and is responsible if the organiser refuses the ticket; ' +
   "the buyer's payment is held until the buyer confirms the ticket worked or the show has passed, and the buyer's only remedy is a refund from that held payment. " +
   'Ticket files are deleted after the show. Organisers, venues and rights holders can [report a resale ticket](/report-ticket); we check every report and remove listings that break these rules.'
 const legal = (title: string, role = false): PageContent => ({
-  title, seo: { title: `${title} | Marketplace4Travel`, description: '' },
+  title, seo: { title: `${title} | {brand}`, description: '' },
   blocks: [b('text', { title, heading: 'page', width: 'narrow', align: 'left', background: 'none', notice: `This page is a placeholder. The final ${title.toLowerCase()} will be published here.`,
-    body: (role ? PLATFORM_ROLE + '\n\n' : '') + (title.startsWith('Terms') ? RESALE_TERMS + '\n\n' : '') + 'For any questions, contact us at [operations@marketplace4travel.com](mailto:operations@marketplace4travel.com).' })],
+    body: (role ? PLATFORM_ROLE + '\n\n' : '') + (title.startsWith('Terms') ? RESALE_TERMS + '\n\n' : '') + 'For any questions, write to us through the [contact page](/contact).' })],
 })
 
 export const DEFAULT_PAGES: Record<string, () => PageContent> = {
   home: () => ({
-    title: 'Home', seo: { title: 'TripGaruda | The B2B travel exchange', description: 'The B2B travel exchange: agencies find hidden suppliers, sell their own stock and book flights, hotels, holidays and every travel product with partners they trust.' },
+    title: 'Home', seo: { title: '{brand} | Sell your events, together', description: 'The ticketing platform for organisers, venues, promoters and agencies: your own event website, seat maps, e-tickets and gate check-in, and partners who resell your tickets.' },
     blocks: [
-      b('hero', { eyebrow: 'The B2B travel exchange', title: 'Where travel agencies trade every trip',
-        text: 'Find suppliers the market never shows you, sell your own seats and rooms, and book flights, hotels, holidays and 13 more products with agencies you trust.',
-        image: '', primaryLabel: 'Start selling free', primaryLink: '/become-an-agent', secondaryLabel: 'Sign in', secondaryLink: '#login', note: 'Agencies across India, UAE and USA', showCategories: true, background: 'none' }),
-      b('flightSearch', { chipsTitle: 'Pick a product' }),
+      b('hero', { eyebrow: 'Event ticketing, together', title: 'Sell every seat, with partners who sell for you',
+        text: 'Your own event website, seat maps, e-tickets and gate check-in, plus agencies and resellers who sell your tickets on credit or at their own markup.',
+        image: '', primaryLabel: 'Start selling free', primaryLink: '/become-an-agent', secondaryLabel: 'Sign in', secondaryLink: '#login', note: 'Organisers, venues, promoters and agencies', showCategories: true, background: 'none' }),
       b('ad', {}),
-      b('deals', { eyebrow: 'Fresh fares', title: 'Lowest fares on the exchange today', text: 'The cheapest offer on every route, straight from supplier agencies. Sign in to book at your own price.' }),
-      b('cards', { columns: '3', background: 'white', eyebrow: 'Why agencies join', title: 'One exchange, three ways to grow', items: [
-        { badge: '01', title: 'Discover', text: 'Reach suppliers who never advertise: consolidators, local DMCs and group-block owners across the network, all in one search.' },
-        { badge: '02', title: 'Sell', text: 'Publish your own fares, rooms and packages: keep them private, offer them to chosen partners, or open them to the whole exchange.' },
-        { badge: '03', title: 'Scale', text: 'From one seat to a full group block, with your own branded website and distribution API when you are ready.' }] }),
-      b('packages', { eyebrow: 'Curated by top suppliers', title: 'Holidays, tours and cruises', text: 'Ready packages from our premium supplier agencies. Sign in to see the full day-by-day plan and book.' }),
-      b('steps', { anchor: 'how', background: 'none', eyebrow: 'How it works', title: 'From sign-up to a confirmed booking', text: 'List, find, agree and settle on one screen. Trusted partners book on credit; everyone else sends a request.',
+      b('packages', { eyebrow: 'On sale now', title: 'Upcoming events', text: 'Concerts, festivals, comedy, sport and conferences from our organisers. Sign in to see every show and book.' }),
+      b('cards', { columns: '3', background: 'white', eyebrow: 'Why organisers join', title: 'One platform, three ways to sell more', items: [
+        { badge: '01', title: 'Your website', text: 'Every organiser gets its own event website: your brand, your address, your seat map and online payment.' },
+        { badge: '02', title: 'Your partners', text: 'Share your events with agencies and resellers: on credit, with a markup, or open to the whole network.' },
+        { badge: '03', title: 'Your gate', text: 'QR e-tickets for every buyer and a check-in screen for your gate staff, on any phone.' }] }),
+      b('steps', { anchor: 'how', background: 'none', eyebrow: 'How it works', title: 'From sign-up to a full house', text: 'List, share, sell and check in on one screen. Trusted partners book on credit; everyone else sends a request.',
         items: [
-          { icon: 'UserPlus', title: 'Create your account', text: 'A short sign-up and you can search the whole exchange.' },
-          { icon: 'Search', title: 'Search everything', text: 'Flights, stays, holidays, visas, transfers and more in one place.' },
-          { icon: 'BadgePercent', title: 'Compare suppliers', text: 'Prices, answer times and ratings side by side.' },
-          { icon: 'ShoppingCart', title: 'Book or request', text: 'Instant on credit with partners, or a request the supplier answers.' },
-          { icon: 'Store', title: 'List your own stock', text: 'Seats, rooms and packages with four price levels.' },
-          { icon: 'Layers', title: 'Choose who sees it', text: 'Private, chosen partners, the whole exchange or your API.' },
+          { icon: 'UserPlus', title: 'Create your account', text: 'A short sign-up and you can see every event on the network.' },
+          { icon: 'Store', title: 'List your event', text: 'Shows, sections, seats, tables or standing, with your prices.' },
+          { icon: 'Layers', title: 'Choose who sells it', text: 'Your website, chosen partners, the whole network or your API.' },
+          { icon: 'Handshake', title: 'Connect partners', text: 'A handshake gives agencies credit and instant booking.' },
+          { icon: 'BadgePercent', title: 'Offers and limits', text: 'Early-bird and group prices, coupons and a limit per order.' },
+          { icon: 'ShoppingCart', title: 'Sell everywhere', text: 'Online, at the counter, through agencies and resellers.' },
           { icon: 'Wallet', title: 'Get paid and track', text: 'Payments, credit and statements kept for you.' },
           { icon: 'Headphones', title: 'Help when you need it', text: 'Technical support by chat, email or WhatsApp.' }],
         flow: [
-          { icon: 'Store', title: 'A supplier lists', text: 'Private, partners, open exchange or API' },
-          { icon: 'Handshake', title: 'Partners connect', text: 'A handshake gives credit and instant booking' },
-          { icon: 'CreditCard', title: 'The trip is confirmed', text: 'Instant, or confirmed by the supplier' }] }),
-      b('checklist', { anchor: 'why', background: 'none', eyebrow: 'Why TripGaruda', title: 'Built for the way agencies really work', items: [
-        { title: 'Hidden supply, in the open', text: 'Inventory from agencies you would never find on public portals.' },
-        { title: 'Your stock, your rules', text: 'Four price levels and full control over who can see and book.' },
-        { title: 'Credit between partners', text: 'Trusted buyers book instantly and pay on their account terms.' },
-        { title: 'Your own brand', text: 'A website, mini-sites and an API for your sub-agents and customers.' },
-        { title: 'Answer times you can see', text: 'Every supplier carries an SLA score and ratings from real buyers.' }],
+          { icon: 'Store', title: 'An organiser lists', text: 'Website, partners, open network or API' },
+          { icon: 'Handshake', title: 'Partners resell', text: 'On credit or at their own markup' },
+          { icon: 'CreditCard', title: 'The ticket is issued', text: 'A QR e-ticket, checked in at the gate' }] }),
+      b('checklist', { anchor: 'why', background: 'none', eyebrow: 'Why {brand}', title: 'Built for the way events really sell', items: [
+        { title: 'Seat maps you draw', text: 'Halls, arenas, open grounds: seated, tables and standing sections on one map.' },
+        { title: 'Your tickets, your rules', text: 'Four price levels and full control over who can see and sell.' },
+        { title: 'Credit between partners', text: 'Trusted agencies book instantly and pay on their account terms.' },
+        { title: 'A premium website for everyone', text: 'Every organiser, venue and agency gets its own event website.' },
+        { title: 'Answer times you can see', text: 'Every seller carries an SLA score and ratings from real buyers.' }],
         tiles: [{ icon: 'Zap', title: 'Fast booking' }, { icon: 'BadgePercent', title: 'Net rates' }, { icon: 'ShieldCheck', title: 'Trusted partners' },
           { icon: 'Cpu', title: 'Smart tools' }, { icon: 'CreditCard', title: 'Online payments' }, { icon: 'Headphones', title: 'Real support' }] }),
       b('plans', { anchor: 'plans', background: 'white', eyebrow: 'Plans', title: 'Start free, climb when you are ready', text: 'Every level includes everything below it.', items: [
-        { title: 'Basic', text: 'Search and book everything on the exchange' }, { title: 'Basic Plus', text: 'Add your own stock for in-house use' },
-        { title: 'Premium', text: 'Offer your stock to chosen partners' }, { title: 'Premium Plus', text: 'Open your stock to the whole exchange' },
+        { title: 'Basic', text: 'See and book every event on the network' }, { title: 'Basic Plus', text: 'List your own events for in-house sales' },
+        { title: 'Premium', text: 'Share your events with chosen partners' }, { title: 'Premium Plus', text: 'Open your events to the whole network' },
         { title: 'Premium Plus API', text: 'Distribute through your own API' }] }),
-      b('networkMap', { eyebrow: 'Live network', title: '', text: 'Where the stock on the open exchange is right now. Click a country for its cities.' }),
-      b('banner', { background: 'none', icon: 'Rocket', title: 'Spread your wings',
-        text: 'Join the exchange in minutes. Sell what would go unused, find what your customers ask for, and keep every file between the two agencies who agreed it.',
-        points: [{ icon: 'Network', title: 'More partners', text: 'Connect with agencies in India, UAE and USA.' }, { icon: 'Globe2', title: 'More products', text: '16 travel products on one login.' }],
+      b('networkMap', { eyebrow: 'Live network', title: '', text: 'Where the events on the open network are right now. Click a country for its cities.' }),
+      b('banner', { background: 'none', icon: 'Rocket', title: 'Fill every seat',
+        text: 'Join in minutes. List your events, let partners sell them for you, and keep every sale between the two parties who agreed it.',
+        points: [{ icon: 'Network', title: 'More partners', text: 'Agencies and resellers who sell your tickets.' }, { icon: 'Globe2', title: 'Your own website', text: 'A premium event website for every organiser.' }],
         buttonLabel: 'Create my free account', buttonLink: '/become-an-agent', note: 'Free to start. Upgrade any time.' }),
     ],
   }),
   about: () => ({
-    title: 'About us', seo: { title: 'About us | Marketplace4Travel', description: "India's first professional travel network for the global travel industry: travel agents buy and sell travel products with other travel agents." },
+    title: 'About us', seo: { title: 'About us | {brand}', description: '{brand} is the ticketing platform where organisers, venues, promoters and agencies sell events together.' },
     blocks: [b('text', { title: 'About us', heading: 'page', width: 'narrow', align: 'left', background: 'none',
-      body: "Marketplace4travel.com is India's first professional travel network for the global travel industry: an online platform where travel agents buy and sell travel products with other travel agents.\n\nThat covers not only flight inventory but every travel product: hotels, holidays, bus, car, visa, activities, sightseeing, helicopter and cruise.\n\nParticipating agents present clear, compelling and informative inventory. The platform acts as a bridge between sellers and suppliers, many of whom are hidden and unknown in the market. Sellers create inventory, buyers send requests, and a handshake builds access and trust. Bookings and payments are all managed through the system." })],
+      body: "{brand} is a ticketing platform for everyone who sells events: organisers, venues, promoters and the agencies and resellers who sell for them.\n\nEvery organiser gets its own event website with seat maps, shows, offers and online payment. Its events can stay private, go to chosen partners, or open to the whole network, where agencies resell them on credit or at their own markup.\n\nBuyers get QR e-tickets and organisers check them in at the gate. A handshake between two parties builds access and trust; bookings, payments and statements are all kept in the system. {brand} provides the technology: each sale is between the parties who agreed it." })],
   }),
   contact: () => ({
-    title: 'Contact us', seo: { title: 'Contact us | Marketplace4Travel', description: 'Reach the network4Travel desk by phone, email or WhatsApp.' },
-    blocks: [b('contact', { title: 'Contact us', text: 'Our customer service desk is here for you. Reach a travel consultant by phone, email or WhatsApp.', showForm: true, formButton: 'Send message' })],
+    title: 'Contact us', seo: { title: 'Contact us | {brand}', description: 'Reach the {brand} team by phone, email or WhatsApp.' },
+    blocks: [b('contact', { title: 'Contact us', text: 'Our support desk is here for you. Reach us by phone, email or WhatsApp.', showForm: true, formButton: 'Send message' })],
   }),
   'become-an-agent': () => ({
-    title: 'Become an Agent', seo: { title: 'Become an Agent | Marketplace4Travel', description: 'Register as a travel agent: buy from verified suppliers, sell your inventory, get your own website and API.' },
-    blocks: [b('agentSignup', { eyebrow: 'Become an Agent', title: 'Join the worldwide network of travel agents', formTitle: 'Partner sign up',
-      text: 'Register as an agent and access all content in the network right away. Upgrade to add your own inventory, share it with selected agents or the whole network, or get your own distribution API.',
-      points: [{ text: 'Buy from verified suppliers across India and abroad' }, { text: 'Sell unused inventory to other agents' }, { text: 'Your own branded website and distribution API' }, { text: 'Track bookings and payments in one place' }] })],
+    title: 'Join free', seo: { title: 'Join free | {brand}', description: 'Sign up as an organiser, venue, promoter or agency: list your events, sell through partners, get your own event website and API.' },
+    blocks: [b('agentSignup', { eyebrow: 'Join free', title: 'Sell your events with partners who sell for you', formTitle: 'Partner sign up',
+      text: 'Sign up and see every event on the network right away. Upgrade to list your own events, share them with chosen partners or the whole network, or get your own distribution API.',
+      points: [{ text: 'Your own event website with seat maps and online payment' }, { text: 'Agencies and resellers who sell your tickets' }, { text: 'QR e-tickets and gate check-in' }, { text: 'Track sales and payments in one place' }] })],
   }),
   terms: () => legal('Terms & Conditions', true),
   privacy: () => legal('Privacy Policy'),
@@ -285,4 +284,8 @@ export const DEFAULT_PAGES: Record<string, () => PageContent> = {
 }
 
 /** Normalises stored site content (missing fields take the defaults). */
-export const siteOf = (c: unknown): SiteContent => ({ ...DEFAULT_SITE, ...(c && typeof c === 'object' ? (c as Partial<SiteContent>) : {}) })
+export const siteOf = (c: unknown): SiteContent => {
+  const site = { ...DEFAULT_SITE, ...(c && typeof c === 'object' ? (c as Partial<SiteContent>) : {}) }
+  // No email typed on the website = the support email from the brand setting (Admin → Brand & logo).
+  return site.email ? site : { ...site, email: brand().supportEmail }
+}

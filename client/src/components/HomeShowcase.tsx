@@ -51,9 +51,9 @@ export function HomeDeals({ eyebrow, title, text }: { eyebrow?: string; title?: 
 export function HomePackages({ eyebrow, title, text }: { eyebrow?: string; title?: string; text?: string }) {
   const { data } = useHome()
   const { t, tc } = useT()
-  eyebrow ??= t('Premium suppliers')
-  title ??= t('Holiday packages and experiences')
-  text ??= t('Packages, tours and cruises from our premium suppliers. Agents log in to see the full itinerary and book.')
+  eyebrow ??= t('On sale now')
+  title ??= t('Upcoming events')
+  text ??= t('Concerts, festivals, comedy, sport and conferences from our organisers. Sign in to see every show and book.')
   if (!data?.packages.length) return null
   const prices = data.dealsMode === 'Prices'
   return (

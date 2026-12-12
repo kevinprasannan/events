@@ -459,7 +459,7 @@ public class KnowledgeService(AppDbContext db, AiService ai, IMemoryCache cache,
     {
         var n = 0;
         foreach (var page in p.Pages.Take(100))
-            if (!string.IsNullOrWhiteSpace(page.Text) && await UpsertAsync("page", $"page:{Cut(page.Slug, 80)}", string.IsNullOrWhiteSpace(page.Title) ? page.Slug : page.Title, page.Text, "public", null, by)) n++;
+            if (!string.IsNullOrWhiteSpace(page.Text) && await UpsertAsync("page", $"page:{Cut(page.Slug, 80)}", Brand.Fill(string.IsNullOrWhiteSpace(page.Title) ? page.Slug : page.Title), Brand.Fill(page.Text), "public", null, by)) n++;
         _ = await EmbedMissingAsync();
         return n;
     }

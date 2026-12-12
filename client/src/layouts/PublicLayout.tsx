@@ -132,7 +132,7 @@ export default function PublicLayout() {
         </div>
         <div className="bg-deep text-white/70">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs">
-            <span>© {new Date().getFullYear()} {site.copyright || `${brandName()}`}</span>
+            <span>© {new Date().getFullYear()} {tc(site.copyright) || brandName()}</span>
             {site.poweredByLabel && <span>{t('Powered by')} <SmartLink to={site.poweredByLink} className="font-semibold text-accent hover:underline">{site.poweredByLabel}</SmartLink></span>}
           </div>
         </div>
@@ -140,7 +140,7 @@ export default function PublicLayout() {
 
       {site.whatsapp && (
         <a
-          href={`https://wa.me/${site.whatsapp}?text=${encodeURIComponent(site.whatsappMessage || '')}`}
+          href={`https://wa.me/${site.whatsapp}?text=${encodeURIComponent(tc(site.whatsappMessage) || '')}`}
           target="_blank"
           rel="noreferrer"
           className="group fixed right-4 bottom-4 z-40 rounded-full bg-[#25D366] p-3.5 text-white shadow-[0_12px_30px_-8px_rgb(37_211_102/0.8)] transition hover:scale-110"

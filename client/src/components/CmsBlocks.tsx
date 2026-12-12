@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { ArrowRight, Check, ChevronDown, Mail, MapPin, MessageCircle, Phone } from 'lucide-react'
 import { api } from '../lib/api'
+import { brandName } from '../lib/brand'
 import { CATEGORIES, categoryIcon } from '../lib/categories'
 import { Reveal, SectionHead } from './Motion'
 import { PageHero } from './PageHero'
@@ -95,9 +96,9 @@ function CmsButton({ label, link, className }: { label: string; link: string; cl
 
 /** Pictures for the hero collage (shown when the products are switched on). */
 const COLLAGE = [
-  { src: '/demo/showcase/taj.svg', label: 'Holidays' },
-  { src: '/demo/showcase/dubai.svg', label: 'Flights & stays' },
-  { src: '/demo/showcase/cruise.svg', label: 'Cruises' },
+  { src: '/demo/event-festival.svg', label: 'Festivals' },
+  { src: '/demo/showcase/jazz.svg', label: 'Concerts' },
+  { src: '/demo/event-comedy.svg', label: 'Comedy & shows' },
 ]
 
 /**
@@ -156,11 +157,11 @@ function Hero({ b }: { b: Block }) {
             {CATEGORIES.length >= 4 && (
               <div className="m4t-float absolute bottom-10 -left-2 rounded-2xl bg-deep px-4 py-3 text-white shadow-float sm:-left-6">
                 <p className="text-2xl leading-none font-extrabold text-accent">{CATEGORIES.length}</p>
-                <p className="mt-1 text-xs font-semibold text-white/75">{t('travel products')}</p>
+                <p className="mt-1 text-xs font-semibold text-white/75">{t('products')}</p>
               </div>
             )}
             <div className="m4t-float absolute top-[42%] right-[-0.5rem] rounded-full bg-white px-3.5 py-2 text-xs font-semibold text-ink shadow-float ring-1 ring-line-soft [animation-delay:-3s]">
-              <Check className="mr-1 inline size-3.5 text-emerald-600" strokeWidth={3} />{t('Verified suppliers')}
+              <Check className="mr-1 inline size-3.5 text-emerald-600" strokeWidth={3} />{t('Verified organisers')}
             </div>
           </div>
         )}
@@ -224,7 +225,7 @@ function TextBlock({ b }: { b: Block }) {
   if (page) {
     return (
       <>
-        <PageHero title={ts(b.title)} eyebrow="TripGaruda" />
+        <PageHero title={ts(b.title)} eyebrow={brandName()} />
         <div className={cx('mx-auto -mt-6 px-4 pb-16', width, center && 'text-center')}>
           <Reveal className="relative rounded-2xl border border-line bg-white p-6 text-ink shadow-panel sm:p-10">{body}</Reveal>
         </div>

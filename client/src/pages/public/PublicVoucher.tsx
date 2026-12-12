@@ -29,7 +29,7 @@ export default function PublicVoucher() {
     <div className="min-h-screen bg-paper px-4 py-8 print:bg-white print:p-0" data-voucher>
       <div className="m4t-pop-in mx-auto max-w-lg overflow-hidden rounded-3xl bg-white shadow-float print:animate-none print:shadow-none">
         <div className="bg-brand px-6 py-5 text-white">
-          <p className="text-xs font-semibold tracking-wider uppercase opacity-80">{t('Travel voucher')} · {v.reference}</p>
+          <p className="text-xs font-semibold tracking-wider uppercase opacity-80">{t('Ticket voucher')} · {v.reference}</p>
           <h1 className="mt-1 text-xl font-bold leading-snug">{tc(v.title)}</h1>
           {(v.from || v.to) && <p className="mt-1 flex items-center gap-1.5 text-sm opacity-90"><MapPin className="size-4" /> {[v.from, v.to].filter(Boolean).join(' → ')}</p>}
         </div>
@@ -39,13 +39,13 @@ export default function PublicVoucher() {
             {ok ? <CheckCircle2 className="size-4" /> : <Clock className="size-4" />} {tc(v.status).toUpperCase()}
           </p>
           <div className="grid gap-3 sm:grid-cols-2">
-            {v.travelDate && <Fact icon={<CalendarDays className="size-4" />} label={t('Travel date')} value={day(v.travelDate) + (v.timeSlot ? `, ${v.timeSlot}` : '')} />}
+            {v.travelDate && <Fact icon={<CalendarDays className="size-4" />} label={t('Event date')} value={day(v.travelDate) + (v.timeSlot ? `, ${v.timeSlot}` : '')} />}
             <Fact icon={<Users className="size-4" />} label={t('Booked')} value={`${v.quantity} ${tc(v.quantity === 1 ? v.unit : `${v.unit}s`)}`} />
             {v.pnr && <Fact icon={<Ticket className="size-4" />} label={t('PNR / confirmation no.')} value={v.pnr} mono />}
-            {v.leadName && <Fact icon={<Users className="size-4" />} label={t('Lead traveller')} value={v.leadName} />}
+            {v.leadName && <Fact icon={<Users className="size-4" />} label={t('Lead guest')} value={v.leadName} />}
           </div>
           {v.travellers.length > 0 && (
-            <div><p className="text-xs font-semibold text-muted uppercase">{t('Travellers')}</p>
+            <div><p className="text-xs font-semibold text-muted uppercase">{t('Guests')}</p>
               <ol className="mt-1 list-decimal pl-5 text-sm">{v.travellers.map((x, i) => <li key={i}>{x}</li>)}</ol></div>
           )}
           {v.journey && <Block label={t('Flights')} text={v.journey} />}
@@ -57,7 +57,7 @@ export default function PublicVoucher() {
               <div className="mt-1 flex flex-wrap gap-2">{v.eventTickets.map((c) => <a key={c} href={`/ticket/${c}`} className="rounded-lg border border-line px-2 py-1 font-mono text-xs text-brand">{c}</a>)}</div></div>
           )}
           <div className="rounded-2xl bg-paper p-4" data-voucher-agency>
-            <p className="text-xs font-semibold text-muted uppercase">{t('Your travel agency')}</p>
+            <p className="text-xs font-semibold text-muted uppercase">{t('Sold by')}</p>
             <p className="mt-0.5 font-bold">{v.agency}{v.agencyCity ? <span className="font-normal text-muted"> · {v.agencyCity}</span> : null}</p>
             <div className="mt-2 flex flex-wrap gap-2 text-sm print:hidden">
               {tel && <a href={`tel:${tel}`} className="flex items-center gap-1.5 rounded-lg bg-white px-3 py-2 font-semibold shadow-card"><Phone className="size-4 text-brand" /> {t('Call')}</a>}

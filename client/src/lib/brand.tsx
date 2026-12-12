@@ -14,7 +14,7 @@ export interface Brand {
 
 export const DEFAULT_BRAND: Brand = {
   logoUrl: '/logo.png?v=3', name: 'EventGaruda', shortName: 'EG', tagline: 'Event tickets, sold together', company: 'EventGaruda',
-  taxNumber: '', address: '', supportEmail: '', supportPhone: '', domain: '', primary: '#124e78', accent: '#f29f05',
+  taxNumber: '', address: '', supportEmail: 'support@eventgaruda.com', supportPhone: '', domain: '', primary: '#124e78', accent: '#f29f05',
 }
 
 const STORE = 'eg.brand'

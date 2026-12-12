@@ -414,6 +414,18 @@ app.UseMiddleware<PerfMiddleware>(); // Health monitor: times every /api request
 app.UseMiddleware<IpBlockGate>(); // Access & IP security: blocked IPs / countries
 app.UseMiddleware<WafGate>(); // web application firewall: attack patterns, scanner probes, bad bots, rate limits per IP (Off / Monitor / Block)
 app.UseMiddleware<CmsSeoMiddleware>(); // published pages' SEO title / description in the HTML
+// The install-app manifest carries the brand (name, short name, colour) from the brand setting: {brand} / {short} / {primary} in the file.
+app.Use(async (ctx, next) =>
+{
+    var file = Path.Combine(app.Environment.WebRootPath ?? "", "manifest.webmanifest");
+    if (ctx.Request.Path != "/manifest.webmanifest" || !File.Exists(file)) { await next(); return; }
+    static string J(string v) => System.Text.Json.JsonSerializer.Serialize(v)[1..^1];
+    var b = Brand.Current;
+    var text = (await File.ReadAllTextAsync(file)).Replace("{brand}", J(b.Name)).Replace("{short}", J(b.ShortName.Length > 0 ? b.ShortName : b.Name)).Replace("{primary}", J(b.Primary));
+    ctx.Response.ContentType = "application/manifest+json";
+    ctx.Response.Headers.CacheControl = "no-cache";
+    await ctx.Response.WriteAsync(text);
+});
 app.UseDefaultFiles();
 app.UseStaticFiles();
 var uploadsRoot = Marketplace4Travel.Api.Controllers.UploadsController.UploadsRoot(app.Environment, config);

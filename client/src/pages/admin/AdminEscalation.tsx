@@ -9,6 +9,7 @@ import { Badge, Button, Card, Empty, ErrorNote, Input, Modal, Notice, PageHeader
 import { COMPLAINT_LABEL, COMPLAINT_TONE, type Complaint } from '../portal/Complaints'
 import { CHANGE_LABEL, STATUS_LABEL, STATUS_TONE, type BookingChange } from '../../components/BookingChanges'
 import { PremiumBadge } from '../../components/PremiumBadge'
+import { brandName } from '../../lib/brand'
 
 export interface Breach { id: number; sellerId: number; seller: string; kind: string; detail: string; minutesLate?: number | null; bookingReference?: string | null; excused: boolean; excuseNote?: string | null; createdAt: string }
 export interface Penalty { id: number; sellerId: number; seller: string; kind: string; status: string; reason: string; ruleKey?: string | null; breachCount: number; points?: number | null; amount?: number | null; endsAt?: string | null; createdBy: string; createdAt: string; cancelledBy?: string | null; cancelNote?: string | null }
@@ -58,7 +59,7 @@ function Complaints() {
                 <td>{c.raisedBy} <PremiumBadge id={c.raisedById} compact /></td>
                 <td>{c.againstSeller ?? '—'}{c.bookingReference && <span className="block font-mono text-xs text-muted">{c.bookingReference}</span>}</td>
                 <td><b>{c.subject}</b><span className="block text-xs text-muted">{c.category} · {c.priority}{c.assignedTo ? ` · ${c.assignedTo}` : ''}</span></td>
-                <td><Badge tone={COMPLAINT_TONE[c.status]}>{COMPLAINT_LABEL[c.status]}</Badge>{c.upheld && <Badge tone="red" className="ml-1">Not solved</Badge>}<span className="mt-0.5 block text-[11px] text-muted">{c.bookingId != null ? 'Request to supplier (agencies)' : 'Technical: MP4'}</span></td>
+                <td><Badge tone={COMPLAINT_TONE[c.status]}>{COMPLAINT_LABEL[c.status]}</Badge>{c.upheld && <Badge tone="red" className="ml-1">Not solved</Badge>}<span className="mt-0.5 block text-[11px] text-muted">{c.bookingId != null ? 'Request to supplier (agencies)' : `Technical: ${brandName()}`}</span></td>
                 <td className="text-xs whitespace-nowrap">{date(c.updatedAt, true)}</td>
                 <td className="text-right"><Button size="sm" variant="outline" onClick={() => setOpen(c)}>Open{c.messages ? ` (${c.messages})` : ''}</Button></td>
               </tr>
@@ -278,18 +279,18 @@ function SettingsForm() {
       <div className="grid gap-6 md:grid-cols-2">
         <Card title="Escalation">
           <div className="space-y-3">
-            <T k="enabled" label="Escalate requests that aren't acknowledged" hint="Alerts the supplier again, the buyer agency and MP4 admin, and marks the booking SLA delayed." />
+            <T k="enabled" label="Escalate requests that aren't acknowledged" hint={`Alerts the supplier again, the buyer agency and ${brandName()} admin, and marks the booking SLA delayed.`} />
             <Input label="Acknowledge within (minutes)" type="number" min={5} value={s.ackMinutes} onChange={(e) => set({ ackMinutes: Math.max(5, Number(e.target.value) || 0) })} />
             <T k="whatsAppOnRequest" label="WhatsApp the supplier on every new request" />
             <T k="callOnEscalation" label="Missed-call alert to the supplier on escalation" />
-            <T k="whatsAppAdmins" label="WhatsApp MP4 admins on escalation" />
+            <T k="whatsAppAdmins" label={`WhatsApp ${brandName()} admins on escalation`} />
           </div>
         </Card>
         <Card title="Chat and complaints">
           <div className="space-y-3">
             <T k="chatEmail" label="Email new chat messages" hint="At most once every 10 minutes per person and conversation." />
             <T k="chatWhatsApp" label="WhatsApp new chat messages" />
-            <Textarea label="Complaint categories: technical issues to MP4 (one per line)" rows={6} value={tech} onChange={(e) => { setSaved(false); setTech(e.target.value) }} />
+            <Textarea label={`Complaint categories: technical issues to ${brandName()} (one per line)`} rows={6} value={tech} onChange={(e) => { setSaved(false); setTech(e.target.value) }} />
             <Textarea label="Request to supplier categories: booking problems (one per line)" rows={5} value={cats} onChange={(e) => { setSaved(false); setCats(e.target.value) }} />
           </div>
         </Card>

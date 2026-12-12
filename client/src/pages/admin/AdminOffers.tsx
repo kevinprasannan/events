@@ -4,6 +4,7 @@ import { Save } from 'lucide-react'
 import { api } from '../../lib/api'
 import { Button, Card, ErrorNote, Input, PageHeader, Select } from '../../components/ui'
 import { OffersManager } from '../../components/Offers'
+import { brandName } from '../../lib/brand'
 
 interface Settings { enabled: boolean; sellerOffers: boolean; minSellerPlan: string; maxSellerPercent: number }
 const PLANS: [string, string][] = [['Basic', 'Basic'], ['BasicPlus', 'Basic Plus'], ['Premium', 'Premium'], ['PremiumPlus', 'Premium Plus'], ['PremiumPlusApi', 'Premium Plus API']]
@@ -16,7 +17,7 @@ export default function AdminOffers() {
   const save = useMutation({ mutationFn: () => api.put<Settings>('/admin/promotions/settings', s), onSuccess: (d) => setS(d) })
   return (
     <div>
-      <PageHeader title="Offers & vouchers" subtitle="Voucher codes and automatic offers by product, seller and listing. Marketplace4Travel offers are funded by MP4; sellers' offers by the seller." />
+      <PageHeader title="Offers & vouchers" subtitle={`Voucher codes and automatic offers by product, seller and listing. ${brandName()} offers are funded by ${brandName()}; sellers' offers by the seller.`} />
       {s && (
         <Card className="mb-4" title="Rules" action={<Button size="sm" loading={save.isPending} onClick={() => save.mutate()}><Save className="size-4" /> Save</Button>}>
           <div className="grid items-end gap-3 sm:grid-cols-4">

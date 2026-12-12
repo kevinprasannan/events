@@ -12,6 +12,7 @@ import { Badge, Button, Card, Empty, ErrorNote, Input, Notice, PageHeader, Spinn
 import { GivenPanel, PoolsPanel, RewardTiles, RulesPanel } from '../../components/Rewards'
 import { planRank } from '../../lib/types'
 import { CardList, GiftCardVisual, IssueForm, KIND_LABEL, STATE_TONE, TypeForm, TypeList, amountOf, confirmRedeem, type GiftCardRow, type GiftType } from '../../components/GiftCards'
+import { brandName } from '../../lib/brand'
 
 interface Overview {
   entitlement: { available: boolean; whyNot?: string | null; settings: { feePerCard: number; note?: string | null } }
@@ -38,7 +39,7 @@ export default function GiftCardsPage() {
   return (
     <>
       <PageHeader title="Coupons & vouchers" subtitle="Sell your own food / meal coupons, service vouchers and gift cards: to your customers or to other agencies. They are used only with you." />
-      {!can && <Notice tone="amber">{o.entitlement.whyNot} You can still use cards other agencies and MP4 give you, under "Cards I hold".</Notice>}
+      {!can && <Notice tone="amber">{o.entitlement.whyNot} You can still use cards other agencies and {brandName()} give you, under "Cards I hold".</Notice>}
       {can && (
         <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4" data-gift-tiles>
           <Tile label="Active cards" value={String(o.active)} />
@@ -50,7 +51,7 @@ export default function GiftCardsPage() {
       <Tabs value={tab} onChange={setTab} tabs={tabs} />
       <div className="mt-4">
         {tab === 'cards' && <CardList base="/gift-cards" issuer />}
-        {tab === 'issue' && <Card title="Issue or sell a card">{o.entitlement.settings.feePerCard > 0 && <p className="mb-3 text-xs text-muted">MP4 charges ₹{o.entitlement.settings.feePerCard} per card from Wallet & Services.</p>}<IssueForm base="/gift-cards" types={o.types} issuerName={issuerName} /></Card>}
+        {tab === 'issue' && <Card title="Issue or sell a card">{o.entitlement.settings.feePerCard > 0 && <p className="mb-3 text-xs text-muted">{brandName()} charges ₹{o.entitlement.settings.feePerCard} per card from Wallet & Services.</p>}<IssueForm base="/gift-cards" types={o.types} issuerName={issuerName} /></Card>}
         {tab === 'redeem' && <Redeem />}
         {tab === 'types' && (editing
           ? <Card title={editing === 'new' ? 'New card type' : `Edit: ${editing.title}`}><TypeForm base="/gift-cards" type={editing === 'new' ? null : editing} issuerName={issuerName} onDone={() => setEditing(null)} /></Card>
@@ -116,7 +117,7 @@ function Held() {
   const q = useQuery({ queryKey: ['gift', 'held'], queryFn: () => api.get<GiftCardRow[]>('/gift-cards/held') })
   const wallet = useMutation({ mutationFn: (id: number) => api.post<GiftCardRow>(`/gift-cards/held/${id}/wallet`, {}), onSuccess: () => { void qc.invalidateQueries({ queryKey: ['gift'] }); void qc.invalidateQueries({ queryKey: ['billing'] }) } })
   if (q.isLoading) return <Spinner />
-  if (!q.data?.length) return <Empty title="No cards yet">Cards your suppliers or Marketplace4Travel give your agency show here.</Empty>
+  if (!q.data?.length) return <Empty title="No cards yet">Cards your suppliers or {brandName()} give your agency show here.</Empty>
   return (
     <div className="grid gap-4 md:grid-cols-2" data-gift-held>
       {q.data.map((c) => (

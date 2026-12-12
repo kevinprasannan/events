@@ -7,6 +7,7 @@ import { Plus } from 'lucide-react'
 import { api } from '../lib/api'
 import { Button, Card, ErrorNote, Input, Modal, Spinner, Textarea } from './ui'
 import { confirmBox } from './Dialogs'
+import { brandName } from '../lib/brand'
 
 interface ChatStatus { available: boolean; whyNot?: string | null; on: boolean; mode: string; freePerMonth: number; usedThisMonth: number; freeLeft: number; pricePerChat: number; wallet: number; chargedThisMonth: number; chargedChats: number; availability: boolean; enquiry: boolean; bookingCheck: boolean }
 interface Row { id: number; title: string; body: string; active: boolean; updatedAt: string }
@@ -22,7 +23,7 @@ export function SiteFaqTab({ url }: { url: string | null }) {
     <div className="space-y-4" data-site-faq>
       <ChatAddonCard />
       <Card title="Chat on your website">
-        <p className="text-sm text-muted">Travellers on your website can chat and get answers at once: your packages, activities and other listings (with their details and your website prices, as cards to open and book), your About and contact details, and the questions you add below. It never names your suppliers or Marketplace4Travel.{url && <> Try it on <a href={url} target="_blank" rel="noreferrer" className="font-semibold text-brand">your website</a> (bottom-left).</>}</p>
+        <p className="text-sm text-muted">Travellers on your website can chat and get answers at once: your packages, activities and other listings (with their details and your website prices, as cards to open and book), your About and contact details, and the questions you add below. It never names your suppliers or {brandName()}.{url && <> Try it on <a href={url} target="_blank" rel="noreferrer" className="font-semibold text-brand">your website</a> (bottom-left).</>}</p>
       </Card>
       <Card title={`Your questions and answers · ${q.data?.length ?? 0}`} action={<Button size="sm" onClick={() => setEdit({ active: true })} data-site-faq-add><Plus className="h-4 w-4" /> Add a question</Button>}>
         {!q.data ? <Spinner /> : q.data.length === 0 ? <p className="py-4 text-sm text-muted">No questions yet. Add the ones travellers ask you most: visa help, how to pay, cancellation, office hours, pick-up…</p> : (

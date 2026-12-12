@@ -4,6 +4,7 @@ import { Gift, KeyRound, Save, Sparkles } from 'lucide-react'
 import { api } from '../../lib/api'
 import { dateTime, money } from '../../lib/format'
 import { Badge, Button, Card, ErrorNote, Input, Notice, PageHeader, Select, Spinner } from '../../components/ui'
+import { brandName } from '../../lib/brand'
 
 interface Feature { key: string; label: string; description: string; enabled: boolean; provider: 'Gemini' | 'Claude' | 'OpenAI'; model: string; perAgencyDaily: number; totalDaily: number; usedToday: number }
 interface Settings { features: Feature[]; claudeKeySet: boolean; claudeKeyLast4?: string | null; geminiKeySet: boolean; geminiKeyLast4?: string | null; openAiKeySet?: boolean; openAiKeyLast4?: string | null; simulated: boolean }
@@ -29,7 +30,7 @@ export default function AdminAi() {
   const set = (k: string, p: Partial<Feature>) => setS({ ...s, features: s.features.map((f) => (f.key === k ? { ...f, ...p } : f)) })
   return (
     <div>
-      <PageHeader title="AI" subtitle="AI features in Marketplace4Travel: choose Gemini, Claude or ChatGPT and the model for each, and how much each agency may use per day."
+      <PageHeader title="AI" subtitle={`AI features in ${brandName()}: choose Gemini, Claude or ChatGPT and the model for each, and how much each agency may use per day.`}
         action={<Button loading={save.isPending} onClick={() => save.mutate(undefined)}><Save className="size-4" /> Save</Button>} />
       {s.simulated && <Notice tone="amber">Test mode: AI answers come from simple rules (Ai:Simulated), no provider is called.</Notice>}
       <Card className="mb-4" title={<span className="flex items-center gap-2"><KeyRound className="size-4 text-brand" /> Keys</span>}>

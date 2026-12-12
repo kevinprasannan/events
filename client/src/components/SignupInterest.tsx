@@ -9,6 +9,7 @@ import { api } from '../lib/api'
 import { useT } from '../lib/i18n'
 import { date } from '../lib/format'
 import { Card } from './ui'
+import { brandName } from '../lib/brand'
 
 export interface InterestChoice { value: string; label: string; hint?: string | null }
 export interface InterestOptions { enabled: boolean; wantsRequired: boolean; wants: InterestChoice[]; products: InterestChoice[]; plans: InterestChoice[]; volumes: InterestChoice[]; staff: InterestChoice[]; needs: InterestChoice[]; trialDays: number; trialPlans: string[] }
@@ -31,7 +32,7 @@ export function InterestFields({ value, onChange, joined }: { value: InterestVal
   const trial = o.trialDays > 0 && o.trialPlans.includes(value.plan)
   return (
     <fieldset className="space-y-3 rounded-xl border border-line-soft p-4" data-signup-interest>
-      <legend className="px-1 text-sm font-semibold">{t('What do you want to do on Marketplace4Travel?')}{o.wantsRequired && !joined && <span className="text-red-600"> *</span>}</legend>
+      <legend className="px-1 text-sm font-semibold">{t('What do you want to do on {brand}?', { brand: brandName() })}{o.wantsRequired && !joined && <span className="text-red-600"> *</span>}</legend>
       <div className="grid gap-2 sm:grid-cols-3" role="radiogroup">
         {o.wants.map((w) => (
           <label key={w.value} className={`flex cursor-pointer items-center gap-2 rounded-xl border p-3 text-sm ${value.wants === w.value ? 'border-brand bg-brand-light font-semibold' : 'border-line hover:border-brand'}`} data-interest-wants={w.value}>

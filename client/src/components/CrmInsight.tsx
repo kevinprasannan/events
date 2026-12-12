@@ -13,6 +13,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { X } from 'lucide-react'
 import { Button, ErrorNote, Spinner, cx } from './ui'
+import { brandName } from '../lib/brand'
 
 interface Money { count: number; value: Record<string, number>; lastRef?: string | null; lastAt?: string | null }
 interface Insight {
@@ -23,8 +24,8 @@ interface Insight {
 interface LeadLite { id: number; title: string; contactName?: string | null; contactPhone?: string | null; contactEmail?: string | null }
 
 const TONE: Record<string, string> = {
-  'Valued customer': 'bg-emerald-50 text-emerald-800 ring-emerald-200', 'Returning customer': 'bg-emerald-50 text-emerald-800 ring-emerald-200', 'Good MP4 record': 'bg-sky-50 text-sky-800 ring-sky-200',
-  'Known contact': 'bg-violet-50 text-violet-800 ring-violet-200', 'MP4 agency, new to you': 'bg-sky-50 text-sky-800 ring-sky-200', 'Low conversion': 'bg-amber-50 text-amber-800 ring-amber-200', 'New contact': 'bg-zinc-50 text-zinc-700 ring-zinc-200',
+  'Valued customer': 'bg-emerald-50 text-emerald-800 ring-emerald-200', 'Returning customer': 'bg-emerald-50 text-emerald-800 ring-emerald-200', 'Good record': 'bg-sky-50 text-sky-800 ring-sky-200',
+  'Known contact': 'bg-violet-50 text-violet-800 ring-violet-200', 'agency, new to you': 'bg-sky-50 text-sky-800 ring-sky-200', 'Low conversion': 'bg-amber-50 text-amber-800 ring-amber-200', 'New contact': 'bg-zinc-50 text-zinc-700 ring-zinc-200',
 }
 const sum = (m: Money) => (m.count ? Object.entries(m.value).map(([c, v]) => money(v, c)).join(' · ') : '')
 
@@ -51,7 +52,7 @@ export function CustomerInsight({ lead }: { lead: LeadLite }) {
     <div className="rounded-xl border border-line bg-white p-3" data-customer-insight>
       <div className="flex items-center gap-2">
         <Sparkles className="size-4 text-brand" /><b className="text-sm">About this customer</b>
-        <span className={cx('ml-auto rounded-full px-2 py-0.5 text-xs font-semibold ring-1', TONE[x.level] ?? TONE['New contact'])} data-insight-level={x.level}>{x.level}</span>
+        <span className={cx('ml-auto rounded-full px-2 py-0.5 text-xs font-semibold ring-1', TONE[x.level] ?? TONE[x.level.endsWith('agency, new to you') ? 'agency, new to you' : /^Good .+ record$/.test(x.level) ? 'Good record' : 'New contact'])} data-insight-level={x.level}>{x.level}</span>
       </div>
       <p className="mt-1 text-xs text-muted">{x.levelNote}</p>
       {x.good.length > 0 && <ul className="mt-2 space-y-1 text-xs" data-insight-good>{x.good.map((g) => <li key={g} className="flex gap-1.5"><CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-emerald-600" />{g}</li>)}</ul>}
@@ -60,7 +61,7 @@ export function CustomerInsight({ lead }: { lead: LeadLite }) {
       <dl className="mt-3 grid grid-cols-2 gap-2 text-xs" data-insight-own>
         <div className="rounded-lg bg-paper p-2"><dt className="text-muted">Earlier enquiries</dt><dd className="font-bold">{o.otherLeads}{o.otherLeads > 0 && <span className="font-normal text-muted"> · {o.won} won · {o.lost} lost</span>}</dd>{o.conversion != null && <dd className="text-muted">{o.conversion}% converted</dd>}</div>
         <div className="rounded-lg bg-paper p-2"><dt className="text-muted">Booked with you</dt><dd className="font-bold">{o.bookings.count}</dd>{o.bookings.count > 0 && <dd className="text-muted">{sum(o.bookings)}{o.bookings.lastAt ? ` · last ${date(o.bookings.lastAt)}` : ''}</dd>}</div>
-        {o.salesToThem && <div className="rounded-lg bg-paper p-2"><dt className="text-muted">You sold to them (MP4)</dt><dd className="font-bold">{o.salesToThem.count}</dd>{o.salesToThem.count > 0 && <dd className="text-muted">{sum(o.salesToThem)}</dd>}</div>}
+        {o.salesToThem && <div className="rounded-lg bg-paper p-2"><dt className="text-muted">You sold to them ({brandName()})</dt><dd className="font-bold">{o.salesToThem.count}</dd>{o.salesToThem.count > 0 && <dd className="text-muted">{sum(o.salesToThem)}</dd>}</div>}
         {o.purchasesFromThem && o.purchasesFromThem.count > 0 && <div className="rounded-lg bg-paper p-2"><dt className="text-muted">You bought from them</dt><dd className="font-bold">{o.purchasesFromThem.count}</dd><dd className="text-muted">{sum(o.purchasesFromThem)}</dd></div>}
         {o.websiteOrders.count > 0 && <div className="rounded-lg bg-paper p-2"><dt className="text-muted">Website orders</dt><dd className="font-bold">{o.websiteOrders.count}</dd><dd className="text-muted">{sum(o.websiteOrders)}</dd></div>}
         {o.firstContact && <div className="rounded-lg bg-paper p-2"><dt className="text-muted">First contact</dt><dd className="font-bold">{date(o.firstContact)}</dd></div>}
@@ -68,14 +69,14 @@ export function CustomerInsight({ lead }: { lead: LeadLite }) {
 
       {x.mp4 && (
         <div className="mt-3 rounded-lg border border-sky-200 bg-sky-50/60 p-2.5 text-xs" data-insight-mp4>
-          <p className="flex items-center gap-1.5 font-semibold text-sky-900"><Building2 className="size-3.5" /> Registered MP4 agency: {x.mp4.agency}{x.mp4.verified && <BadgeCheck className="size-3.5 text-sky-700" aria-label="Verified" />}</p>
+          <p className="flex items-center gap-1.5 font-semibold text-sky-900"><Building2 className="size-3.5" /> Registered {brandName()} agency: {x.mp4.agency}{x.mp4.verified && <BadgeCheck className="size-3.5 text-sky-700" aria-label="Verified" />}</p>
           <p className="mt-0.5 text-sky-900/80">{[x.mp4.city, x.mp4.country].filter(Boolean).join(', ')} · {x.mp4.plan} · member since {date(x.mp4.memberSince)}</p>
           <div className="mt-2 grid grid-cols-3 gap-2 text-center">
-            <div className="rounded bg-white p-1.5"><p className="text-lg font-bold" data-mp4-ratio>{x.mp4.enquiryToBooking != null ? `${x.mp4.enquiryToBooking}%` : '—'}</p><p className="text-[10px] text-muted">MP4 enquiry → booking</p></div>
-            <div className="rounded bg-white p-1.5"><p className="text-lg font-bold">{x.mp4.confirmed12m}</p><p className="text-[10px] text-muted">bookings on MP4 (12 mo)</p></div>
+            <div className="rounded bg-white p-1.5"><p className="text-lg font-bold" data-mp4-ratio>{x.mp4.enquiryToBooking != null ? `${x.mp4.enquiryToBooking}%` : '—'}</p><p className="text-[10px] text-muted">{brandName()} enquiry → booking</p></div>
+            <div className="rounded bg-white p-1.5"><p className="text-lg font-bold">{x.mp4.confirmed12m}</p><p className="text-[10px] text-muted">bookings on {brandName()} (12 mo)</p></div>
             <div className="rounded bg-white p-1.5"><p className="text-lg font-bold">{x.mp4.rating != null ? `${x.mp4.rating.toFixed(1)}★` : x.mp4.trustScore ?? '—'}</p><p className="text-[10px] text-muted">{x.mp4.rating != null ? `${x.mp4.ratingCount} ratings` : 'trust score'}</p></div>
           </div>
-          <p className="mt-1.5 text-[10px] text-muted">{x.mp4.requests12m} requests sent on MP4 in 12 months, {x.mp4.answered12m} answered. Totals only: MP4 never shows who they deal with or at what price.</p>
+          <p className="mt-1.5 text-[10px] text-muted">{x.mp4.requests12m} requests sent on {brandName()} in 12 months, {x.mp4.answered12m} answered. Totals only: {brandName()} never shows who they deal with or at what price.</p>
         </div>
       )}
 

@@ -2,6 +2,7 @@
 // on the form (only Events now); steps whose part of the form isn't shown are skipped.
 import type { InventoryCategory } from './types'
 import type { Target, Tour, TourStep } from './tours'
+import { brandName } from './brand'
 
 const visible = (el: Element | null | undefined): el is Element => !!el && (el as HTMLElement).getClientRects().length > 0
 /** A form section by its data-tour name. */
@@ -51,7 +52,7 @@ export function listingTour(cat: InventoryCategory, label: string, edit: boolean
     ...(g.extra ?? []),
     S([sec('inv-stock')], 'Stock and your price', `${g.stock} Net price = your own (Mine) price.`),
     ...(g.extraAfterStock ?? []),
-    S([sec('inv-prices')], 'Price for each customer type', 'Mine (your own use), My agent (agents you know), Handshake (connected through MP4) and Open (unknown agents). Leave one empty to use your own price.'),
+    S([sec('inv-prices')], 'Price for each customer type', `Mine (your own use), My agent (agents you know), Handshake (connected through ${brandName()}) and Open (unknown agents). Leave one empty to use your own price.`),
     S([sec('inv-photos')], 'Photos', 'At least 3 good photos. Listings with photos get many more requests; the first photo is the cover.'),
     S([sec('inv-policies')], 'Inclusions and policies', g.policies ?? 'One item per line for inclusions and exclusions; the cancellation policy and terms protect you in a dispute.'),
     S([sec('inv-sharing')], 'Who can see it', 'Private (in-house), Selected agents, or the whole network (by plan). "Allow resale" lets connected agents resell it.'),

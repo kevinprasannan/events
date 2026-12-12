@@ -25,7 +25,7 @@ public class BrandingController(AppDbContext db, AuditService audit) : Controlle
     private const string LogosKey = "brand.logos", ActiveKey = "brand.active";
     public static readonly BrandLogo[] BuiltIn =
     [
-        new("tripgaruda", "TripGaruda (Garuda wing)", "/logo.png?v=3", true),
+        new("tripgaruda", "Garuda wing logo", "/logo.png?v=3", true),
         new("mp4-orbit", "Orbit logo (old)", "/logo-mp4.png", true),
         new("classic", "Classic logo", "/logo-old.png", true),
     ];

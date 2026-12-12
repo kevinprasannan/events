@@ -9,6 +9,7 @@ import { dateTime } from '../lib/format'
 import { Badge, Button, Card, ErrorNote, Input, Modal, Notice, Select, Spinner, Textarea } from './ui'
 import { confirmBox } from './Dialogs'
 import { PRESETS } from '../pages/admin/AdminMail'
+import { brandName } from '../lib/brand'
 
 interface Settings {
   speedOn: boolean; perMinute: number; perHour: number; perDay: number
@@ -40,7 +41,7 @@ export function MailGuardPanel() {
   return (
     <div className="grid max-w-6xl gap-5" data-mail-guard>
       <Notice tone="brand">
-        Too many emails from one mailbox in a short time makes the provider block it ("unusual activity"). These settings keep MP4's emails slow, few and
+        Too many emails from one mailbox in a short time makes the provider block it ("unusual activity"). These settings keep {brandName()}'s emails slow, few and
         spread over several mailboxes. The bell in the portal still gets every alert.
       </Notice>
       <Mailboxes g={g} onEdit={setEditing} onChanged={refresh} />
@@ -112,7 +113,7 @@ function BoxEditor({ box, g, onClose, onSaved }: { box: Box | null; g: Guard; on
   const main = !!box?.main
   const [f, setF] = useState({
     name: box?.name ?? '', enabled: box?.enabled ?? true, host: box?.host ?? '', port: box?.port ?? 587, useSsl: box?.useSsl ?? true, user: box?.user ?? '', password: '',
-    from: box?.from ?? '', fromName: box?.fromName ?? 'Marketplace4Travel', purposes: box?.purposes ?? ['alerts'], perMinute: box?.perMinute ?? 0, perHour: box?.perHour ?? 0, perDay: box?.perDay ?? 0,
+    from: box?.from ?? '', fromName: box?.fromName ?? `${brandName()}`, purposes: box?.purposes ?? ['alerts'], perMinute: box?.perMinute ?? 0, perHour: box?.perHour ?? 0, perDay: box?.perDay ?? 0,
   })
   const [to, setTo] = useState('')
   const save = useMutation({
@@ -203,7 +204,7 @@ function Protection({ g, onSaved }: { g: Guard; onSaved: () => void }) {
             <Input label="A day" type="number" min={0} value={s.perDay} disabled={ro} onChange={(e) => setS({ ...s, perDay: num(e.target.value) })} />
           </div>
         </Row>
-        <Row on={s.digestOn} set={(v) => setS({ ...s, digestOn: v })} title="Digest for MP4 admins">
+        <Row on={s.digestOn} set={(v) => setS({ ...s, digestOn: v })} title={`Digest for ${brandName()} admins`}>
           <p className="text-muted">Admin alerts (to admin logins and the extra admin addresses) come as one summary email instead of one each.</p>
           <Input label="One summary every (hours)" type="number" min={1} max={24} value={s.digestHours} disabled={ro} onChange={(e) => setS({ ...s, digestHours: Math.max(1, num(e.target.value)) })} data-guard-digest-hours />
           <Textarea label="Still send at once (alert types starting with)" rows={3} value={atOnce} disabled={ro} onChange={(e) => setAtOnce(e.target.value)} hint="One per line, e.g. security. or system.health. These also skip the daily cap." />
@@ -213,7 +214,7 @@ function Protection({ g, onSaved }: { g: Guard; onSaved: () => void }) {
           <Input label="Minutes" type="number" min={1} value={s.repeatMinutes} disabled={ro} onChange={(e) => setS({ ...s, repeatMinutes: Math.max(1, num(e.target.value)) })} />
         </Row>
         <Row on={s.capOn} set={(v) => setS({ ...s, capOn: v })} title="Daily cap per person">
-          <p className="text-muted">At most this many alert emails a day to one address. MP4 admins' extra alerts go into the digest; agencies' stay in the bell.</p>
+          <p className="text-muted">At most this many alert emails a day to one address. {brandName()} admins' extra alerts go into the digest; agencies' stay in the bell.</p>
           <Input label="Alert emails a day" type="number" min={1} value={s.perPersonDay} disabled={ro} onChange={(e) => setS({ ...s, perPersonDay: Math.max(1, num(e.target.value)) })} />
           <div>
             <p className="mb-1 text-xs font-semibold text-muted">Never capped</p>

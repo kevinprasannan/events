@@ -6,6 +6,7 @@ import { dateTime } from '../../lib/format'
 import { Badge, Button, Card, Empty, ErrorNote, Input, Notice, PageHeader, Select, Spinner, Tabs, Textarea } from '../../components/ui'
 import { MailGuardPanel } from '../../components/MailGuardAdmin'
 import { AlertList } from '../../components/AlertList'
+import { brandName } from '../../lib/brand'
 
 /**
  * Admin → System → Email & alerts (owner, 24 Nov 2026: "i have mail credential, need to set up a screen for admin for alerts"):
@@ -33,7 +34,7 @@ export default function AdminMail() {
   const q = useQuery({ queryKey: ['admin', 'mail'], queryFn: () => api.get<View>('/admin/mail') })
   return (
     <>
-      <PageHeader title="Email & alerts" subtitle="The email account Marketplace4Travel sends from, which alerts go by email, who else gets admin alerts, and whether emails are going out." />
+      <PageHeader title="Email & alerts" subtitle={`The email account ${brandName()} sends from, which alerts go by email, who else gets admin alerts, and whether emails are going out.`} />
       <Tabs value={tab} onChange={setTab} tabs={[{ value: 'account', label: 'Email account' }, { value: 'guard', label: 'Protection & mailboxes' }, { value: 'alerts', label: 'Alert list' }, { value: 'log', label: 'Delivery log' }, { value: 'agencies', label: "Agencies' own email" }]} />
       <div className="mt-5">
         {q.isLoading || !q.data ? <Spinner /> : tab === 'account' ? <Account v={q.data} /> : tab === 'guard' ? <MailGuardPanel /> : tab === 'alerts' ? <Alerts v={q.data} /> : tab === 'log' ? <Log /> : <Agencies v={q.data} />}
@@ -161,7 +162,7 @@ function Agencies({ v }: { v: View }) {
   return (
     <div className="grid max-w-5xl gap-5">
       <Card title="Agencies' own email">
-        <Notice><span className="flex items-start gap-2"><Mail className="mt-0.5 size-4 shrink-0" />An agency can connect its own email on Account → Email settings. Emails to its customers and sub-agents (booking change notices, review links, website order emails, CRM alerts to its staff) then go out from its own address. If it fails, Marketplace4Travel's email sends them "from the agency via Marketplace4Travel" and the agency sees the error.</span></Notice>
+        <Notice><span className="flex items-start gap-2"><Mail className="mt-0.5 size-4 shrink-0" />An agency can connect its own email on Account → Email settings. Emails to its customers and sub-agents (booking change notices, review links, website order emails, CRM alerts to its staff) then go out from its own address. If it fails, {brandName()}'s email sends them "from the agency via {brandName()}" and the agency sees the error.</span></Notice>
         <div className="mt-4 space-y-3 text-sm">
           <label className="flex items-center gap-2"><input type="checkbox" className="size-4 accent-brand" checked={on} onChange={(e) => setOn(e.target.checked)} /> Agencies may use their own email</label>
           <div><p className="label">Plans that may use it</p><div className="flex flex-wrap gap-4">{PLANS.map(([k, l]) => <label key={k} className="flex items-center gap-1.5"><input type="checkbox" className="size-4 accent-brand" checked={plans.includes(k)} onChange={(e) => setPlans(e.target.checked ? [...plans, k] : plans.filter((x) => x !== k))} /> {l}</label>)}</div></div>

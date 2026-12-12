@@ -271,9 +271,11 @@ public class CmsSeoMiddleware(RequestDelegate next, IWebHostEnvironment env)
         var seo = await cms.SeoAsync();
         var key = path.Length > 1 ? path.TrimEnd('/') : "/";
         var file = Path.Combine(env.WebRootPath ?? "", "index.html");
-        if (!seo.TryGetValue(key, out var s) || !File.Exists(file)) { await next(ctx); return; }
+        if (!File.Exists(file)) { await next(ctx); return; }
+        // Every page gets the brand name as its title (the brand setting); published pages their own SEO title, description and picture.
+        seo.TryGetValue(key, out var s);
         _shell ??= await File.ReadAllTextAsync(file);
-        var title = WebUtility.HtmlEncode(s.Title ?? $"{Brand.Name}");
+        var title = WebUtility.HtmlEncode(s.Title ?? Brand.Name);
         var html = TitleRx.Replace(_shell, $"<title>{title}</title>", 1);
         var tags = $"<meta property=\"og:title\" content=\"{title}\" />";
         if (s.Description != null)

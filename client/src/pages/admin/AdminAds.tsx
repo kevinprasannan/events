@@ -6,6 +6,7 @@ import { money } from '../../lib/format'
 import { Button, Card, Empty, ErrorNote, Input, Modal, PageHeader, Spinner, Tabs } from '../../components/ui'
 import { CampaignForm, CampaignRow, ReportView, draftBody, draftFrom, newDraft, type AdCampaign, type AdReport, type CampaignDraft } from '../../components/Ads'
 import { promptBox } from '../../components/Dialogs'
+import { brandName } from '../../lib/brand'
 
 interface Settings { enabled: boolean; pointsPerTicket: number; pointValue: number; minRedeemPoints: number; maxTicketsPerBooking: number; pointsForPlans: boolean; pointsForServices: boolean; cpm: number; cpc: number; flatCityWeek: number; flatStateWeek: number; flatCountryWeek: number; flatAllWeek: number; minBudget: number; selfService: boolean }
 interface PointsRow { agencyId: number; agency: string; tickets: number; earned: number; spent: number; balance: number; balanceValue: number }
@@ -25,7 +26,7 @@ export default function AdminAds() {
   const csv = async () => { const r = await fetch('/api/admin/ads/export.csv', { headers: { Authorization: `Bearer ${getToken() ?? ''}` } }); const a = document.createElement('a'); a.href = URL.createObjectURL(await r.blob()); a.download = 'ad-campaigns.csv'; a.click() }
   return (
     <>
-      <PageHeader title="Advertising" subtitle="Outside advertisers on e-tickets, vouchers, booking messages, agency websites, Marketplace4Travel's website and agent screens, by country / state / city. Agencies earn reward points for ticket copies issued with an ad."
+      <PageHeader title="Advertising" subtitle={`Outside advertisers on e-tickets, vouchers, booking messages, agency websites, ${brandName()}'s website and agent screens, by country / state / city. Agencies earn reward points for ticket copies issued with an ad.`}
         action={<div className="flex gap-2"><Button variant="outline" onClick={() => void csv()}><Download className="size-4" /> CSV</Button><Button onClick={() => setEdit('new')}><Plus className="size-4" /> New campaign</Button></div>} />
       <Tabs<Tab> value={tab} onChange={setTab} tabs={[
         { value: 'campaigns', label: 'Campaigns' },
@@ -105,7 +106,7 @@ function SettingsCard() {
         <label className="flex items-center gap-2"><input type="checkbox" className="size-4 accent-brand" checked={s.pointsForPlans} onChange={(e) => setS({ ...s, pointsForPlans: e.target.checked })} /> Points count toward plan upgrades and renewals</label>
         <label className="flex items-center gap-2"><input type="checkbox" className="size-4 accent-brand" checked={s.pointsForServices} onChange={(e) => setS({ ...s, pointsForServices: e.target.checked })} /> Points can be moved to Wallet & Services (price checks, scanner, featured)</label>
       </div>
-      <p className="mt-3 text-xs text-muted">Placeholder prices and points until you set the real ones. Agent screens and Marketplace4Travel's own website earn no points. Agencies can switch ads off on their tickets and website.</p>
+      <p className="mt-3 text-xs text-muted">Placeholder prices and points until you set the real ones. Agent screens and {brandName()}'s own website earn no points. Agencies can switch ads off on their tickets and website.</p>
       <ErrorNote error={save.error} />
       <Button className="mt-3" loading={save.isPending} onClick={() => save.mutate()}>Save</Button>
     </Card>

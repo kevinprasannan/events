@@ -6,6 +6,7 @@ import { api } from '../lib/api'
 import { shrinkImage } from '../lib/images'
 import { date, money, todayIso } from '../lib/format'
 import { Badge, Button, ErrorNote, Input, Select, Textarea, cx } from './ui'
+import { brandName } from '../lib/brand'
 
 // ---------------- Types (match Infrastructure/Ads.cs) ----------------
 export type Placement = 'Ticket' | 'Message' | 'Website' | 'Agent' | 'Public'
@@ -21,7 +22,7 @@ export const PLACEMENTS: { key: Placement; label: string; hint: string }[] = [
   { key: 'Ticket', label: 'E-tickets & vouchers', hint: 'Ticket pages, vouchers and printed tickets travellers keep' },
   { key: 'Message', label: 'Confirmation messages', hint: 'A sponsored line in booking confirmations (WhatsApp / email)' },
   { key: 'Website', label: 'Agency websites', hint: 'Home and product pages of agencies’ own websites (B2C)' },
-  { key: 'Public', label: 'Marketplace4Travel website', hint: 'Home page, public search and flights on the network4travel.com' },
+  { key: 'Public', label: `${brandName()} website`, hint: 'Home page, public search and flights on the network4travel.com' },
   { key: 'Agent', label: 'Agent screens', hint: 'Explore and dashboard inside the agent portal (B2B)' },
 ]
 export const STATUS_LABEL: Record<AdCampaign['status'], string> = { Draft: 'Draft', PendingPayment: 'Waiting for payment', PendingApproval: 'Waiting for approval', Active: 'Live', Paused: 'Paused', Rejected: 'Not approved', Ended: 'Ended' }

@@ -7,6 +7,7 @@ import { date, money } from '../../lib/format'
 import { CATEGORIES } from '../../lib/categories'
 import { Badge, Button, Card, Empty, ErrorNote, Modal, PageHeader, Spinner, cx } from '../../components/ui'
 import { promptBox } from '../../components/Dialogs'
+import { brandName } from '../../lib/brand'
 
 /**
  * Admin → Marketplace → Product health (owner, 24 Nov 2026: "i need to check product health"; admin only views and controls; "block at rare,
@@ -130,7 +131,7 @@ function Detail({ r, days, onClose }: { r: Row; days: number; onClose: () => voi
         <div className="mt-2 flex gap-2">
           {r.status === 'Active'
             ? <Button size="sm" variant="danger" loading={setStatus.isPending} onClick={async () => { const reason = await promptBox(`Take "${r.title}" off sale? Write the remark the agency will get.`, { title: 'Take off sale', required: true, multiline: true, okLabel: 'Take off sale' }); if (reason?.trim()) setStatus.mutate({ status: 'Paused', reason: reason.trim() }) }}>Take off sale</Button>
-            : r.status === 'Paused' && <Button size="sm" variant="outline" loading={setStatus.isPending} onClick={() => setStatus.mutate({ status: 'Active', reason: 'Checked by Marketplace4Travel' })}>Put back on sale</Button>}
+            : r.status === 'Paused' && <Button size="sm" variant="outline" loading={setStatus.isPending} onClick={() => setStatus.mutate({ status: 'Active', reason: `Checked by ${brandName()}` })}>Put back on sale</Button>}
         </div>
         <ErrorNote error={setStatus.error} />
       </div>

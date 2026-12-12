@@ -11,6 +11,7 @@ import { dateTime } from '../../lib/format'
 import { fmtZoned, fromZoned, toZoned, todayIn, useWorkZone, workShort, workZone } from '../../lib/zone'
 import { Badge, Button, Card, Empty, ErrorNote, Input, Modal, PageHeader, Select, Spinner, Textarea, cx } from '../../components/ui'
 import { confirmBox } from '../../components/Dialogs'
+import { brandName } from '../../lib/brand'
 
 export interface TodoItem {
   key: string; kind: string; side: string; action: string; title: string; detail?: string | null; reference?: string | null
@@ -110,7 +111,7 @@ export default function Todo() {
   return (
     <>
       <PageHeader title="To-do" subtitle={admin
-        ? 'Everything waiting on the MP4 team for your role, and tasks for you or that you gave. Items clear themselves once handled on their own screen.'
+        ? `Everything waiting on the ${brandName()} team for your role, and tasks for you or that you gave. Items clear themselves once handled on their own screen.`
         : 'Everything waiting on your agency, and your own tasks. Items from bookings, payments, visas and the CRM clear themselves once done.'}
         action={<Button variant="accent" onClick={() => setEditing({ priority: 2 })}><Plus className="size-4" /> Add a task</Button>} />
       <ErrorNote error={error} />

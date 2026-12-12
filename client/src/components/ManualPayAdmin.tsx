@@ -5,6 +5,7 @@ import { api, getToken } from '../lib/api'
 import { date, money } from '../lib/format'
 import { Badge, Button, Card, ErrorNote, Input, Spinner, Tabs, cx } from './ui'
 import { toastError } from './Dialogs'
+import { brandName } from '../lib/brand'
 
 /** Match Infrastructure/ManualPayments.cs */
 interface Settings {
@@ -80,7 +81,7 @@ export function ManualPaySettings() {
           {s.flow === 'New' && <>
             <p className="label mt-3">Solo sellers (no second person: the owner did level 1 and there is no active Manager login)</p>
             <div className="grid gap-2 md:grid-cols-3">
-              {([['Require', 'Require a second person', 'Level 2 can\'t be finished: "Add a staff login (Manager) to approve manual payments, or ask MP4 to allow single-person approval."'],
+              {([['Require', 'Require a second person', `Level 2 can't be finished: "Add a staff login (Manager) to approve manual payments, or ask ${brandName()} to allow single-person approval."`],
                 ['Alone', 'Owner alone', "The owner's level 1 counts as both (marked \"single approval\" in the audit)."],
                 ['Wait', 'Owner twice, with a wait', 'The owner may approve level 2 alone after the wait below, typing the amount again.']] as const).map(([k, t, d]) => (
                 <label key={k} className={cx('flex cursor-pointer items-start gap-2 rounded-lg border p-3', s.solo === k ? 'border-brand bg-brand-light/40' : 'border-line')}>
@@ -172,10 +173,10 @@ export function ManualPayList() {
                   <p className="mt-1 text-xs text-muted" data-admin-flow>{r.flow === 'New' ? 'Flow: seller checks twice' : 'Flow: supplier, then buyer'}{r.level1By ? ` · level 1: ${r.level1By}` : ''}{r.level2By ? ` · level 2: ${r.level2By}` : ''}{r.singleApproval ? ' · single approval' : ''}</p>
                   {r.manualReason && <p className="mt-1 text-xs">Why not online: "{r.manualReason}"</p>}
                   {r.disputeReason && <p className="mt-1 text-xs text-red-700">Dispute: {r.disputeReason}</p>}
-                  {r.adminNote && <p className="mt-1 text-xs">MP4: {r.adminNote}</p>}
+                  {r.adminNote && <p className="mt-1 text-xs">{brandName()}: {r.adminNote}</p>}
                   <div className="mt-2 flex flex-wrap gap-2">
                     {r.hasFile && <Button size="sm" variant="ghost" onClick={() => void openProof(r.id)}><FileText className="size-3.5" /> Proof</Button>}
-                    {open && <span className="text-xs text-muted">Settled between the agencies (MP4 follows only).</span>}
+                    {open && <span className="text-xs text-muted">Settled between the agencies ({brandName()} follows only).</span>}
                   </div>
                 </div>
               )

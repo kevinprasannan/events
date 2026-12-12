@@ -6,6 +6,7 @@ import { CalendarDays, CheckCircle2, Clock, MapPin, Phone, Mail, Printer, Ticket
 import { api } from '../../lib/api'
 import { ErrorNote, Spinner } from '../../components/ui'
 import { useT } from '../../lib/i18n'
+import { brandName } from '../../lib/brand'
 
 type Voucher = {
   reference: string; status: string; title: string; category: string; from: string | null; to: string | null; travelDate: string | null; nights: number; quantity: number; unit: string
@@ -67,7 +68,7 @@ export default function PublicVoucher() {
             <p className="mt-2 text-xs text-muted">{t('For any change, cancellation or question, contact your agency.')}</p>
           </div>
           <button type="button" onClick={() => window.print()} className="flex w-full items-center justify-center gap-2 rounded-xl border border-line py-2 text-sm font-semibold print:hidden"><Printer className="size-4" /> {t('Print / save as PDF')}</button>
-          <p className="text-center text-[11px] text-muted">{t('Powered by Marketplace4Travel')}</p>
+          <p className="text-center text-[11px] text-muted">{t('Powered by {brand}', { brand: brandName() })}</p>
         </div>
       </div>
     </div>

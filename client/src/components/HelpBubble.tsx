@@ -6,6 +6,7 @@ import { useMutation, useQuery } from '@tanstack/react-query'
 import { MessageCircleQuestion, Send, ThumbsDown, ThumbsUp, X } from 'lucide-react'
 import { api } from '../lib/api'
 import { useT } from '../lib/i18n'
+import { brandName } from '../lib/brand'
 
 export interface ChatProductCard { id: number; title: string; category: string; place?: string | null; price?: number | null; currency: string; unit: string; image?: string | null; seller?: string | null; link: string; instant: boolean }
 interface Answer { answer: string; confident: boolean; sources: { title: string }[]; questionId: number; products?: ChatProductCard[] }
@@ -62,7 +63,7 @@ export function HelpBubble() {
             <button type="button" aria-label={t('Close')} onClick={() => setOpen(false)} className="rounded p-1 hover:bg-white/15"><X className="size-4" /></button>
           </div>
           <div className="flex-1 space-y-3 overflow-y-auto p-3 text-sm">
-            {log.length === 0 && <p className="text-muted">{t('Ask about Marketplace4Travel: how it works, joining as an agent, products, plans, security. Answers come from our help pages.')}</p>}
+            {log.length === 0 && <p className="text-muted">{t('Ask about {brand}: how it works, joining as an agent, products, plans, security. Answers come from our help pages.', { brand: brandName() })}</p>}
             {log.map((x, i) => (
               <div key={i} className="space-y-1.5">
                 <p className="ms-8 rounded-2xl rounded-ee-sm bg-brand/10 px-3 py-2">{x.q}</p>

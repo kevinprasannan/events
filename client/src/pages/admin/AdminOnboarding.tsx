@@ -9,6 +9,7 @@ import { money } from '../../lib/format'
 import { Button, Card, ErrorNote, PageHeader, Select, Spinner } from '../../components/ui'
 import { TargetCards } from '../../components/Targets'
 import { OTHER, useManagers } from '../../components/Onboarding'
+import { brandName } from '../../lib/brand'
 
 interface Settings { sources: string[]; sourceRequired: boolean; autoAssign: 'off' | 'turn' | 'market'; pool: number[]; byMarket: Record<string, number>; alertManager: boolean; showToAgency: boolean }
 interface Row { key: string; label: string; agencies: number; active: number; pending: number; paying: number; newThisMonth: number; planEnding30: number; bookings30: number; sales30: Record<string, number> }
@@ -20,7 +21,7 @@ export default function AdminOnboarding() {
   const r = report.data
   return (
     <>
-      <PageHeader title="Account managers & sign-up sources" subtitle="Who looks after each agency, and how agencies came to know Marketplace4Travel" />
+      <PageHeader title="Account managers & sign-up sources" subtitle={`Who looks after each agency, and how agencies came to know ${brandName()}`} />
       {!r ? <Spinner /> : (
         <div className="space-y-6">
           <TargetCards scope="admin" mine hideEmpty title="My target as account manager" />

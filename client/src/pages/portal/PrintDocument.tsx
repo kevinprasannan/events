@@ -9,6 +9,7 @@ import { CATEGORY_MAP } from '../../lib/categories'
 import { date, money } from '../../lib/format'
 import type { BookingDocument, Party } from '../../lib/types'
 import { ErrorNote, Spinner } from '../../components/ui'
+import { brandName } from '../../lib/brand'
 
 /** Indian-system amount in words, e.g. 1,25,000 → "One Lakh Twenty Five Thousand". */
 function inWords(amount: number) {
@@ -96,7 +97,7 @@ export default function PrintDocument() {
             {isInvoice ? (
               <>
                 <p className="text-xl font-bold text-brand">{data.seller.agencyName}</p>
-                <p className="text-xs text-gray-600">via Marketplace4Travel</p>
+                <p className="text-xs text-gray-600">via {brandName()}</p>
               </>
             ) : (
               <>
@@ -148,7 +149,7 @@ export default function PrintDocument() {
                 </tr>
                 {fee > 0 && (
                   <tr>
-                    <td className="border border-gray-300 px-3 py-2">Platform fee<div className="text-xs text-gray-600">Collected on behalf of Marketplace4Travel</div></td>
+                    <td className="border border-gray-300 px-3 py-2">Platform fee<div className="text-xs text-gray-600">Collected on behalf of {brandName()}</div></td>
                     <td className="border border-gray-300 px-3 py-2" />
                     <td className="border border-gray-300 px-3 py-2" />
                     <td className="border border-gray-300 px-3 py-2 text-right whitespace-nowrap">{money(fee, b.currency)}</td>
@@ -170,8 +171,8 @@ export default function PrintDocument() {
 
             <footer className="mt-10 grid grid-cols-2 gap-6 text-xs text-gray-600">
               <p>
-                Payment: {b.paymentMethod === 'Credit' ? "settled against the buyer's credit account with the supplier on Marketplace4Travel."
-                  : b.paymentStatus === 'Paid' ? `received ${b.paidVia === 'Online' ? 'online via Marketplace4Travel' : 'by the supplier'}${b.paymentReference ? ` (ref ${b.paymentReference})` : ''} on ${date(b.paidAt)}.`
+                Payment: {b.paymentMethod === 'Credit' ? `settled against the buyer's credit account with the supplier on ${brandName()}.`
+                  : b.paymentStatus === 'Paid' ? `received ${b.paidVia === 'Online' ? `online via ${brandName()}` : 'by the supplier'}${b.paymentReference ? ` (ref ${b.paymentReference})` : ''} on ${date(b.paidAt)}.`
                   : 'due. Please pay as agreed with the supplier.'}
                 {gst > 0 && ' GST shown is included in the price; split into CGST/SGST or IGST as applicable by place of supply.'}
               </p>

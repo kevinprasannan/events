@@ -12,6 +12,7 @@ import type { AccountPayMode, LedgerEntry } from '../lib/types'
 import { useCheckout } from './Checkout'
 import { ManualRulesNote, PaymentClaims, PaymentProofForm, useManualRules } from './PaymentProof'
 import { Badge, Button, ErrorNote, Input, Modal, Notice, Select, Spinner, Tabs, cx } from './ui'
+import { brandName } from '../lib/brand'
 
 export interface AccountTerms { kind: 'Booking' | 'Statement'; days: number; from: 'Booked' | 'Confirmed' | 'BeforeTravel'; cycle: 'Weekly' | 'Fortnightly' | 'Monthly'; stopWhenOverdue: boolean; allowUntil?: string | null; remind: boolean; remindBefore: number; remindEvery: number }
 export interface AcctOpen { bookingId: number; reference: string; title: string; currency: string; total: number; paid: number; outstanding: number; due?: string | null; overdueDays: number; status: string; bookedAt: string; travelDate?: string | null; statementStart?: string | null }
@@ -161,7 +162,7 @@ function PayBox({ a, mode, picked, pickedTotal, onClose }: { a: Account; mode: '
           </form>
         ) : <>
           <div className="grid grid-cols-2 gap-2">
-            {([['online', 'Pay online', a.payOnline ? (a.payOnlineVia === 'seller' ? "Card / UPI / net banking to the supplier's own gateway" : 'Card / UPI / net banking through Marketplace4Travel') : 'Not available for this supplier'], ['proof', 'Paid already? Send proof', 'Bank / UPI / cash / cheque: the supplier checks it']] as const).map(([v, l, t]) => (
+            {([['online', 'Pay online', a.payOnline ? (a.payOnlineVia === 'seller' ? "Card / UPI / net banking to the supplier's own gateway" : `Card / UPI / net banking through ${brandName()}`) : 'Not available for this supplier'], ['proof', 'Paid already? Send proof', 'Bank / UPI / cash / cheque: the supplier checks it']] as const).map(([v, l, t]) => (
               <button type="button" key={v} disabled={v === 'online' && !a.payOnline} onClick={() => setHow(v)} className={cx('rounded-lg border p-3 text-left text-sm disabled:opacity-50', how === v ? 'border-brand bg-brand-light' : 'border-line')}>
                 <p className="font-semibold">{l}</p><p className="text-xs text-muted">{t}</p>
               </button>
@@ -346,7 +347,7 @@ function SettingsForm({ a }: { a: Account }) {
 
       {a.advance > 0 && <div className="rounded-lg border border-line p-3">
         <p className="label"><Undo2 className="mr-1 inline size-3.5" />Give top-up money back</p>
-        <p className="mb-2 text-xs text-muted">Paid back to them outside MP4 (bank transfer). Balance {money(a.advance, a.currency)}.</p>
+        <p className="mb-2 text-xs text-muted">Paid back to them outside {brandName()} (bank transfer). Balance {money(a.advance, a.currency)}.</p>
         <div className="grid gap-2 sm:grid-cols-[10rem_1fr_auto] sm:items-end">
           <Input label="Amount" type="number" min={1} max={a.advance} value={back} onChange={(e) => setBack(e.target.value)} />
           <Input label="How (e.g. NEFT ref)" value={backNote} onChange={(e) => setBackNote(e.target.value)} />

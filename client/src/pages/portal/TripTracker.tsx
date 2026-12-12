@@ -7,6 +7,7 @@ import { api } from '../../lib/api'
 import { Card, ErrorNote, Notice, PageHeader, Spinner } from '../../components/ui'
 import { CATEGORY_MAP } from '../../lib/categories'
 import type { InventoryCategory } from '../../lib/types'
+import { brandName } from '../../lib/brand'
 
 interface View { available: boolean; whyNot?: string | null; on: boolean; appUrl?: string | null; note?: string | null; ready: boolean; products?: string[] | null; priceText?: string | null }
 
@@ -57,7 +58,7 @@ export default function TripTrackerPage() {
               )}
             </Card>
             {v.available && <Card title="Products & price"><div className="space-y-2 text-sm" data-trip-tracker-price><p><span className="text-muted">Works for:</span> {(v.products ?? []).map((k) => CATEGORY_MAP[k as InventoryCategory]?.label ?? k).join(", ")}</p><p><span className="text-muted">Price:</span> <b>{v.priceText ?? "Free"}</b></p><p className="text-xs text-muted">Charged from Wallet & Services only once the tracker is live.</p></div></Card>}
-            {v.note && <Card title="Note from MP4"><p className="text-sm whitespace-pre-line">{v.note}</p></Card>}
+            {v.note && <Card title={`Note from ${brandName()}`}><p className="text-sm whitespace-pre-line">{v.note}</p></Card>}
           </div>
         </div>
       )}

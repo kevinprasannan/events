@@ -8,6 +8,7 @@ import { ChatPanel, PLATFORM_NOTICE } from '../../components/ChatPanel'
 import { useAuth } from '../../auth/AuthContext'
 import { Badge, Button, Card, Empty, ErrorNote, Input, Modal, PageHeader, Spinner, Tabs, Textarea } from '../../components/ui'
 import { promptBox } from '../../components/Dialogs'
+import { brandName } from '../../lib/brand'
 
 export interface Complaint {
   id: number; reference: string; raisedBy: string; raisedById: number; bookingId?: number | null; bookingReference?: string | null; againstSellerId?: number | null; againstSeller?: string | null
@@ -54,7 +55,7 @@ function ComplaintList({ mode }: { mode: 'technical' | 'supplier' }) {
     <>
       {supplier
         ? <PageHeader title="Requests to suppliers" subtitle="A problem with a booking (PNR, ticket, delay, service) is sent to its supplier as a request: they are alerted, answer in the chat and mark it resolved; you close it. Open the booking and use “Request to supplier”." />
-        : <PageHeader title="Complaints" subtitle="Only for technical problems with the platform (logins, screens, errors, payments on the platform). They go to MP4 technical support." action={<Button onClick={() => setRaising(true)}><Plus className="size-4" /> New complaint</Button>} />}
+        : <PageHeader title="Complaints" subtitle={`Only for technical problems with the platform (logins, screens, errors, payments on the platform). They go to ${brandName()} technical support.`} action={<Button onClick={() => setRaising(true)}><Plus className="size-4" /> New complaint</Button>} />}
       <p className="mb-4 flex items-start gap-2 rounded-lg border border-line bg-white p-3 text-sm text-muted" data-platform-notice><Info className="mt-0.5 size-4 shrink-0 text-brand" />
         {supplier ? <span>{PLATFORM_NOTICE} A request is not guaranteed: how a supplier handles requests shows on their SLA score.</span>
           : <span>For a problem with a booking, don't raise a complaint: open the booking and send a <b>Request to supplier</b> (see <a className="font-semibold text-brand underline" href="/app/supplier-requests">Requests to suppliers</a>). {PLATFORM_NOTICE}</span>}
@@ -92,7 +93,7 @@ function ComplaintList({ mode }: { mode: 'technical' | 'supplier' }) {
             <p className="rounded-lg bg-paper p-3 text-sm whitespace-pre-line">{open.description}</p>
             {open.resolution && <Card title="Resolution"><p className="text-sm whitespace-pre-line">{open.resolution}</p></Card>}
             {open.bookingId != null && <ComplaintActions c={open} onDone={setOpen} />}
-            <p className="label">{open.bookingId != null ? `Conversation between ${open.raisedBy} and ${open.againstSeller ?? 'the supplier'}` : 'Conversation with MP4 technical support'}</p>
+            <p className="label">{open.bookingId != null ? `Conversation between ${open.raisedBy} and ${open.againstSeller ?? 'the supplier'}` : `Conversation with ${brandName()} technical support`}</p>
             <ChatPanel kind="Complaint" id={open.id} />
           </div>
         </Modal>
@@ -141,13 +142,13 @@ function RaiseModal({ bookingId, onClose }: { bookingId: number | null; onClose:
     <Modal open onClose={() => onClose()} title={bookingId ? 'Request to supplier' : 'New complaint (technical)'} size="md">
       <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); m.mutate() }}>
         {bookingId ? <p className="text-sm text-muted">About booking #{bookingId}. It is sent to the supplier as a request: they are alerted and can answer and resolve it with you.</p>
-          : <p className="text-sm text-muted">Only for technical problems with the platform; it goes to MP4 technical support. For a problem with a booking, open the booking and use “Request to supplier”.</p>}
+          : <p className="text-sm text-muted">Only for technical problems with the platform; it goes to {brandName()} technical support. For a problem with a booking, open the booking and use “Request to supplier”.</p>}
         <label className="block"><span className="label">{bookingId ? 'What is it about?' : 'Technical issue'}</span>
           <select className="input" value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })}>{(cats.data ?? []).map((c) => <option key={c}>{c}</option>)}</select></label>
         <Input label="Subject" required value={f.subject} onChange={(e) => setF({ ...f, subject: e.target.value })} />
         <Textarea label={bookingId ? 'What is wrong' : 'What happened'} required rows={5} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} />
         <ErrorNote error={m.error} />
-        {bookingId && <p className="rounded-lg bg-amber-50 p-2.5 text-xs text-amber-900" data-no-guarantee>This only raises a request. A reply or a solution is not guaranteed: Marketplace4Travel is the technology platform and does not resolve it. How the supplier handles it shows on their SLA score.</p>}
+        {bookingId && <p className="rounded-lg bg-amber-50 p-2.5 text-xs text-amber-900" data-no-guarantee>This only raises a request. A reply or a solution is not guaranteed: {brandName()} is the technology platform and does not resolve it. How the supplier handles it shows on their SLA score.</p>}
         <Button type="submit" className="w-full" loading={m.isPending}>{bookingId ? 'Send request to the supplier' : 'Send to technical support'}</Button>
       </form>
     </Modal>

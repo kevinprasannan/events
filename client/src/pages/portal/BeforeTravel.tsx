@@ -10,6 +10,7 @@ import { api } from '../../lib/api'
 import { date, dateTime } from '../../lib/format'
 import { Badge, Button, Card, Empty, ErrorNote, Notice, PageHeader, Spinner, Tabs, cx } from '../../components/ui'
 import { ReadyBar } from '../../components/TripChecklist'
+import { brandName } from '../../lib/brand'
 
 interface Row {
   bookingId: number; reference: string; title: string; category: string; travelDate?: string | null; side: 'Selling' | 'Buying' | 'In-house'; other: string; customer?: string | null
@@ -46,7 +47,7 @@ export default function BeforeTravel({ side }: { side?: 'selling' | 'buying' }) 
       </div>
       <Tabs value={tab} onChange={(v) => setSp(v === 'trips' ? {} : { tab: v }, { replace: true })}
         tabs={[{ value: 'trips', label: <span className="flex items-center gap-1.5"><ClipboardCheck className="size-4" /> Trips</span> }, { value: 'traveller', label: <span className="flex items-center gap-1.5"><Send className="size-4" /> Traveller messages</span> }]} />
-      {q.error ? <ErrorNote error={q.error} /> : !d ? <Spinner /> : !d.enabled ? <Notice tone="amber">The before-travel checklist is switched off by Marketplace4Travel.</Notice>
+      {q.error ? <ErrorNote error={q.error} /> : !d ? <Spinner /> : !d.enabled ? <Notice tone="amber">The before-travel checklist is switched off by {brandName()}.</Notice>
         : tab === 'traveller' ? <TravellerSettings initial={d.settings} canEdit={d.canEdit} onSaved={() => void q.refetch()} /> : (
         <div className="mt-4 space-y-4">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4" data-bt-tiles>
@@ -114,7 +115,7 @@ function TravellerSettings({ initial, canEdit, onSaved }: { initial: Settings; c
               <input type="number" min={2} max={96} className="input w-28" value={s.webCheckinHours} onChange={(e) => setS({ ...s, webCheckinHours: Number(e.target.value) || 48 })} data-bt-hours /></label>
             <div className="flex flex-wrap gap-4 text-sm">
               <label className="flex items-center gap-2"><input type="checkbox" className="accent-brand" checked={s.email} onChange={(e) => setS({ ...s, email: e.target.checked })} /> By email (from your own email when set up)</label>
-              <label className="flex items-center gap-2"><input type="checkbox" className="accent-brand" checked={s.whatsApp} onChange={(e) => setS({ ...s, whatsApp: e.target.checked })} /> By WhatsApp (your WhatsApp alerts add-on, MP4's number)</label>
+              <label className="flex items-center gap-2"><input type="checkbox" className="accent-brand" checked={s.whatsApp} onChange={(e) => setS({ ...s, whatsApp: e.target.checked })} /> By WhatsApp (your WhatsApp alerts add-on, {brandName()}'s number)</label>
             </div>
             <p className="text-xs text-muted">Messages go between 07:00 and 22:00 on your clock. WhatsApp counts like your other WhatsApp alerts (free per plan, then the Wallet & Services wallet). Prices are never shown to the traveller.</p>
             <Button type="submit" disabled={save.isPending} data-bt-save>Save</Button>

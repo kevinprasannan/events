@@ -9,6 +9,7 @@ import { api } from '../../lib/api'
 import { useAuth } from '../../auth/AuthContext'
 import { Button, ButtonLink, ErrorNote, Notice, Spinner } from '../../components/ui'
 import { useT } from '../../lib/i18n'
+import { brandName } from '../../lib/brand'
 
 type JoinPublic = { code: string; agencyName: string; city: string; country: string; open: boolean }
 type JoinResult = { status: 'Accepted' | 'Pending'; seller: string; message: string }
@@ -41,7 +42,7 @@ export default function JoinPage({ portal }: { portal?: boolean }) {
             </div>
           ) : (
             <>
-              <p>{t('invites you to join as their agent: see their prices and book their products on Marketplace4Travel.')}</p>
+              <p>{t('invites you to join as their agent: see their prices and book their products on {brand}.', { brand: brandName() })}</p>
               {agent ? (
                 <>
                   <Button size="lg" className="w-full" loading={m.isPending} onClick={() => m.mutate()} data-join-connect>{t('Connect {agency} to {seller}', { agency: user?.agencyName ?? '', seller: q.data.agencyName })}</Button>

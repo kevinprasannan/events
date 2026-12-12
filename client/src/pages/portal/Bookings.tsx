@@ -23,6 +23,7 @@ import { BookingFx } from '../../lib/fx'
 import { BookingTimeline } from '../../components/BookingTimeline'
 import { BookingChecklist } from '../../components/TripChecklist'
 import { BookingRewards } from '../../components/Rewards'
+import { brandName } from '../../lib/brand'
 
 type Scope = 'trips' | 'upcoming' | 'sales' | 'cancellations'
 
@@ -184,7 +185,7 @@ function ContactCard({ b }: { b: Booking }) {
   if (!c) return null
   const wa = c.phone.replace(/\D/g, '')
   const waNumber = wa.length === 10 ? `91${wa}` : wa
-  const msg = encodeURIComponent(`Hi ${c.contactName}, regarding Marketplace4Travel booking ${b.reference} (${b.inventoryTitle}).`)
+  const msg = encodeURIComponent(`Hi ${c.contactName}, regarding ${brandName()} booking ${b.reference} (${b.inventoryTitle}).`)
   return (
     <div className="rounded-lg border border-line p-4">
       <p className="label">{b.isSeller ? 'Buyer contact' : 'Seller contact'}</p>
@@ -241,7 +242,7 @@ function PaymentPanel({ b, onChange }: { b: Booking; onChange: (b: Booking) => v
         {!!b.advanceUsed && b.advanceUsed > 0 && <Badge tone="green"><span data-paid-topup>Paid from the top-up balance ({money(b.advanceUsed, b.currency)})</span></Badge>}
         {b.paymentStatus !== 'Paid' && (b.paidAmount ?? 0) > 0 && <span className="text-xs text-muted">paid {money(b.paidAmount!, b.currency)} · <b className="text-ink">{money(left, b.currency)} still to pay</b></span>}
         {b.sellerGateway && b.paymentStatus !== 'Paid' && <Badge tone="green">Pays to the seller's {b.sellerGateway}</Badge>}
-        {b.paymentStatus === 'Paid' && <span className="text-xs text-muted">{b.paidVia === 'Online' ? (b.sellerGateway ? `paid to the seller's ${b.sellerGateway}` : 'via Marketplace4Travel') : 'received by seller'}{b.paymentReference && <> · ref <span className="font-mono">{b.paymentReference}</span></>} · {date(b.paidAt, true)}</span>}
+        {b.paymentStatus === 'Paid' && <span className="text-xs text-muted">{b.paidVia === 'Online' ? (b.sellerGateway ? `paid to the seller's ${b.sellerGateway}` : `via ${brandName()}`) : 'received by seller'}{b.paymentReference && <> · ref <span className="font-mono">{b.paymentReference}</span></>} · {date(b.paidAt, true)}</span>}
       </div>
       {b.buyerPaymentNote && b.paymentStatus !== 'Paid' && <Notice tone="amber">Buyer says: "{b.buyerPaymentNote}"</Notice>}
       {!b.isSeller && b.payOnline && b.status === 'Pending' && b.paymentStatus !== 'Paid' && b.payBy && <Notice tone="amber">Pay now to confirm instantly. Unpaid bookings are cancelled at {date(b.payBy, true)}.</Notice>}

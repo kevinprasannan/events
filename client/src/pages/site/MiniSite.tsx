@@ -7,6 +7,7 @@ import { money } from '../../lib/format'
 import { LangSwitch, useT } from '../../lib/i18n'
 import type { ChannelItem, PortalPublic } from '../../lib/types'
 import { cx } from '../../components/ui'
+import { brandName } from '../../lib/brand'
 
 /**
  * Mini-sites (2 Dec 2026): one seller's small website for an event (closes by itself after the event) or for its own products.
@@ -392,7 +393,7 @@ export function MiniFooter({ site, mini, base }: { site: PortalPublic; mini: Min
           {site.contactEmail && <p className="flex items-center gap-1.5"><Mail className="size-3.5" /> {site.contactEmail}</p>}
           {mini.listings.some((l) => (l.mode ?? 'site') === 'site') && <Link to={`${base}/booking`} className="flex items-center gap-1.5 hover:text-white"><Route className="size-3.5" /> {t('Find my booking')}</Link>}
         </div>
-        <p className="self-end text-xs opacity-60">{t('Powered by Marketplace4Travel')}</p>
+        <p className="self-end text-xs opacity-60">{t('Powered by {brand}', { brand: brandName() })}</p>
       </div>
     </footer>
   )

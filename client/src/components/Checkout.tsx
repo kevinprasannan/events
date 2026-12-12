@@ -6,6 +6,7 @@ import { api } from '../lib/api'
 import { money } from '../lib/format'
 import type { Checkout, Payment } from '../lib/types'
 import { Button, Modal, Notice } from './ui'
+import { brand as currentBrand, brandName } from '../lib/brand'
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 declare global {
@@ -28,7 +29,7 @@ function loadScript(src: string, test: () => boolean): Promise<void> {
  * Opens the right payment window for a checkout: Razorpay Checkout, Paytm JS Checkout, or (test mode) nothing.
  * Resolves with what the server needs to verify the payment. Rejects when the buyer closes the window.
  */
-export async function openGateway(c: Checkout, brand: { name: string; color: string } = { name: 'Marketplace4Travel', color: '#124e78' }): Promise<{ paymentId: string; signature: string } | 'simulated'> {
+export async function openGateway(c: Checkout, brand: { name: string; color: string } = { name: brandName(), color: currentBrand().primary }): Promise<{ paymentId: string; signature: string } | 'simulated'> {
   if (c.provider === 'Simulated') return 'simulated'
   const title = c.payeeName ?? brand.name
   if (c.provider === 'Paytm') {
@@ -166,7 +167,7 @@ export async function openMandate(s: AutoRenewStart): Promise<{ paymentId: strin
   await loadScript('https://checkout.razorpay.com/v1/checkout.js', () => !!window.Razorpay)
   return new Promise((resolve, reject) => {
     const rzp = new window.Razorpay({
-      key: s.keyId, subscription_id: s.subscriptionId, name: 'Marketplace4Travel', description: s.description,
+      key: s.keyId, subscription_id: s.subscriptionId, name: `${brandName()}`, description: s.description,
       prefill: { name: s.name, email: s.email, contact: s.phone }, theme: { color: '#124e78' },
       handler: (r: { razorpay_payment_id: string; razorpay_signature: string }) => resolve({ paymentId: r.razorpay_payment_id, signature: r.razorpay_signature }),
       modal: { ondismiss: () => reject(new Error('Window closed')) },

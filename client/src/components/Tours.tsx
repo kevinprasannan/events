@@ -12,6 +12,7 @@ import { useAuth } from '../auth/AuthContext'
 import { TOURS, findTarget, tourForPath, toursFor, type Tour } from '../lib/tours'
 import { Badge, Button, Card, PageHeader, Spinner, cx } from './ui'
 import { confirmBox } from './Dialogs'
+import { brandName } from '../lib/brand'
 
 export interface ChecklistItem { key: string; label: string; hint: string; link: string; done: boolean }
 export interface TourState { enabled: boolean; autoStart: boolean; progress: Record<string, string>; checklist: ChecklistItem[] | null; checklistDismissed: boolean }
@@ -196,7 +197,7 @@ export function GuidedToursPage({ admin = false }: { admin?: boolean }) {
     <>
       <PageHeader title="Guided tours" subtitle="Short walk-throughs that point at the screen. Press the compass at the top on any page for the guide to that page."
         action={<Button variant="outline" onClick={async () => { if (await confirmBox('The welcome tour starts again on your next visit to the dashboard, and the getting started list comes back.', { title: 'Show the tours again?', okLabel: 'Show again' })) reset.mutate() }}><RotateCcw className="size-4" /> Show the tours again</Button>} />
-      {data && !data.enabled && <p className="mb-4 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">Tours are switched off by Marketplace4Travel{admin ? ' (switch them on below)' : ''}.</p>}
+      {data && !data.enabled && <p className="mb-4 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">Tours are switched off by {brandName()}{admin ? ' (switch them on below)' : ''}.</p>}
       {!admin && <GettingStarted />}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" data-tour-list>
         {list.map((t) => {

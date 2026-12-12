@@ -9,6 +9,7 @@ import { AlarmClock, ArrowRightLeft, CheckCircle2, Clock, Hourglass, Timer, User
 import { api } from '../lib/api'
 import { dateTime } from '../lib/format'
 import { Badge, Button, Card, Empty, ErrorNote, Modal, Notice, Select, Spinner, Stat, Textarea, cx } from './ui'
+import { brandName } from '../lib/brand'
 
 export interface SlaOpCount { onTime: number; late: number; open: number; overdue: number }
 export interface SlaPersonRow { id: number; name: string; role: string; total: number; onTime: number; late: number; open: number; overdue: number; onTimePct?: number | null; handoversGiven: number; handoversReceived: number; byOp: Record<string, SlaOpCount> }
@@ -270,7 +271,7 @@ export function AdminStaffSla() {
             {list.data.map((a) => <option key={a.id} value={a.id}>{a.agency} · {a.staff} staff · Staff SLA {a.enabled ? 'on' : 'off'}</option>)}
           </Select>
         )}
-        {id != null && (!q.data ? <Spinner /> : !q.data.report.enabled ? <p className="text-sm text-muted">This agency hasn't switched Staff SLA on. Only the agency sets it; MP4 only views it.</p> : (
+        {id != null && (!q.data ? <Spinner /> : !q.data.report.enabled ? <p className="text-sm text-muted">This agency hasn't switched Staff SLA on. Only the agency sets it; {brandName()} only views it.</p> : (
           <>
             <SlaStats report={q.data.report} />
             <SlaPeopleTable report={q.data.report} />

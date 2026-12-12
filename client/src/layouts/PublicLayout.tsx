@@ -11,6 +11,7 @@ import { Spinner, cx } from '../components/ui'
 import { HelpBubble } from '../components/HelpBubble'
 import { InstallBar, InstallMenuButton, useMainApp } from '../components/InstallApp'
 import { LangSwitch, useT } from '../lib/i18n'
+import { brandName } from '../lib/brand'
 
 /** The original contact details (the live ones come from Website (CMS) → Header & footer). */
 export const CONTACT = { phone: DEFAULT_SITE.phone, email: DEFAULT_SITE.email, whatsapp: DEFAULT_SITE.whatsapp }
@@ -131,7 +132,7 @@ export default function PublicLayout() {
         </div>
         <div className="bg-deep text-white/70">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs">
-            <span>© {new Date().getFullYear()} {site.copyright || 'TripGaruda'}</span>
+            <span>© {new Date().getFullYear()} {site.copyright || `${brandName()}`}</span>
             {site.poweredByLabel && <span>{t('Powered by')} <SmartLink to={site.poweredByLink} className="font-semibold text-accent hover:underline">{site.poweredByLabel}</SmartLink></span>}
           </div>
         </div>

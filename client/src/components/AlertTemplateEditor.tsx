@@ -6,6 +6,7 @@ import { MessageCircle, RotateCcw } from 'lucide-react'
 import { api } from '../lib/api'
 import { Badge, Button, ErrorNote, Modal, Spinner } from './ui'
 import { confirmBox } from './Dialogs'
+import { brandName } from '../lib/brand'
 
 export interface AlertTemplate {
   subject?: string | null; heading?: string | null; badge?: string | null; intro?: string | null; outro?: string | null; body?: string | null
@@ -74,7 +75,7 @@ export function AlertTemplateEditor({ type, label, onClose }: { type: string; la
             <p className="label">Placeholders <span className="font-normal normal-case text-muted">(click to put one where the cursor is)</span></p>
             <div className="flex flex-wrap gap-1.5">{VARS.map(([v, d]) => <button key={v} type="button" title={d} className="rounded-full border border-line bg-paper px-2 py-0.5 font-mono text-xs hover:border-brand" onClick={() => insert(v)} data-tpl-var={v}>{v}</button>)}</div>
           </div>
-          {box('subject', 'Subject', 'Empty = the alert\'s own title. " | Marketplace4Travel" is added.', 0, '{title}')}
+          {box('subject', 'Subject', `Empty = the alert's own title. " | ${brandName()}" is added.`, 0, '{title}')}
           <div className="grid gap-3 sm:grid-cols-2">
             {box('heading', 'Heading in the email', 'Empty = the subject')}
             {box('badge', 'Badge (small label)', 'e.g. "Booking confirmed"')}
@@ -96,11 +97,17 @@ export function AlertTemplateEditor({ type, label, onClose }: { type: string; la
               <button type="button" role="tab" aria-selected={whole} className={`flex-1 rounded-md py-1 ${whole ? 'bg-white font-semibold shadow-sm' : 'text-muted'}`} onClick={() => setWhole(true)} data-tpl-mode="whole">Write the whole email</button>
             </div>
             {!whole ? (<div className="space-y-3">
-              {box('intro', 'Text before the alert', 'Shown after "Hello {name},"', 3, 'e.g. Good news from Marketplace4Travel!')}
+              {box('intro', 'Text before the alert', 'Shown after "Hello {name},"', 3, `e.g. Good news from ${brandName()}!`)}
               {box('outro', 'Text after the details', 'e.g. a support line or a tip', 3, 'e.g. Questions? Reply to this email or call +91 …')}
             </div>) : (<div className="space-y-2">
               {box('body', 'The whole email (plain text)', 'Lines like "Booking: {title}" become the details card. Keep {message} so the real information (links, amounts) stays in.', 10,
-                'Hello {name},\n\n{message}\n\n{details}\n\nTeam Marketplace4Travel')}
+                `Hello {name},
+
+{message}
+
+{details}
+
+Team ${brandName()}`)}
               {!(t.body ?? '').includes('{message}') && <p className="text-xs text-amber-800" data-tpl-warn>Without {'{message}'} the email loses the alert's own text (amounts, references, links).</p>}
             </div>)}
           </div>

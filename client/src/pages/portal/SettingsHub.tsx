@@ -24,24 +24,25 @@ import { levelOfRoute, useAccess } from '../../lib/access'
 // Brand logos of the integrations (owner, 25 Nov 2026: "admin all settings need icon image"; chose brand logos where they exist), from the
 // open-source Simple Icons set (CC0 drawings; each logo stays its owner's trademark, shown only to name the integration).
 import { siAnthropic, siGooglegemini, siGooglemaps, siMailgun, siOpenai, siPaytm, siQuickbooks, siRazorpay, siSendgrid, siWhatsapp, siZoho, type SimpleIcon } from 'simple-icons'
+import { brandName } from '../../lib/brand'
 
 type Status = { state: 'on' | 'off' | 'setup' | 'na'; note?: string | null }
 type Item = { to: string; title: string; text: string; icon: LucideIcon; status?: string; minPlan?: PlanTier; words?: string; brands?: SimpleIcon[]; superOnly?: boolean }
 type Group = { title: string; text: string; tone: string; items: Item[] }
 
 const ADMIN: Group[] = [
-  { title: 'Messages & alerts', text: 'How MP4 reaches agencies: WhatsApp, email and which events alert whom.', tone: 'emerald', items: [
+  { title: 'Messages & alerts', text: `How ${brandName()} reaches agencies: WhatsApp, email and which events alert whom.`, tone: 'emerald', items: [
     { to: '/admin/sales-pulse?settings=1', title: 'Sales pulse alerts', text: 'Sudden peak / drop / gone quiet / sudden hour: the limits, smallest day to judge, alerts to admins and agencies.', icon: Gauge, words: 'sales report peak drop spike alert analytics' },
     { to: '/admin/whatsapp', title: 'WhatsApp', text: 'NEXA supplier, key, templates, login codes, agency WhatsApp add-on, test, message log.', icon: MessageCircle, status: 'whatsapp', words: 'nexa otp login code template', brands: [siWhatsapp] },
-    { to: '/admin/email', title: 'Email & alerts', text: 'MP4 SMTP, email on / off per alert type, extra admin recipients, delivery log, agencies\' own email.', icon: Mail, status: 'email', words: 'smtp mail delivery' },
+    { to: '/admin/email', title: 'Email & alerts', text: `${brandName()} SMTP, email on / off per alert type, extra admin recipients, delivery log, agencies' own email.`, icon: Mail, status: 'email', words: 'smtp mail delivery' },
     { to: '/admin/mail-in', title: 'Email enquiries', text: 'Forwarding address per agency into the CRM: mailbox / Mailgun / SendGrid, plans, AI reading.', icon: Inbox, status: 'mail-in', words: 'imap mailgun sendgrid crm', brands: [siMailgun, siSendgrid] },
     { to: '/admin/alerts', title: 'Alert rules', text: 'Which events raise an alert and who gets it.', icon: BellRing, words: 'notification events' },
     { to: '/admin/escalation', title: 'Complaints & SLA rules', text: 'Escalation program, penalty rules, alert channels, missed calls (MSG91).', icon: MessageSquareWarning, status: 'escalation', words: 'msg91 penalty breach' },
-    { to: '/admin/assistant', title: 'Assistant (name & picture)', text: 'The name, subtitle and picture of MP4\'s assistant everywhere it answers: the agent portal button, the support-chat bot, ticket answers and the website help bubble.', icon: Bot, words: 'assistant vimal name picture avatar bot chat helper', },
-    { to: '/admin/knowledge', title: 'Support help (AI answers)', text: 'The assistant that answers agencies and website visitors at once from MP4’s help (support chat, tickets, Payment help, website bubble): help articles, your FAQ, website pages, questions it couldn’t answer.', icon: Sparkles, words: 'rag ai support answer help faq knowledge base chatbot assistant bot article', },
+    { to: '/admin/assistant', title: 'Assistant (name & picture)', text: `The name, subtitle and picture of ${brandName()}'s assistant everywhere it answers: the agent portal button, the support-chat bot, ticket answers and the website help bubble.`, icon: Bot, words: 'assistant vimal name picture avatar bot chat helper', },
+    { to: '/admin/knowledge', title: 'Support help (AI answers)', text: `The assistant that answers agencies and website visitors at once from ${brandName()}’s help (support chat, tickets, Payment help, website bubble): help articles, your FAQ, website pages, questions it couldn’t answer.`, icon: Sparkles, words: 'rag ai support answer help faq knowledge base chatbot assistant bot article', },
   ] },
-  { title: 'Payments, plans & billing', text: 'What MP4 charges and how money moves.', tone: 'amber', items: [
-    { to: '/admin/keys', title: 'Keys & gateways', text: 'MP4\'s Razorpay / Paytm, Gemini scanner key, Google Maps keys.', icon: KeyRound, status: 'keys', words: 'razorpay paytm gateway api key secret', brands: [siRazorpay, siPaytm, siGooglegemini] },
+  { title: 'Payments, plans & billing', text: `What ${brandName()} charges and how money moves.`, tone: 'amber', items: [
+    { to: '/admin/keys', title: 'Keys & gateways', text: `${brandName()}'s Razorpay / Paytm, Gemini scanner key, Google Maps keys.`, icon: KeyRound, status: 'keys', words: 'razorpay paytm gateway api key secret', brands: [siRazorpay, siPaytm, siGooglegemini] },
     { to: '/admin/plan-pricing', title: 'Plan pricing', text: 'Monthly and yearly prices of the 5 plans, add-ons.', icon: Tags, words: 'subscription price' },
     { to: '/admin/platform-fees', title: 'Platform fees', text: 'Fee rules per plan and product, monthly bills, buyer-paid fee, manual bookings.', icon: Receipt, status: 'fees', words: 'commission bill' },
     { to: '/admin/billing', title: 'Service billing', text: 'Price service: free checks, wallet, pay later, subscription, featured placement.', icon: Wallet, words: 'wallet price check featured' },
@@ -49,7 +50,7 @@ const ADMIN: Group[] = [
     { to: '/admin/seller-gateways', title: 'Seller gateways', text: 'Agencies\' own Razorpay / Paytm: switch any off.', icon: CreditCard, words: 'razorpay paytm', brands: [siRazorpay, siPaytm] },
     { to: '/admin/roe', title: 'Exchange rates (ROE)', text: 'Daily market rates, margin, fixed rates, rate per agency, disclaimer.', icon: ArrowLeftRight, status: 'roe', words: 'currency aed usd inr' },
   ] },
-  { title: 'AI, maps & data APIs', text: 'Outside services MP4 pays for: tokens, calls and daily limits.', tone: 'violet', items: [
+  { title: 'AI, maps & data APIs', text: `Outside services ${brandName()} pays for: tokens, calls and daily limits.`, tone: 'violet', items: [
     { to: '/admin/ai', title: 'AI', text: 'Features on / off, Gemini / ChatGPT / Claude, keys, models, daily limits per agency, usage.', icon: Sparkles, status: 'ai', words: 'tokens gemini openai chatgpt claude', brands: [siGooglegemini, siOpenai, siAnthropic] },
     { to: '/admin/trip-tracker', title: 'Trip & payment tracker', text: 'Holidays after booking: payment collection, traveller details before the trip, vouchers, live tracking, guidance and support. On / off, plans, app address.', icon: MapPinned, status: 'trip-tracker', words: 'trip tracker payment collection voucher live tracking guidance support holiday after booking instalment' },
     { to: '/admin/keys', title: 'Google Maps', text: 'Place search, maps on screens, find on map, daily call limit.', icon: MapPinned, status: 'google', words: 'map places geocode', brands: [siGooglemaps] },
@@ -59,8 +60,8 @@ const ADMIN: Group[] = [
     { to: '/admin/before-travel', title: 'Before-travel checklist', text: 'Confirmations before each trip per product (hotel confirmation no. D-3, airline name list D-3, vouchers, web check-in), reminders and late alerts.', icon: ClipboardCheck, words: 'before travel checklist duty of care confirmation number hotel conf name list group upload web check-in voucher d-3 reconfirm' },
     { to: '/admin/listing-expiry', title: 'Listing expiry & stop sale', text: 'How long before travel bookings close per product, alerts before the last sale time, expired listings off sale.', icon: CalendarX, words: 'expiry expire cut-off cutoff stop sale release near expiry alert remove' },
     { to: '/admin/search-settings', title: 'Search', text: 'Who can search: agents, agency websites and the public.', icon: PlaneTakeoff, words: 'search public website agency' },
-    { to: '/admin/offers', title: 'Offers & vouchers', text: 'Seller offer rules, MP4 offers.', icon: BadgePercent, status: 'offers', words: 'voucher discount promo' },
-    { to: '/admin/gift-cards', title: 'Coupons & vouchers', text: 'Agencies\' food coupons, service vouchers and gift cards; MP4\'s cards for agencies (Wallet & Services); fee per card (free now).', icon: Gift, words: 'gift card coupon food meal voucher prepaid' },
+    { to: '/admin/offers', title: 'Offers & vouchers', text: `Seller offer rules, ${brandName()} offers.`, icon: BadgePercent, status: 'offers', words: 'voucher discount promo' },
+    { to: '/admin/gift-cards', title: 'Coupons & vouchers', text: `Agencies' food coupons, service vouchers and gift cards; ${brandName()}'s cards for agencies (Wallet & Services); fee per card (free now).`, icon: Gift, words: 'gift card coupon food meal voucher prepaid' },
     { to: '/admin/product-requests', title: 'Product requests', text: 'Fee, expiry, offers, limits per plan.', icon: MessageSquarePlus, status: 'product-requests' },
     { to: '/admin/tickets', title: 'Ticket resale', text: 'Blocked events, seller checks, markets, file clean-up.', icon: Ticket, words: 'movie event cricket' },
     { to: '/admin/insurance', title: 'Insurance licences', text: 'Verify agencies\' IRDAI licences.', icon: ShieldCheck, words: 'irdai posp' },
@@ -96,7 +97,7 @@ const ADMIN: Group[] = [
     { to: '/admin/health', title: 'Health monitor', text: 'Server CPU, memory, disk, request speed and errors, services, alert limits. Super admin.', icon: Gauge, words: 'server load cpu memory performance', superOnly: true },
     { to: '/admin/uploads', title: 'File uploads', text: 'Largest file per upload area, uploads per hour / day and storage per agency, risky PDFs refused, photos cleaned; who uses most, refused uploads.', icon: FileUp, status: 'uploads', words: 'upload file size pdf malware virus photo exif storage limit' },
     { to: '/admin/audit', title: 'Audit log', text: 'Every change, login and message.', icon: History },
-    { to: '/admin/accounts?tab=settings', title: 'Accounts & tax', text: "MP4's books, agencies' Accounts on / off and plans, MP4 tax per country, TCS. Exports to Tally, Zoho Books, QuickBooks.", icon: KanbanSquare, words: 'gst vat tally zoho quickbooks books ledger', brands: [siZoho, siQuickbooks] },
+    { to: '/admin/accounts?tab=settings', title: 'Accounts & tax', text: `${brandName()}'s books, agencies' Accounts on / off and plans, ${brandName()} tax per country, TCS. Exports to Tally, Zoho Books, QuickBooks.`, icon: KanbanSquare, words: 'gst vat tally zoho quickbooks books ledger', brands: [siZoho, siQuickbooks] },
     { to: '/admin/announcements', title: 'Deal announcements', text: 'Sellers announce a better deal to their agents, handshake agents or every agency: prices, free per plan, daily limits, take down.', icon: Megaphone, words: 'announce deal broadcast promote advert message seller' },
     { to: '/admin/celebrations', title: 'Celebrations', text: 'Sales highs and new suppliers / buyers from new regions: the kingdom animation, big-booking amounts.', icon: PartyPopper, words: 'celebrate record milestone kingdom crown animation' },
     { to: '/admin/crm?tab=pricing', title: 'CRM usage pricing', text: 'Free CRM use per plan each month, then leads, emails, staff seats and auto-fills charged from the wallet.', icon: KanbanSquare, words: 'crm billing price cost charge wallet seats leads emails' },
@@ -118,11 +119,11 @@ const AGENCY: Group[] = [
     { to: '/app/activity', title: 'Activity log', text: 'Every change made in your account.', icon: History, words: 'audit' },
   ] },
   { title: 'Messages & alerts', text: 'How you and your customers are told.', tone: 'emerald', items: [
-    { to: '/app/whatsapp', title: 'WhatsApp alerts', text: 'Alerts you choose on WhatsApp: MP4\'s number or your own account.', icon: MessageCircle, status: 'whatsapp', words: 'nexa', brands: [siWhatsapp] },
+    { to: '/app/whatsapp', title: 'WhatsApp alerts', text: `Alerts you choose on WhatsApp: ${brandName()}'s number or your own account.`, icon: MessageCircle, status: 'whatsapp', words: 'nexa', brands: [siWhatsapp] },
     { to: '/app/email-settings', title: 'Email settings', text: 'Send your customers\' emails from your own email address.', icon: Mail, status: 'email', words: 'smtp' },
     { to: '/app/crm?mail=1', title: 'Email enquiries', text: 'Your forwarding address: enquiry emails become CRM leads.', icon: Inbox, status: 'mail-in', words: 'crm forward gmail outlook' },
   ] },
-  { title: 'Payments & billing', text: 'How you get paid and what you pay MP4.', tone: 'amber', items: [
+  { title: 'Payments & billing', text: `How you get paid and what you pay ${brandName()}.`, tone: 'amber', items: [
     { to: '/app/receive-payments', title: 'Receive payments', text: 'Your own Razorpay / Paytm for online payments.', icon: CreditCard, words: 'razorpay paytm gateway', brands: [siRazorpay, siPaytm] },
     { to: '/app/price-service', title: 'Wallet & Services', text: 'Wallet top-up, market price checks, document scanner, own scanner key.', icon: Wallet, words: 'ocr scanner top up' },
     { to: '/app/addons', title: 'My add-ons', text: "Every add-on in one place: in your plan or not, on / off, price, this month's use and cost.", icon: Puzzle, words: 'addon add-ons extras whatsapp scanner ai planner crm website api announcements tracker cost' },

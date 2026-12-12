@@ -1,5 +1,6 @@
 import { dateTime, money } from '../lib/format'
 import type { TicketSale } from '../lib/types'
+import { brandName } from '../lib/brand'
 
 export const TICKET_STATUS: Record<TicketSale['status'], { label: string; tone: 'green' | 'amber' | 'red' | 'gray' | 'blue' }> = {
   AwaitingPayment: { label: 'Awaiting payment', tone: 'gray' },
@@ -18,7 +19,7 @@ export function TicketInvoice({ sale }: { sale: TicketSale }) {
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line pb-4">
         <div>
           <p className="text-lg font-bold">Resale ticket invoice</p>
-          <p className="text-xs text-muted">Marketplace4Travel ticket resale</p>
+          <p className="text-xs text-muted">{brandName()} ticket resale</p>
         </div>
         <div className="text-right text-xs">
           <p>Invoice no. <b className="font-mono">{sale.reference}</b></p>
@@ -56,7 +57,7 @@ export function TicketInvoice({ sale }: { sale: TicketSale }) {
           </>}
         </tbody>
       </table>
-      <p className="mt-4 text-[11px] text-muted">Resale is allowed only at or below the printed ticket price. The original ticket/invoice is kept on file. Payment is held by Marketplace4Travel until the buyer confirms or the show starts.</p>
+      <p className="mt-4 text-[11px] text-muted">Resale is allowed only at or below the printed ticket price. The original ticket/invoice is kept on file. Payment is held by {brandName()} until the buyer confirms or the show starts.</p>
     </div>
   )
 }

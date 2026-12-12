@@ -5,6 +5,7 @@ import { CheckCircle2, KeyRound, ShieldAlert, XCircle } from 'lucide-react'
 import { api } from '../../lib/api'
 import { GoogleMapsCard } from '../../components/GoogleMapsAdmin'
 import { Badge, Button, Card, ErrorNote, Input, Notice, PageHeader, Select, Spinner } from '../../components/ui'
+import { brandName } from '../../lib/brand'
 
 interface KeyField { value?: string | null; set: boolean; last4?: string | null; source: 'screen' | 'server' | 'none' }
 interface KeysView {
@@ -44,10 +45,10 @@ export default function AdminKeys() {
   const dirty = Object.keys(d).length > 0
   return (
     <>
-      <PageHeader title="Keys & Gateways" subtitle="MP4's own payment gateway and the document scanner. Keys saved here are encrypted and win over the server settings; remove one to fall back to the server." />
+      <PageHeader title="Keys & Gateways" subtitle={`${brandName()}'s own payment gateway and the document scanner. Keys saved here are encrypted and win over the server settings; remove one to fall back to the server.`} />
       <div className="mb-4"><Notice tone="amber"><ShieldAlert className="mr-1 inline size-4" />Only Super admins see this page. Secrets are never shown again after saving, only their last 4 characters. Never send keys by chat or email.</Notice></div>
       <div className="grid gap-6 lg:grid-cols-2">
-        <Card title={<span className="flex items-center gap-2"><KeyRound className="size-4" /> Payment gateway (MP4)</span>} action={<Badge tone={k.effectivePayments ? 'green' : 'gray'}>{k.effectivePayments || 'Off'}</Badge>}>
+        <Card title={<span className="flex items-center gap-2"><KeyRound className="size-4" /> Payment gateway ({brandName()})</span>} action={<Badge tone={k.effectivePayments ? 'green' : 'gray'}>{k.effectivePayments || 'Off'}</Badge>}>
           <div className="space-y-3">
             <Select label="Gateway" value={provider} onChange={(e) => set('paymentProvider', e.target.value)}>
               <option value="Off">Off (offline payments only)</option><option value="Razorpay">Razorpay</option><option value="Paytm">Paytm</option>{k.paymentProvider.value === 'Simulated' && <option value="Simulated">Simulated (testing)</option>}

@@ -9,6 +9,7 @@ import { date, dateTime, money } from '../lib/format'
 import { Badge, Button, Card, Empty, ErrorNote, Input, Modal, Select, Textarea, cx } from './ui'
 import { confirmBox, promptBox } from './Dialogs'
 import { csvText } from '../lib/csv'
+import { brandName } from '../lib/brand'
 
 function downloadCsv(name: string, rows: unknown[][]) {
   const url = URL.createObjectURL(new Blob([csvText(rows)], { type: 'text/csv' }))
@@ -110,7 +111,7 @@ export function TypeForm({ base, type, onDone, mp4, issuerName }: { base: string
           {!mp4 && (
             <Select label="Sold to" value={f.audience} onChange={(e) => set({ audience: e.target.value as 'Customers' | 'Agencies' })}>
               <option value="Customers">My customers (travellers)</option>
-              <option value="Agencies">Other agencies on MP4</option>
+              <option value="Agencies">Other agencies on {brandName()}</option>
             </Select>
           )}
         </div>

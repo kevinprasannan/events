@@ -18,6 +18,7 @@ import { TargetCards } from '../../components/Targets'
 import { ManualPayList, ManualPaySettings } from '../../components/ManualPayAdmin'
 import { promptBox } from '../../components/Dialogs'
 import { PremiumBadge } from '../../components/PremiumBadge'
+import { brandName } from '../../lib/brand'
 
 interface AdminStats {
   agents: number; pendingAgents: number; inventory: number; marketplaceInventory: number; bookings: number
@@ -197,7 +198,7 @@ export function AdminInventory() {
                   <td>
                     {i.status === 'Active'
                       ? <Button size="sm" variant="outline" onClick={async () => { const r = await promptBox(`Why pause "${i.title}"? The agency is told.`); if (r?.trim()) setStatus.mutate({ id: i.id, status: 'Paused', reason: r.trim() }) }}>Pause</Button>
-                      : i.status === 'Paused' && <Button size="sm" variant="outline" onClick={() => setStatus.mutate({ id: i.id, status: 'Active', reason: 'Checked by Marketplace4Travel' })}>Activate</Button>}
+                      : i.status === 'Paused' && <Button size="sm" variant="outline" onClick={() => setStatus.mutate({ id: i.id, status: 'Active', reason: `Checked by ${brandName()}` })}>Activate</Button>}
                   </td>
                 </tr>
               ))}
@@ -436,21 +437,21 @@ export function AdminPayments() {
         <Tile t="payouts" label="Payouts due" value={s?.payoutsDue ?? '…'} sub={s ? moneyList(s.payoutsDueAmounts) : undefined} tone={s?.payoutsDue ? 'red' : 'gray'} />
         <Tile t="attempts" label="Didn't go through (7 days)" value={s ? s.notCompleted + s.failedWeek : '…'} sub={s ? `${s.notCompleted} not finished · ${s.failedWeek} failed` : undefined} tone={s && s.notCompleted + s.failedWeek ? 'amber' : 'gray'} />
         <Tile t="all" label="Paid today" value={s?.paidToday ?? '…'} sub={s ? moneyList(s.paidTodayAmounts) : undefined} tone="green" />
-        <Tile t="manual" label="Manual payments disputed / late" value={s?.manualNeedsMp4 ?? '…'} sub="Between the agencies; MP4 follows" tone={s?.manualNeedsMp4 ? 'amber' : 'gray'} />
+        <Tile t="manual" label="Manual payments disputed / late" value={s?.manualNeedsMp4 ?? '…'} sub={`Between the agencies; ${brandName()} follows`} tone={s?.manualNeedsMp4 ? 'amber' : 'gray'} />
       </div>
       <Tabs value={tab} onChange={setTab} tabs={[
         { value: 'payouts', label: `Payouts due${s?.payoutsDue ? ` (${s.payoutsDue})` : ''}` },
         { value: 'attempts', label: `Didn't go through${s && s.notCompleted + s.failedWeek ? ` (${s.notCompleted + s.failedWeek})` : ''}` },
         { value: 'all', label: 'All payments' },
         { value: 'manual', label: 'Manual payments' },
-        { value: 'forecast', label: 'MP4 cash forecast' },
+        { value: 'forecast', label: `${brandName()} cash forecast` },
         { value: 'settings', label: 'Settings' },
       ]} />
       <div className="mt-4">
         {tab === 'attempts' && s && (
           <p className="mb-3 text-sm text-muted" data-pay-attempt-note>
-            Payments started on MP4's gateway and not finished after {s.settings.minutes} minutes, or failed.{' '}
-            {s.settings.enabled ? <>Each one is told once: {s.settings.alertPayer ? 'the agency (how to try again)' : ''}{s.settings.alertPayer && s.settings.alertAdmins ? ' and ' : ''}{s.settings.alertAdmins ? 'MP4 admins (bell)' : ''}. Change it on Settings.</> : 'Alerts are switched off on Settings.'}{' '}
+            Payments started on {brandName()}'s gateway and not finished after {s.settings.minutes} minutes, or failed.{' '}
+            {s.settings.enabled ? <>Each one is told once: {s.settings.alertPayer ? 'the agency (how to try again)' : ''}{s.settings.alertPayer && s.settings.alertAdmins ? ' and ' : ''}{s.settings.alertAdmins ? `${brandName()} admins (bell)` : ''}. Change it on Settings.</> : 'Alerts are switched off on Settings.'}{' '}
             {s.settings.autoCheck ? <>Unfinished payments of the last {s.settings.autoCheckHours} h are also <b>checked with the gateway every 5 minutes</b> and completed when paid.</> : 'The automatic gateway check is off.'} Use <b>Check with Razorpay</b> on a row to ask now.
           </p>
         )}
@@ -535,7 +536,7 @@ function AttemptSettings({ s }: { s: PaySummary['settings'] }) {
         <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1 accent-brand" checked={v.enabled} onChange={(e) => setV({ ...v, enabled: e.target.checked })} /><span><b>Tell people about them</b><span className="block text-xs text-muted">Each payment once, when it failed or wasn't finished in time.</span></span></label>
         <Input label="Not finished after (minutes)" type="number" min={5} max={1440} value={v.minutes} onChange={(e) => setV({ ...v, minutes: Math.max(5, Number(e.target.value) || 15) })} />
         <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1 accent-brand" checked={v.alertPayer} onChange={(e) => setV({ ...v, alertPayer: e.target.checked })} /><span><b>The agency that paid</b><span className="block text-xs text-muted">Bell + email: nothing is marked paid, how to try again, what to do if money was taken.</span></span></label>
-        <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1 accent-brand" checked={v.alertAdmins} onChange={(e) => setV({ ...v, alertAdmins: e.target.checked })} /><span><b>MP4 admins</b><span className="block text-xs text-muted">Bell; by email in the admin digest (Email & alerts → Protection).</span></span></label>
+        <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1 accent-brand" checked={v.alertAdmins} onChange={(e) => setV({ ...v, alertAdmins: e.target.checked })} /><span><b>{brandName()} admins</b><span className="block text-xs text-muted">Bell; by email in the admin digest (Email & alerts → Protection).</span></span></label>
         <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1 accent-brand" checked={v.autoCheck} onChange={(e) => setV({ ...v, autoCheck: e.target.checked })} data-auto-check /><span><b>Check with the gateway by itself</b><span className="block text-xs text-muted">Every 5 minutes, unfinished payments are asked at Razorpay / Paytm; paid ones are completed (plan, bill, booking…) even when the browser was closed.</span></span></label>
         <Input label="Check payments of the last (hours)" type="number" min={1} max={72} value={v.autoCheckHours} onChange={(e) => setV({ ...v, autoCheckHours: Math.min(72, Math.max(1, Number(e.target.value) || 24)) })} />
         <div className="md:col-span-2"><Button size="sm" onClick={() => save.mutate()} loading={save.isPending}>Save</Button><ErrorNote error={save.error} /></div>
@@ -582,7 +583,7 @@ function CollectionCard() {
     <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1 accent-brand" checked={s[k]} onChange={(e) => save.mutate({ ...s, [k]: e.target.checked })} /><span><b>{label}</b><span className="block text-xs text-muted">{hint}</span></span></label>
   )
   return (
-    <Card title="How MP4 collects its money" className="mb-5">
+    <Card title={`How ${brandName()} collects its money`} className="mb-5">
       <p className="mb-3 text-sm">Gateway: <b>{cfg.data?.enabled ? cfg.data.provider : 'not set up'}</b>{!cfg.data?.enabled && <span className="text-amber-800"> · Until the gateway is set up, agencies can still pay offline.</span>}</p>
       <div className="grid gap-3 md:grid-cols-3">
         <T k="plansOnlineOnly" label="Plans: online only" hint="Upgrades and renewals are paid through the gateway. No offline requests." />
@@ -631,7 +632,7 @@ function OcrCard() {
       <div className="grid gap-4 md:grid-cols-3">
         <div className="space-y-3">
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="accent-brand" checked={v.enabled} onChange={(e) => set({ enabled: e.target.checked })} /><b>Scanner switched on</b></label>
-          <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1 accent-brand" checked={v.allowOwnKey} onChange={(e) => set({ allowOwnKey: e.target.checked })} /><span><b>Agencies may use their own Gemini key</b><span className="block text-xs text-muted">Their scans then run on their key, not charged by MP4. Limits still apply.</span></span></label>
+          <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1 accent-brand" checked={v.allowOwnKey} onChange={(e) => set({ allowOwnKey: e.target.checked })} /><span><b>Agencies may use their own Gemini key</b><span className="block text-xs text-muted">Their scans then run on their key, not charged by {brandName()}. Limits still apply.</span></span></label>
           <Input label="Price per scan (INR)" type="number" min={0} value={v.pricePerScan} onChange={(e) => set({ pricePerScan: Number(e.target.value) || 0 })} />
           <Input label="Scans per day per agency" type="number" min={1} value={v.dailyLimit} onChange={(e) => set({ dailyLimit: Number(e.target.value) || 1 })} />
           <Input label="Scans per month per agency" type="number" min={1} value={v.monthlyLimit} onChange={(e) => set({ monthlyLimit: Number(e.target.value) || 1 })} />

@@ -6,6 +6,7 @@ import { api } from '../../lib/api'
 import { date } from '../../lib/format'
 import { Button, ErrorNote, Spinner, cx } from '../../components/ui'
 import { useT } from '../../lib/i18n'
+import { brandName } from '../../lib/brand'
 
 interface Page { agency: string; logo?: string | null; title: string; travelDate?: string | null; customer: string; done: boolean; stars?: number | null }
 
@@ -54,7 +55,7 @@ export default function TravellerReview() {
           </>
         )}
       </div>
-      <p className="mt-4 text-center text-[11px] text-muted">{t('Powered by Marketplace4Travel')}</p>
+      <p className="mt-4 text-center text-[11px] text-muted">{t('Powered by {brand}', { brand: brandName() })}</p>
     </div>
   )
 }

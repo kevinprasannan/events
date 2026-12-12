@@ -5,6 +5,7 @@ import { api } from '../../lib/api'
 import { date, money, plural } from '../../lib/format'
 import { useCheckout } from '../../components/Checkout'
 import { Badge, Button, Card, Empty, ErrorNote, Modal, Notice, PageHeader, Spinner, Stat, Tabs, cx } from '../../components/ui'
+import { brandName } from '../../lib/brand'
 
 export interface PlatformBill {
   id: number; number: string; sellerId: number; seller: string; month: string; feeCount: number; feesTotal: number; adjustment: number; amount: number
@@ -149,8 +150,8 @@ function WhoPays({ d, onChange }: { d: Summary; onChange: () => void }) {
         {opt(true, 'Collect it from the buyer', 'The fee is added to each booking as its own line ("Platform fee"). The buyer pays it with the booking and you pass it on with your monthly bill.')}
       </div>
       <p className="mt-2 text-xs text-muted">
-        This is your default for all listings. {d.listingsFromBuyer + d.listingsSupplierPays > 0 ? `${plural(d.listingsFromBuyer, 'listing')} always collect it from the buyer and ${d.listingsSupplierPays} always have you pay it (set on the listing).` : 'You can override it on any listing (Edit listing → MP4 platform fee).'}
-        {!d.allowFromBuyer && ' MP4 has switched off collecting the fee from buyers for now.'}
+        This is your default for all listings. {d.listingsFromBuyer + d.listingsSupplierPays > 0 ? `${plural(d.listingsFromBuyer, 'listing')} always collect it from the buyer and ${d.listingsSupplierPays} always have you pay it (set on the listing).` : `You can override it on any listing (Edit listing → ${brandName()} platform fee).`}
+        {!d.allowFromBuyer && ` ${brandName()} has switched off collecting the fee from buyers for now.`}
       </p>
       {save.data && <p className="mt-1 text-xs font-semibold text-emerald-700">{save.data.message}</p>}
       <ErrorNote error={save.error} />

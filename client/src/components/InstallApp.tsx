@@ -1,6 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { Download, Share, SquarePlus, X } from 'lucide-react'
 import { Button, Modal } from './ui'
+import { brandName } from '../lib/brand'
 
 /**
  * Marketplace4Travel itself as an installable app (phone home screen / desktop): the manifest, iPhone icon, theme colour and the
@@ -30,7 +31,7 @@ export function useMainApp() {
     const manifest = setHead('link[rel="manifest"]', () => document.createElement('link'), { rel: 'manifest', href: '/manifest.webmanifest' })
     setHead('meta[name="theme-color"]', () => document.createElement('meta'), { name: 'theme-color', content: '#124e78' })
     setHead('link[rel="apple-touch-icon"]', () => document.createElement('link'), { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' })
-    setHead('meta[name="apple-mobile-web-app-title"]', () => document.createElement('meta'), { name: 'apple-mobile-web-app-title', content: 'MP4 Travel' })
+    setHead('meta[name="apple-mobile-web-app-title"]', () => document.createElement('meta'), { name: 'apple-mobile-web-app-title', content: `${brandName()} Travel` })
     setHead('meta[name="apple-mobile-web-app-capable"]', () => document.createElement('meta'), { name: 'apple-mobile-web-app-capable', content: 'yes' })
     setHead('meta[name="mobile-web-app-capable"]', () => document.createElement('meta'), { name: 'mobile-web-app-capable', content: 'yes' })
     if ('serviceWorker' in navigator && location.protocol !== 'file:') void navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => undefined)
@@ -66,7 +67,7 @@ export function IosSteps({ open, onClose }: { open: boolean; onClose: () => void
         <li className="flex items-start gap-3"><span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-brand text-xs font-bold text-white">1</span><span>Tap <Share className="mx-0.5 inline size-4 text-brand" /> <b>Share</b> at the bottom of Safari.</span></li>
         <li className="flex items-start gap-3"><span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-brand text-xs font-bold text-white">2</span><span>Choose <SquarePlus className="mx-0.5 inline size-4 text-brand" /> <b>Add to Home Screen</b>, then <b>Add</b>.</span></li>
       </ol>
-      <p className="mt-4 text-xs text-muted">The Marketplace4Travel icon appears on your home screen and opens full screen, like any app.</p>
+      <p className="mt-4 text-xs text-muted">The {brandName()} icon appears on your home screen and opens full screen, like any app.</p>
       <div className="mt-4 flex justify-end"><Button onClick={onClose}>Got it</Button></div>
     </Modal>
   )
@@ -83,7 +84,7 @@ export function InstallBar({ className = '' }: { className?: string }) {
     // Slim one-line bar (27 Nov 2026, design review: the 3-line card pushed the page down on phones).
     <div data-install-bar className={`flex min-h-12 items-center gap-2 rounded-xl border border-brand/20 bg-white py-0.5 pr-0.5 pl-2 shadow-sm lg:hidden ${className}`}>
       <img src="/icon-192.png" alt="" className="size-7 shrink-0 rounded-lg" />
-      <p className="min-w-0 flex-1 truncate text-sm font-semibold" title="Search, book and answer requests from your home screen.">Get the MP4 app</p>
+      <p className="min-w-0 flex-1 truncate text-sm font-semibold" title="Search, book and answer requests from your home screen.">Get the {brandName()} app</p>
       <Button size="sm" variant="accent" onClick={async () => { if (app.canPrompt) { if (await app.install()) hide() } else setSteps(true) }}><Download className="size-4" /> Install</Button>
       <button type="button" className="grid size-11 shrink-0 place-items-center rounded-lg text-muted hover:text-ink" onClick={hide} aria-label="Not now"><X className="size-4" /></button>
       <IosSteps open={steps} onClose={() => setSteps(false)} />

@@ -12,13 +12,14 @@ import { csvText } from '../../lib/csv'
 import { Card, Modal, PageHeader, Select, Spinner } from '../../components/ui'
 import { PremiumBadge } from '../../components/PremiumBadge'
 import type { PlanTier } from '../../lib/types'
+import { brandName } from '../../lib/brand'
 
 interface Feature { key: string; label: string; group: string; kind: 'yes' | 'count' | 'money'; agencies: number; total: number; hint?: string | null }
 interface Row { id: number; name: string; email: string; city: string; market: string; plan: PlanTier; status: string; createdAt: string; v: Record<string, number> }
 interface Report { agencies: number; plans: { key: string; count: number }[]; markets: { key: string; count: number }[]; features: Feature[]; rows: Row[]; rowsTotal: number; days: number }
 
 // Finance level (owner, 29 Nov 2026: "one check box enable finance level, show amount and order by"): money columns in INR.
-const FIN_COLS: [string, string][] = [['fin_paid_mp4', 'Paid to MP4'], ['fin_spend', 'Add-on spend'], ['fin_fees', 'Platform fees'], ['fin_wallet', 'Wallet'], ['fin_sold', 'Sales'], ['fin_bought', 'Purchases']]
+const FIN_COLS: [string, string][] = [['fin_paid_mp4', `Paid to ${brandName()}`], ['fin_spend', 'Add-on spend'], ['fin_fees', 'Platform fees'], ['fin_wallet', 'Wallet'], ['fin_sold', 'Sales'], ['fin_bought', 'Purchases']]
 const COLS: [string, string][] = [['wa', 'WhatsApp'], ['mail_own', 'Own email'], ['gateway', 'Gateway'], ['supplier_api', 'Supplier APIs'], ['website', 'Website'], ['own_api', 'API'],
   ['staff', 'Staff'], ['suppliers', 'Suppliers'], ['buyers', 'Buyers'], ['listings', 'Listings'], ['sold', 'Sold'], ['bought', 'Bought']]
 
@@ -37,7 +38,7 @@ export default function AdminAgencyUsage() {
   const label = (k: string) => r?.features.find((f) => f.key === k)?.label ?? k
   const cell = (row: Row, k: string) => {
     const n = row.v[k]
-    if (k === 'wa') return row.v.wa_own ? 'Own' : row.v.wa_mp4 ? "MP4's" : '—'
+    if (k === 'wa') return row.v.wa_own ? 'Own' : row.v.wa_mp4 ? `${brandName()}'s` : '—'
     if (!n) return '—'
     const kind = r?.features.find((f) => f.key === k)?.kind
     return kind === 'yes' ? '✓' : kind === 'money' ? money(n, 'INR') : n.toLocaleString()

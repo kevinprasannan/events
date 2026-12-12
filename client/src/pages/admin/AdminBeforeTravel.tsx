@@ -9,6 +9,7 @@ import { useAuth } from '../../auth/AuthContext'
 import { CATEGORIES } from '../../lib/categories'
 import { Badge, Button, Card, Empty, ErrorNote, Notice, PageHeader, Spinner, Tabs, cx } from '../../components/ui'
 import { ItemsEditor, ReadyBar, type TripCheckItem } from '../../components/TripChecklist'
+import { brandName } from '../../lib/brand'
 
 interface S { enabled: boolean; defaults?: Record<string, TripCheckItem[]> | null; sellerMaySet: boolean; dueHour: number; remindHours: number; tellBuyer: boolean; showDays: number }
 interface Row { bookingId: number; reference: string; title: string; category: string; travelDate?: string | null; done: number; total: number; late: number; nextDue?: string | null; nextLabel?: string | null; link: string; seller?: string; buyer?: string }
@@ -31,11 +32,11 @@ export default function AdminBeforeTravel() {
   const rows = (d?.rows ?? []).filter((r) => !onlyLate || r.late > 0)
   return (
     <div data-admin-before-travel>
-      <PageHeader title="Before-travel checklist" subtitle="Confirmations before each trip (hotel confirmation numbers, airline name lists, vouchers, web check-in). Agencies tick them; MP4 watches and sets the items per product." />
+      <PageHeader title="Before-travel checklist" subtitle={`Confirmations before each trip (hotel confirmation numbers, airline name lists, vouchers, web check-in). Agencies tick them; ${brandName()} watches and sets the items per product.`} />
       <Tabs value={tab} onChange={setTab} tabs={[{ value: 'trips', label: 'Trips coming up' }, { value: 'lists', label: 'Checklists per product' }, { value: 'rules', label: 'Rules' }]} />
       {q.error ? <ErrorNote error={q.error} /> : !d || !s ? <Spinner /> : tab === 'trips' ? (
         <div className="mt-4 space-y-3">
-          <Notice>MP4 is the technical provider: this is a read-only view. The supplier and the buying agency are alerted about their own late items.</Notice>
+          <Notice>{brandName()} is the technical provider: this is a read-only view. The supplier and the buying agency are alerted about their own late items.</Notice>
           <div className="flex flex-wrap items-center gap-3 text-sm">
             <Badge tone="red">{d.late} with late items</Badge><Badge tone="amber">{d.notReady} not ready</Badge><Badge tone="green">{d.ready} ready</Badge>
             <label className="flex items-center gap-1.5"><input type="checkbox" className="accent-brand" checked={onlyLate} onChange={(e) => setOnlyLate(e.target.checked)} data-abt-late /> Only late</label>

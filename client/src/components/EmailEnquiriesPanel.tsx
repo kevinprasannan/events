@@ -7,6 +7,7 @@ import { ArrowRight, Check, CheckCircle2, Copy, ExternalLink, Forward, Inbox, Ma
 import { api } from '../lib/api'
 import { fmtZoned } from '../lib/zone'
 import { ErrorNote, Spinner, cx } from './ui'
+import { brandName } from '../lib/brand'
 
 interface MailEmail { id: number; direction: string; fromAddress?: string | null; fromName?: string | null; subject?: string | null; body: string; via: string; status: string; at: string; leadId?: number | null }
 interface MailIn { allowed: boolean; whyNot?: string | null; enabled: boolean; address?: string | null; replyFromCrm: boolean; recent: MailEmail[] }
@@ -23,7 +24,7 @@ export function gmailConfirm(e: MailEmail) {
 const GUIDES = {
   one: { label: 'One email', icon: Forward, steps: ['Open the client\'s email in your mailbox.', 'Press Forward and paste your enquiry address as the recipient.', 'Send. In about a minute it is a lead here, with the client (not you) as the contact.'] },
   gmail: { label: 'Gmail', icon: Mail, steps: ['On a computer: Gmail ⚙ → See all settings → Forwarding and POP/IMAP → Add a forwarding address → paste your enquiry address.', 'Gmail sends a confirmation here: press "Confirm Gmail forwarding" (it appears on this screen and in your bell).', 'Gmail search box → filter icon → e.g. Subject: enquiry (or Has the words: enquiry OR quote) → Create filter → Forward it to → your enquiry address.'] },
-  outlook: { label: 'Outlook', icon: Mail, steps: ['Outlook ⚙ → Mail → Rules → + Add new rule, name it "MP4 enquiries".', 'Condition: Subject includes "enquiry" (or choose the senders).', 'Action: Forward to → your enquiry address → Save. On company Microsoft 365 your IT admin may need to allow forwarding outside.'] },
+  outlook: { label: 'Outlook', icon: Mail, steps: [`Outlook ⚙ → Mail → Rules → + Add new rule, name it "${brandName()} enquiries".`, 'Condition: Subject includes "enquiry" (or choose the senders).', 'Action: Forward to → your enquiry address → Save. On company Microsoft 365 your IT admin may need to allow forwarding outside.'] },
   zoho: { label: 'Zoho Mail', icon: Mail, steps: ['Zoho Mail ⚙ → Settings → Filters → New filter.', 'Condition: Subject contains "enquiry".', 'Action: Forward to → your enquiry address → Save (Zoho may ask you to verify the address first, like Gmail).'] },
 } as const
 

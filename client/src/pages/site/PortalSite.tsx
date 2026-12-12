@@ -20,6 +20,7 @@ import { useSiteModel } from '../../components/TripTemplate'
 import { openGateway } from '../../components/Checkout'
 import { I18nExtra, LangSwitch, useListingTexts, useT } from '../../lib/i18n'
 import { MiniBookAlt, MiniFooter, MiniHeader, MiniHome, MiniOver, type MiniPublic } from './MiniSite'
+import { brandName } from '../../lib/brand'
 
 // ---------------- Site context: slug, base path, branding, sub-agent session ----------------
 
@@ -185,7 +186,7 @@ function Footer() {
         <div className="space-y-1 text-xs">
           {site.contactPhone && <p className="flex items-center gap-1.5"><Phone className="size-3.5" /> {site.contactPhone}</p>}
           {site.contactEmail && <p className="flex items-center gap-1.5"><Mail className="size-3.5" /> {site.contactEmail}</p>}
-          <p className="opacity-70">{t('Powered by Marketplace4Travel')}</p>
+          <p className="opacity-70">{t('Powered by {brand}', { brand: brandName() })}</p>
         </div>
       </div>
     </footer>

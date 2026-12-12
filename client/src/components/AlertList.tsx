@@ -8,6 +8,7 @@ import { AlertTemplateEditor } from './AlertTemplateEditor'
 import { api } from '../lib/api'
 import { dateTime, plural } from '../lib/format'
 import { Badge, Button, Card, Modal, Spinner } from './ui'
+import { brandName } from '../lib/brand'
 
 interface Row {
   type: string; label: string; group: string; groupLabel: string; who: string; when: string; toAdmins: boolean; emailOn: boolean; emailOverride?: string | null
@@ -42,7 +43,7 @@ export function AlertList() {
     <Card title="Alert list">
       <p className="mb-3 text-sm text-muted">
         Every alert the platform sends, in words. <b>Bell</b> always gets it; <b>email</b> follows its group switch above unless you set this one alert;
-        MP4 admins' emails come in one <b>digest every {v.digestHours} h</b>{v.digestOn ? '' : ' (digest switched off: at once)'} unless the alert is set to <b>at once</b>;
+        {brandName()} admins' emails come in one <b>digest every {v.digestHours} h</b>{v.digestOn ? '' : ' (digest switched off: at once)'} unless the alert is set to <b>at once</b>;
         <b> WhatsApp</b> goes to agencies that picked the group on their WhatsApp alerts page{v.waReady ? '' : ' (WhatsApp is not switched on yet)'}.
         Press <b>Preview</b> to see the email exactly as it goes out, and <b>Edit</b> to write your own subject, text, button and WhatsApp message for that alert.
       </p>
@@ -52,7 +53,7 @@ export function AlertList() {
           <input type="search" className="input pl-9" placeholder="Find an alert: booking confirmed, payment, plan…" value={text} onChange={(e) => setText(e.target.value)} data-alert-search />
         </div>
         <select className="input w-auto" value={who} onChange={(e) => setWho(e.target.value as typeof who)} aria-label="Who gets it" data-alert-who>
-          <option value="all">Everyone</option><option value="agencies">To agencies</option><option value="admins">To MP4 admins</option>
+          <option value="all">Everyone</option><option value="agencies">To agencies</option><option value="admins">To {brandName()} admins</option>
         </select>
         <select className="input w-auto" value={busy} onChange={(e) => setBusy(e.target.value as typeof busy)} aria-label="Sent" data-alert-busy>
           <option value="all">All alerts</option><option value="busy">Sent in the last 7 days</option>

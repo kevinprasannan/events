@@ -17,6 +17,7 @@ import { date, money } from '../../lib/format'
 import { csvText } from '../../lib/csv'
 import { confirmBox } from '../../components/Dialogs'
 import { Badge, Button, Card, ErrorNote, Input, Modal, Notice, PageHeader, Select, Spinner, Tabs, cx } from '../../components/ui'
+import { brandName } from '../../lib/brand'
 
 type AType = 'Asset' | 'Liability' | 'Equity' | 'Income' | 'Expense'
 type Account = { code: string; name: string; type: AType; system: boolean; isBank: boolean }
@@ -77,7 +78,7 @@ export default function Accounts({ admin = false }: { admin?: boolean }) {
   ]
   return (
     <div data-accounts={admin ? 'mp4' : 'agency'}>
-      <PageHeader title={admin ? 'Accounts (Marketplace4Travel)' : 'Accounts'} subtitle={admin ? "MP4's own books: plans, platform fees, services, ads and money collected for sellers. Posted automatically, plus your vouchers." : 'Your books, filled automatically from your sales, purchases, payments, website orders and MP4 charges. Add expenses and other entries as vouchers.'} />
+      <PageHeader title={admin ? `Accounts (${brandName()})` : 'Accounts'} subtitle={admin ? `${brandName()}'s own books: plans, platform fees, services, ads and money collected for sellers. Posted automatically, plus your vouchers.` : `Your books, filled automatically from your sales, purchases, payments, website orders and ${brandName()} charges. Add expenses and other entries as vouchers.`} />
       <div className="mb-4 flex flex-wrap items-end gap-3">
         <Select label="Currency" value={currency} onChange={(e) => setCur(e.target.value)} className="w-28" data-acct-currency>{(s?.currencies ?? [currency]).map((c) => <option key={c}>{c}</option>)}</Select>
         <Input label="From" type="date" value={f} onChange={(e) => setFrom(e.target.value)} className="w-40" />
@@ -157,7 +158,7 @@ function Overview({ s, currency, zoom }: { s: Summary; currency: string; zoom: Z
         <Stat label="Tax payable (output − input)" value={money(s.taxPayable, currency)} onClick={() => go('tax', 'Tax')} />
         <Stat label="Entries" value={String(s.entries)} onClick={() => go('daybook', 'Day book')} />
       </div>
-      <Notice>Sales and purchases post when a booking is confirmed (each agency in its own books), payments when they are received or paid, cancellations reverse them. Website orders, MP4 plans, fee bills and wallet charges post too. Add expenses, salaries, rent or anything else as a <button type="button" className="font-semibold underline" onClick={() => go('voucher', 'New voucher')}>voucher</button>.</Notice>
+      <Notice>Sales and purchases post when a booking is confirmed (each agency in its own books), payments when they are received or paid, cancellations reverse them. Website orders, {brandName()} plans, fee bills and wallet charges post too. Add expenses, salaries, rent or anything else as a <button type="button" className="font-semibold underline" onClick={() => go('voucher', 'New voucher')}>voucher</button>.</Notice>
     </div>
   )
 }
@@ -307,7 +308,7 @@ function Tax({ base, qs, currency, zoom }: { base: string; qs: string; currency:
         {!d.data.rows.length ? <p className="text-sm text-muted">No tax in this period.</p> : <Table head={['Side', 'Tax', 'Taxable value', 'Tax', 'Entries']} foot={<tr><td className="px-3 py-2" colSpan={3}>Net payable (output − input)</td><td className="px-3 py-2 text-right">{money(out - inp, currency)}</td><td /></tr>}>
           {d.data.rows.map((r) => <tr key={r.side + r.label} className="cursor-pointer hover:bg-brand-light/40" onClick={() => zoom({ tab: 'ledger', account: r.side.startsWith('Output') ? '2100' : '1200' }, `Ledger: ${r.side} ${r.label}`)}><td className="px-3 py-1.5 text-brand">{r.side}</td><td className="px-3 py-1.5 font-semibold">{r.label}</td><Num v={r.taxable} c={currency} /><Num v={r.tax} c={currency} /><td className="px-3 py-1.5 text-right">{r.entries}</td></tr>)}
         </Table>}
-        <p className="mt-2 text-xs text-muted">India: CGST + SGST when the buyer is in your state, IGST across states and abroad (from each agency's city). UAE: VAT. US: sales tax (MP4 sets the rates). Prices are tax-inclusive, as entered on each listing ("GST % (included)"). Check the figures with your accountant before filing.</p>
+        <p className="mt-2 text-xs text-muted">India: CGST + SGST when the buyer is in your state, IGST across states and abroad (from each agency's city). UAE: VAT. US: sales tax ({brandName()} sets the rates). Prices are tax-inclusive, as entered on each listing ("GST % (included)"). Check the figures with your accountant before filing.</p>
       </Card>
       {!!d.data.tcs.length && (
         <Card title={`TCS on overseas tour packages (${d.data.tcsPercent}%)`} action={<CsvButton onClick={() => csv('tcs.csv', ['Reference', 'Date', 'Buyer', 'Destination', 'Amount', 'TCS'], d.data!.tcs.map((r) => [r.reference, r.confirmedAt.slice(0, 10), r.buyer, r.destination, r.totalAmount, r.tcs]))} />}>

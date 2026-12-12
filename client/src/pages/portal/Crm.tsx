@@ -17,6 +17,7 @@ import { CrmInbox, LeadInboxBar, LeadPicker } from '../../components/CrmInbox'
 import { IntentChip, PriorityBadge, TriageBar } from '../../components/CrmTriage'
 import { CrmDashboard } from '../../components/CrmDashboard'
 import { CustomerInsight, LeadAvailability } from '../../components/CrmInsight'
+import { brandName } from '../../lib/brand'
 
 // ---------------- Types (match Infrastructure/Crm.cs) ----------------
 type Stage = 'New' | 'Contacted' | 'Quoted' | 'Negotiating' | 'Won' | 'Lost'
@@ -518,8 +519,8 @@ function CleanupModal({ onClose }: { onClose: () => void }) {
           <Select label="Move closed leads to the archive after" value={archive} onChange={(e) => setA(e.target.value)} hint="Archived leads leave the board and list; you can still search and restore them on the Archive tab.">
             {months(0).map((m) => <option key={m} value={m}>{m === 0 ? 'Never (only when I move them)' : `${m} month${m > 1 ? 's' : ''} after closing`}</option>)}
           </Select>
-          <Select label="Delete closed leads for good after" value={del} onChange={(e) => setD(e.target.value)} hint={c.maxKeepMonths > 0 ? `MP4 keeps closed leads at most ${c.maxKeepMonths} months, so older ones are deleted anyway.` : 'At least 6 months. Deleted leads cannot be brought back.'}>
-            {months(c.maxKeepMonths, 6).map((m) => <option key={m} value={m}>{m === 0 ? (c.maxKeepMonths > 0 ? `Keep (up to MP4's ${c.maxKeepMonths} months)` : 'Never') : `${m} months after closing`}</option>)}
+          <Select label="Delete closed leads for good after" value={del} onChange={(e) => setD(e.target.value)} hint={c.maxKeepMonths > 0 ? `${brandName()} keeps closed leads at most ${c.maxKeepMonths} months, so older ones are deleted anyway.` : 'At least 6 months. Deleted leads cannot be brought back.'}>
+            {months(c.maxKeepMonths, 6).map((m) => <option key={m} value={m}>{m === 0 ? (c.maxKeepMonths > 0 ? `Keep (up to ${brandName()}'s ${c.maxKeepMonths} months)` : 'Never') : `${m} months after closing`}</option>)}
           </Select>
           <ErrorNote error={save.error} />
           <Button type="submit" className="w-full" loading={save.isPending}>Save</Button>

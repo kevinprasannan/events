@@ -3,6 +3,7 @@ import { PublicViewAdminCard } from '../../components/PublicView'
 import { HomeShowcaseAdminCard } from '../../components/HomeShowcase'
 import { Notice, PageHeader, Tabs } from '../../components/ui'
 import { CmsPages } from './AdminCms'
+import { brandName } from '../../lib/brand'
 
 type Tab = 'pages' | 'site' | 'visibility'
 
@@ -17,7 +18,7 @@ export default function AdminWebsite() {
   const go = (t: Tab) => setSp(t === 'site' ? { tab: t, page: '_site' } : { tab: t })
   return (
     <>
-      <PageHeader title="Website (CMS)" subtitle="Everything visitors see on the public Marketplace4Travel website: the pages and their content, the header and footer, and which products are open." />
+      <PageHeader title="Website (CMS)" subtitle={`Everything visitors see on the public ${brandName()} website: the pages and their content, the header and footer, and which products are open.`} />
       <Tabs value={tab} onChange={go} tabs={[{ value: 'pages', label: 'Pages' }, { value: 'site', label: 'Header, footer & contact' }, { value: 'visibility', label: 'What the public sees' }]} />
       {tab === 'visibility' ? (
         <>

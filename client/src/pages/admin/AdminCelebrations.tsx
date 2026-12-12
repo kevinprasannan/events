@@ -6,12 +6,13 @@ import { PartyPopper } from 'lucide-react'
 import { api } from '../../lib/api'
 import { Button, Card, ErrorNote, Input, PageHeader, Select, Spinner } from '../../components/ui'
 import { CelebrationOverlay, type Celebration } from '../../components/Celebrations'
+import { brandName } from '../../lib/brand'
 
 interface Settings { enabled: boolean; forAdmins: boolean; forAgencies: boolean; recordDay: boolean; peak: boolean; bigBooking: boolean; milestones: boolean; newRegion: boolean; bigAmounts: Record<string, number>; days: number }
 
 const DEMO: Record<string, Celebration[]> = {
   kingdom: [{ id: 'demo-k', kind: 'newSupplier', title: 'A new kingdom!', text: 'Sample Travels is the first supplier from Kochi, Kerala (a new state).', at: new Date().toISOString(), agency: 'Sample Travels', region: { level: 'state', name: 'Kerala', city: 'Kochi', state: 'Kerala', country: 'India' } }],
-  gate: [{ id: 'demo-g', kind: 'newBuyer', title: 'A new traveller arrives!', text: 'Sample Holidays is the first buyer from Muscat, Oman (a new country for MP4).', at: new Date().toISOString(), agency: 'Sample Holidays', region: { level: 'country', name: 'Oman', city: 'Muscat', country: 'Oman' } }],
+  gate: [{ id: 'demo-g', kind: 'newBuyer', title: 'A new traveller arrives!', text: `Sample Holidays is the first buyer from Muscat, Oman (a new country for ${brandName()}).`, at: new Date().toISOString(), agency: 'Sample Holidays', region: { level: 'country', name: 'Oman', city: 'Muscat', country: 'Oman' } }],
   sales: [{ id: 'demo-s', kind: 'record', title: 'Record day!', text: '₹4,20,000 confirmed today: the best day so far.', at: new Date().toISOString() },
     { id: 'demo-b', kind: 'big', title: 'Big booking!', text: '₹1,80,000 confirmed: Kerala group tour.', at: new Date().toISOString() }],
 }
@@ -35,7 +36,7 @@ export default function AdminCelebrations() {
           <Card title="What to celebrate">
             <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); save.mutate() }} data-cele-form>
               <Tick k="enabled" label="Celebrations on" />
-              <div className="grid gap-2 sm:grid-cols-2"><Tick k="forAdmins" label="For MP4 admins" hint="The whole platform" /><Tick k="forAgencies" label="For agencies" hint="Their own sales and new buyers" /></div>
+              <div className="grid gap-2 sm:grid-cols-2"><Tick k="forAdmins" label={`For ${brandName()} admins`} hint="The whole platform" /><Tick k="forAgencies" label="For agencies" hint="Their own sales and new buyers" /></div>
               <hr className="border-line" />
               <Tick k="recordDay" label="Record day" hint="Today's confirmed sales beat the best day so far (after 7 days of sales)." />
               <Tick k="peak" label="Sudden peak" hint="Today is far above the usual by this time (Sales pulse rule)." />
@@ -57,7 +58,7 @@ export default function AdminCelebrations() {
                 <Button variant="outline" onClick={() => setShow([...DEMO.kingdom, ...DEMO.sales])} data-cele-demo="both">Both at once</Button>
               </div>
             </Card>
-            <Card title="Celebrating now for MP4 admins">
+            <Card title={`Celebrating now for ${brandName()} admins`}>
               {(q.data?.preview ?? []).length === 0 ? <p className="text-sm text-muted">Nothing in the last {s.days} day{s.days > 1 ? 's' : ''}.</p> : (
                 <ul className="space-y-1.5 text-sm" data-cele-preview>{q.data!.preview.map((e) => <li key={e.id}><b>{e.title}</b> {e.text}</li>)}</ul>
               )}

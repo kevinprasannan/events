@@ -12,6 +12,7 @@ import { confirmBox, promptBox } from '../../components/Dialogs'
 import { CATEGORY_MAP, categoryIcon } from '../../lib/categories'
 import type { ChannelOrder, InventoryCategory } from '../../lib/types'
 import type { MiniContent, MiniListing, MiniNotice } from '../site/MiniSite'
+import { brandName } from '../../lib/brand'
 
 interface Settings { enabled: boolean; plans: string[]; eventPrice: number; productMonthly: number; freeDays?: number; maxSites: number; maxListings: number; defaultCloseDays: number; releaseDays: number; allowSubdomains: boolean; allowCustomDomains: boolean; note?: string | null }
 interface Entitlement { available: boolean; whyNot?: string | null; settings: Settings; baseDomain: string; used: number }
@@ -84,7 +85,7 @@ export default function MiniSites({ embedded }: { embedded?: boolean } = {}) {
               <div className="mt-3 space-y-1 text-sm">
                 <a href={m.state === 'live' ? siteUrl(m.slug) : `${siteUrl(m.slug)}?preview=${m.previewKey}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold text-brand hover:underline">/e/{m.slug} <ExternalLink className="size-3.5" /></a>
                 {m.subdomain && <p className="text-xs text-muted">{m.subdomain}.{e.baseDomain}</p>}
-                {m.customDomain && <p className="text-xs text-muted">{m.customDomain} {m.customDomainApproved ? '· live' : '· waiting for MP4 to switch it on'}</p>}
+                {m.customDomain && <p className="text-xs text-muted">{m.customDomain} {m.customDomainApproved ? '· live' : `· waiting for ${brandName()} to switch it on`}</p>}
               </div>
               <p className="mt-3 text-xs text-muted">{m.listings} listing{m.listings === 1 ? '' : 's'} · {m.orders} order{m.orders === 1 ? '' : 's'}{m.orders > 0 && m.currency ? ` · ${money(m.sales, m.currency)}` : ''}</p>
               <div className="mt-auto flex flex-wrap gap-2 pt-4">
@@ -255,14 +256,14 @@ export function MiniSiteEditor() {
             <div className="grid gap-3 sm:grid-cols-3">
               <Input label="Address" required value={f.slug} onChange={(ev) => { setSlugTouched(true); set({ slug: slugify(ev.target.value) }) }} hint={`${window.location.origin}/e/${f.slug || '…'}`} />
               {e.settings.allowSubdomains && <Input label="Subdomain (optional)" value={f.subdomain ?? ''} onChange={(ev) => set({ subdomain: slugify(ev.target.value) })} hint={`${f.subdomain || '…'}.${e.baseDomain}`} />}
-              {e.settings.allowCustomDomains && <Input label="Own domain (optional)" value={f.customDomain ?? ''} onChange={(ev) => set({ customDomain: ev.target.value.trim().toLowerCase() })} placeholder="www.kumbhstays.com" hint="Point its DNS to our server; MP4 switches it on after the SSL." />}
+              {e.settings.allowCustomDomains && <Input label="Own domain (optional)" value={f.customDomain ?? ''} onChange={(ev) => set({ customDomain: ev.target.value.trim().toLowerCase() })} placeholder="www.kumbhstays.com" hint={`Point its DNS to our server; ${brandName()} switches it on after the SSL.`} />}
             </div>
             {dto?.customDomain && <DomainCheck id={dto.id} />}
           </Card>
           <Card title="Booking & contact">
             <div className="grid gap-3 sm:grid-cols-3">
               <Input label="Your markup for travellers (%)" type="number" min={0} step="0.5" value={String(f.markupPercent)} onChange={(ev) => set({ markupPercent: Number(ev.target.value) || 0 })} hint="On your own price of each listing." />
-              <label className="flex items-end gap-2 pb-2 text-sm"><input type="checkbox" className="size-4 accent-brand" checked={f.onlinePayment} onChange={(ev) => set({ onlinePayment: ev.target.checked })} /> Travellers pay online (when MP4's gateway is on)</label>
+              <label className="flex items-end gap-2 pb-2 text-sm"><input type="checkbox" className="size-4 accent-brand" checked={f.onlinePayment} onChange={(ev) => set({ onlinePayment: ev.target.checked })} /> Travellers pay online (when {brandName()}'s gateway is on)</label>
               <div />
               <Input label="Contact phone" value={f.contactPhone ?? ''} onChange={(ev) => set({ contactPhone: ev.target.value })} />
               <Input label="WhatsApp" value={f.whatsApp ?? ''} onChange={(ev) => set({ whatsApp: ev.target.value })} placeholder="+91…" />

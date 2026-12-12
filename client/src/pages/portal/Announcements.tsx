@@ -7,6 +7,7 @@ import { money } from '../../lib/format'
 import { Card, Notice, PageHeader, Spinner } from '../../components/ui'
 import { confirmBox } from '../../components/Dialogs'
 import { AnnounceForm, AnnounceTable, type AnnounceMine } from '../../components/Announcements'
+import { brandName } from '../../lib/brand'
 
 export default function AnnouncementsPage() {
   const [params] = useSearchParams()
@@ -16,8 +17,8 @@ export default function AnnouncementsPage() {
   const d = q.data
   return (
     <div data-announcements>
-      <PageHeader title="Deal announcements" subtitle="Got a better deal? Announce one of your listings to your own agents, your handshake agents or every agency on MP4. They get a bell notice and see it in their “Deals from your suppliers” feed." />
-      {!d ? <Spinner /> : !d.enabled ? <Notice tone="amber">Deal announcements are switched off by MP4.</Notice> : (
+      <PageHeader title="Deal announcements" subtitle={`Got a better deal? Announce one of your listings to your own agents, your handshake agents or every agency on ${brandName()}. They get a bell notice and see it in their “Deals from your suppliers” feed.`} />
+      {!d ? <Spinner /> : !d.enabled ? <Notice tone="amber">Deal announcements are switched off by {brandName()}.</Notice> : (
         <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
           <Card title="New announcement">
             <AnnounceForm inventoryId={Number(params.get('listing')) || undefined} />

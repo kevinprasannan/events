@@ -9,6 +9,7 @@ import { AlertTriangle, ArrowDownLeft, ArrowUpRight, Scale } from 'lucide-react'
 import { api } from '../lib/api'
 import { date, money } from '../lib/format'
 import { Badge, Empty, ErrorNote, Spinner, cx } from './ui'
+import { brandName } from '../lib/brand'
 
 interface Row { key: string; dir: 'in' | 'out'; kind: string; title: string; reference?: string | null; partyId?: number | null; party: string; currency: string; amount: number; due?: string | null; expected?: string | null; basis: string; overdue: boolean; bucket: string; link?: string | null; maybe: boolean; habitDays?: number | null }
 interface Bucket { key: string; label: string; from?: string | null; in: number; out: number; net: number; running: number; countIn: number; countOut: number }
@@ -40,7 +41,7 @@ export function CashFlowView({ admin }: { admin?: boolean }) {
   if (q.error) return <ErrorNote error={q.error} />
   if (!d) return <Spinner />
   if (!c) return <div data-cashflow="empty"><Empty title="Nothing coming in or going out">{admin ? 'Fee bills, plan renewals, payouts and refunds show here with when they are expected.' : 'What agencies owe you and what you owe your suppliers show here, week by week.'}</Empty></div>
-  const inWord = admin ? 'MP4 receives' : 'Money in', outWord = admin ? 'MP4 pays out' : 'Money out'
+  const inWord = admin ? `${brandName()} receives` : 'Money in', outWord = admin ? `${brandName()} pays out` : 'Money out'
   const max = Math.max(1, ...c.buckets.map((b) => Math.max(b.in, b.out)))
   const parties = d.parties.filter((p) => p.currency === c.currency)
   const both = parties.filter((p) => p.in > 0 && p.out > 0)
@@ -61,7 +62,7 @@ export function CashFlowView({ admin }: { admin?: boolean }) {
 
       <section className="card p-4" data-cf-chart>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="font-semibold">{admin ? "MP4's money" : 'In and out'}, by week ({c.currency})</h3>
+          <h3 className="font-semibold">{admin ? `${brandName()}'s money` : 'In and out'}, by week ({c.currency})</h3>
           <div className="flex items-center gap-3 text-xs" data-cf-legend>
             <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-sm" style={{ background: IN }} /> {inWord}</span>
             <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-sm" style={{ background: OUT }} /> {outWord}</span>
@@ -147,8 +148,8 @@ export function CashFlowView({ admin }: { admin?: boolean }) {
                   <span className={cx('font-semibold tabular-nums', p.net < 0 ? 'text-red-600' : 'text-emerald-700')}>{p.net > 0 ? '+' : ''}{money(p.net, p.currency)}</span>
                 </div>
                 <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-muted">
-                  {p.in > 0 && <span>{admin ? 'Owes MP4' : 'Owes me'} {money(p.in, p.currency)}</span>}
-                  {p.out > 0 && <span>· {admin ? 'MP4 owes' : 'I owe'} {money(p.out, p.currency)}</span>}
+                  {p.in > 0 && <span>{admin ? `Owes ${brandName()}` : 'Owes me'} {money(p.in, p.currency)}</span>}
+                  {p.out > 0 && <span>· {admin ? `${brandName()} owes` : 'I owe'} {money(p.out, p.currency)}</span>}
                   {p.in > 0 && p.out > 0 && <Badge tone="brand">Both ways</Badge>}
                   {p.overdueIn + p.overdueOut > 0 && <Badge tone="red">overdue</Badge>}
                 </div>

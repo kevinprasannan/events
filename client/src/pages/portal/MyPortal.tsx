@@ -11,6 +11,7 @@ import type { ChannelOrder, MarkupType, MyPortalResponse, PortalCustomer, Portal
 import { Badge, Button, Card, Empty, ErrorNote, Input, Modal, Notice, PageHeader, Select, Spinner, Tabs, Textarea, cx } from '../../components/ui'
 import { BalancePanel, LimitsTab } from './LookLimits'
 import { useAuth } from '../../auth/AuthContext'
+import { brandName } from '../../lib/brand'
 
 type Tab = 'settings' | 'products' | 'customers' | 'orders' | 'limits' | 'chat'
 
@@ -122,7 +123,7 @@ function SettingsTab({ data, url }: { data: MyPortalResponse; url: string | null
             {o.allowCustomDomains && (
               <div>
                 <Input label="Your own domain (optional)" value={f.customDomain ?? ''} onChange={(e) => set('customDomain', e.target.value)} placeholder="www.youragency.com"
-                  hint={<>Point a CNAME record for this domain to <b>{o.baseDomain}</b>. Marketplace4Travel then sets up SSL and approves it.</>} />
+                  hint={<>Point a CNAME record for this domain to <b>{o.baseDomain}</b>. {brandName()} then sets up SSL and approves it.</>} />
                 {f.customDomain && <Badge tone={f.customDomainApproved ? 'green' : 'amber'} className="mt-1">{f.customDomainApproved ? 'Domain live' : 'Waiting for approval'}</Badge>}
               </div>
             )}
@@ -160,7 +161,7 @@ function SettingsTab({ data, url }: { data: MyPortalResponse; url: string | null
               <p className="text-xs text-muted">Anyone can browse prices and book as a guest.</p>
               <MarkupInput type={f.b2CMarkupType} value={f.b2CMarkup} onType={(v) => set('b2CMarkupType', v)} onValue={(v) => set('b2CMarkup', v)} label="Your markup for travellers" />
               <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="accent-brand" checked={f.b2COnlinePayment} disabled={!o.b2COnlinePaymentsAllowed} onChange={(e) => set('b2COnlinePayment', e.target.checked)} />
-                Travellers pay online (Marketplace4Travel collects and pays you)</label>
+                Travellers pay online ({brandName()} collects and pays you)</label>
             </div>
           </Card>
         </div>
@@ -177,7 +178,7 @@ function SettingsTab({ data, url }: { data: MyPortalResponse; url: string | null
         <Preview f={f} />
         <Card>
           <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" className="size-4 accent-brand" checked={f.isActive} onChange={(e) => set('isActive', e.target.checked)} /> Website online</label>
-          {f.suspendedByAdmin && <p className="mt-2 text-sm text-red-700">Suspended by Marketplace4Travel. Contact support.</p>}
+          {f.suspendedByAdmin && <p className="mt-2 text-sm text-red-700">Suspended by {brandName()}. Contact support.</p>}
           <ErrorNote error={save.error} />
           {saved && <p className="mt-2 text-sm font-semibold text-emerald-700">Saved.</p>}
           <Button type="submit" className="mt-3 w-full" loading={save.isPending}>{data.portal ? 'Save' : 'Create my portal'}</Button>
@@ -401,7 +402,7 @@ function DomainCheck() {
                 <tbody>{q.data.records.map((r, i) => <tr key={i} className="border-t border-line"><td className="py-1 font-mono">{r.name}</td><td>{r.type}</td><td className="font-mono">{r.value}</td></tr>)}</tbody></table>
             </>
           )}
-          {q.data.subdomain && <p className="text-xs">{q.data.subdomain}: {q.data.subdomainPoints ? <span className="font-semibold text-emerald-700">points here</span> : <span className="text-amber-800">not live yet (MP4 sets up subdomains on its side)</span>}</p>}
+          {q.data.subdomain && <p className="text-xs">{q.data.subdomain}: {q.data.subdomainPoints ? <span className="font-semibold text-emerald-700">points here</span> : <span className="text-amber-800">not live yet ({brandName()} sets up subdomains on its side)</span>}</p>}
         </div>
       )}
       <ErrorNote error={q.error} />

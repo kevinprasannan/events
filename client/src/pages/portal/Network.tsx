@@ -12,6 +12,7 @@ import { planRank, type Connection, type ConnectionKind, type LedgerEntry, type 
 import { Badge, Button, Empty, ErrorNote, Input, Modal, Notice, PageHeader, Select, Spinner, StatusBadge, Tabs, Textarea, cx } from '../../components/ui'
 import { confirmBox } from '../../components/Dialogs'
 import { PremiumBadge } from '../../components/PremiumBadge'
+import { brandName } from '../../lib/brand'
 
 type Tab = 'inbox' | 'suppliers' | 'buyers'
 
@@ -174,7 +175,7 @@ function KindPicker({ kind, setKind }: { kind: ConnectionKind; setKind: (k: Conn
     <div>
       <span className="label">Customer type</span>
       <div className="grid grid-cols-2 gap-2">
-        {([['MyAgent', 'My agent', 'Someone you already know: gets your My-agent price'], ['Handshake', 'Handshake', 'Met through Marketplace4Travel: gets your Handshake price']] as const).map(([v, l, t]) => (
+        {([['MyAgent', 'My agent', 'Someone you already know: gets your My-agent price'], ['Handshake', 'Handshake', `Met through ${brandName()}: gets your Handshake price`]] as const).map(([v, l, t]) => (
           <button type="button" key={v} onClick={() => setKind(v)} className={cx('rounded-lg border p-3 text-left text-sm', kind === v ? 'border-brand bg-brand-light' : 'border-line')}>
             <p className="font-semibold">{l}</p><p className="text-xs text-muted">{t}</p>
           </button>
@@ -311,7 +312,7 @@ function PayOnlineModal({ connection: c, gateway, onClose }: { connection: Conne
       </div>
       {mode === 'online' ? (
         <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); void checkout.start('/payments/settlement-checkout', { connectionId: c.id, amount: Number(amount) }) }}>
-          <Notice>Paying online frees your credit immediately; Marketplace4Travel passes the money on to the supplier.</Notice>
+          <Notice>Paying online frees your credit immediately; {brandName()} passes the money on to the supplier.</Notice>
           <Input label="Amount (₹)" type="number" min={1} max={c.creditUsed} step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} required />
           <Button type="submit" variant="accent" className="w-full" loading={checkout.busy}>Pay {money(Number(amount) || 0)}</Button>
         </form>
@@ -360,7 +361,7 @@ function JoinLinkCard() {
   if (!q.data) return null
   const d = q.data, s = d.settings
   const copy = async () => { try { await navigator.clipboard.writeText(d.link); setCopied(true); setTimeout(() => setCopied(false), 2000) } catch { /* ignore */ } }
-  const wa = `https://wa.me/?text=${encodeURIComponent(`Join me on Marketplace4Travel as my agent: see my prices and book online. ${d.link}`)}`
+  const wa = `https://wa.me/?text=${encodeURIComponent(`Join me on ${brandName()} as my agent: see my prices and book online. ${d.link}`)}`
   return (
     <div className="card mb-4 p-4" data-join-card>
       <div className="flex flex-wrap items-start justify-between gap-3">

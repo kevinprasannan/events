@@ -2,6 +2,7 @@
 // whose target is not on screen (another menu layout, a phone, a folded menu group, a plan without it) falls back to the next candidate
 // and finally to a message in the middle of the screen. Runtime: components/Tours.tsx. Progress is kept per person on the server (/api/tours).
 import { planRank, type PlanTier } from './types'
+import { brandName } from './brand'
 
 /** Where a step points: CSS selectors tried in order (the first one visible wins), or a function that finds the element. */
 export type Target = string | (() => Element | null | undefined)
@@ -46,7 +47,7 @@ export function findTarget(targets?: Target[]): Element | undefined {
 const TODO: TourStep = { target: ['[data-tour="todo"] > *'], title: 'Your to-do', text: 'Everything waiting for you, in one list: requests to answer, tickets to issue, payments to chase. It turns red when something is overdue.', side: 'bottom' }
 const BELL: TourStep = { target: ['[data-tour="bell"] > *'], title: 'Notifications', text: 'New requests, messages and updates. Click one to open the booking or chat it is about.', side: 'bottom' }
 const GUIDE: TourStep = { target: ['[data-tour="guide"]'], title: 'Help on any page', text: 'Press this on any screen for a short guide to that page. All the tours are also under Help → Guided tours.', side: 'bottom' }
-const ROLE: TourStep = { title: 'MP4 is the technical provider', text: 'Deals are between you and the other agency: price, payment, ticket, changes and booking problems. Use the booking chat and "Request to supplier". MP4 helps with technical problems.' }
+const ROLE: TourStep = { title: `${brandName()} is the technical provider`, text: `Deals are between you and the other agency: price, payment, ticket, changes and booking problems. Use the booking chat and "Request to supplier". ${brandName()} helps with technical problems.` }
 const MAIN_H1: Target[] = ['main h1']
 
 export const TOURS: Tour[] = [
@@ -54,7 +55,7 @@ export const TOURS: Tour[] = [
   {
     id: 'welcome-buyer', title: 'Welcome tour', summary: 'Find products, book, and follow your trips.', audience: 'agent', maxPlan: 'Basic', page: '/app', welcome: true,
     steps: [
-      { title: 'Welcome to Marketplace4Travel', text: 'A 1-minute tour of the main places. Use the arrow keys or the buttons, and close it any time.' },
+      { title: `Welcome to ${brandName()}`, text: 'A 1-minute tour of the main places. Use the arrow keys or the buttons, and close it any time.' },
       { target: menu('/app/search', 'Search & book'), title: 'Search', text: 'Every product in one place: flights, hotels, holidays, buses, transfers, cruises, visas and more. It opens on the product you used last.' },
       { target: menu('/app/marketplace', 'Search & book'), title: 'Explore', text: 'Browse every listing with filters, or type what your client wants in "Ask AI".' },
       { target: menu('/app/product-requests', 'Search & book'), title: 'Product requests', text: "Can't find it? Describe what you need and suppliers send you offers. Pick one and it becomes a booking." },
@@ -66,7 +67,7 @@ export const TOURS: Tour[] = [
   {
     id: 'welcome-seller', title: 'Welcome tour', summary: 'Buy and sell: search, your listings, sales and payments.', audience: 'agent', minPlan: 'BasicPlus', page: '/app', welcome: true,
     steps: [
-      { title: 'Welcome to Marketplace4Travel', text: 'A 1-minute tour of the main places. Use the arrow keys or the buttons, and close it any time.' },
+      { title: `Welcome to ${brandName()}`, text: 'A 1-minute tour of the main places. Use the arrow keys or the buttons, and close it any time.' },
       { target: menu('/app/search', 'Search & book'), title: 'Search and buy', text: 'Every product in one place. Book other suppliers\' stock for your customers here (blue screens = purchases).' },
       { target: menu('/app/inventory', 'My inventory'), title: 'My Inventory', text: 'Your own listings: add one, upload many from Excel, set the four prices and who sees them (green screens = sales).' },
       { target: menu('/app/sales', 'My inventory'), title: 'Sales', text: 'Requests and bookings from buyers. Answer quickly: your answer time and SLA score are shown to every buyer.' },
@@ -77,13 +78,13 @@ export const TOURS: Tour[] = [
     ],
   },
   {
-    id: 'welcome-admin', title: 'Admin welcome tour', summary: "MP4's role and the screens you use every day.", audience: 'admin', page: '/admin', welcome: true,
+    id: 'welcome-admin', title: 'Admin welcome tour', summary: `${brandName()}'s role and the screens you use every day.`, audience: 'admin', page: '/admin', welcome: true,
     steps: [
-      { title: 'Welcome, MP4 team', text: 'Admin sets MP4\'s own prices (plans, platform fees, services), watches quality and blocks only in rare cases, always with a reason. Deals, corrections and booking problems stay between the agencies.' },
+      { title: `Welcome, ${brandName()} team`, text: `Admin sets ${brandName()}'s own prices (plans, platform fees, services), watches quality and blocks only in rare cases, always with a reason. Deals, corrections and booking problems stay between the agencies.` },
       { target: menu('/admin/live-monitor', 'Overview'), title: 'Live Monitor', text: 'Every open request across the platform with its SLA, and who is looking at what against what gets booked.' },
       { target: menu('/admin/product-health', 'Listings & rules'), title: 'Content health', text: 'How every listing is doing: views, price checks, requests, bookings, rating and a score. The only action is "Take off sale", with a remark.' },
       { target: menu('/admin/agents', 'Agents & plans'), title: 'Agents', text: 'Approve agencies, change a plan (reason + confirmation), suspend only with a reason. The agency is always told.' },
-      { target: menu('/admin/settings', 'Settings'), title: "MP4's prices", text: 'Plan prices, platform fees and service prices are on All settings → Payments, plans & billing.' },
+      { target: menu('/admin/settings', 'Settings'), title: `${brandName()}'s prices`, text: 'Plan prices, platform fees and service prices are on All settings → Payments, plans & billing.' },
       { target: menu('/admin/corrections', 'Listings & rules'), title: 'Booking corrections', text: 'View only: the supplier (seller) corrects the booking and decides the buyer\'s requests.' },
       { target: menu('/admin/settings', 'Settings'), title: 'All settings', text: 'Every setup screen in one place (WhatsApp, email, keys & gateways, AI, fees, product rules, website), each with On / Off / Not set up. Start with Email & alerts: set the email login and press "Send test" first. Then choose which alerts go by email and see what was sent.' },
       TODO, BELL, GUIDE,

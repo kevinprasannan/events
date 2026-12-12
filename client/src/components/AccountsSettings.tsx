@@ -8,6 +8,7 @@ import { Plus, Trash2 } from 'lucide-react'
 import { api } from '../lib/api'
 import { CATEGORIES } from '../lib/categories'
 import { Button, Card, ErrorNote, Input, Select, Spinner } from './ui'
+import { brandName } from '../lib/brand'
 
 type Account = { code: string; name: string; type: string; system: boolean; isBank: boolean }
 type Opening = { account: string; debit: number; credit: number; party?: string | null }
@@ -33,7 +34,7 @@ export function BookSettings({ base, admin, onSaved }: { base: string; admin: bo
   )
   return (
     <div className="space-y-4" data-acct-book-settings>
-      <Card title={admin ? "MP4's books" : 'Your books'}>
+      <Card title={admin ? `${brandName()}'s books` : 'Your books'}>
         <div className="grid gap-3 sm:grid-cols-3">
           <Select label="Financial year starts in" value={f.fyStartMonth} onChange={(e) => set({ fyStartMonth: Number(e.target.value) })}>
             <option value={0}>Automatic (April for INR, else January)</option>{MONTHS.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
@@ -49,7 +50,7 @@ export function BookSettings({ base, admin, onSaved }: { base: string; admin: bo
           <div className="grid gap-2 sm:grid-cols-2" data-acct-auto>
             <Toggle k="autoSales" label="Sales (bookings you sold)" /><Toggle k="autoPurchases" label="Purchases (bookings you bought)" />
             <Toggle k="autoPayments" label="Payments received / paid, refunds, credit-account payments" /><Toggle k="autoOrders" label="Website / API orders (your customers and sub-agents)" />
-            <Toggle k="autoMp4" label="Marketplace4Travel charges (plans, wallet, services, fee bills)" />
+            <Toggle k="autoMp4" label={`${brandName()} charges (plans, wallet, services, fee bills)`} />
           </div>
           <p className="mt-2 text-xs text-muted">Switch a kind off if you keep it in other books. Entries already posted stay; switching back on posts what was missed.</p>
         </Card>
@@ -143,7 +144,7 @@ export function PlatformAccountsSettings() {
               <div className="grid gap-3 sm:grid-cols-4">
                 <div><span className="label">Country</span><p className="py-2 text-sm font-semibold">{label}</p></div>
                 <Input label="Tax name" value={r.name} onChange={(e) => setR({ name: e.target.value })} />
-                <Input label="MP4's tax on its charges (%)" type="number" min={0} max={50} step="0.01" value={f.mp4TaxRate[m] ?? 0} onChange={(e) => set({ mp4TaxRate: { ...f.mp4TaxRate, [m]: Number(e.target.value) } })} />
+                <Input label={`${brandName()}'s tax on its charges (%)`} type="number" min={0} max={50} step="0.01" value={f.mp4TaxRate[m] ?? 0} onChange={(e) => set({ mp4TaxRate: { ...f.mp4TaxRate, [m]: Number(e.target.value) } })} />
                 {m === 'IN' && <label className="flex items-center gap-2 pt-6 text-sm"><input type="checkbox" className="accent-brand" checked={r.splitInState} onChange={(e) => setR({ splitInState: e.target.checked })} /> CGST + SGST in one state, IGST across</label>}
               </div>
               <p className="label mt-2">Tax-free products</p>
@@ -152,7 +153,7 @@ export function PlatformAccountsSettings() {
           )
         })}</div>
         <div className="mt-3 grid gap-3 sm:grid-cols-3">
-          <Input label="MP4's state (India GST)" value={f.mp4State} onChange={(e) => set({ mp4State: e.target.value })} />
+          <Input label={`${brandName()}'s state (India GST)`} value={f.mp4State} onChange={(e) => set({ mp4State: e.target.value })} />
           <Input label="TCS on overseas packages (%)" type="number" min={0} max={30} step="0.01" value={f.tcsPercent} onChange={(e) => set({ tcsPercent: Number(e.target.value) })} />
         </div>
         <p className="mt-2 text-xs text-muted">Sales use each listing's own "GST % (included)"; a tax-free product posts no tax. Changes apply to entries posted from now on.</p>

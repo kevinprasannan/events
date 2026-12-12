@@ -8,6 +8,7 @@ import { api } from '../../lib/api'
 import { date } from '../../lib/format'
 import { Badge, Button, Card, ErrorNote, Input, Notice, PageHeader, Select, Spinner, cx } from '../../components/ui'
 import { PhoneInput } from '../../components/PhoneInput'
+import { brandName } from '../../lib/brand'
 
 type View = {
   enabled: boolean; provider: string; providers: string[]; baseUrl: string; keySet: boolean; language: string; otpOn: boolean; otpTemplate: string; otpSms: boolean
@@ -42,9 +43,9 @@ export default function AdminWhatsApp() {
             <Input label={f.keySet ? 'API key (saved; type to change)' : 'API key (nxs_live_…)'} type="password" autoComplete="off" value={key} onChange={(e) => setKey(e.target.value)} hint="Stored encrypted, never shown again." />
           </div>
           <div className="grid gap-3 sm:grid-cols-3">
-            <Input label="Login code (OTP) template" value={f.otpTemplate} onChange={(e) => set({ otpTemplate: e.target.value })} hint="An AUTHENTICATION template approved in NEXA; MP4 sends only the code." />
+            <Input label="Login code (OTP) template" value={f.otpTemplate} onChange={(e) => set({ otpTemplate: e.target.value })} hint={`An AUTHENTICATION template approved in NEXA; ${brandName()} sends only the code.`} />
             <Input label="Alert template" value={f.alertTemplate} onChange={(e) => set({ alertTemplate: e.target.value })} hint="A UTILITY template approved in NEXA." />
-            <Select label="Alert template variables" value={f.alertVars} onChange={(e) => set({ alertVars: Number(e.target.value) })} hint="What MP4 fills in.">
+            <Select label="Alert template variables" value={f.alertVars} onChange={(e) => set({ alertVars: Number(e.target.value) })} hint={`What ${brandName()} fills in.`}>
               <option value={3}>3: {'{{1}}'} name, {'{{2}}'} title, {'{{3}}'} message</option><option value={2}>2: {'{{1}}'} title, {'{{2}}'} message</option><option value={1}>1: {'{{1}}'} title: message</option>
             </Select>
           </div>
@@ -54,7 +55,7 @@ export default function AdminWhatsApp() {
           </div>
           <div className="rounded-xl bg-paper p-3">
             <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" className="accent-brand" checked={f.agenciesOn} onChange={(e) => set({ agenciesOn: e.target.checked })} /> WhatsApp alerts add-on for agencies</label>
-            <p className="mt-1 text-xs text-muted">Agencies pick which alerts they want on WhatsApp. On MP4's number: free messages per month by plan, then a price per message from their Wallet & Services wallet. Or they use their own NEXA account at no charge from MP4.</p>
+            <p className="mt-1 text-xs text-muted">Agencies pick which alerts they want on WhatsApp. On {brandName()}'s number: free messages per month by plan, then a price per message from their Wallet & Services wallet. Or they use their own NEXA account at no charge from {brandName()}.</p>
             <div className="mt-2 grid gap-2 sm:grid-cols-5">{PLANS.map(([k, l]) => (
               <div key={k} className="rounded-lg border border-line bg-white p-2 text-sm">
                 <label className="flex items-center gap-1.5 font-semibold"><input type="checkbox" className="accent-brand" checked={f.plans.includes(k)} onChange={(e) => set({ plans: e.target.checked ? [...f.plans, k] : f.plans.filter((x) => x !== k) })} />{l}</label>
@@ -76,7 +77,7 @@ export default function AdminWhatsApp() {
               <div key={p.key} className="rounded-xl border border-line p-3" data-wa-purpose={p.key}>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="min-w-0"><p className="font-semibold">{p.label}</p>
-                    <p className="text-xs text-muted">{p.audience === 'Customer' ? 'To the end customer (agencies switch it on for their customers)' : 'To the agency / its staff / MP4 admins'} · {p.sentThisMonth} sent this month</p></div>
+                    <p className="text-xs text-muted">{p.audience === 'Customer' ? 'To the end customer (agencies switch it on for their customers)' : `To the agency / its staff / ${brandName()} admins`} · {p.sentThisMonth} sent this month</p></div>
                   <div className="flex flex-wrap items-center gap-2">
                     <Input aria-label="Template name" className="w-56" value={p.name} onChange={(e) => setP({ name: e.target.value })} />
                     <Button size="sm" variant="outline" loading={test.isPending && test.variables === p.key} disabled={!to} onClick={() => test.mutate(p.key)} title={to ? 'Send this template with the example values' : 'Enter a number under "Send a test" first'}><Send className="size-4" /> Test</Button>
@@ -112,7 +113,7 @@ export default function AdminWhatsApp() {
           <div className="table-wrap"><table className="table" data-admin-wa-log>
             <thead><tr><th>When</th><th>Agency</th><th>What</th><th>To</th><th>Template</th><th>Status</th><th className="text-right">Charged</th></tr></thead>
             <tbody>{log.data.map((r) => (
-              <tr key={r.id}><td className="text-xs whitespace-nowrap">{date(r.at)}</td><td className="text-sm">{r.agency ?? 'MP4'}<span className="block text-xs text-muted">{r.via === 'Own' ? 'own account' : 'MP4 number'} · {r.provider}</span></td>
+              <tr key={r.id}><td className="text-xs whitespace-nowrap">{date(r.at)}</td><td className="text-sm">{r.agency ?? `${brandName()}`}<span className="block text-xs text-muted">{r.via === 'Own' ? 'own account' : `${brandName()} number`} · {r.provider}</span></td>
                 <td className="text-sm">{r.purpose}</td><td className="font-mono text-xs">{r.to}</td><td className="text-xs">{r.template}</td>
                 <td><Badge tone={r.status === 'Sent' ? 'green' : r.status === 'Skipped' ? 'gray' : 'red'}>{r.status}</Badge>{r.errorCode && <span className={cx('block text-[11px] text-muted')}>{r.errorCode}{r.error ? `: ${r.error}` : ''}</span>}</td>
                 <td className="text-right text-sm">{r.charged ? `₹${r.charged.toFixed(2)}` : r.free ? 'free' : '—'}</td></tr>

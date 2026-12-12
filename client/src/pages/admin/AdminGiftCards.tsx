@@ -8,6 +8,7 @@ import { money } from '../../lib/format'
 import { Button, Card, Empty, ErrorNote, Input, PageHeader, Spinner, Tabs, Textarea } from '../../components/ui'
 import { CardList, IssueForm, TypeForm, TypeList, type GiftType } from '../../components/GiftCards'
 import { GivenPanel, PoolsPanel, RewardTiles, RulesPanel } from '../../components/Rewards'
+import { brandName } from '../../lib/brand'
 
 interface Settings { enabled: boolean; plans: string[]; feePerCard: number; maxBulk: number; maxValue: number; maxValidDays: number; suppliersToAgencies: boolean; agenciesToCustomers: boolean; note?: string | null }
 interface AdminData { settings: Settings; mp4Types: GiftType[]; issuers: number; activeCards: number; activeBalanceInr: number }
@@ -23,18 +24,18 @@ export default function AdminGiftCards() {
   const d = q.data
   return (
     <>
-      <PageHeader title="Coupons & vouchers" subtitle={`Agencies' own food coupons, service vouchers and gift cards, and MP4's cards for agencies. ${d.issuers} agencies issue cards · ${d.activeCards} active cards · ${money(d.activeBalanceInr, 'INR')} INR balance outstanding.`} />
-      <Tabs value={tab} onChange={(t) => { setTab(t); setEditing(null) }} tabs={[{ value: 'cards', label: 'Every card' }, { value: 'mp4', label: `MP4's card types (${d.mp4Types.length})` }, { value: 'issue', label: 'Give MP4 cards to agencies' }, { value: 'rewards', label: 'MP4 booking rewards' }, { value: 'pools', label: 'MP4 brand vouchers' }, { value: 'given', label: 'Rewards given' }, { value: 'settings', label: 'Settings & price' }]} />
+      <PageHeader title="Coupons & vouchers" subtitle={`Agencies' own food coupons, service vouchers and gift cards, and ${brandName()}'s cards for agencies. ${d.issuers} agencies issue cards · ${d.activeCards} active cards · ${money(d.activeBalanceInr, 'INR')} INR balance outstanding.`} />
+      <Tabs value={tab} onChange={(t) => { setTab(t); setEditing(null) }} tabs={[{ value: 'cards', label: 'Every card' }, { value: 'mp4', label: `${brandName()}'s card types (${d.mp4Types.length})` }, { value: 'issue', label: `Give ${brandName()} cards to agencies` }, { value: 'rewards', label: `${brandName()} booking rewards` }, { value: 'pools', label: `${brandName()} brand vouchers` }, { value: 'given', label: 'Rewards given' }, { value: 'settings', label: 'Settings & price' }]} />
       <div className="mt-4">
         {tab === 'cards' && <CardList base="/admin/gift-cards/all" />}
         {tab === 'mp4' && (editing
-          ? <Card title={editing === 'new' ? 'New MP4 card type' : `Edit: ${editing.title}`}><TypeForm base="/admin/gift-cards" mp4 type={editing === 'new' ? null : editing} issuerName="Marketplace4Travel" onDone={() => setEditing(null)} /></Card>
+          ? <Card title={editing === 'new' ? `New ${brandName()} card type` : `Edit: ${editing.title}`}><TypeForm base="/admin/gift-cards" mp4 type={editing === 'new' ? null : editing} issuerName={`${brandName()}`} onDone={() => setEditing(null)} /></Card>
           : <div className="space-y-3">
-              <p className="text-sm text-muted">MP4's cards go to agencies; the agency adds the balance to its Wallet & Services (AI, WhatsApp, mini-sites, price checks…). Use them for promotions, goodwill or sales incentives.</p>
-              <Button onClick={() => setEditing('new')}><Plus className="size-4" /> New MP4 card type</Button>
-              <TypeList types={d.mp4Types} onEdit={setEditing} empty={<Empty title="No MP4 card types yet" />} />
+              <p className="text-sm text-muted">{brandName()}'s cards go to agencies; the agency adds the balance to its Wallet & Services (AI, WhatsApp, mini-sites, price checks…). Use them for promotions, goodwill or sales incentives.</p>
+              <Button onClick={() => setEditing('new')}><Plus className="size-4" /> New {brandName()} card type</Button>
+              <TypeList types={d.mp4Types} onEdit={setEditing} empty={<Empty title={`No ${brandName()} card types yet`} />} />
             </div>)}
-        {tab === 'issue' && <Card title="Give an MP4 card to an agency"><IssueForm base="/admin/gift-cards" types={d.mp4Types} issuerName="Marketplace4Travel" /></Card>}
+        {tab === 'issue' && <Card title={`Give a ${brandName()} card to an agency`}><IssueForm base="/admin/gift-cards" types={d.mp4Types} issuerName={`${brandName()}`} /></Card>}
         {tab === 'settings' && <SettingsCard s={d.settings} />}
         {tab === 'rewards' && <div className="space-y-4"><RewardTiles base="/admin/rewards" /><RulesPanel base="/admin/rewards" couponTypes={d.mp4Types} mp4 /></div>}
         {tab === 'pools' && <PoolsPanel base="/admin/rewards" />}
@@ -61,7 +62,7 @@ function SettingsCard({ s: initial }: { s: Settings }) {
         <label className="flex items-center gap-2"><input type="checkbox" className="accent-brand" checked={s.suppliersToAgencies} onChange={(e) => setS({ ...s, suppliersToAgencies: e.target.checked })} /> Suppliers may give cards to other agencies (paying bookings with them)</label>
       </div>
       <div className="mt-4 grid gap-3 sm:grid-cols-4">
-        <Input label="MP4 fee per card issued (₹)" type="number" min={0} value={String(s.feePerCard)} onChange={(e) => setS({ ...s, feePerCard: num(e.target.value) })} hint="0 = free. From Wallet & Services when the card is issued." />
+        <Input label={`${brandName()} fee per card issued (₹)`} type="number" min={0} value={String(s.feePerCard)} onChange={(e) => setS({ ...s, feePerCard: num(e.target.value) })} hint="0 = free. From Wallet & Services when the card is issued." />
         <Input label="Most cards at a time" type="number" min={1} value={String(s.maxBulk)} onChange={(e) => setS({ ...s, maxBulk: num(e.target.value) })} />
         <Input label="Highest card value" type="number" min={1} value={String(s.maxValue)} onChange={(e) => setS({ ...s, maxValue: num(e.target.value) })} />
         <Input label="Longest validity (days)" type="number" min={1} value={String(s.maxValidDays)} onChange={(e) => setS({ ...s, maxValidDays: num(e.target.value) })} />

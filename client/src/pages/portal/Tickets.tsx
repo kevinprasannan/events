@@ -11,6 +11,7 @@ import { TICKET_STATUS, TicketInvoice } from '../../components/TicketInvoice'
 import { PlaceInput } from '../../components/PlaceInput'
 import { ReportTicketButton } from '../../components/TicketReport'
 import { toastError } from '../../components/Dialogs'
+import { brandName } from '../../lib/brand'
 
 type Tab = 'browse' | 'selling' | 'purchases'
 type PublicSettings = Pick<TicketSettings, 'enabled' | 'feePercent' | 'feePayer' | 'maxPerShow' | 'maxListingsPerMonth' | 'holdHoursAfterShow' | 'stopSalesMinutesBeforeShow' | 'autoPublish' | 'requireDeclaration' | 'sellerCheck' | 'maxValuePerMonth' | 'deleteFilesAfterDays'> & {
@@ -193,7 +194,7 @@ function Purchases() {
         </div>
       ))}
       <Modal open={!!report} onClose={() => setReport(null)} title="Report a problem" size="sm">
-        <p className="text-sm text-muted">The seller's payment stays on hold while Marketplace4Travel checks. If the ticket didn't work, you'll be refunded.</p>
+        <p className="text-sm text-muted">The seller's payment stays on hold while {brandName()} checks. If the ticket didn't work, you'll be refunded.</p>
         <Textarea label="What happened?" rows={3} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="e.g. QR code already used at the gate" />
         <ErrorNote error={dispute.error} />
         <Button className="mt-3 w-full" variant="danger" onClick={() => dispute.mutate()} loading={dispute.isPending}>Report problem</Button>
@@ -246,7 +247,7 @@ function SellModal({ s, onClose, onDone }: { s: PublicSettings; onClose: () => v
             {Array.from({ length: s.maxPerShow }, (_, i) => i + 1).map((n) => <option key={n}>{n}</option>)}
           </Select>
         </div>
-        {blocked && <div className="rounded-lg bg-red-50 p-3 text-sm text-red-800" data-blocked-warning>Tickets for <b>"{blocked}"</b> events can't be resold on Marketplace4Travel: the organiser doesn't allow resale.</div>}
+        {blocked && <div className="rounded-lg bg-red-50 p-3 text-sm text-red-800" data-blocked-warning>Tickets for <b>"{blocked}"</b> events can't be resold on {brandName()}: the organiser doesn't allow resale.</div>}
         <div className="rounded-lg border border-line p-3">
           <p className="label">Original ticket or invoice (required)</p>
           <div className="flex flex-wrap items-center gap-3">
@@ -284,7 +285,7 @@ function SellModal({ s, onClose, onDone }: { s: PublicSettings; onClose: () => v
           </label>
         )}
         <ErrorNote error={save.error} />
-        <p className="text-xs text-muted">{s.autoPublish ? 'Your ticket goes live straight away.' : 'Marketplace4Travel reviews each ticket before it goes live.'} Limit: {s.maxPerShow} tickets per show, {s.maxListingsPerMonth} listings a month{s.maxValuePerMonth > 0 ? `, ${money(s.maxValuePerMonth)} printed value a month` : ''}. The ticket file is deleted {s.deleteFilesAfterDays} days after the show.</p>
+        <p className="text-xs text-muted">{s.autoPublish ? 'Your ticket goes live straight away.' : `${brandName()} reviews each ticket before it goes live.`} Limit: {s.maxPerShow} tickets per show, {s.maxListingsPerMonth} listings a month{s.maxValuePerMonth > 0 ? `, ${money(s.maxValuePerMonth)} printed value a month` : ''}. The ticket file is deleted {s.deleteFilesAfterDays} days after the show.</p>
         <Button type="submit" className="w-full" loading={save.isPending} disabled={!file || tooHigh || !!blocked || notVerified || (s.requireDeclaration && !declared)}>List ticket for resale</Button>
       </form>
     </Modal>

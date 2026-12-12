@@ -8,6 +8,7 @@ import type { Booking, InventoryCategory } from '../lib/types'
 import { Badge, Button, Card, ErrorNote, Input, Modal, Select, Textarea } from './ui'
 import { CustomerInput } from './CustomerLookup'
 import { confirmBox } from './Dialogs'
+import { brandName } from '../lib/brand'
 
 // ---------------- Types (match Infrastructure/OfflineDeals.cs) ----------------
 export interface ManualBooking {
@@ -133,7 +134,7 @@ export function ManualBookingsCard() {
   const [adding, setAdding] = useState(false)
   const del = useMutation({ mutationFn: (id: number) => api.del(`/manual-bookings/${id}`), onSuccess: () => void qc.invalidateQueries({ queryKey: ['manual-bookings'] }) })
   return (
-    <Card title="Bookings made outside MP4" className="mt-6" action={<Button size="sm" variant="outline" onClick={() => setAdding(true)}><Plus className="size-4" /> Record one</Button>}>
+    <Card title={`Bookings made outside ${brandName()}`} className="mt-6" action={<Button size="sm" variant="outline" onClick={() => setAdding(true)}><Plus className="size-4" /> Record one</Button>}>
       {!q.data?.length ? <p className="text-sm text-muted">Booked something directly with a supplier or on your own account? Record it here to keep all your trips in one place.</p> : (
         <div className="-m-5 overflow-x-auto">
           <table className="table">
@@ -151,7 +152,7 @@ export function ManualBookingsCard() {
           </table>
         </div>
       )}
-      {adding && <ManualBookingModal title="Booking made outside MP4" onClose={() => setAdding(false)} onDone={() => { setAdding(false); void qc.invalidateQueries({ queryKey: ['manual-bookings'] }) }} />}
+      {adding && <ManualBookingModal title={`Booking made outside ${brandName()}`} onClose={() => setAdding(false)} onDone={() => { setAdding(false); void qc.invalidateQueries({ queryKey: ['manual-bookings'] }) }} />}
     </Card>
   )
 }

@@ -9,6 +9,7 @@ import { useAuth } from '../../auth/AuthContext'
 import { Spinner } from '../../components/ui'
 import { NotFound } from './StaticPages'
 import { useT } from '../../lib/i18n'
+import { brandName } from '../../lib/brand'
 
 /**
  * A public page built in Website (CMS). Built-in pages show their original content until something is published.
@@ -31,8 +32,8 @@ export default function CmsPage({ slug: fixed }: { slug?: string }) {
 
   useEffect(() => {
     const title = content?.seo?.title || content?.title
-    if (title) document.title = slug === 'home' && !content?.seo?.title ? 'Marketplace4Travel' : tc(title)
-    return () => { document.title = 'Marketplace4Travel' }
+    if (title) document.title = slug === 'home' && !content?.seo?.title ? `${brandName()}` : tc(title)
+    return () => { document.title = `${brandName()}` }
   }, [content, slug, tc])
   useEffect(() => {
     if (hash && content) setTimeout(() => document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'smooth' }), 50)

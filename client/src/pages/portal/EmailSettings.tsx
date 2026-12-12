@@ -7,6 +7,7 @@ import { useAuth } from '../../auth/AuthContext'
 import { Badge, Button, Card, Empty, ErrorNote, Input, Notice, PageHeader, Select, Spinner } from '../../components/ui'
 import { PRESETS } from '../admin/AdminMail'
 import { confirmBox } from '../../components/Dialogs'
+import { brandName } from '../../lib/brand'
 
 /**
  * Account → Email settings (owner, 24 Nov 2026: "if any of the business deals, agency need to contact their own email credentials"):
@@ -29,7 +30,7 @@ export default function EmailSettings() {
   const refresh = () => { void qc.invalidateQueries({ queryKey: ['account', 'email'] }) }
   const [msg, setMsg] = useState<string | null>(null)
   const save = useMutation({ mutationFn: () => api.put<View>('/account/email', { ...f, password: f.password || null, fromName: f.fromName || null }), onSuccess: () => { setMsg('Saved. Send a test to check it.'); refresh() } })
-  const del = useMutation({ mutationFn: () => api.del('/account/email'), onSuccess: () => { setF(blank); setMsg('Removed. Emails go from Marketplace4Travel again.'); refresh() } })
+  const del = useMutation({ mutationFn: () => api.del('/account/email'), onSuccess: () => { setF(blank); setMsg(`Removed. Emails go from ${brandName()} again.`); refresh() } })
   const [to, setTo] = useState('')
   const [test, setTest] = useState<{ ok: boolean; message: string } | null>(null)
   const t = useMutation({ mutationFn: () => api.post<{ ok: boolean; message: string }>('/account/email/test', { to: to || null }), onSuccess: (r) => { setTest(r); refresh() } })
@@ -60,7 +61,7 @@ export default function EmailSettings() {
               {preset && <p className="text-xs text-amber-800 sm:col-span-2">{preset.note}</p>}
               <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
                 <Button type="submit" loading={save.isPending}>Save</Button>
-                {v.set && <Button type="button" variant="ghost" onClick={async () => (await confirmBox('Remove your email settings? Emails go from Marketplace4Travel again.')) && del.mutate()} loading={del.isPending}><Trash2 className="size-4" /> Remove</Button>}
+                {v.set && <Button type="button" variant="ghost" onClick={async () => (await confirmBox(`Remove your email settings? Emails go from ${brandName()} again.`)) && del.mutate()} loading={del.isPending}><Trash2 className="size-4" /> Remove</Button>}
                 {msg && <span className="text-sm font-semibold text-emerald-700">{msg}</span>}
               </div>
             </fieldset>
@@ -69,7 +70,7 @@ export default function EmailSettings() {
         </Card>
         <div className="space-y-5">
           <Card title="Status">
-            {!v.set ? <p className="text-sm text-muted">Not set up: emails to your customers go from Marketplace4Travel, with your name and your email to reply to.</p> : (
+            {!v.set ? <p className="text-sm text-muted">Not set up: emails to your customers go from {brandName()}, with your name and your email to reply to.</p> : (
               <div className="space-y-1 text-sm" data-own-status>
                 <p>{!v.enabled ? <Badge tone="gray">Switched off</Badge> : v.lastError ? <Badge tone="red">Last email failed</Badge> : <Badge tone="green">On</Badge>}</p>
                 {v.lastSentAt && <p className="text-xs text-muted">Last sent {dateTime(v.lastSentAt)}</p>}
@@ -83,7 +84,7 @@ export default function EmailSettings() {
           </Card>
           <Card title="What goes from your email">
             <ul className="space-y-1.5 text-sm">{v.usedFor.map((u) => <li key={u} className="flex items-start gap-2"><Mail className="mt-0.5 size-4 shrink-0 text-brand" /> {u}</li>)}</ul>
-            <p className="mt-2 text-xs text-muted">Alerts to you from Marketplace4Travel (bookings, payments, plans) still come from Marketplace4Travel.</p>
+            <p className="mt-2 text-xs text-muted">Alerts to you from {brandName()} (bookings, payments, plans) still come from {brandName()}.</p>
           </Card>
         </div>
       </div>

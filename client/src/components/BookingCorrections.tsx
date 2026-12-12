@@ -6,6 +6,7 @@ import { CheckCircle2, PencilLine, Undo2, XCircle } from 'lucide-react'
 import { api } from '../lib/api'
 import { date } from '../lib/format'
 import { Badge, Button, Empty, ErrorNote, Input, Modal, PageHeader, Select, Spinner, Tabs, Textarea } from './ui'
+import { brandName } from '../lib/brand'
 
 /**
  * Booking data management (23 Nov 2026: "Data management from admin login.. if anything wrong customer can request to correct it.. but only
@@ -147,7 +148,7 @@ export function AdminBookingData({ bookingId, onClose }: { bookingId: number; on
       {!q.data ? <Spinner /> : !canEdit ? (
         <div className="space-y-4" data-admin-booking-view>
           <p className="text-sm text-muted">{q.data.title} · buyer <b>{q.data.buyer}</b> · seller <b>{q.data.seller}</b></p>
-          <p className="rounded-lg bg-paper p-2.5 text-sm">View only. The supplier (<b>{q.data.seller}</b>) corrects booking details and decides the buyer's correction requests. Marketplace4Travel only watches.</p>
+          <p className="rounded-lg bg-paper p-2.5 text-sm">View only. The supplier (<b>{q.data.seller}</b>) corrects booking details and decides the buyer's correction requests. {brandName()} only watches.</p>
           <dl className="grid gap-x-4 gap-y-2 text-sm sm:grid-cols-2">
             {q.data.fields.map((f) => <div key={f.field} className="border-b border-line-soft pb-1.5"><dt className="text-xs text-muted">{f.label}</dt><dd className="break-words font-medium">{show(f.value)}</dd></div>)}
           </dl>
@@ -217,7 +218,7 @@ export function AdminCorrections() {
   const openId = Number(sp.get('open')) || null
   return (
     <>
-      <PageHeader title="Booking corrections" subtitle="Buyers ask their supplier to correct booking details (names, passport no., dates, PNR, contact); the supplier (seller) approves or rejects. Marketplace4Travel views only." />
+      <PageHeader title="Booking corrections" subtitle={`Buyers ask their supplier to correct booking details (names, passport no., dates, PNR, contact); the supplier (seller) approves or rejects. ${brandName()} views only.`} />
       <Tabs value={tab} onChange={(v) => setTab(v as typeof tab)} tabs={[{ value: 'Pending', label: 'Waiting' }, { value: 'all', label: 'All' }]} />
       {q.isLoading ? <Spinner /> : !q.data?.length ? <Empty title={tab === 'Pending' ? 'No correction requests waiting' : 'No correction requests yet'} /> : (
         <div className="space-y-3">

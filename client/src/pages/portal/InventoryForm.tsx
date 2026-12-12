@@ -22,6 +22,7 @@ import { StopSaleField } from '../../components/ListingExpiry'
 import { listingTour, TIPS } from '../../lib/listingGuide'
 import { runTour, usePageGuide } from '../../components/Tours'
 import { ArrowLeft, ArrowRight, Boxes, CheckCircle2, Circle, Compass, Eye, FileText, LayoutGrid, Lightbulb, ListChecks, ScrollText, Send, Tags, TrendingDown } from 'lucide-react'
+import { brandName } from '../../lib/brand'
 
 // Fare buckets, also with date-wise rates (25 Nov 2026: then each bucket's price is a step over the date's fare).
 
@@ -492,7 +493,7 @@ export default function InventoryForm() {
             )}
             {f.visibility !== 'Private' && (
               <div className="mt-4 border-t border-line pt-4">
-                <label className="label" htmlFor="fee-from-buyer">MP4 platform fee on sales of this listing</label>
+                <label className="label" htmlFor="fee-from-buyer">{brandName()} platform fee on sales of this listing</label>
                 <select id="fee-from-buyer" className="input" value={f.feeFromBuyer} onChange={(e) => set('feeFromBuyer', e.target.value as FormState['feeFromBuyer'])}>
                   <option value="default">Use my default (Platform fees page)</option>
                   <option value="buyer">Collect it from the buyer (separate line in the booking)</option>
@@ -577,7 +578,7 @@ export default function InventoryForm() {
 
 const TIERS = [
   { key: 'agent', label: 'My agent', hint: 'Agents you already know (marked "My agent")' },
-  { key: 'handshake', label: 'Handshake', hint: 'Agents connected through Marketplace4Travel' },
+  { key: 'handshake', label: 'Handshake', hint: `Agents connected through ${brandName()}` },
   { key: 'open', label: 'Open network', hint: 'Unknown agents booking open stock' },
 ] as const
 

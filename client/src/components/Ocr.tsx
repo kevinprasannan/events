@@ -5,6 +5,7 @@ import { api } from '../lib/api'
 import { money } from '../lib/format'
 import { Badge, Button, Card, ErrorNote, Input, cx } from './ui'
 import { confirmBox } from './Dialogs'
+import { brandName } from '../lib/brand'
 
 // ---------------- Types (match Infrastructure/Ocr.cs) ----------------
 export interface OcrStatus { available: boolean; reason?: string | null; pricePerScan: number; freeLeft: number; usedToday: number; dailyLimit: number; walletBalance: number; ownKey: boolean; allowOwnKey: boolean; ownKeyLast4?: string | null }
@@ -96,7 +97,7 @@ export function ScannerCard() {
       <div className="grid gap-4 md:grid-cols-2">
         <div className="space-y-1 text-sm">
           <p>Scan passports and PAN cards on booking travellers and visa applications: the details fill themselves in.</p>
-          <p className="text-muted">{s.ownKey ? 'Scans run on your own Gemini key: Marketplace4Travel does not charge them.' : `${s.freeLeft} free scan(s) left this month, then ${money(s.pricePerScan)} per scan from your wallet (${money(s.walletBalance)}).`}</p>
+          <p className="text-muted">{s.ownKey ? `Scans run on your own Gemini key: ${brandName()} does not charge them.` : `${s.freeLeft} free scan(s) left this month, then ${money(s.pricePerScan)} per scan from your wallet (${money(s.walletBalance)}).`}</p>
           <p className="text-muted">Today: {s.usedToday} of {s.dailyLimit} scans.</p>
           {!s.available && s.reason && <p className="font-semibold text-amber-800">{s.reason}</p>}
         </div>
@@ -105,7 +106,7 @@ export function ScannerCard() {
             <p className="text-sm font-semibold">Use your own Gemini key (optional)</p>
             {s.ownKey ? (
               <div className="flex flex-wrap items-center gap-2 text-sm"><span>Key ending <b>{s.ownKeyLast4 ?? '••••'}</b> is in use.</span>
-                <Button size="sm" variant="outline" loading={save.isPending} onClick={async () => { if (await confirmBox('Remove your own key? Scans will be charged by Marketplace4Travel again.')) save.mutate('') }}>Remove</Button></div>
+                <Button size="sm" variant="outline" loading={save.isPending} onClick={async () => { if (await confirmBox(`Remove your own key? Scans will be charged by ${brandName()} again.`)) save.mutate('') }}>Remove</Button></div>
             ) : (
               <form className="flex flex-wrap items-end gap-2" onSubmit={(e) => { e.preventDefault(); if (key.trim()) save.mutate(key.trim()) }}>
                 <Input label="Gemini API key" type="password" autoComplete="new-password" className="min-w-56 flex-1" value={key} onChange={(e) => setKey(e.target.value)} placeholder="From Google AI Studio" />

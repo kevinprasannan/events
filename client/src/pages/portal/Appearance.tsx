@@ -6,6 +6,7 @@ import { useAuth } from '../../auth/AuthContext'
 import { Button, Card, PageHeader, cx } from '../../components/ui'
 import { DENSITIES, FONTS, MODES, SIDE_COLORS, SIDE_ROLES, SIZES, THEMES, fontLink, useAppearance, type Appearance } from '../../components/MenuLayout'
 import { SideChip } from '../../components/BookingSide'
+import { brandName } from '../../lib/brand'
 
 /** Settings → Appearance: each person's own look, and (admin) the default for everyone. */
 export default function AppearancePage() {
@@ -47,7 +48,7 @@ function EveryoneCard({ defaults }: { defaults: Appearance }) {
       <div className="p-5">
         <Controls value={d} onChange={(p) => setD({ ...d, ...p })} />
         <div className="mt-4 grid gap-2 border-t border-line/70 pt-4 md:grid-cols-[180px_minmax(0,1fr)]" data-public-model>
-          <div><p className="text-sm font-semibold">Public website design</p><p className="text-xs text-muted">The Marketplace4Travel website visitors see (home, search, about, contact…). Agency websites keep their own look.</p></div>
+          <div><p className="text-sm font-semibold">Public website design</p><p className="text-xs text-muted">The {brandName()} website visitors see (home, search, about, contact…). Agency websites keep their own look.</p></div>
           <div className="flex flex-wrap gap-2">
             {(['1', '2'] as const).map((k) => (
               <button key={k} type="button" aria-pressed={(d.publicModel ?? '1') === k} onClick={() => setD({ ...d, publicModel: k })} data-public-model-option={k}

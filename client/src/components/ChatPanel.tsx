@@ -5,6 +5,7 @@ import { api } from '../lib/api'
 import { date } from '../lib/format'
 import { ErrorNote, cx } from './ui'
 import { Link } from 'react-router-dom'
+import { brandName } from '../lib/brand'
 
 /** Site paths (/app/…) and web links in a message become links (the assistant's product suggestions, 30 Nov 2026). */
 function Linked({ text, mine }: { text: string; mine: boolean }) {
@@ -23,7 +24,7 @@ const ROLE_TONE: Record<string, string> = { Bot: 'bg-emerald-50 text-emerald-700
  * Refreshes every 15 seconds; the others are alerted in-app (and by email / WhatsApp at most every 10 minutes).
  */
 /** MP4 is the technical provider (23 Nov 2026): service issues stay between the buyer agency and the supplier. */
-export const PLATFORM_NOTICE = 'Marketplace4Travel is the technology platform. Complaints, PNR / ticket problems and delays are handled between the buyer agency and the supplier.'
+export const PLATFORM_NOTICE = `${brandName()} is the technology platform. Complaints, PNR / ticket problems and delays are handled between the buyer agency and the supplier.`
 
 export function ChatPanel({ kind, id, className, height = 'h-72', quick, empty, readOnly }: { kind: 'Booking' | 'Complaint' | 'Support' | 'Visa'; id: number; className?: string; height?: string; quick?: string[]; empty?: string; readOnly?: string }) {
   const qc = useQueryClient()
@@ -43,7 +44,7 @@ export function ChatPanel({ kind, id, className, height = 'h-72', quick, empty, 
   return (
     <div className={cx('flex flex-col rounded-xl border border-line bg-white', className)}>
       <div className={cx('space-y-2 overflow-y-auto p-3', height)}>
-        {q.isLoading ? <p className="text-sm text-muted">Loading…</p> : !q.data?.messages.length ? <p className="text-sm text-muted">{empty ?? (kind === 'Support' ? 'No messages yet. Ask MP4 technical support about using the platform.' : 'No messages yet. Write to the other agency.')}</p> : q.data.messages.map((m) => (
+        {q.isLoading ? <p className="text-sm text-muted">Loading…</p> : !q.data?.messages.length ? <p className="text-sm text-muted">{empty ?? (kind === 'Support' ? `No messages yet. Ask ${brandName()} technical support about using the platform.` : 'No messages yet. Write to the other agency.')}</p> : q.data.messages.map((m) => (
           <div key={m.id} className={cx('flex', m.mine ? 'justify-end' : 'justify-start')}>
             <div className={cx('max-w-[80%] rounded-2xl px-3 py-2 text-sm', m.mine ? 'bg-brand text-on-brand' : 'bg-paper')}>
               {!m.mine && <p className="mb-0.5 flex items-center gap-1 text-[11px] font-semibold">{m.senderName}<span className={cx('rounded px-1', ROLE_TONE[m.senderRole] ?? 'bg-gray-100')}>{m.senderRole}</span></p>}

@@ -8,6 +8,7 @@ import { dateTime } from '../../lib/format'
 import { useAuth } from '../../auth/AuthContext'
 import { useWorkZone } from '../../lib/zone'
 import { Badge, Button, Card, Empty, ErrorNote, Input, Modal, Notice, PageHeader, Select, Spinner, Textarea } from '../../components/ui'
+import { brandName } from '../../lib/brand'
 
 type StaffRole = 'Manager' | 'Staff' | 'ReadOnly'
 interface Staff { id: number; name: string; email: string; phone: string; role: StaffRole; active: boolean; note?: string | null; createdAt: string; lastLoginAt?: string | null; lastSeenAt?: string | null; timeZone?: string | null }
@@ -41,7 +42,7 @@ export default function StaffPage() {
         subtitle={manage ? 'Give each member of your team their own login. Everything they do is recorded under their name, and the Productivity report shows their work.' : `You are signed in as ${user?.staff?.name} for ${user?.agencyName}.`}
         action={manage && d?.enabled ? <Button onClick={() => setEdit('new')} disabled={activeCount >= (d?.max ?? 0)}><Plus className="size-4" /> Add staff</Button> : undefined} />
       <ErrorNote error={q.error} />
-      {d && !d.enabled && <Notice tone="amber">Staff logins are switched off by Marketplace4Travel.</Notice>}
+      {d && !d.enabled && <Notice tone="amber">Staff logins are switched off by {brandName()}.</Notice>}
       {d && manage && d.enabled && (
         <div className="mb-4 flex flex-wrap items-center gap-2 text-sm">
           <Badge tone={activeCount >= d.max ? 'amber' : 'brand'}>{activeCount} of {d.max} active logins on your plan</Badge>

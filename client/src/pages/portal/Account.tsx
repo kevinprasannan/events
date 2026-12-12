@@ -17,6 +17,7 @@ import { Badge, Button, Card, Empty, ErrorNote, Input, Modal, Notice, PageHeader
 import { PlaceInput } from '../../components/PlaceInput'
 import { confirmBox } from '../../components/Dialogs'
 import { AccountManagerCard } from '../../components/Onboarding'
+import { brandName } from '../../lib/brand'
 
 // ---------------- Plans ----------------
 export function Plans() {
@@ -214,7 +215,7 @@ export function Profile() {
   if (!user) return null
 
   const link = `${window.location.origin}/become-an-agent?ref=${user.referralCode}`
-  const shareText = `Join me on Marketplace4Travel, the B2B marketplace for travel agents. Register with my referral code ${user.referralCode}: ${link}`
+  const shareText = `Join me on ${brandName()}, the B2B marketplace for travel agents. Register with my referral code ${user.referralCode}: ${link}`
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => { setF((s) => ({ ...s, [k]: e.target.value })); setSaved(false) }
 
   return (
@@ -252,7 +253,7 @@ export function Profile() {
             <p className="mt-1 font-mono text-2xl font-bold tracking-wider text-brand">{user.referralCode}</p>
             <div className="mt-4 grid grid-cols-3 gap-2">
               <a className="flex flex-col items-center gap-1 rounded-lg border border-line p-2 text-xs font-semibold hover:border-brand" href={`https://wa.me/?text=${encodeURIComponent(shareText)}`} target="_blank" rel="noreferrer"><MessageCircle className="size-5 text-[#25D366]" /> WhatsApp</a>
-              <a className="flex flex-col items-center gap-1 rounded-lg border border-line p-2 text-xs font-semibold hover:border-brand" href={`mailto:?subject=${encodeURIComponent('Join Marketplace4Travel')}&body=${encodeURIComponent(shareText)}`}><Mail className="size-5 text-brand" /> E-mail</a>
+              <a className="flex flex-col items-center gap-1 rounded-lg border border-line p-2 text-xs font-semibold hover:border-brand" href={`mailto:?subject=${encodeURIComponent(`Join ${brandName()}`)}&body=${encodeURIComponent(shareText)}`}><Mail className="size-5 text-brand" /> E-mail</a>
               <button className="flex flex-col items-center gap-1 rounded-lg border border-line p-2 text-xs font-semibold hover:border-brand" onClick={() => { void navigator.clipboard.writeText(link); setCopied(true) }}>{copied ? <Check className="size-5 text-emerald-600" /> : <Copy className="size-5" />} Copy link</button>
             </div>
             {!!referrals.data?.length && (
@@ -307,7 +308,7 @@ export function Support() {
             <Button type="submit" loading={m.isPending}>Submit ticket</Button>
           </form>
         </Card>
-        <Card title="MP4 technical support" className="lg:col-span-2 lg:order-first">
+        <Card title={`${brandName()} technical support`} className="lg:col-span-2 lg:order-first">
           <p className="mb-2 text-sm text-muted">Questions about using the platform (logins, screens, settings, errors) go here. Problems with a booking, PNR, ticket or delay are handled with the other agency: use the chat on the booking, or send a <Link to="/app/supplier-requests" className="text-brand underline">request to the supplier</Link>. <Link to="/app/complaints" className="text-brand underline">Complaints</Link> are only for technical problems.</p>
           <ChatPanel kind="Support" id={0} height="h-64" />
         </Card>
@@ -414,7 +415,7 @@ function CurrencyCard() {
           {disp && (
             <div className="mt-3 space-y-3">
               <div className="grid gap-2 sm:grid-cols-2">
-                {([[false, 'Platform ROE', 'Updated every day from market rates (or the rate MP4 set for your agency).'], [true, 'My own ROE', 'Enter your own rates; only you see prices with them.']] as const).map(([v, t, d]) => (
+                {([[false, 'Platform ROE', `Updated every day from market rates (or the rate ${brandName()} set for your agency).`], [true, 'My own ROE', 'Enter your own rates; only you see prices with them.']] as const).map(([v, t, d]) => (
                   <button type="button" key={t} onClick={() => upd({ useOwnRoe: v })} className={cx('rounded-lg border p-2.5 text-left text-sm', !!f.useOwnRoe === v ? 'border-brand ring-1 ring-brand' : 'border-line')}>
                     <b className="block">{t}</b><span className="text-xs text-muted">{d}</span>
                   </button>
@@ -499,7 +500,7 @@ function AutoRenewCard() {
         </div>
       ) : (
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm text-muted">Never let your plan lapse: renew automatically by card or UPI AutoPay through Marketplace4Travel's payment gateway. You can turn it off any time.</p>
+          <p className="text-sm text-muted">Never let your plan lapse: renew automatically by card or UPI AutoPay through {brandName()}'s payment gateway. You can turn it off any time.</p>
           <Button size="sm" loading={busy} onClick={() => void start()}>Turn on auto-renew</Button>
         </div>
       )}

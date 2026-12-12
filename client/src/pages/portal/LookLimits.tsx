@@ -4,6 +4,7 @@ import { Gauge, RotateCcw } from 'lucide-react'
 import { api } from '../../lib/api'
 import { date, money, plural } from '../../lib/format'
 import { Badge, Button, Card, Empty, ErrorNote, Input, Notice, Spinner, Tabs, cx } from '../../components/ui'
+import { brandName } from '../../lib/brand'
 
 export interface LookRow { kind: string; key: string; name: string; owner?: string | null; looks: number; books: number; ratio?: number | null; limit?: number | null; status: string; detail?: string | null }
 export interface LookPlanRule { dailyLooks: number; freeLooks: number; maxRatio: number; action: 'Warn' | 'BlockDay' | 'BlockUntilBooking'; channelDailyLooks: number; channelFreeLooks: number; channelMaxRatio: number }
@@ -69,7 +70,7 @@ export function LimitsTab({ hasPortal }: { hasPortal: boolean }) {
   const d = q.data
   return (
     <div className="space-y-5">
-      {!d.enabled && <Notice>Search limits are switched off by Marketplace4Travel right now. Usage is still shown.</Notice>}
+      {!d.enabled && <Notice>Search limits are switched off by {brandName()} right now. Usage is still shown.</Notice>}
       <div className="grid gap-4 md:grid-cols-2">
         <Card title={<span className="flex items-center gap-2"><Gauge className="size-4" /> Your own searches today</span>}>
           <UsageBar r={d.own} />

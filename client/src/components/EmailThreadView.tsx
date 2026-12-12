@@ -10,6 +10,7 @@ import { api } from '../lib/api'
 import { fmtZoned } from '../lib/zone'
 import { plural } from '../lib/format'
 import { Button, ErrorNote, cx } from './ui'
+import { brandName } from '../lib/brand'
 
 export interface ThreadEmail { id: number; direction: 'In' | 'Out'; fromAddress?: string | null; fromName?: string | null; toAddress?: string | null; subject?: string | null; body: string; attachments: number; via: string; status: string; at: string; leadId?: number | null; intent?: string | null; priority?: number | null }
 interface MailIn { allowed: boolean; enabled: boolean; replyFromCrm: boolean }
@@ -130,7 +131,7 @@ export function EmailThreadView({ lead, onSent, onMove }: { lead: LeadLite; onSe
               onClick={() => { const text = t.replace('{name}', lead.contactName ?? ''); setF((x) => ({ ...x, html: toHtml(text), text })) }}>{l}</button>)}
           </div>
           <RichEditor html={f.html} onChange={(html, text) => setF((x) => ({ ...x, html, text }))} setRef={(el) => { editor.current = el }} />
-          <p className="text-xs text-muted">Sent from your own email when it is set up (Account → Email settings), else by Marketplace4Travel on your behalf.{mail.data?.enabled ? ' The client\'s answer comes back to this lead.' : ''}</p>
+          <p className="text-xs text-muted">Sent from your own email when it is set up (Account → Email settings), else by {brandName()} on your behalf.{mail.data?.enabled ? ' The client\'s answer comes back to this lead.' : ''}</p>
           <ErrorNote error={send.error} />
           <div className="flex justify-end gap-2"><Button size="sm" variant="outline" type="button" onClick={() => setOpen(false)}>Cancel</Button>
             <Button size="sm" type="submit" loading={send.isPending} disabled={f.text.trim().length < 2 || !f.to}><Send className="size-3.5" /> Send email</Button></div>

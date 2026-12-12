@@ -13,6 +13,7 @@ import type { InventoryCategory } from '../lib/types'
 import { Badge, Button, Card, ErrorNote, Input, Spinner, cx } from './ui'
 import { TargetCards } from './Targets'
 import { AXIS } from '../lib/dateFormat'
+import { brandName } from '../lib/brand'
 
 interface Verdict { key: string; label: string; tone: 'green' | 'amber' | 'red' | 'slate'; text: string }
 interface Day { day: string; value: number; count: number; madeValue: number; made: number }
@@ -227,7 +228,7 @@ export function SalesPulse({ scope, canSell = true }: { scope: 'admin' | 'agency
               <div key={l as string} className="rounded-lg bg-paper p-3"><p className="text-xs text-muted">{l}</p><p className="text-xl font-bold tabular-nums">{(v as number).toLocaleString('en-IN')}</p></div>
             ))}
           </div>
-          <p className="mb-2 text-xs text-muted">Views and price checks by other agents (not your own or MP4's), counted per UTC day. Look-to-book = views per confirmed booking in 30 days.</p>
+          <p className="mb-2 text-xs text-muted">Views and price checks by other agents (not your own or {brandName()}'s), counted per UTC day. Look-to-book = views per confirmed booking in 30 days.</p>
           {data.listings.length === 0 ? <p className="text-sm text-muted">No views yet.</p> : (
             <div className="overflow-x-auto">
               <table className="table min-w-[640px]" data-pulse-listings>
@@ -398,13 +399,13 @@ function PulseSettingsCard() {
           </div>
           <div className="space-y-1.5">
             {tick('labels', 'Show the sudden-change labels on the screens')}
-            {tick('alertAdmins', 'Alert MP4 admins (bell + email "Sales pulse" group)')}
+            {tick('alertAdmins', `Alert ${brandName()} admins (bell + email "Sales pulse" group)`)}
             {tick('alertSellerChanges', '… including sellers with a sudden peak, drop or gone quiet')}
             {tick('alertAgencies', 'Alert each agency about its own sales')}
           </div>
           <div className="rounded-xl bg-paper p-3" data-pulse-reports>
             <p className="text-sm font-semibold">Sales reports</p>
-            <p className="mb-2 text-xs text-muted">To MP4 admins (whole platform) and to every agency that sold in the last 30 days (its own sales, on its own clock): bell, a designed email and WhatsApp for agencies that picked "Sales pulse" in their WhatsApp alerts.</p>
+            <p className="mb-2 text-xs text-muted">To {brandName()} admins (whole platform) and to every agency that sold in the last 30 days (its own sales, on its own clock): bell, a designed email and WhatsApp for agencies that picked "Sales pulse" in their WhatsApp alerts.</p>
             <div className="grid gap-2 sm:grid-cols-3">
               {tick('dailyReport', 'Daily sales report')}
               <Input label="Sent at (hour, local)" type="number" min={0} max={23} value={f.dailyHour ?? 21} onChange={num('dailyHour')} />
@@ -572,7 +573,7 @@ function Leaderboard({ onSeller }: { onSeller: (id: number) => void }) {
               })}
             </ol>
           )}
-          <p className="mt-3 text-xs text-muted">Top 20. A resale chain counts once, at the sale to the end buyer. Website / API orders and in-house bookings count for the seller and listing, not as a buyer. Only MP4 admins see this.</p>
+          <p className="mt-3 text-xs text-muted">Top 20. A resale chain counts once, at the sale to the end buyer. Website / API orders and in-house bookings count for the seller and listing, not as a buyer. Only {brandName()} admins see this.</p>
         </div>
       )}
     </Card>

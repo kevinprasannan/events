@@ -10,6 +10,7 @@ import { useCheckout } from '../../components/Checkout'
 import { ScannerCard } from '../../components/Ocr'
 import { AiBalanceCard } from '../../components/AiAsk'
 import { CrmCostCard } from '../../components/CrmUsage'
+import { brandName } from '../../lib/brand'
 
 const KIND: Record<UsageKind, string> = {
   AutoCheck: 'Auto check', ManualCheck: 'Check now', Featured: 'Featured', Subscription: 'Subscription', Ocr: 'Document scan', Addon: 'Add-on', RequestFee: 'Request fee', WhatsApp: 'WhatsApp', Ai: 'AI request', Planner: 'AI Travel Planner', Crm: 'CRM usage', Announcement: 'Deal announcement', SiteChat: 'Website chat',
@@ -50,7 +51,7 @@ export default function PriceService() {
     <>
       <PageHeader title="Price service" subtitle="Compare your listings with Google Flights, Google Hotels and other market prices, and feature them in the lowest-fare deals." />
       <AgencyAdsCard />
-      {!r.enabled && <Notice tone="green">Price checks are <b>free</b> right now. Marketplace4Travel covers the cost.</Notice>}
+      {!r.enabled && <Notice tone="green">Price checks are <b>free</b> right now. {brandName()} covers the cost.</Notice>}
       {msg && <Notice tone="green">{msg}</Notice>}
       <ScannerCard />
       <AiBalanceCard />

@@ -6,6 +6,7 @@ import { useMutation, useQuery } from '@tanstack/react-query'
 import { Gauge, ShieldCheck } from 'lucide-react'
 import { api } from '../../lib/api'
 import { Button, Card, ErrorNote, Input, Notice, PageHeader, Spinner } from '../../components/ui'
+import { brandName } from '../../lib/brand'
 
 type Mode = 'Off' | 'Monitor' | 'Block'
 interface S { enabled: boolean; patterns: Mode; probes: Mode; bots: Mode; rate: Mode; perMinute: number; blockMinutes: number; allowIps: string[]; skipPaths: string[] }
@@ -14,7 +15,7 @@ interface View { settings: S; forcedOff: boolean; stats: { rule: string; monitor
 
 const RULES: { key: 'patterns' | 'probes' | 'bots' | 'rate'; title: string; text: string }[] = [
   { key: 'patterns', title: 'Attack patterns', text: 'SQL injection, script injection (XSS), path traversal and command injection in the address, query and small form / JSON bodies.' },
-  { key: 'probes', title: 'Scanner probes', text: 'Requests for things MP4 doesn’t have that attackers look for: /wp-admin, /.env, /.git, /phpmyadmin, .php pages.' },
+  { key: 'probes', title: 'Scanner probes', text: `Requests for things ${brandName()} doesn’t have that attackers look for: /wp-admin, /.env, /.git, /phpmyadmin, .php pages.` },
   { key: 'bots', title: 'Bad bots', text: 'Attack and scanning tools by their browser signature (sqlmap, nikto, nuclei …), and website pages asked for with no browser signature at all. Search engines pass.' },
   { key: 'rate', title: 'Rate limit per IP', text: 'More requests a minute than the limit from one connection: in Block mode the connection waits the minutes set below.' },
 ]
@@ -35,7 +36,7 @@ export default function AdminWaf() {
   )
   return (
     <div data-admin-waf>
-      <PageHeader title="Web application firewall" subtitle="A security filter in front of every MP4 page and API call: attack patterns, scanner probes, bad bots and too many requests from one connection. Each rule can be Off, Monitor (only logs what it would block) or Block. Start with Monitor, look at what it catches, then switch to Block." />
+      <PageHeader title="Web application firewall" subtitle={`A security filter in front of every ${brandName()} page and API call: attack patterns, scanner probes, bad bots and too many requests from one connection. Each rule can be Off, Monitor (only logs what it would block) or Block. Start with Monitor, look at what it catches, then switch to Block.`} />
       {!s || !v ? <Spinner /> : (
         <div className="space-y-4">
           {v.forcedOff && <Notice tone="amber">Switched off on this server by its settings file (Waf:Enabled=false).</Notice>}

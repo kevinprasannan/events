@@ -11,6 +11,7 @@ import { CATEGORY_MAP } from '../lib/categories'
 import type { Inventory, InventoryCategory } from '../lib/types'
 import { Badge, Button, ErrorNote, Select, Textarea } from './ui'
 import { PlaceInput } from './PlaceInput'
+import { brandName } from '../lib/brand'
 
 export interface AnnounceLevel { key: string; label: string; allowed: boolean; why?: string | null; price: number }
 export interface AnnounceRow { id: number; inventoryId: number; listing: string; message: string; level: string; places?: string | null; pastBuyersOnly: boolean; email: boolean; whatsApp: boolean
@@ -23,7 +24,7 @@ export interface FeedItem { id: number; sellerId: number; seller: string; seller
 export const LEVEL_HINT: Record<string, string> = {
   myagents: 'Agents you marked as your own agents (My agent).',
   handshake: 'Every agent with an accepted handshake (My agent + Handshake).',
-  open: 'Every active agency on MP4 (the listing must be on the open network).',
+  open: `Every active agency on ${brandName()} (the listing must be on the open network).`,
 }
 const inr = (v: number) => money(v, 'INR')
 

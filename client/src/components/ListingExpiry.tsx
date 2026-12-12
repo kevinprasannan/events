@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { api } from '../lib/api'
+import { brandName } from '../lib/brand'
 
 /** Listing expiry + stop sale before travel (owner, 27 Nov 2026). Server: Infrastructure/ListingExpiry.cs. */
 export interface ExpiryDefaults { enabled: boolean; sellerMaySet: boolean; maxSellerHours: number; alertDays: number[]; cutoffs: Record<string, number> }
@@ -46,7 +47,7 @@ export function StopSaleField({ category, value, onChange, status }: { category:
           ? <>Bookings for a date close <b>{hoursLabel(effective)}</b> before {START_WORD[category] ?? '00:00 of the travel date'} (your clock). Date-wise listings close each date on its own.</>
           : <>Bookings stay open until the travel date has passed.</>}
         {' '}You get an alert {def?.alertDays?.length ? def.alertDays.map((x) => `${x} day${x === 1 ? '' : 's'}`).join(' and ') : '7 days and 1 day'} before the last sale time; then the listing goes off sale (Expired) until you extend the dates.
-        {def && !def.sellerMaySet && ' MP4 sets this for every listing.'}
+        {def && !def.sellerMaySet && ` ${brandName()} sets this for every listing.`}
       </p>
     </div>
   )

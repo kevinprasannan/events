@@ -6,6 +6,7 @@ import { api, getToken } from '../lib/api'
 import { date, money } from '../lib/format'
 import { cx } from './ui'
 import { PremiumBadge } from './PremiumBadge'
+import { brandName } from '../lib/brand'
 
 export function HandshakeChip({ credit, currency, price, className, compact, myAgent }: { credit?: number | null; currency: string; price?: number | null; className?: string; compact?: boolean; myAgent?: boolean }) {
   if (credit == null) return null
@@ -43,7 +44,7 @@ export function BoughtChip({ sellerId, onDark }: { sellerId?: number | null; onD
   const score = Math.min(10, Math.max(1, l.score || 1))
   return (
     <span data-tag-bought={l.level} data-bought-score={score} aria-label={`Your buying score with this supplier: ${score} out of 10`}
-      title={`Your buying score with this supplier: ${score}/10. Higher = you book them more often and more recently (last booking ${date(l.lastAt)}, last 12 months). Only your own purchases; not the MP4 rating.`}
+      title={`Your buying score with this supplier: ${score}/10. Higher = you book them more often and more recently (last booking ${date(l.lastAt)}, last 12 months). Only your own purchases; not the ${brandName()} rating.`}
       className={cx('inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap', onDark ? 'bg-white/20 text-white' : 'bg-sky-50 text-sky-800')}>
       <ShoppingBag className="size-3" /> Bought <b className="tabular-nums">{score}/10</b>
       <span className="inline-flex gap-px" aria-hidden>{Array.from({ length: 10 }, (_, i) => <span key={i} className={cx('h-2 w-1 rounded-[1px]', i < score ? (onDark ? 'bg-white' : 'bg-sky-500') : onDark ? 'bg-white/30' : 'bg-sky-200')} />)}</span>

@@ -6,6 +6,7 @@ import { CATEGORIES, CATEGORY_MAP } from '../lib/categories'
 import { date, money, plural } from '../lib/format'
 import type { Inventory } from '../lib/types'
 import { Badge, Button, Empty, ErrorNote, Input, Modal, Notice, Select, Spinner, Textarea, cx } from './ui'
+import { brandName } from '../lib/brand'
 
 type Kind = 'Code' | 'Auto'
 type DType = 'Percent' | 'Fixed'
@@ -32,7 +33,7 @@ export function OffersManager({ admin = false }: { admin?: boolean }) {
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         {admin ? (
           <div className="flex gap-1 rounded-xl border border-line bg-white p-1 text-sm">
-            {[false, true].map((v) => <button key={String(v)} type="button" onClick={() => setAll(v)} className={cx('rounded-lg px-3 py-1.5 font-semibold', all === v ? 'bg-brand text-on-brand' : 'text-muted hover:bg-paper')}>{v ? 'Every offer (sellers too)' : 'Marketplace4Travel offers'}</button>)}
+            {[false, true].map((v) => <button key={String(v)} type="button" onClick={() => setAll(v)} className={cx('rounded-lg px-3 py-1.5 font-semibold', all === v ? 'bg-brand text-on-brand' : 'text-muted hover:bg-paper')}>{v ? 'Every offer (sellers too)' : `${brandName()} offers`}</button>)}
           </div>
         ) : <p className="text-sm text-muted">Your offers are on your own listings, and you give the discount.</p>}
         <Button onClick={() => setEdit('new')}><Plus className="size-4" /> New offer</Button>
@@ -114,7 +115,7 @@ function OfferForm({ admin, offer, onClose, onSaved }: { admin: boolean; offer: 
             </div>
           </div>
         )}
-        {admin && <Input label="Only these sellers (agency IDs, optional)" value={f.sellerIds} onChange={(e) => setF({ ...f, sellerIds: e.target.value })} hint="Empty = every seller. MP4 funds the discount." />}
+        {admin && <Input label="Only these sellers (agency IDs, optional)" value={f.sellerIds} onChange={(e) => setF({ ...f, sellerIds: e.target.value })} hint={`Empty = every seller. ${brandName()} funds the discount.`} />}
         <div className="grid gap-3 sm:grid-cols-4">
           <Input label="Minimum booking (optional)" type="number" min={0} value={f.minAmount} onChange={(e) => setF({ ...f, minAmount: e.target.value })} />
           <Input label="Starts" type="date" value={f.startsAt} onChange={(e) => setF({ ...f, startsAt: e.target.value })} />
@@ -127,7 +128,7 @@ function OfferForm({ admin, offer, onClose, onSaved }: { admin: boolean; offer: 
           <label className="flex items-center gap-2"><input type="checkbox" className="accent-brand" checked={f.firstBookingOnly} onChange={(e) => setF({ ...f, firstBookingOnly: e.target.checked })} /> First booking only (new buyers)</label>
           <label className="flex items-center gap-2"><input type="checkbox" className="accent-brand" checked={f.active} onChange={(e) => setF({ ...f, active: e.target.checked })} /> Active</label>
         </div>
-        <Notice>{admin ? 'Marketplace4Travel offers: MP4 gives the discount and owes it to the seller; the seller\'s platform fee is on the full price.' : 'You give the discount: the buyer pays less and your platform fee is on the lower amount.'} One offer per booking: a code the buyer enters, otherwise the best automatic offer.</Notice>
+        <Notice>{admin ? `${brandName()} offers: ${brandName()} gives the discount and owes it to the seller; the seller's platform fee is on the full price.` : 'You give the discount: the buyer pays less and your platform fee is on the lower amount.'} One offer per booking: a code the buyer enters, otherwise the best automatic offer.</Notice>
         <ErrorNote error={save.error} />
         <div className="flex justify-end gap-2"><Button type="button" variant="ghost" onClick={onClose}>Cancel</Button><Button type="submit" loading={save.isPending}>{offer ? 'Save' : 'Create offer'}</Button></div>
       </form>
@@ -142,7 +143,7 @@ export function ListingOffers({ inventoryId }: { inventoryId: number }) {
   return (
     <div className="mt-3 space-y-1">
       {q.data.map((o, i) => (
-        <p key={i} className="flex items-center gap-1.5 rounded-lg bg-emerald-50 px-2.5 py-1.5 text-sm font-semibold text-emerald-800"><BadgePercent className="size-4" /> {o.title}: {o.label}{o.platform && <span className="font-normal text-emerald-700"> · Marketplace4Travel offer</span>}</p>
+        <p key={i} className="flex items-center gap-1.5 rounded-lg bg-emerald-50 px-2.5 py-1.5 text-sm font-semibold text-emerald-800"><BadgePercent className="size-4" /> {o.title}: {o.label}{o.platform && <span className="font-normal text-emerald-700"> · {brandName()} offer</span>}</p>
       ))}
     </div>
   )

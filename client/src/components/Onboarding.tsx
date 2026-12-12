@@ -6,6 +6,7 @@ import { api } from '../lib/api'
 import { date } from '../lib/format'
 import type { User } from '../lib/types'
 import { Button, Card, ErrorNote, Input, Modal, Select } from './ui'
+import { brandName } from '../lib/brand'
 
 export const OTHER = 'Other'
 export interface ManagerOption { id: number; name: string; email: string; role: string; active: boolean; agencies: number }
@@ -45,7 +46,7 @@ export function AccountManagerCard({ compact }: { compact?: boolean }) {
         <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-brand text-lg font-bold text-on-brand">{initials}</span>
         <div className="min-w-0 flex-1">
           <p className="font-semibold">{data.name}</p>
-          <p className="text-xs text-muted">Marketplace4Travel{data.since ? ` · looking after you since ${date(data.since)}` : ''}. Ask them about plans, selling, payments or anything on the platform.</p>
+          <p className="text-xs text-muted">{brandName()}{data.since ? ` · looking after you since ${date(data.since)}` : ''}. Ask them about plans, selling, payments or anything on the platform.</p>
         </div>
         <div className="flex flex-wrap gap-2">
           {data.phone && <a className="inline-flex items-center gap-1 rounded-lg border border-line px-3 py-1.5 text-sm font-semibold" href={`tel:${data.phone}`}><Phone className="size-4" /> Call</a>}

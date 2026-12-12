@@ -12,6 +12,7 @@ import { Button, Card, ErrorNote, PageHeader, Select, Spinner, cx } from '../../
 import { confirmBox } from '../../components/Dialogs'
 import { AdminCrmPricing } from '../../components/CrmUsage'
 import { CrmDashboard, LevelChip } from '../../components/CrmDashboard'
+import { brandName } from '../../lib/brand'
 
 interface UsageRow {
   agencyId: number; agency: string; plan: string; leads: number; open: number; won: number; conversion: number; emails: number; actions: number; activePeople: number; people: number
@@ -37,7 +38,7 @@ function CrmUsage() {
   return (
     <div className="space-y-4" data-admin-crm-usage>
       <div className="flex flex-wrap items-center gap-2">
-        <p className="text-sm text-muted">Agencies that had CRM leads or CRM work in the period (top 200). Click one for its dashboard. MP4 only watches: agencies run their own CRM.</p>
+        <p className="text-sm text-muted">Agencies that had CRM leads or CRM work in the period (top 200). Click one for its dashboard. {brandName()} only watches: agencies run their own CRM.</p>
         <Select className="ml-auto" value={days} onChange={(e) => setDays(Number(e.target.value))} aria-label="Period">{[7, 30, 90, 180, 365].map((d) => <option key={d} value={d}>Last {d} days</option>)}</Select>
       </div>
       <ErrorNote error={q.error} />

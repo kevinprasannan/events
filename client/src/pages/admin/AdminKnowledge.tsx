@@ -8,6 +8,7 @@ import { api } from '../../lib/api'
 import { DEFAULT_PAGES } from '../../lib/cms'
 import { Button, Card, ErrorNote, Input, Modal, Notice, PageHeader, Select, Spinner, Tabs, Textarea } from '../../components/ui'
 import { confirmBox } from '../../components/Dialogs'
+import { brandName } from '../../lib/brand'
 
 interface Settings { chat: boolean; tickets: boolean; payHelp: boolean; public: boolean; publicPerIpDaily: number; agencyDaily: number }
 interface Article { id: number; kind: string; title: string; audience: 'public' | 'agency' | 'admin'; source?: string | null; active: boolean; chunks: number; embedded: number; updatedAt: string; updatedBy?: string | null; body: string; keywords?: string | null }
@@ -15,7 +16,7 @@ interface View { settings: Settings; articles: Article[]; chunks: number; embedd
 interface Question { id: number; at: string; channel: string; who?: string | null; question: string; answer?: string | null; confident: boolean; sources?: string | null; helpful?: boolean | null }
 interface Answer { answer: string; confident: boolean; sources: { id: number; title: string; kind: string }[]; ai: boolean }
 const KIND: Record<string, string> = { guide: 'Training guide', article: 'Help article', faq: 'Your FAQ', doc: 'Uploaded document', page: 'Website page', ticket: 'From a ticket' }
-const AUD: Record<string, string> = { public: 'Everyone (website too)', agency: 'Agencies', admin: 'MP4 staff' }
+const AUD: Record<string, string> = { public: 'Everyone (website too)', agency: 'Agencies', admin: `${brandName()} staff` }
 const CHANNEL: Record<string, string> = { chat: 'Support chat', complaint: 'Technical complaint', ticket: 'Support ticket', payhelp: 'Ask Vimal (payments)', public: 'Website', draft: 'Admin draft', try: 'Admin try' }
 const NOT_TEXT = new Set(['id', 'type', 'link', 'href', 'url', 'image', 'src', 'icon', 'bg', 'anchor', 'hidden', 'slug', 'whatsapp', 'phone', 'email', 'style', 'layout', 'align', 'columns', 'kind', 'variant', 'productsLook', 'seo', 'image2', 'video', 'map', 'logo'])
 function textOf(node: unknown, key = '', out: string[] = []): string[] {
@@ -47,7 +48,7 @@ export default function AdminKnowledge() {
   const v = q.data
   return (
     <div data-admin-knowledge>
-      <PageHeader title="Support help (AI answers)" subtitle="Agencies and website visitors type a question; the assistant answers at once from MP4's own help (training guide, help articles, your FAQ, website pages and past tickets you keep), shows what it used, and hands over to MP4 support when the help doesn't cover it." />
+      <PageHeader title="Support help (AI answers)" subtitle={`Agencies and website visitors type a question; the assistant answers at once from ${brandName()}'s own help (training guide, help articles, your FAQ, website pages and past tickets you keep), shows what it used, and hands over to ${brandName()} support when the help doesn't cover it.`} />
       {!v ? <Spinner /> : (
         <div className="space-y-4">
           {!v.aiOn && <Notice tone="amber">AI answers are not available: {v.aiWhy} The assistant then quotes the best matching article. (Admin → AI → “AI support answers”.)</Notice>}
@@ -179,8 +180,8 @@ function SettingsCard({ s, refresh }: { s: Settings; refresh: () => void }) {
   return (
     <Card title="Where the assistant answers">
       <div className="space-y-3">
-        {box('chat', 'Support chat and technical complaints', 'Answers the agency at once in “MP4 technical support” and on technical complaints; says when a person from MP4 support will follow up.')}
-        {box('tickets', 'Support tickets', 'When the help covers the question, the ticket gets an answer at once (it stays open for MP4 support).')}
+        {box('chat', 'Support chat and technical complaints', `Answers the agency at once in “${brandName()} technical support” and on technical complaints; says when a person from ${brandName()} support will follow up.`)}
+        {box('tickets', 'Support tickets', `When the help covers the question, the ticket gets an answer at once (it stays open for ${brandName()} support).`)}
         {box('payHelp', 'Ask Vimal (payment assistant)', 'How-to questions the payment rules don’t cover are answered from the help.')}
         {box('public', 'Help bubble on the public website', 'Visitors (not logged in) ask; only help marked “Everyone” is used.')}
         <div className="grid max-w-md grid-cols-2 gap-2">
@@ -272,7 +273,7 @@ function Documents({ refresh }: { refresh: () => void }) {
           <div className="grid gap-3 sm:grid-cols-3">
             <Input label="Title" value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder="Cancellation policy 2026" data-kb-doc-title />
             <Select label="Who may see it" value={f.audience} onChange={(e) => setF({ ...f, audience: e.target.value })}>
-              <option value="public">Everyone (website visitors too)</option><option value="agency">Agencies (logged in)</option><option value="admin">MP4 admins only</option>
+              <option value="public">Everyone (website visitors too)</option><option value="agency">Agencies (logged in)</option><option value="admin">{brandName()} admins only</option>
             </Select>
             <Input label="Keywords (optional)" value={f.keywords} onChange={(e) => setF({ ...f, keywords: e.target.value })} placeholder="refund, cancel, policy" />
           </div>

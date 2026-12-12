@@ -7,6 +7,7 @@ import { Server } from 'lucide-react'
 import { api } from '../../lib/api'
 import { date } from '../../lib/format'
 import { Badge, Button, Card, ErrorNote, Input, Notice, PageHeader, Select, Spinner, cx } from '../../components/ui'
+import { brandName } from '../../lib/brand'
 
 type Node = { id: string; name: string; url: string; startedAt: string; lastSeen: string; alive: boolean; inFlight: number; cpuPercent: number; requestsLastMinute: number; runsJobs: boolean; version: string; weight: number; enabled: boolean; drain: boolean; region: string | null; self: boolean }
 type View = { enabled: boolean; selfId: string; method: string; nodes: Node[]; pins: Record<string, string>; jobsNode: string | null; methods: string[]; storedFiles: number }
@@ -37,7 +38,7 @@ export default function AdminServers() {
   const set = (id: string, p: Partial<NodeSet>) => setNodes({ ...nodes, [id]: { ...(nodes[id] ?? { weight: 1, enabled: true, drain: false, region: null }), ...p } })
   return (
     <div className="space-y-4" data-admin-servers>
-      <PageHeader title="Servers" subtitle="How agents are spread over MP4's servers. Each agent gets a server when they log in; if it stops answering, they are moved to another one without logging out." />
+      <PageHeader title="Servers" subtitle={`How agents are spread over ${brandName()}'s servers. Each agent gets a server when they log in; if it stops answering, they are moved to another one without logging out.`} />
       {!v.enabled ? (
         <Notice tone="amber">This server runs on its own (cluster mode is off). To add servers, set <code>Cluster__Enabled=true</code>, <code>Cluster__NodeName</code> and <code>Cluster__NodeUrl</code> in each server's settings file (see docs/load-balancer-plan.md). They then appear here by themselves.</Notice>
       ) : <Notice>Cluster mode is on. Servers report every 15 seconds; one not heard from for 45 seconds gets no new agents. Files shared between servers: {v.storedFiles}.</Notice>}

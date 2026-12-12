@@ -9,6 +9,7 @@ import { api } from '../../lib/api'
 import { date } from '../../lib/format'
 import { Button, Card, ErrorNote, PageHeader, Spinner } from '../../components/ui'
 import type { InterestOptions } from '../../components/SignupInterest'
+import { brandName } from '../../lib/brand'
 
 interface Rec { wants: string; products: string[]; plan?: string | null; volume?: string | null; staff?: string | null; needs: string[]; at: string; trialTier?: string | null; trialUntil?: string | null }
 interface Lead { id: number; agencyName: string; name: string; city: string; phone: string; email: string; status: string; currentPlan: string; joined: string; managerName?: string | null; interest: Rec; suggested?: string | null; suggestedName?: string | null; ready: boolean; trialActive: boolean }
@@ -97,8 +98,8 @@ function SettingsCard({ s, options, onSaved }: { s: Settings; options: InterestO
       <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); save.mutate() }} data-interest-settings>
         {tick('enabled', 'Ask the interest questions on sign-up')}
         {tick('wantsRequired', '"Buy, sell or both" is required (not for agents joining by a join link or referral code)')}
-        {tick('alertManager', 'Alert the account manager (or MP4 admins when there is none) when a sign-up wants to sell, a paid plan or extras')}
-        {tick('alertAll', 'Alert MP4 admins about every new sign-up (buyers too) with what it wants; opens the agency on Agents')}
+        {tick('alertManager', `Alert the account manager (or ${brandName()} admins when there is none) when a sign-up wants to sell, a paid plan or extras`)}
+        {tick('alertAll', `Alert ${brandName()} admins about every new sign-up (buyers too) with what it wants; opens the agency on Agents`)}
         {tick('nudge', 'Show agencies a dashboard card with the plan that fits their answers')}
         <div className="rounded-lg border border-line-soft p-3">
           <label className="flex items-center gap-2 text-sm">Free trial of the plan they pick: <input type="number" min={0} max={90} className="input w-20" value={f.trialDays} onChange={(e) => setF({ ...f, trialDays: Math.max(0, Number(e.target.value) || 0) })} data-interest-trial-days /> days (0 = no trial)</label>

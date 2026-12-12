@@ -5,6 +5,7 @@ import { Bot, CheckCircle2 } from 'lucide-react'
 import { api } from '../lib/api'
 import { Button, ErrorNote, Input } from './ui'
 import type { AssistantProfile } from './PayAssistant'
+import { brandName } from '../lib/brand'
 /**
  * The assistant's name, subtitle and picture (owner, 1 Dec 2026: "editable name in admin and one image like the guide tour image"; then "it's
  * for all"): used by the agent portal's assistant button, the support-chat bot, automatic ticket answers and the website help bubble.
@@ -33,7 +34,7 @@ export function AssistantProfileEditor() {
         </div>
         <div className="grid min-w-0 flex-1 gap-3 sm:grid-cols-2">
           <Input label="Name" maxLength={30} value={v.name} onChange={(e) => setF({ ...v, name: e.target.value })} hint='The button reads "Ask {name}"' data-assistant-name-input />
-          <Input label="Subtitle" maxLength={60} value={v.subtitle} onChange={(e) => setF({ ...v, subtitle: e.target.value })} placeholder="Your MP4 assistant" />
+          <Input label="Subtitle" maxLength={60} value={v.subtitle} onChange={(e) => setF({ ...v, subtitle: e.target.value })} placeholder={`Your ${brandName()} assistant`} />
           <div className="sm:col-span-2 flex flex-wrap items-center gap-2">
             <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-sm font-semibold hover:border-brand">
               {uploading ? 'Uploading…' : 'Upload a picture'}

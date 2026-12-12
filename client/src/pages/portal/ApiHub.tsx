@@ -8,6 +8,7 @@ import { dateTime, money, plural } from '../../lib/format'
 import { Badge, Button, Card, Empty, ErrorNote, Input, Modal, Notice, PageHeader, Spinner, Tabs } from '../../components/ui'
 import { confirmBox } from '../../components/Dialogs'
 import { PartnerApiPanel } from './PartnerApi'
+import { brandName } from '../../lib/brand'
 
 /**
  * API & partners (owner, 26 Nov 2026: "need to enable avail, select, book and my booking and callback"; "need to add network in one tab"):
@@ -221,7 +222,7 @@ curl -X POST "${v1}/bookings" -H "X-Api-Key: m4t_xxxxxxxx" -H "Content-Type: app
 const crypto = require('crypto')
 const expected = 'sha256=' + crypto.createHmac('sha256', SECRET).update(req.headers['x-m4t-timestamp'] + '.' + rawBody).digest('hex')
 const ok = crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(req.headers['x-m4t-signature']))`}</pre>
-        <p className="mt-2 text-xs text-muted">Full reference (C#, Node and Python examples, every product's booking options): ask MP4 support for the External API guide.</p>
+        <p className="mt-2 text-xs text-muted">Full reference (C#, Node and Python examples, every product's booking options): ask {brandName()} support for the External API guide.</p>
       </Card>
     </div>
   )

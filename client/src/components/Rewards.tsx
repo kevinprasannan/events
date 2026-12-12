@@ -10,6 +10,7 @@ import { CATEGORIES } from '../lib/categories'
 import { Badge, Button, Card, Empty, ErrorNote, Input, Modal, Select, Spinner, Textarea, cx } from './ui'
 import { promptBox } from './Dialogs'
 import type { GiftType } from './GiftCards'
+import { brandName } from '../lib/brand'
 
 export interface RewardPool { id: number; brand: string; title: string; value: number; currency: string; terms?: string | null; howToUse?: string | null; lowAt: number; active: boolean; free: number; given: number; expired: number; nextExpiry?: string | null }
 export interface RewardRule {
@@ -24,7 +25,7 @@ export interface RewardGrant {
 }
 interface Overview { rules: RewardRule[]; pools: RewardPool[]; givenThisMonth: number; waiting: number }
 const CURRENCIES = ['INR', 'AED', 'USD', 'EUR', 'GBP', 'SAR', 'QAR', 'OMR', 'SGD', 'THB', 'MYR', 'LKR', 'NPR', 'AUD', 'CAD']
-const SCOPE: Record<string, string> = { Purchases: 'My travellers (bookings I make)', Sales: 'Buyers of my listings (their traveller)', Mp4: 'Agencies (MP4 reward)' }
+const SCOPE: Record<string, string> = { Purchases: 'My travellers (bookings I make)', Sales: 'Buyers of my listings (their traveller)', Mp4: `Agencies (${brandName()} reward)` }
 const fullUrl = (path: string) => `${window.location.origin}${path}`
 
 export function useRewards(base: string) {
@@ -119,7 +120,7 @@ export function RulesPanel({ base, couponTypes, mp4, canSell }: { base: string; 
   const rules = q.data?.rules ?? []
   return (
     <div className="space-y-3" data-reward-rules>
-      <p className="text-sm text-muted">{mp4 ? 'Reward agencies for big bookings: a brand voucher or an MP4 card (it goes into their Wallet & Services).' : 'Give your customers a thank-you automatically, e.g. a free food-chain voucher with every holiday above ₹1,00,000.'}</p>
+      <p className="text-sm text-muted">{mp4 ? `Reward agencies for big bookings: a brand voucher or a card from ${brandName()} (it goes into their Wallet & Services).` : 'Give your customers a thank-you automatically, e.g. a free food-chain voucher with every holiday above ₹1,00,000.'}</p>
       <Button onClick={() => setEdit('new')}><Plus className="size-4" /> New reward rule</Button>
       {rules.length === 0 ? <Empty title="No reward rules yet" /> : (
         <div className="divide-y divide-line rounded-xl border border-line bg-white">
@@ -177,12 +178,12 @@ function RuleForm({ base, rule, pools, couponTypes, mp4, canSell, onDone }: { ba
         <span className="label">What is given</span>
         <div className="mt-1 flex flex-wrap gap-2 text-sm">
           <label className="flex items-center gap-1.5"><input type="radio" className="accent-brand" checked={f.source === 'Pool'} onChange={() => setF({ ...f, source: 'Pool' })} /> A brand voucher (outside codes)</label>
-          <label className="flex items-center gap-1.5"><input type="radio" className="accent-brand" checked={f.source === 'Coupon'} onChange={() => setF({ ...f, source: 'Coupon' })} /> {mp4 ? 'An MP4 card (Wallet & Services)' : 'One of my coupons'}</label>
+          <label className="flex items-center gap-1.5"><input type="radio" className="accent-brand" checked={f.source === 'Coupon'} onChange={() => setF({ ...f, source: 'Coupon' })} /> {mp4 ? `A card from ${brandName()} (Wallet & Services)` : 'One of my coupons'}</label>
         </div>
         {f.source === 'Pool'
           ? (pools.length === 0 ? <p className="mt-1 text-sm text-amber-800">Add a brand voucher stock first (Brand vouchers tab).</p>
             : <Select className="mt-2" value={f.poolId ?? ''} onChange={(e) => setF({ ...f, poolId: Number(e.target.value) })}>{pools.map((p) => <option key={p.id} value={p.id}>{p.brand} · {money(p.value, p.currency)} · {p.free} left</option>)}</Select>)
-          : (types.length === 0 ? <p className="mt-1 text-sm text-amber-800">Create a coupon type {mp4 ? '(MP4 card types)' : 'for customers'} first.</p>
+          : (types.length === 0 ? <p className="mt-1 text-sm text-amber-800">Create a coupon type {mp4 ? `(${brandName()} card types)` : 'for customers'} first.</p>
             : <div className="mt-2 grid gap-2 sm:grid-cols-2">
                 <Select value={f.couponTypeId ?? ''} onChange={(e) => { const nt = types.find((x) => x.id === Number(e.target.value)); setF({ ...f, couponTypeId: Number(e.target.value), couponValue: nt?.values[0] ?? null }) }}>{types.map((x) => <option key={x.id} value={x.id}>{x.title}</option>)}</Select>
                 {t && <Select value={f.couponValue ?? ''} onChange={(e) => setF({ ...f, couponValue: Number(e.target.value) })}>{t.values.map((v) => <option key={v} value={v}>{t.unit === 'Uses' ? `${v} uses` : money(v, t.currency)}</option>)}</Select>}

@@ -6,6 +6,7 @@ import { useUploadMb } from '../lib/uploadLimits'
 import { date, money, todayIso } from '../lib/format'
 import { Badge, Button, ErrorNote, Input, Notice, Select, Textarea, cx } from './ui'
 import { alertBox, confirmBox, promptBox, toastError } from './Dialogs'
+import { brandName } from '../lib/brand'
 
 // ---------------- Types (match Infrastructure/PaymentClaims.cs and ManualPayments.cs) ----------------
 export type ClaimStatus = 'Pending' | 'PendingBuyer' | 'PendingApproval' | 'Disputed' | 'Approved' | 'Rejected' | 'Withdrawn'
@@ -208,7 +209,7 @@ export function ClaimCard({ c, onChange }: { c: PaymentClaim; onChange?: () => v
       {c.manualReason && <p className="mt-1 text-xs">Why not online: "{c.manualReason}"</p>}
       {c.note && <p className="mt-1 text-xs">"{c.note}"</p>}
       {c.disputeReason && <p className="mt-1 text-xs text-red-700">Doesn't match: {c.disputeReason}</p>}
-      {c.adminNote && <p className="mt-1 text-xs">MP4: {c.adminNote}</p>}
+      {c.adminNote && <p className="mt-1 text-xs">{brandName()}: {c.adminNote}</p>}
       {c.reviewNote && <p className={`mt-1 text-xs ${c.status === 'Rejected' ? 'text-red-700' : 'text-emerald-700'}`}>{c.status === 'Rejected' ? 'Reason' : 'Supplier note'}: {c.reviewNote}</p>}
       <ErrorNote error={act.error} />
       <div className="mt-2 flex flex-wrap gap-2">

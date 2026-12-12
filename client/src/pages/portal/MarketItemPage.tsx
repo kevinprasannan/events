@@ -30,6 +30,7 @@ import { StopSaleNote } from '../../components/ListingExpiry'
 import { SupplierTag } from '../../components/Handshake'
 import { TemplateSwitch, TripShowcase, isShowcaseCategory, useTripTemplate, type TripSection } from '../../components/TripTemplate'
 import { BedDouble, Coffee, Info, ListChecks, ShieldCheck, Sparkles, Star, Ticket } from 'lucide-react'
+import { brandName } from '../../lib/brand'
 
 export default function MarketItemPage() {
   const { id } = useParams()
@@ -604,7 +605,7 @@ function BookModal({ item, initialDate, initialQty = 1, rates, onClose, initialS
             <p className="py-2 text-xl font-bold text-brand">{quote.isFetching ? '…' : quote.data ? money(total, item.currency) : '—'}</p>
             {quote.data && <Fx amount={total} currency={item.currency} className="-mt-2 block text-xs text-muted" />}
             {quote.data && <RoeNote currency={item.currency} className="-mt-1 block text-[11px] leading-4 text-muted" />}
-            {!!quote.data?.platformFee && <p className="-mt-1 text-xs text-muted">incl. MP4 platform fee {money(quote.data.platformFee, item.currency)} (the supplier collects it with the booking)</p>}
+            {!!quote.data?.platformFee && <p className="-mt-1 text-xs text-muted">incl. {brandName()} platform fee {money(quote.data.platformFee, item.currency)} (the supplier collects it with the booking)</p>}
             {!!quote.data?.discount && <p className="-mt-1 text-xs font-semibold text-emerald-700">− {money(quote.data.discount, item.currency)} {quote.data.offer}</p>}
             {item.access !== 'own' && (
               <div className="mt-1 flex gap-1">

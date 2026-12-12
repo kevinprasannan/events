@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { Bot, Send, Sparkles, X } from 'lucide-react'
 import { api } from '../lib/api'
 import { cx } from './ui'
+import { brandName } from '../lib/brand'
 
 /** Match Infrastructure/PaymentAssistant.cs */
 interface Reply { text: string; quick: string[]; links: { label: string; to: string }[]; ai: boolean }
@@ -54,7 +55,7 @@ export function PayAssistant() {
   return (
     <>
       {!open && (
-        <button type="button" onClick={() => void start()} aria-label={`Ask ${name}, ${prof?.subtitle ?? 'your MP4 assistant'}`}
+        <button type="button" onClick={() => void start()} aria-label={`Ask ${name}, ${prof?.subtitle ?? `your ${brandName()} assistant`}`}
           className="pay-fab fixed right-4 bottom-20 z-40 flex items-center gap-2 rounded-full bg-brand px-4 py-3 text-sm font-semibold text-on-brand shadow-lg hover:bg-brand-dark lg:bottom-6">
           <AssistantAvatar p={prof} className="size-7" /> <span className="max-sm:hidden" data-assistant-name>Ask {name}</span>
         </button>
@@ -64,7 +65,7 @@ export function PayAssistant() {
           className="fixed right-4 bottom-20 z-50 flex h-[min(34rem,calc(100dvh-7rem))] w-[min(24rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-2xl lg:bottom-6">
           <div className="flex items-center gap-2 bg-brand px-4 py-3 text-on-brand">
             <AssistantAvatar p={prof} className="size-10" />
-            <div className="flex-1"><p className="text-sm font-semibold">{name}</p><p className="text-[11px] opacity-80">{prof?.subtitle ?? 'Your MP4 assistant'} · payments, bookings, products and help</p></div>
+            <div className="flex-1"><p className="text-sm font-semibold">{name}</p><p className="text-[11px] opacity-80">{prof?.subtitle ?? `Your ${brandName()} assistant`} · payments, bookings, products and help</p></div>
             <button type="button" onClick={() => setOpen(false)} aria-label="Close" className="rounded p-1 hover:bg-white/15"><X className="size-4" /></button>
           </div>
           <div className="flex-1 space-y-2 overflow-y-auto bg-paper/50 p-3">

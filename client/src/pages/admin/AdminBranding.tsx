@@ -14,7 +14,7 @@ import type { Brand } from '../../lib/brand'
 
 type Logo = { id: string; name: string; url: string; builtIn: boolean }
 type View = { activeId: string; activeUrl: string; logos: Logo[]; max: number }
-type Settings = Omit<Brand, 'logoUrl'>
+type Settings = Omit<Brand, 'logoUrl' | 'planNames'>
 type SettingsView = { settings: Settings; defaults: Settings }
 
 const FIELDS: { key: keyof Settings; label: string; hint?: string; max: number; type?: string }[] = [

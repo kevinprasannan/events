@@ -1,6 +1,6 @@
 # Selling
 
-**Who this is for:** agencies on Basic Plus and above.
+**Who this is for:** agencies on {plan:BasicPlus} and above.
 
 ## Add a listing
 
@@ -27,9 +27,9 @@ Tick **"Show my fares on the {brand} home page"** if you want your events in the
 
 | Plan | Visibility |
 |---|---|
-| Basic Plus | Only you (in-house) |
-| Premium | Agents you choose, plus your handshake buyers |
-| Premium Plus | Every agent on the open marketplace |
+| {plan:BasicPlus} | Only you (in-house) |
+| {plan:Premium} | Agents you choose, plus your handshake buyers |
+| {plan:PremiumPlus} | Every agent on the open marketplace |
 
 ## Answer requests: speed is your score
 
@@ -64,6 +64,6 @@ See your own score on **Settings → All settings → Trust & verification → M
 
 ## Try it
 
-1. Log in as **Test Agency - Premium Plus API**.
+1. Log in as **Test Agency - {plan:PremiumPlusApi}**.
 2. Open My Inventory and look at the "ALL - …" events (concert, music festival, T20 final).
 3. Open Sales to see the bookings from Test Agency - Basic.

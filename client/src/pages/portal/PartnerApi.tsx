@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Copy, KeyRound, Plus, Receipt, RotateCw, Wallet, Webhook } from 'lucide-react'
 import { api } from '../../lib/api'
-import { date, money } from '../../lib/format'
+import { date, money, planName } from '../../lib/format'
 import type { ApiPartner, Entitlement, MarkupType } from '../../lib/types'
 import { Badge, Button, Card, Empty, ErrorNote, Input, Modal, Notice, Select, Spinner } from '../../components/ui'
 import { CallbackCard } from './ApiHub'
@@ -32,8 +32,8 @@ export function PartnerApiPanel() {
         <p className="min-w-0 text-sm text-muted">Give your content to other portals, sub-agents' systems or apps. Each partner gets its own key, price markup, credit and callback. Their bookings come to you as orders.</p>
         {e.api && <Button onClick={() => setForm({ name: '', contactEmail: '', markupType: 'Percent', markupValue: '5', canBook: true, creditLimit: '0', isActive: true, dailyLooks: '', maxRatio: '' })}><Plus className="size-4" /> Add partner</Button>}
       </div>
-      {e.addonAllowed === false && !e.api ? <Notice tone="amber"><span data-channel-floor>The partner API needs the <b>{e.minPlan ?? 'Premium Plus'}</b> plan or above. <Link to="/app/plans" className="font-semibold underline">See plans</Link></span></Notice>
-        : e.addonAllowed === false && e.api && !e.apiByPlan ? <Notice tone="green">Partner API add-on active until <b>{date(e.apiAddonUntil)}</b>. After that, the partner API needs the <b>{e.minPlan ?? 'Premium Plus'}</b> plan or above.</Notice>
+      {e.apiAddonAllowed === false && !e.api ? <Notice tone="amber"><span data-channel-floor>The partner API needs the <b>{e.apiMinPlan ?? planName('PremiumPlus')}</b> plan or above. <Link to="/app/plans" className="font-semibold underline">See plans</Link></span></Notice>
+        : e.apiAddonAllowed === false && e.api && !e.apiByPlan ? <Notice tone="green">Partner API add-on active until <b>{date(e.apiAddonUntil)}</b>. After that, the partner API needs the <b>{e.apiMinPlan ?? planName('PremiumPlus')}</b> plan or above.</Notice>
         : e.apiByPlan ? <Notice tone="green">Your plan includes the partner API (up to {data.maxPartners} partners). {data.products} products available to share.</Notice>
         : e.api ? <Notice tone="green">Partner API add-on active until <b>{date(e.apiAddonUntil)}</b>.</Notice>
         : <Notice tone="amber">

@@ -5,9 +5,10 @@ import { api } from '../../lib/api'
 import { Button, Card, ErrorNote, Input, PageHeader, Select } from '../../components/ui'
 import { OffersManager } from '../../components/Offers'
 import { brandName } from '../../lib/brand'
+import { PLAN_PAIRS } from '../../lib/format'
 
 interface Settings { enabled: boolean; sellerOffers: boolean; minSellerPlan: string; maxSellerPercent: number }
-const PLANS: [string, string][] = [['Basic', 'Basic'], ['BasicPlus', 'Basic Plus'], ['Premium', 'Premium'], ['PremiumPlus', 'Premium Plus'], ['PremiumPlusApi', 'Premium Plus API']]
+const PLANS = PLAN_PAIRS
 
 /** Admin → Marketplace → Offers & vouchers: MP4's own offers, every seller's offers, and the rules. */
 export default function AdminOffers() {

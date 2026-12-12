@@ -6,7 +6,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Copy, ExternalLink, Globe, Receipt, Users, Wallet } from 'lucide-react'
 import { api } from '../../lib/api'
 import { CATEGORY_MAP } from '../../lib/categories'
-import { date, money } from '../../lib/format'
+import { date, money, planName } from '../../lib/format'
 import type { ChannelOrder, MarkupType, MyPortalResponse, PortalCustomer, PortalSettings } from '../../lib/types'
 import { Badge, Button, Card, Empty, ErrorNote, Input, Modal, Notice, PageHeader, Select, Spinner, Tabs, Textarea, cx } from '../../components/ui'
 import { BalancePanel, LimitsTab } from './LookLimits'
@@ -73,11 +73,11 @@ function EntitlementBanner({ data }: { data: MyPortalResponse }) {
   })
   const e = data.entitlement, o = data.options
   if (e.portalByPlan) return <Notice tone="green">Your plan includes your own portal.</Notice>
-  // Owner, 24 Nov 2026: the own website needs Premium Plus or above (an add-on already paid runs to its end date).
+  // EventGaruda (12 Dec 2026): the own website comes with every paid plan (an add-on already paid runs to its end date).
   if (e.addonAllowed === false) return (
     <Notice tone={e.portal ? 'green' : 'amber'}>
       <div className="flex flex-wrap items-center justify-between gap-3" data-channel-floor>
-        <span>{e.portal ? <>Portal add-on active until <b>{date(e.portalAddonUntil)}</b>. After that, your own website needs the <b>{e.minPlan ?? 'Premium Plus'}</b> plan or above.</> : <>Your own website (white label) needs the <b>{e.minPlan ?? 'Premium Plus'}</b> plan or above. You can set it up now; it goes live when you upgrade.</>}</span>
+        <span>{e.portal ? <>Portal add-on active until <b>{date(e.portalAddonUntil)}</b>. After that, your own website needs the <b>{e.minPlan ?? planName('BasicPlus')}</b> plan or above.</> : <>Your own website (white label) needs the <b>{e.minPlan ?? planName('BasicPlus')}</b> plan or above. You can set it up now; it goes live when you upgrade.</>}</span>
         <Link to="/app/plans" className="text-sm font-semibold underline">See plans</Link>
       </div>
     </Notice>

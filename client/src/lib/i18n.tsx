@@ -10,6 +10,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Globe, X } from 'lucide-react'
 import { api } from './api'
 import { brandName } from './brand'
+import { planName } from './format'
 
 export type Lang = 'en' | 'ar' | 'zh' | 'hi'
 export const LANGS: { code: Lang; name: string; native: string; rtl: boolean; font?: string }[] = [
@@ -141,7 +142,7 @@ export function useT() {
     }
     // {brand} in any text = the brand name from the brand setting (Admin → Brand & logo), so website copy follows a rename.
     const t = (s: string, vars?: Record<string, string | number>) => fill(look(s), { brand: brandName(), ...vars })
-    const tc = (s?: string | null) => (s ? look(s).replace(/\{brand\}/g, brandName()) : s ?? '')
+    const tc = (s?: string | null) => (s ? look(s).replace(/\{brand\}/g, brandName()).replace(/\{plan:(\w+)\}/g, (_m, p: string) => planName(p)) : s ?? '')
     return { t, tc, lang: on ? lang : 'en', rtl: on && LANGS.find((l) => l.code === lang)!.rtl }
   }, [on, dict, extra, draft, lang])
 }

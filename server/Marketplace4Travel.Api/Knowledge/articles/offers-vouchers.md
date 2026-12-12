@@ -20,5 +20,5 @@ Good to know:
 - Not applied to in-house bookings, resale-chain steps or agreed request prices.
 - A use is counted only if the booking isn't rejected or cancelled.
 - On a seller offer, the seller gives the discount and the platform fee is on the lower amount.
-- {brand} sets a maximum % and a minimum plan for seller offers. Offers need Basic Plus or higher.
+- {brand} sets a maximum % and a minimum plan for seller offers. Offers need {plan:BasicPlus} or higher.
 - Loyalty points and gift cards are not available yet.

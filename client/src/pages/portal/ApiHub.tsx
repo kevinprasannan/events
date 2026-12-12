@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Check, Copy, Key, RotateCw, Send, Webhook } from 'lucide-react'
 import { useAuth } from '../../auth/AuthContext'
 import { api } from '../../lib/api'
-import { dateTime, money, plural } from '../../lib/format'
+import { dateTime, money, plural, planName } from '../../lib/format'
 import { Badge, Button, Card, Empty, ErrorNote, Input, Modal, Notice, PageHeader, Spinner, Tabs } from '../../components/ui'
 import { confirmBox } from '../../components/Dialogs'
 import { PartnerApiPanel } from './PartnerApi'
@@ -57,7 +57,7 @@ function OwnKeyTab() {
   const revoke = useMutation({ mutationFn: () => api.del('/account/api-key'), onSuccess: () => { setKey(null); void refresh(); void qc.invalidateQueries({ queryKey: ['my-api'] }) } })
   const toggle = useMutation({ mutationFn: (l: Listing) => api.put(`/my-api/listings/${l.id}`, { included: !l.included }), onSuccess: () => void qc.invalidateQueries({ queryKey: ['my-api'] }) })
   if (isLoading || !data || !user) return <Spinner />
-  if (!data.canUseOwnKey) return <Empty title="Premium Plus API needed">Your own API key lets your website or app see your stock, book it and get callbacks. Upgrade from <Link to="/app/plans" className="underline">Plans</Link>. Partner keys are on the next tab.</Empty>
+  if (!data.canUseOwnKey) return <Empty title={`${planName('PremiumPlusApi')} plan needed`}>Your own API key lets your website or app see your stock, book it and get callbacks. Upgrade from <Link to="/app/plans" className="underline">Plans</Link>. Partner keys are on the next tab.</Empty>
   const included = data.listings.filter((l) => l.included)
   return (
     <div className="grid min-w-0 gap-6 lg:grid-cols-2">

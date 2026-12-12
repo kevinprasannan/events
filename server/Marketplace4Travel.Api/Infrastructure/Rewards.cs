@@ -222,7 +222,7 @@ public class RewardService(AppDbContext db, NotificationService notify, MessageQ
         if (rule.Scope == "Sales")
         {
             var plan = await db.Users.AsNoTracking().Where(u => u.Id == ownerId).Select(u => u.Plan).FirstOrDefaultAsync();
-            if (plan < PlanTier.BasicPlus) throw new AppException("Rewards on your listings need a selling plan (Basic Plus or higher).", 403);
+            if (plan < PlanTier.BasicPlus) throw new AppException($"Rewards on your listings need a selling plan ({PlanRules.Name(PlanTier.BasicPlus)} or higher).", 403);
         }
         rule.Source = r.Source == "Coupon" ? "Coupon" : "Pool";
         if (rule.Source == "Pool")

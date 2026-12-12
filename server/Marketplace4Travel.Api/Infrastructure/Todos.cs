@@ -267,7 +267,7 @@ public class TodoService(AppDbContext db, EscalationService escalation, TrustSer
             list.Add(new($"bill:{b.Id}", "Platform-fee bill", "Account", "Pay the bill", $"Platform fees {b.Month:MMM yyyy}", $"{b.Amount:N2} · {b.FeeCount} sale(s)", b.Number, null,
                 b.DueAt, b.Status == PlatformBillStatus.Overdue || b.DueAt < now, false, b.CreatedAt, "/app/platform-fees"));
         if (user.Plan != PlanTier.Basic && user.PlanExpiresAt is { } exp && exp < today.AddDays(15))
-            list.Add(new("plan", "Plan renewal", "Account", "Renew your plan", $"{user.Plan} plan {(exp < now ? "expired" : "ends")} on {exp:dd MMM yyyy}", null, null, null,
+            list.Add(new("plan", "Plan renewal", "Account", "Renew your plan", $"{PlanRules.Name(user.Plan)} plan {(exp < now ? "expired" : "ends")} on {exp:dd MMM yyyy}", null, null, null,
                 exp, exp < now, exp < today.AddDays(4), exp.AddDays(-15), "/app/plans"));
 
         // ---- Buying: travellers' documents to upload later (26 Nov 2026) ----
@@ -389,7 +389,7 @@ public class TodoService(AppDbContext db, EscalationService escalation, TrustSer
 
             var plans = await db.PlanRequests.AsNoTracking().Include(r => r.User).Where(r => r.Status == RequestStatus.Pending).OrderBy(r => r.CreatedAt).Take(100).ToListAsync();
             foreach (var r in plans)
-                list.Add(new($"a-plan:{r.Id}", "Plan request", "Finance", "Approve or reject the plan request", $"{r.CurrentPlan} → {r.RequestedPlan} ({r.Cycle})",
+                list.Add(new($"a-plan:{r.Id}", "Plan request", "Finance", "Approve or reject the plan request", $"{PlanRules.Name(r.CurrentPlan)} → {PlanRules.Name(r.RequestedPlan)} ({r.Cycle})",
                     r.PaymentReference is { } pr ? $"{r.PaymentMode} · ref {pr}" : r.PaymentMode.ToString(), null, r.User.AgencyName, r.CreatedAt.AddHours(24),
                     now > r.CreatedAt.AddHours(24), false, r.CreatedAt, "/admin/plan-requests"));
 

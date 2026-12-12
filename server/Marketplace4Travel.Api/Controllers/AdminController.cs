@@ -178,11 +178,11 @@ public class AdminController(AppDbContext db, NotificationService notify) : Cont
         var name = PlanRules.Name(now);
         var change = old == now ? "renewed" : now > old ? "upgraded" : "changed";
         var msg = now == PlanTier.Basic
-            ? $"An administrator changed your plan from {PlanRules.Name(old)} to Basic (buy only)." + (paused > 0 ? $" {paused} listing(s) are paused, not deleted: they come back when you move to a selling plan." : "")
+            ? $"An administrator changed your plan from {PlanRules.Name(old)} to {PlanRules.Name(PlanTier.Basic)} (buy only)." + (paused > 0 ? $" {paused} listing(s) are paused, not deleted: they come back when you move to a selling plan." : "")
             : $"Your plan has been {change} to {name}, valid until {until:dd MMM yyyy}." + (restored > 0 ? $" {restored} paused listing(s) are active again." : "") + (paused > 0 ? $" {paused} listing(s) shared beyond what {name} allows are paused." : "");
         msg += " Reason: " + reason;
         // Critical change: the agency is always told (in-app, email, SMS).
-        await notify.NotifyAsync(u.Id, "plan.changed", now == PlanTier.Basic ? "Your plan is now Basic" : $"Your plan is now {name}", msg, "/app/plans", sms: true);
+        await notify.NotifyAsync(u.Id, "plan.changed", now == PlanTier.Basic ? $"Your plan is now {PlanRules.Name(PlanTier.Basic)}" : $"Your plan is now {name}", msg, "/app/plans", sms: true);
         return new AdminPlanChangeResult(UserDto.From(u), PlanRules.Name(old), name, until, paused, restored, true, msg);
     }
 

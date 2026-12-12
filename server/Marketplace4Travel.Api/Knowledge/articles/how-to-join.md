@@ -15,4 +15,4 @@ If you try to log in before confirming, you see "Please confirm your email first
 
 If an agency sent you its join link, sign up from that link: you are connected to that agency straight away, or once it approves you.
 
-New accounts start on the Basic plan (buying). You can upgrade later on **Account → Plans & Status**.
+New accounts start on the free {plan:Basic} plan (buying). You can upgrade later on **Account → Plans & Status**.

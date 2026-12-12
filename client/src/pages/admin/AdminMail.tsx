@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CheckCircle2, Mail, Send, XCircle } from 'lucide-react'
 import { api } from '../../lib/api'
-import { dateTime } from '../../lib/format'
+import { dateTime, PLAN_PAIRS } from '../../lib/format'
 import { Badge, Button, Card, Empty, ErrorNote, Input, Notice, PageHeader, Select, Spinner, Tabs, Textarea } from '../../components/ui'
 import { MailGuardPanel } from '../../components/MailGuardAdmin'
 import { AlertList } from '../../components/AlertList'
@@ -21,7 +21,7 @@ interface View {
 interface LogRow { at: string; action: string; title: string; error?: string | null; ownerUserId?: number | null }
 interface AgencyRow { userId: number; agency: string; plan: string; fromAddress: string; enabled: boolean; lastSentAt?: string | null; lastError?: string | null }
 type Tab = 'account' | 'guard' | 'alerts' | 'log' | 'agencies'
-const PLANS = [['Basic', 'Basic'], ['BasicPlus', 'Basic Plus'], ['Premium', 'Premium'], ['PremiumPlus', 'Premium Plus'], ['PremiumPlusApi', 'Premium Plus API']] as const
+const PLANS = PLAN_PAIRS
 export const PRESETS: Record<string, { host: string; port: number; ssl: boolean; note: string }> = {
   Gmail: { host: 'smtp.gmail.com', port: 587, ssl: true, note: 'Use an app password (Google account → Security → App passwords), not the normal password.' },
   'Outlook / Microsoft 365': { host: 'smtp.office365.com', port: 587, ssl: true, note: 'SMTP sending must be allowed for the mailbox; with two-step login use an app password.' },

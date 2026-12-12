@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Plus } from 'lucide-react'
 import { api } from '../../lib/api'
-import { money } from '../../lib/format'
+import { money, PLAN_PAIRS } from '../../lib/format'
 import { Button, Card, Empty, ErrorNote, Input, PageHeader, Spinner, Tabs, Textarea } from '../../components/ui'
 import { CardList, IssueForm, TypeForm, TypeList, type GiftType } from '../../components/GiftCards'
 import { GivenPanel, PoolsPanel, RewardTiles, RulesPanel } from '../../components/Rewards'
@@ -12,7 +12,7 @@ import { brandName } from '../../lib/brand'
 
 interface Settings { enabled: boolean; plans: string[]; feePerCard: number; maxBulk: number; maxValue: number; maxValidDays: number; suppliersToAgencies: boolean; agenciesToCustomers: boolean; note?: string | null }
 interface AdminData { settings: Settings; mp4Types: GiftType[]; issuers: number; activeCards: number; activeBalanceInr: number }
-const PLANS: [string, string][] = [['Basic', 'Basic'], ['BasicPlus', 'Basic Plus'], ['Premium', 'Premium'], ['PremiumPlus', 'Premium Plus'], ['PremiumPlusApi', 'Premium Plus API']]
+const PLANS = PLAN_PAIRS
 type Tab = 'cards' | 'mp4' | 'issue' | 'rewards' | 'pools' | 'given' | 'settings'
 
 export default function AdminGiftCards() {

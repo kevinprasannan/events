@@ -4,6 +4,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Crown, Gem, ShoppingBag, Trophy } from 'lucide-react'
 import { api, getToken } from '../lib/api'
+import { PLAN_NAMES } from '../lib/format'
 
 /** p = plan key, v = VIP, b = top buyer, s = top seller, r = VIP reason (admins only). */
 export interface AgencyBadge { p?: string | null; v: boolean; b: boolean; s: boolean; r?: string | null }
@@ -14,7 +15,7 @@ export function useBadges() {
   return useQuery({ queryKey: ['badges'], queryFn: () => api.get<BadgeMap>('/badges'), enabled: on, staleTime: 120_000 })
 }
 
-const PLAN: Record<string, string> = { Premium: 'Premium', PremiumPlus: 'Premium Plus', PremiumPlusApi: 'Premium Plus API' }
+const PLAN = PLAN_NAMES as Record<string, string>
 type Kind = { key: string; label: string; short: string; icon: typeof Crown; cls: string }
 function kinds(b: AgencyBadge): Kind[] {
   const k: Kind[] = []

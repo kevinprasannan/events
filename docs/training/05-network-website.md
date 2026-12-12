@@ -1,6 +1,6 @@
 # Network, website and APIs
 
-**Who this is for:** agencies on Premium and above.
+**Who this is for:** agencies on {plan:Premium} and above.
 
 ## Handshakes
 
@@ -14,7 +14,7 @@ The buyer can then book Online listings **instantly on credit**. Pay the credit 
 
 ## Resale chain
 
-On Premium and above, you can resell a handshake supplier's stock to your own buyers, who can resell it again, with no limit to the number of steps.
+On {plan:Premium} and above, you can resell a handshake supplier's stock to your own buyers, who can resell it again, with no limit to the number of steps.
 - Each agency sees only its neighbours in the chain.
 - The stock stays at the original listing.
 - Confirmations, tickets and cancellations travel along the chain.
@@ -32,7 +32,7 @@ On Premium and above, you can resell a handshake supplier's stock to your own bu
 | Screen | What it does |
 |---|---|
 | **Partner API** | Give your partners an API key, with a markup and credit per partner |
-| **API Access** (Premium Plus API) | Your own distribution API |
+| **API Access** ({plan:PremiumPlusApi}) | Your own distribution API |
 
 ## Look-to-book
 

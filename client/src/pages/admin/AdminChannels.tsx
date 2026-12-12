@@ -3,14 +3,15 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ExternalLink, Search } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { api } from '../../lib/api'
-import { PLAN_NAMES, date, money } from '../../lib/format'
+import { PLAN_NAMES, date, money, planName } from '../../lib/format'
 import type { MiniRow } from '../portal/MiniSites'
 import type { ChannelSettings, PlanTier } from '../../lib/types'
 import { Badge, Button, Card, ErrorNote, Input, PageHeader, Spinner, cx } from '../../components/ui'
 import { alertBox, promptBox } from '../../components/Dialogs'
 
 const TIERS: PlanTier[] = ['Basic', 'BasicPlus', 'Premium', 'PremiumPlus', 'PremiumPlusApi']
-const FLOOR = TIERS.indexOf('PremiumPlus') // own website + partner API: Premium Plus and above (owner, 24 Nov 2026)
+const FLOOR = TIERS.indexOf('BasicPlus') // own website: every paid plan (EventGaruda, 12 Dec 2026)
+const API_FLOOR = TIERS.indexOf('PremiumPlus') // partner API: Premium Plus and above (owner, 24 Nov 2026)
 interface PortalRow {
   id: number; slug: string; brandName: string; subdomain?: string | null; customDomain?: string | null; customDomainApproved: boolean
   isActive: boolean; suspendedByAdmin: boolean; b2BEnabled: boolean; b2CEnabled: boolean; owner: string; plan: PlanTier; entitled: boolean; orders: number; apiPartners: number
@@ -39,12 +40,12 @@ export default function AdminChannels() {
             <table className="table">
               <thead><tr><th></th>{TIERS.map((t) => <th key={t} className="text-center">{PLAN_NAMES[t]}</th>)}</tr></thead>
               <tbody>
-                <tr><td className="font-semibold">Own portal</td>{TIERS.map((t) => <td key={t} className="text-center"><input type="checkbox" className="size-4 accent-brand disabled:opacity-30" checked={s.portalPlans[t] && TIERS.indexOf(t) >= FLOOR} disabled={TIERS.indexOf(t) < FLOOR} title={TIERS.indexOf(t) < FLOOR ? 'Needs Premium Plus or above' : undefined} onChange={(e) => set('portalPlans', { ...s.portalPlans, [t]: e.target.checked })} /></td>)}</tr>
-                <tr><td className="font-semibold">Partner API</td>{TIERS.map((t) => <td key={t} className="text-center"><input type="checkbox" className="size-4 accent-brand disabled:opacity-30" checked={s.apiPlans[t] && TIERS.indexOf(t) >= FLOOR} disabled={TIERS.indexOf(t) < FLOOR} title={TIERS.indexOf(t) < FLOOR ? 'Needs Premium Plus or above' : undefined} onChange={(e) => set('apiPlans', { ...s.apiPlans, [t]: e.target.checked })} /></td>)}</tr>
+                <tr><td className="font-semibold">Own website</td>{TIERS.map((t) => <td key={t} className="text-center"><input type="checkbox" className="size-4 accent-brand disabled:opacity-30" checked={s.portalPlans[t] && TIERS.indexOf(t) >= FLOOR} disabled={TIERS.indexOf(t) < FLOOR} title={TIERS.indexOf(t) < FLOOR ? 'Needs a paid plan' : undefined} onChange={(e) => set('portalPlans', { ...s.portalPlans, [t]: e.target.checked })} /></td>)}</tr>
+                <tr><td className="font-semibold">Partner API</td>{TIERS.map((t) => <td key={t} className="text-center"><input type="checkbox" className="size-4 accent-brand disabled:opacity-30" checked={s.apiPlans[t] && TIERS.indexOf(t) >= API_FLOOR} disabled={TIERS.indexOf(t) < API_FLOOR} title={TIERS.indexOf(t) < API_FLOOR ? 'Needs Premium Plus or above' : undefined} onChange={(e) => set('apiPlans', { ...s.apiPlans, [t]: e.target.checked })} /></td>)}</tr>
               </tbody>
             </table>
           </div>
-          <p className="mt-2 text-xs text-muted" data-channel-floor>Owner's rule: the own website and the partner API are for <b>Premium Plus and above</b>; lower plans can't have them or buy the add-ons. Booking modes (Online / Request only / Offline) stay the seller's choice on the network, on every plan.</p>
+          <p className="mt-2 text-xs text-muted" data-channel-floor>Every paid plan includes the <b>own event website</b>; the <b>partner API</b> is for {planName('PremiumPlus')} and above. The free plan can't have them or buy the add-ons. Booking modes (Online / Request only / Offline) stay the seller's choice on the network, on every plan.</p>
         </Card>
         <div className="grid gap-5 lg:grid-cols-3">
           <Card title={<label className="flex items-center gap-2"><input type="checkbox" className="size-4 accent-brand" checked={s.portalAddonEnabled} onChange={(e) => set('portalAddonEnabled', e.target.checked)} /> Portal add-on (30 days)</label>}>

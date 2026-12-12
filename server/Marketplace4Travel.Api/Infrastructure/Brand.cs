@@ -35,7 +35,8 @@ public static class Brand
     public static string Company => string.IsNullOrWhiteSpace(_current.Company) ? _current.Name : _current.Company;
     /// <summary>The site's own address (https://domain), or empty when no domain is set yet.</summary>
     /// <summary>Text with {brand} in it (website pages, help articles) with the brand name filled in.</summary>
-    public static string Fill(string text) => text.Replace("{brand}", _current.Name);
+    public static string Fill(string text) => PlanRx.Replace(text.Replace("{brand}", _current.Name), m => Enum.TryParse<PlanTier>(m.Groups[1].Value, out var t) ? PlanRules.Name(t) : m.Value);
+    private static readonly Regex PlanRx = new(@"\{plan:(\w+)\}");
     public static string SiteUrl => string.IsNullOrWhiteSpace(_current.Domain) ? "" : $"https://{_current.Domain}";
 
     public static BrandSettings Defaults(IConfiguration config)
@@ -108,5 +109,49 @@ public class BrandSettingsController(AppDbContext db, IConfiguration config, Aud
         await audit.LogAsync(AuditCategory.Settings, "brand.settings", old.Name == Brand.Name ? "Brand details changed" : $"Brand renamed: {old.Name} → {Brand.Name}",
             null, AuditSeverity.Critical, actorRole: "Admin", actorUserId: User.UserId());
         return new { settings = Brand.Current, defaults = Brand.Defaults(config), message = "Brand saved" };
+    }
+}
+
+/// <summary>Admin's plan names (Plan pricing page): stored in SiteSettings plans.names, read by PlanRules.Name everywhere.</summary>
+public static class PlanNames
+{
+    public const string Key = "plans.names";
+    public static async Task LoadAsync(AppDbContext db)
+    {
+        var json = await db.SiteSettings.AsNoTracking().Where(x => x.Key == Key).Select(x => x.Value).FirstOrDefaultAsync();
+        var saved = Json.Deserialize<Dictionary<PlanTier, string>>(json) ?? [];
+        PlanRules.SetNames(Enum.GetValues<PlanTier>().ToDictionary(t => t, t => saved.TryGetValue(t, out var n) && !string.IsNullOrWhiteSpace(n) ? n.Trim() : PlanRules.DefaultNames[t]));
+    }
+}
+
+[ApiController]
+public class PlanNamesController(AppDbContext db, AuditService audit) : ControllerBase
+{
+    public record PlanNameRow(PlanTier Tier, string Name, string Default);
+    private static List<PlanNameRow> Rows() => Enum.GetValues<PlanTier>().Select(t => new PlanNameRow(t, PlanRules.Name(t), PlanRules.DefaultNames[t])).ToList();
+
+    [HttpGet("/api/admin/plan-prices/names"), Authorize(Roles = nameof(UserRole.Admin))]
+    public object Get() => Rows();
+
+    [HttpPut("/api/admin/plan-prices/names"), Authorize(Roles = nameof(UserRole.Admin))]
+    public async Task<object> Save(Dictionary<PlanTier, string> names)
+    {
+        await SuperAdminOnly.CheckAsync(db, User);
+        var clean = new Dictionary<PlanTier, string>();
+        foreach (var t in Enum.GetValues<PlanTier>())
+        {
+            var n = (names.GetValueOrDefault(t) ?? "").Trim();
+            if (n.Length == 0) n = PlanRules.DefaultNames[t];
+            if (n.Length > 30 || n.Any(c => c is '<' or '>' or '{' or '}')) throw new AppException("A plan name is at most 30 characters, without < > { }.");
+            clean[t] = n;
+        }
+        if (clean.Values.Distinct(StringComparer.OrdinalIgnoreCase).Count() != clean.Count) throw new AppException("Give each plan a different name.");
+        var old = string.Join(", ", Rows().Select(r => r.Name));
+        var row = await db.SiteSettings.FirstOrDefaultAsync(x => x.Key == PlanNames.Key);
+        if (row == null) db.SiteSettings.Add(new SiteSetting { Key = PlanNames.Key, Value = Json.Serialize(clean) }); else row.Value = Json.Serialize(clean);
+        await db.SaveChangesAsync();
+        await PlanNames.LoadAsync(db);
+        await audit.LogAsync(AuditCategory.Settings, "plans.names", $"Plan names changed: {old} → {string.Join(", ", Rows().Select(r => r.Name))}", null, AuditSeverity.Warning, actorRole: "Admin", actorUserId: User.UserId());
+        return new { rows = Rows(), message = "Plan names saved" };
     }
 }

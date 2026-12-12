@@ -253,9 +253,9 @@ export const DEFAULT_PAGES: Record<string, () => PageContent> = {
         tiles: [{ icon: 'Zap', title: 'Fast booking' }, { icon: 'BadgePercent', title: 'Net rates' }, { icon: 'ShieldCheck', title: 'Trusted partners' },
           { icon: 'Cpu', title: 'Smart tools' }, { icon: 'CreditCard', title: 'Online payments' }, { icon: 'Headphones', title: 'Real support' }] }),
       b('plans', { anchor: 'plans', background: 'white', eyebrow: 'Plans', title: 'Start free, climb when you are ready', text: 'Every level includes everything below it.', items: [
-        { title: 'Basic', text: 'See and book every event on the network' }, { title: 'Basic Plus', text: 'List your own events for in-house sales' },
-        { title: 'Premium', text: 'Share your events with chosen partners' }, { title: 'Premium Plus', text: 'Open your events to the whole network' },
-        { title: 'Premium Plus API', text: 'Distribute through your own API' }] }),
+        { title: '{plan:Basic}', text: 'See and book every event on the network' }, { title: '{plan:BasicPlus}', text: 'List your own events, with your own event website' },
+        { title: '{plan:Premium}', text: 'Share your events with chosen partners' }, { title: '{plan:PremiumPlus}', text: 'Open your events to the whole network' },
+        { title: '{plan:PremiumPlusApi}', text: 'Distribute through your own API' }] }),
       b('networkMap', { eyebrow: 'Live network', title: '', text: 'Where the events on the open network are right now. Click a country for its cities.' }),
       b('banner', { background: 'none', icon: 'Rocket', title: 'Fill every seat',
         text: 'Join in minutes. List your events, let partners sell them for you, and keep every sale between the two parties who agreed it.',

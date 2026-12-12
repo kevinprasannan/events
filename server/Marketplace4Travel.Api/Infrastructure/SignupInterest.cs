@@ -46,11 +46,11 @@ public class SignupInterestService(AppDbContext db, NotificationService notify)
 
     public static readonly List<InterestChoice> Wants = [new("buy", "Buy for my customers"), new("sell", "Sell my own products to other agents"), new("both", "Both: buy and sell")];
     public static readonly List<InterestChoice> Products = CategoryFields.MarketOrder.Select(c => new InterestChoice(c.ToString(), Label(c))).ToList();
-    public static readonly List<InterestChoice> Plans =
+    public static List<InterestChoice> Plans =>
     [
-        new("Basic", "Basic", "Buy from the network"), new("BasicPlus", "Basic Plus", "+ your own inventory, used in-house"),
-        new("Premium", "Premium", "+ share with selected agents"), new("PremiumPlus", "Premium Plus", "+ sell on the whole network, your own website"),
-        new("PremiumPlusApi", "Premium Plus API", "+ your own distribution API"), new("unsure", "Not sure yet"),
+        new("Basic", PlanRules.Name(PlanTier.Basic), "See and book events on the network"), new("BasicPlus", PlanRules.Name(PlanTier.BasicPlus), "+ your own events and your own website"),
+        new("Premium", PlanRules.Name(PlanTier.Premium), "+ share with chosen partners"), new("PremiumPlus", PlanRules.Name(PlanTier.PremiumPlus), "+ sell on the whole network"),
+        new("PremiumPlusApi", PlanRules.Name(PlanTier.PremiumPlusApi), "+ your own distribution API"), new("unsure", "Not sure yet"),
     ];
     public static readonly List<InterestChoice> Volumes = [new("0-10", "Up to 10 bookings a month"), new("11-50", "11 – 50"), new("51-200", "51 – 200"), new("200+", "More than 200")];
     public static readonly List<InterestChoice> StaffSizes = [new("1", "Just me"), new("2-5", "2 – 5"), new("6-20", "6 – 20"), new("20+", "More than 20")];
@@ -166,13 +166,13 @@ public class SignupInterestService(AppDbContext db, NotificationService notify)
         return string.Join("; ", parts);
     }
 
-    /// <summary>The plan that fits what they said: selling = Basic Plus at least, a website = Premium Plus, an API = Premium Plus API, their own pick when higher.</summary>
+    /// <summary>The plan that fits what they said: selling or a website = Basic Plus at least, an API = Premium Plus API, their own pick when higher.</summary>
     public static (PlanTier? Tier, string? Why) Suggest(InterestRecord r)
     {
         PlanTier? best = null; string? why = null;
         void Up(PlanTier t, string w) { if (best == null || t > best) { best = t; why = w; } }
         if (r.Wants != "buy") Up(PlanTier.BasicPlus, "you want to sell your own products");
-        if (r.Needs.Contains("website")) Up(PlanTier.PremiumPlus, "you want your own booking website");
+        if (r.Needs.Contains("website")) Up(PlanTier.BasicPlus, "you want your own booking website");
         if (r.Needs.Contains("api")) Up(PlanTier.PremiumPlusApi, "you want an API for your partners");
         if (r.Plan is { } p && Enum.TryParse<PlanTier>(p, out var picked) && picked > PlanTier.Basic) Up(picked, $"you picked {PlanRules.Name(picked)} when you signed up");
         return (best, why);

@@ -55,7 +55,7 @@ public class IssuedBookingService(AppDbContext db, MarketService market, ManualP
     public async Task<Booking> IssueAsync(int sellerId, IssueBookingRequest r)
     {
         var seller = await db.Users.FirstAsync(u => u.Id == sellerId);
-        if (!PlanRules.CanCreateInventory(seller.Plan)) throw new AppException("Manual bookings need the Basic Plus plan or higher (selling).", 403);
+        if (!PlanRules.CanCreateInventory(seller.Plan)) throw new AppException($"Manual bookings need the {PlanRules.Name(PlanTier.BasicPlus)} plan or higher (selling).", 403);
         var buyer = await db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == r.BuyerId && u.Role == UserRole.Agent)
                     ?? throw new AppException("Choose the agency you are booking for.");
         if (buyer.Id == sellerId) throw new AppException("For your own customer, book your own stock from Buy, or add it as a listing.");

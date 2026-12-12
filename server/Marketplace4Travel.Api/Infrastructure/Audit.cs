@@ -348,7 +348,7 @@ public class AuditService(AppDbContext db, NotificationService notify, IHttpCont
         ("booking.cancelled", "Booking cancelled", "A booking was cancelled.", false, true, false, null, null),
         ("settings.changed", "Platform settings changed", "Any admin setting, price, provider or alert rule changed.", true, true, false, null, null),
         ("admin.team_changed", "Admin team changed", "An admin was added, removed or given another role.", true, true, false, null, null),
-        ("account.plan_changed", "Plan changed", "An agency's plan changed: online upgrade, admin change, approved request or expiry to Basic.", true, true, false, null, null),
+        ("account.plan_changed", "Plan changed", "An agency's plan changed: online upgrade, admin change, approved request or expiry to the free plan.", true, true, false, null, null),
     ];
 
     public async Task EnsureRulesAsync()

@@ -61,7 +61,8 @@ public class BrandingController(AppDbContext db, AuditService audit) : Controlle
     {
         var b = Brand.Current;
         return new { logoUrl = _cachedUrl ??= (await ViewAsync()).ActiveUrl, name = b.Name, shortName = b.ShortName, tagline = b.Tagline, company = Brand.Company,
-            taxNumber = b.TaxNumber, address = b.Address, supportEmail = b.SupportEmail, supportPhone = b.SupportPhone, domain = b.Domain, primary = b.Primary, accent = b.Accent };
+            taxNumber = b.TaxNumber, address = b.Address, supportEmail = b.SupportEmail, supportPhone = b.SupportPhone, domain = b.Domain, primary = b.Primary, accent = b.Accent,
+            planNames = PlanRules.Names.ToDictionary(x => x.Key.ToString(), x => x.Value) };
     }
 
     [HttpGet("/api/admin/brand"), Authorize(Roles = nameof(UserRole.Admin))]

@@ -1,4 +1,5 @@
 import type { BookingStatus, ConnectionStatus, InventoryStatus, PlanTier, RequestStatus, Visibility } from './types'
+import { brand } from './brand'
 
 export function money(value: number | null | undefined, currency = 'INR') {
   if (value === null || value === undefined) return '—'
@@ -34,13 +35,18 @@ export function date(value?: string | null, withTime = false) {
 /** Turns an ISO date into the value an <input type="date"> expects. */
 export const toDateInput = (value?: string | null) => (value ? value.slice(0, 10) : '')
 
-export const PLAN_NAMES: Record<PlanTier, string> = {
-  Basic: 'Basic',
-  BasicPlus: 'Basic Plus',
-  Premium: 'Premium',
-  PremiumPlus: 'Premium Plus',
-  PremiumPlusApi: 'Premium Plus API',
-}
+/** Default plan names (EventGaruda: one ladder, event wording); admin renames them on Plan pricing. */
+export const DEFAULT_PLAN_NAMES: Record<PlanTier, string> = { Basic: 'Starter', BasicPlus: 'Pro', Premium: 'Partner', PremiumPlus: 'Network', PremiumPlusApi: 'Network API' }
+/** PLAN_NAMES[tier] = the name people see, from the brand setting's plan names (live, read on every use). */
+export const PLAN_NAMES = Object.defineProperties({} as Record<PlanTier, string>, Object.fromEntries(
+  (Object.keys(DEFAULT_PLAN_NAMES) as PlanTier[]).map((t) => [t, { enumerable: true, get: () => brand().planNames?.[t] || DEFAULT_PLAN_NAMES[t] }])))
+export const planName = (t: PlanTier | string | null | undefined) => (t ? PLAN_NAMES[t as PlanTier] ?? String(t) : '')
+/** [tier, name] for every plan, lowest first; the name is read live (a rename shows at once). */
+export const PLAN_PAIRS: [PlanTier, string][] = (Object.keys(DEFAULT_PLAN_NAMES) as PlanTier[]).map((t) => {
+  const pair = [t, ''] as [PlanTier, string]
+  Object.defineProperty(pair, 1, { enumerable: true, get: () => PLAN_NAMES[t] })
+  return pair
+})
 
 export const TIER_LABELS: Record<'Own' | 'MyAgent' | 'Handshake' | 'Open', string> = {
   Own: 'Mine',

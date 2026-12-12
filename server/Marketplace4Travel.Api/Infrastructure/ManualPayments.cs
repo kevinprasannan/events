@@ -118,7 +118,7 @@ public class ManualPayService(AppDbContext db, MarketService market, Notificatio
         {
             var buyer = await db.Users.AsNoTracking().FirstAsync(u => u.Id == buyerId);
             if (s.BlockedAgencies.Contains(buyerId) || s.BlockedAgencies.Contains(sellerId)) why = "Manual payments are switched off for this agency. Please pay online.";
-            else if (s.AllowedPlans.Count > 0 && !s.AllowedPlans.Contains(buyer.Plan.ToString())) why = $"Manual payments are not available on the {buyer.Plan} plan. Please pay online.";
+            else if (s.AllowedPlans.Count > 0 && !s.AllowedPlans.Contains(buyer.Plan.ToString())) why = $"Manual payments are not available on the {PlanRules.Name(buyer.Plan)} plan. Please pay online.";
             else if (s.MinSupplierTrust > 0)
             {
                 var score = await db.SupplierTrusts.AsNoTracking().Where(t => t.UserId == sellerId).Select(t => (int?)t.TrustScore).FirstOrDefaultAsync() ?? 0;

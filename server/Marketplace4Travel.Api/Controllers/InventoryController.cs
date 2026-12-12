@@ -273,7 +273,7 @@ public class InventoryController(AppDbContext db, InventoryWriter writer, Market
     {
         var me = await db.Users.FindAsync(User.UserId()) ?? throw new AppException("Not found", 404);
         if (!PlanRules.CanCreateInventory(me.Plan))
-            throw new AppException("Adding your own inventory needs the Basic Plus plan or higher. Upgrade from the Plans page.", 403);
+            throw new AppException($"Adding your own events needs the {PlanRules.Name(PlanTier.BasicPlus)} plan or higher. Upgrade from the Plans page.", 403);
         return me;
     }
 

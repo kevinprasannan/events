@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Bot, CheckCircle2, FileText, ShieldCheck } from 'lucide-react'
 import { api, getToken } from '../lib/api'
-import { date, money } from '../lib/format'
+import { date, money, PLAN_PAIRS } from '../lib/format'
 import { Badge, Button, Card, ErrorNote, Input, Spinner, Tabs, cx } from './ui'
 import { toastError } from './Dialogs'
 import { brandName } from '../lib/brand'
@@ -21,7 +21,7 @@ interface Row {
   supplierConfirmedAt?: string | null; escalatedAt?: string | null; hasFile: boolean; autoConfirmed: boolean
   flow: string; level1By?: string | null; level2By?: string | null; level2At?: string | null; singleApproval: boolean
 }
-const PLANS = [['Basic', 'Basic'], ['BasicPlus', 'Basic Plus'], ['Premium', 'Premium'], ['PremiumPlus', 'Premium Plus'], ['PremiumPlusApi', 'Premium Plus API']]
+const PLANS = PLAN_PAIRS
 const CUR = ['INR', 'AED', 'USD']
 
 function Toggle({ on, onChange, title, text }: { on: boolean; onChange: (v: boolean) => void; title: string; text: string }) {

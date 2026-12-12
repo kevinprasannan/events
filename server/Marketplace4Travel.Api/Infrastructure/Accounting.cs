@@ -422,7 +422,7 @@ public class AccountingService(AppDbContext db)
                 var (t, tx) = mp4Taxes(x.Amount);
                 var lines = new List<(string, decimal, decimal, int?, string?, string?, decimal?)> { L("5110", t, 0, 0, Mp4Name), L("1020", 0, x.Amount) };
                 lines.AddRange(tx.Select(z => L("1200", z.Amount, 0, 0, Mp4Name, z.Label, t)));
-                p.Post($"pay:{x.Id}", when, "Plan", $"Plan {x.PlanTier} ({x.PlanCycle}) paid to {Brand.Name}", x.Currency, x.GatewayPaymentId, lines.ToArray());
+                p.Post($"pay:{x.Id}", when, "Plan", $"Plan {(x.PlanTier is { } pt1 ? PlanRules.Name(pt1) : "")} ({x.PlanCycle}) paid to {Brand.Name}", x.Currency, x.GatewayPaymentId, lines.ToArray());
             }
             else if (x.Purpose == PaymentPurpose.WalletTopUp) p.Post($"pay:{x.Id}", when, "Wallet", "Wallet & Services top-up", x.Currency, x.GatewayPaymentId, L("1300", x.Amount, 0, 0, Mp4Name), L("1020", 0, x.Amount));
             else p.Post($"pay:{x.Id}", when, "Payment", $"Service bill paid to {Brand.Name}", x.Currency, x.GatewayPaymentId, L("2000", x.Amount, 0, 0, Mp4Name), L("1020", 0, x.Amount));
@@ -469,7 +469,7 @@ public class AccountingService(AppDbContext db)
             var when = x.PaidAt ?? x.CreatedAt; var who = Name(x.UserId);
             switch (x.Purpose)
             {
-                case PaymentPurpose.PlanUpgrade: p.Post($"pay:{x.Id}", when, "Plan", $"Plan {x.PlanTier} ({x.PlanCycle}) from {who}", x.Currency, x.GatewayPaymentId, Income("4020", x.UserId, x.Amount, "1020", null)); break;
+                case PaymentPurpose.PlanUpgrade: p.Post($"pay:{x.Id}", when, "Plan", $"Plan {(x.PlanTier is { } pt2 ? PlanRules.Name(pt2) : "")} ({x.PlanCycle}) from {who}", x.Currency, x.GatewayPaymentId, Income("4020", x.UserId, x.Amount, "1020", null)); break;
                 case PaymentPurpose.WalletTopUp: p.Post($"pay:{x.Id}", when, "Wallet", $"Wallet top-up by {who}", x.Currency, x.GatewayPaymentId, L("1020", x.Amount, 0), L("2200", 0, x.Amount, x.UserId, who)); break;
                 case PaymentPurpose.ServiceBill: p.Post($"pay:{x.Id}", when, "Receipt", $"Service bill paid by {who}", x.Currency, x.GatewayPaymentId, L("1020", x.Amount, 0), L("1100", 0, x.Amount, x.UserId, who)); break;
                 case PaymentPurpose.AdCampaign: p.Post($"pay:{x.Id}", when, "Income", $"Ad campaign paid by {who}", x.Currency, x.GatewayPaymentId, Income("4040", x.UserId, x.Amount, "1020", null)); break;

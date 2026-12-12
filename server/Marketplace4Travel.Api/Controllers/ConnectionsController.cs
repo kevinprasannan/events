@@ -96,7 +96,7 @@ public class ConnectionsController(AppDbContext db, MarketService market, Notifi
         var me = User.UserId();
         var seller = await db.Users.FindAsync(me) ?? throw new AppException("Not found", 404);
         if (!PlanRules.CanCreateInventory(seller.Plan))
-            throw new AppException("Inviting buyers needs the Basic Plus plan or higher.", 403);
+            throw new AppException($"Inviting buyers needs the {PlanRules.Name(PlanTier.BasicPlus)} plan or higher.", 403);
         ValidateTerms(req.MarkupType, req.MarkupValue, req.CreditLimit);
 
         var id = (req.Identifier ?? "").Trim();

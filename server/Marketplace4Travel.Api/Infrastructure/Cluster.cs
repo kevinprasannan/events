@@ -319,6 +319,7 @@ public class ClusterJob(IServiceScopeFactory scopes, IConfiguration config, IWeb
         if (cache is MemoryCache mc) mc.Compact(1.0);
         BrandingController.Reset();
         await Brand.LoadAsync(sp.GetRequiredService<AppDbContext>(), config);
+        await PlanNames.LoadAsync(sp.GetRequiredService<AppDbContext>());
         await keys.LoadAsync();
         await sp.GetRequiredService<WhatsAppService>().LoadAsync();
         await sp.GetRequiredService<MailService>().LoadAsync();

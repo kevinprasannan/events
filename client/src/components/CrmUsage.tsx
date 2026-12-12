@@ -7,6 +7,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Coins, Play, Wallet } from 'lucide-react'
 import { api } from '../lib/api'
 import { Button, Card, ErrorNote, Input, Spinner, cx } from './ui'
+import { PLAN_PAIRS } from '../lib/format'
 
 export interface CrmCostLine { key: string; label: string; unit: string; used: number; free: number; billable: number; charged: number; due: number; price: number; chargedAmount: number; dueAmount: number }
 export interface CrmCost { enabled: boolean; month: string; plan: string; lines: CrmCostLine[]; charged: number; due: number; wallet: number; currency: string }
@@ -16,7 +17,7 @@ interface Row { agencyId: number; agency: string; plan: string; leads: number; e
 
 const inr = (v: number) => '₹' + v.toLocaleString('en-IN', { maximumFractionDigits: 2 })
 const monthName = (m: string) => new Date(`${m}-01T00:00:00`).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })
-const PLANS = [['Basic', 'Basic'], ['BasicPlus', 'Basic Plus'], ['Premium', 'Premium'], ['PremiumPlus', 'Premium Plus'], ['PremiumPlusApi', 'Premium Plus API']] as const
+const PLANS = PLAN_PAIRS
 const KINDS = [['leads', 'Leads', 'per lead'], ['emails', 'Emails', 'per email'], ['seats', 'Staff seats', 'per staff login a month'], ['automation', 'Automation', 'per auto-fill']] as const
 
 /** The table of one agency's usage and cost this month. */

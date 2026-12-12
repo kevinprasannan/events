@@ -13,7 +13,7 @@ Steps:
 5. **Design**: on **Settings → Appearance → Trip pages on my website**, pick Classic or Studio for your website and its trip pages.
 
 Good to know:
-- An own website needs **Premium Plus** or higher (included from Premium Plus).
+- Every paid plan includes your own website (from {plan:BasicPlus}).
 - Visitors can switch your website to Arabic, Chinese or Hindi.
 - New website orders and enquiries become CRM leads.
 - Store apps (Play Store / App Store) are not available yet.

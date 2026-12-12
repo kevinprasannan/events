@@ -6,7 +6,7 @@ import { ArrowLeft, ArrowRight, Clock, Crown, Globe2, House, MapPin, RefreshCw, 
 import { CountUp, Reveal, SectionHead } from './Motion'
 import { api } from '../lib/api'
 import { CATEGORY_MAP, categoryIcon } from '../lib/categories'
-import { money, plural } from '../lib/format'
+import { money, plural, PLAN_PAIRS } from '../lib/format'
 import { COUNTRIES, placeOf } from '../lib/geo'
 import { flag } from '../lib/fx'
 import type { InventoryCategory, PublicDeal } from '../lib/types'
@@ -174,7 +174,7 @@ export function ShowOnHomeToggle() {
 
 interface HomeStatus { settings: { enabled: boolean; refreshHours: number; dealsCount: number; packagesEnabled: boolean; packagesCount: number; premiumPlans: string[]; mapEnabled: boolean }
   updatedAt?: string | null; nextAt?: string | null; deals: number; packages: number; mapListings: number; optedIn: number }
-const PLANS: [string, string][] = [['BasicPlus', 'Basic Plus'], ['Premium', 'Premium'], ['PremiumPlus', 'Premium Plus'], ['PremiumPlusApi', 'Premium Plus API']]
+const PLANS = PLAN_PAIRS.slice(1)
 
 /** Admin → Website (CMS): the home page showcase (refresh hours, counts, premium plans for packages, map) and "Refresh now". */
 export function HomeShowcaseAdminCard() {

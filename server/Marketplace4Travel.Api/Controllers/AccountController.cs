@@ -165,7 +165,7 @@ public class AccountController(AppDbContext db, NotificationService notify, Toke
     {
         User.BlockWhenSwitched("create an API key");
         var u = await Me();
-        if (!PlanRules.CanUseApi(u.Plan)) throw new AppException("API distribution needs the Premium Plus API plan.", 403);
+        if (!PlanRules.CanUseApi(u.Plan)) throw new AppException($"API distribution needs the {PlanRules.Name(PlanTier.PremiumPlusApi)} plan.", 403);
         var key = "m4t_" + Crypto.RandomToken(32);
         u.ApiKeyHash = Crypto.Sha256(key);
         u.ApiKeyPrefix = key[..10];
@@ -186,18 +186,19 @@ public class AccountController(AppDbContext db, NotificationService notify, Toke
 
 public static class PlanCatalog
 {
-    private const string F1 = "As Agent access all content in Market Place";
-    private const string F2 = "Add Inventory of Yours and Use In-house";
-    private const string F3 = "Share your Inventory to your Selected Agents";
-    private const string F4 = "Share your Inventory to Market Place";
-    private const string F5 = "Have your Own API to Distribute to other portals";
+    private const string F1 = "See and book every event on the network";
+    private const string F2 = "List your own events, with your own event website";
+    private const string F3 = "Share your events with chosen partners";
+    private const string F4 = "Open your events to the whole network";
+    private const string F5 = "Your own API to distribute to other websites and apps";
 
-    public static readonly List<PlanDto> All =
+    /// <summary>Read on every use, so admin's plan names (PlanRules.Name) show at once.</summary>
+    public static List<PlanDto> All =>
     [
-        new(PlanTier.Basic, "Basic", "Register as Agent", [F1]),
-        new(PlanTier.BasicPlus, "Basic Plus", "Basic + Own Inventory & Use In-house", [F1, F2]),
-        new(PlanTier.Premium, "Premium", "Basic Plus + Inventory share to selected agents", [F1, F2, F3]),
-        new(PlanTier.PremiumPlus, "Premium Plus", "Premium + Inventory shared with all agents", [F1, F2, F3, F4]),
-        new(PlanTier.PremiumPlusApi, "Premium Plus API", "Premium Plus + API for distribution", [F1, F2, F3, F4, F5]),
+        new(PlanTier.Basic, PlanRules.Name(PlanTier.Basic), "See and book every event on the network", [F1]),
+        new(PlanTier.BasicPlus, PlanRules.Name(PlanTier.BasicPlus), $"{PlanRules.Name(PlanTier.Basic)} + your own events and your own event website", [F1, F2]),
+        new(PlanTier.Premium, PlanRules.Name(PlanTier.Premium), $"{PlanRules.Name(PlanTier.BasicPlus)} + share your events with chosen partners", [F1, F2, F3]),
+        new(PlanTier.PremiumPlus, PlanRules.Name(PlanTier.PremiumPlus), $"{PlanRules.Name(PlanTier.Premium)} + open your events to the whole network", [F1, F2, F3, F4]),
+        new(PlanTier.PremiumPlusApi, PlanRules.Name(PlanTier.PremiumPlusApi), $"{PlanRules.Name(PlanTier.PremiumPlus)} + your own distribution API", [F1, F2, F3, F4, F5]),
     ];
 }

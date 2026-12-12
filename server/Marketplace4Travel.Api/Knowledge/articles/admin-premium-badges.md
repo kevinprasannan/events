@@ -6,7 +6,7 @@ keywords: premium badges, vip, mark vip, top buyer, top seller, support first, a
 **Settings → All settings → Premium customer badges** (Super admin saves).
 
 Badges are worked out automatically:
-- **Plan** badge (purple gem): the plans you pick (default Premium, Premium Plus, Premium Plus API).
+- **Plan** badge (purple gem): the plans you pick (default Premium, {plan:PremiumPlus}, {plan:PremiumPlusApi}).
 - **VIP** (gold crown): marked by hand with a reason.
 - **Top buyer / Top seller**: confirmed bookings between agencies in the last N days at or above your minimum.
 

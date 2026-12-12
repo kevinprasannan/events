@@ -5,7 +5,7 @@ import { AlertTriangle, CalendarClock, ChartLine, CreditCard, Crown, Handshake, 
 import { InvHero, heroBtnGold } from '../../components/InventoryChrome'
 import { useAuth } from '../../auth/AuthContext'
 import { api } from '../../lib/api'
-import { PLAN_NAMES, money, plural } from '../../lib/format'
+import { PLAN_NAMES, money, plural, planName } from '../../lib/format'
 import { planRank, type Dashboard as DashboardData } from '../../lib/types'
 import { Badge, ButtonLink, Card, Notice, Spinner, Stat, Tabs } from '../../components/ui'
 import { SalesPulse } from '../../components/SalesPulse'
@@ -133,7 +133,7 @@ export default function Dashboard() {
                   <IndianRupee className="size-8 rounded-lg bg-accent-light p-1.5 text-accent" />
                   <div>
                     <p className="font-semibold">Have your own inventory?</p>
-                    <p className="text-sm text-muted">Upgrade to Basic Plus to add your inventory and use it in-house, then share it with agents or the whole network.</p>
+                    <p className="text-sm text-muted">Upgrade to {planName('BasicPlus')} to list your own events and get your own event website, then share them with partners or the whole network.</p>
                   </div>
                 </div>
                 <ButtonLink to="/app/plans" variant="accent">View plans</ButtonLink>

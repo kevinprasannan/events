@@ -51,7 +51,7 @@ public class AgencyUsageService(AppDbContext db, RoeService roe)
         ("sold", "Bookings sold", "Activity", "count", "Confirmed in the period"),
         ("crm", "CRM leads", "Activity", "count", "New leads in the period (spam left out)"),
         ("ai", "AI requests", "Activity", "count", "Successful AI answers in the period"),
-        ("paid_plan", "On a paid plan", "Subscriptions & add-ons", "yes", "Any plan above Basic"),
+        ("paid_plan", "On a paid plan", "Subscriptions & add-ons", "yes", $"Any plan above {PlanRules.Name(PlanTier.Basic)}"),
         ("plan_ending", "Plan ends in 30 days", "Subscriptions & add-ons", "yes", null),
         ("auto_renew", "Plan auto-renew on", "Subscriptions & add-ons", "yes", "Razorpay card / UPI mandate active"),
         ("portal_addon", "Website add-on bought", "Subscriptions & add-ons", "yes", "Paid add-on running"),

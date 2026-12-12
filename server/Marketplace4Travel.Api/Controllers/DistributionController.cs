@@ -74,7 +74,7 @@ public class DistributionController(AppDbContext db, ChannelService channels, Mi
         var hash = Crypto.Sha256(apiKey.Trim());
         var user = await db.Users.FirstOrDefaultAsync(u => u.ApiKeyHash == hash);
         if (user == null || user.Status != AccountStatus.Active) throw new AppException("Invalid API key.", 401);
-        if (!PlanRules.CanUseApi(user.Plan)) throw new AppException("API access needs the Premium Plus API plan.", 403);
+        if (!PlanRules.CanUseApi(user.Plan)) throw new AppException($"API access needs the {PlanRules.Name(PlanTier.PremiumPlusApi)} plan.", 403);
         ApiKeyLimits.Remember(cache, apiKey, "a" + user.Id);
         return user;
     }

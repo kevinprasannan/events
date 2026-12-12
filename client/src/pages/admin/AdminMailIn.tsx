@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { Copy, Inbox, MailCheck, Send } from 'lucide-react'
 import { api } from '../../lib/api'
-import { date } from '../../lib/format'
+import { date, PLAN_PAIRS } from '../../lib/format'
 import { Badge, Button, Card, ErrorNote, Input, Notice, PageHeader, Spinner, Textarea, cx } from '../../components/ui'
 
 type View = {
@@ -12,7 +12,7 @@ type View = {
   imapFolder: string; inboundDomain: string; localPart: string; webhookUrl: string; useAi: boolean; replyFromCrm: boolean; exampleAddress: string; lastPoll: string | null; agenciesOn: number
 }
 type Row = { id: number; at: string; agency: string | null; ownerId: number; fromAddress: string | null; fromName: string | null; subject: string | null; via: string; status: string; leadId: number | null }
-const PLANS: [string, string][] = [['Basic', 'Basic'], ['BasicPlus', 'Basic Plus'], ['Premium', 'Premium'], ['PremiumPlus', 'Premium Plus'], ['PremiumPlusApi', 'Premium Plus API']]
+const PLANS = PLAN_PAIRS
 
 export default function AdminMailIn() {
   const q = useQuery({ queryKey: ['admin', 'mail-in'], queryFn: () => api.get<View>('/admin/mail-in') })

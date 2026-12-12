@@ -28,7 +28,7 @@ export default function AdminSignupInterest() {
   const v = q.data
   return (
     <div data-admin-interest>
-      <PageHeader title="Sign-up interest" subtitle="What new agencies told us at sign-up: buy or sell, products, the plan they want, size and needs. Everyone starts on Basic; promote the ones ready to upgrade." />
+      <PageHeader title="Sign-up interest" subtitle="What new agencies told us at sign-up: buy or sell, products, the plan they want, size and needs. Everyone starts on the free plan; promote the ones ready to upgrade." />
       {!v ? <Spinner /> : (
         <>
           <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-5">
@@ -108,7 +108,7 @@ function SettingsCard({ s, options, onSaved }: { s: Settings; options: InterestO
               <label key={p.value} className="flex items-center gap-1.5 text-sm"><input type="checkbox" checked={f.trialPlans.includes(p.value)} onChange={(e) => setF({ ...f, trialPlans: e.target.checked ? [...f.trialPlans, p.value] : f.trialPlans.filter((x) => x !== p.value) })} /> {p.label}</label>
             ))}
           </div>
-          <p className="mt-2 text-xs text-muted">The trial starts at sign-up, sends the usual "plan ends in N days" reminders, has no grace days and then moves the agency back to Basic (listings paused, not deleted) unless they pay on Plans.</p>
+          <p className="mt-2 text-xs text-muted">The trial starts at sign-up, sends the usual "plan ends in N days" reminders, has no grace days and then moves the agency back to the free plan (listings paused, not deleted) unless they pay on Plans.</p>
         </div>
         <ErrorNote error={save.error} />
         <Button type="submit" loading={save.isPending}>Save</Button>

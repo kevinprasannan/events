@@ -7,7 +7,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Rocket, X } from 'lucide-react'
 import { api } from '../lib/api'
 import { useT } from '../lib/i18n'
-import { date } from '../lib/format'
+import { date, planName } from '../lib/format'
 import { Card } from './ui'
 import { brandName } from '../lib/brand'
 
@@ -98,7 +98,7 @@ export function InterestNudge() {
           {d.trialActive ? (
             <>
               <p className="font-semibold">Your free {d.suggestedName ?? 'plan'} trial: {days} day{days === 1 ? '' : 's'} left</p>
-              <p className="text-sm text-muted">It ends on {date(d.trialUntil!)}. Upgrade before then to keep selling; otherwise you move back to Basic and your listings are paused, not deleted.</p>
+              <p className="text-sm text-muted">It ends on {date(d.trialUntil!)}. Upgrade before then to keep selling; otherwise you move back to {planName('Basic')} and your listings are paused, not deleted.</p>
             </>
           ) : (
             <>

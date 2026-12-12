@@ -7,7 +7,7 @@ import { useCheckout, type PaymentConfig } from '../../components/Checkout'
 import { ManualRulesNote, PaymentClaims, PaymentProofForm, useManualRules, usePendingApprovals } from '../../components/PaymentProof'
 import { useAuth } from '../../auth/AuthContext'
 import { api, qs } from '../../lib/api'
-import { date, money } from '../../lib/format'
+import { date, money, planName } from '../../lib/format'
 import { planRank, type Connection, type ConnectionKind, type LedgerEntry, type MarkupType } from '../../lib/types'
 import { Badge, Button, Empty, ErrorNote, Input, Modal, Notice, PageHeader, Select, Spinner, StatusBadge, Tabs, Textarea, cx } from '../../components/ui'
 import { confirmBox } from '../../components/Dialogs'
@@ -377,7 +377,7 @@ function JoinLinkCard() {
           <Button size="sm" variant="ghost" onClick={() => setEdit(true)} data-join-settings><Settings2 className="size-3.5" /> Settings</Button>
         </div>
       </div>
-      {!d.allowed && <Notice tone="amber">The join link works from the Basic Plus plan (selling).</Notice>}
+      {!d.allowed && <Notice tone="amber">The join link works from the {planName('BasicPlus')} plan (selling).</Notice>}
       {edit && <JoinSettingsModal s={s} onClose={() => setEdit(false)} onSaved={() => { setEdit(false); void q.refetch() }} />}
     </div>
   )

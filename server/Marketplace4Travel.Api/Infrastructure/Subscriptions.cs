@@ -247,10 +247,10 @@ public class Subscriptions(AppDbContext db, NotificationService notify, ChannelS
                 until > now && !included ? (int)Math.Ceiling((until.Value - now).TotalDays) : null, null, price, "30 days", url);
         async Task<DateTime?> StartOf(SubscriptionKind k, DateTime? until) =>
             until == null ? null : await db.SubscriptionPeriods.AsNoTracking().Where(x => x.UserId == userId && x.Kind == k).OrderByDescending(x => x.EndAt).Select(x => (DateTime?)x.StartAt).FirstOrDefaultAsync() ?? until.Value.AddDays(-30);
-        var chOk = ChannelService.ChannelsAllowed(u.Plan); // below Premium Plus: only an add-on already running is shown
-        if ((cs.PortalAddonEnabled && (chOk || acc?.PortalAddonUntil > now)) || cs.PortalPlans.GetValueOrDefault(u.Plan))
+        // below the floor: only an add-on already running is shown (website from the first paid plan, API from Premium Plus)
+        if ((cs.PortalAddonEnabled && (ChannelService.WebsiteAllowed(u.Plan) || acc?.PortalAddonUntil > now)) || cs.PortalPlans.GetValueOrDefault(u.Plan))
             addOns.Add(Addon("Portal", "Own portal (website)", await StartOf(SubscriptionKind.Portal, acc?.PortalAddonUntil), acc?.PortalAddonUntil, cs.PortalAddonPrepaid, "/app/my-portal", cs.PortalPlans.GetValueOrDefault(u.Plan)));
-        if ((cs.ApiAddonEnabled && (chOk || acc?.ApiAddonUntil > now)) || cs.ApiPlans.GetValueOrDefault(u.Plan))
+        if ((cs.ApiAddonEnabled && (ChannelService.ApiAllowed(u.Plan) || acc?.ApiAddonUntil > now)) || cs.ApiPlans.GetValueOrDefault(u.Plan))
             addOns.Add(Addon("Api", "Partner API", await StartOf(SubscriptionKind.Api, acc?.ApiAddonUntil), acc?.ApiAddonUntil, cs.ApiAddonPrepaid, "/app/partner-api", cs.ApiPlans.GetValueOrDefault(u.Plan)));
         if (bs.SubscriptionEnabled)
             addOns.Add(Addon("PriceService", "Price Insights subscription", acc?.SubscriptionStart, acc?.SubscriptionUntil, bs.SubscriptionFee, "/app/price-service", false));
@@ -297,7 +297,7 @@ public class Subscriptions(AppDbContext db, NotificationService notify, ChannelS
                 foreach (var i in listings) { i.Status = InventoryStatus.Paused; i.PausedForPlan = true; }
                 u.Plan = PlanTier.Basic; u.PlanExpiresAt = null; p.ReminderStage = 9;
                 await notify.NotifyAsync(u.Id, "plan.downgraded", "Your plan has ended",
-                    $"Your {name}{(trial ? "" : " plan")} {(trial ? "ended" : "expired")} on {exp:dd MMM yyyy}{(trial ? "" : " and the grace period is over")}. You're now on Basic (buy only). {listings.Count} listing(s) are paused, not deleted: renew to bring them back.", "/app/plans", sms: true);
+                    $"Your {name}{(trial ? "" : " plan")} {(trial ? "ended" : "expired")} on {exp:dd MMM yyyy}{(trial ? "" : " and the grace period is over")}. You're now on {PlanRules.Name(PlanTier.Basic)} (buy only). {listings.Count} listing(s) are paused, not deleted: renew to bring them back.", "/app/plans", sms: true);
                 done++;
             }
             else if (now > exp && p.ReminderStage < 4)

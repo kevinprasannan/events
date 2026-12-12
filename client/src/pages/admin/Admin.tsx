@@ -5,7 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { BookOpen, Crown, Handshake, Headphones, IndianRupee, Package, Search, Store, Users } from 'lucide-react'
 import { api, qs } from '../../lib/api'
 import { CATEGORIES, CATEGORY_MAP } from '../../lib/categories'
-import { PLAN_NAMES, VISIBILITY_LABELS, date, money, parseServerDate } from '../../lib/format'
+import { PLAN_NAMES, VISIBILITY_LABELS, date, money, parseServerDate, planName } from '../../lib/format'
 import {
   PLAN_ORDER, type AgentSummary, type Booking, type BookingMode, type BookingStatus, type InventoryCategory,
   type InventoryStatus, type Payment, type PayoutStatus, type PlanRequest, type PlanTier, type Ticket, type Visibility,
@@ -374,8 +374,37 @@ export function AdminPlanPricing() {
           <Button type="submit" loading={save.isPending}>Save prices</Button>
         </form>
       </Card>
+      <PlanNamesCard />
       <GraceSettings />
     </>
+  )
+}
+
+/** Plan names (EventGaruda, 12 Dec 2026: "one ladder, event wording"): the 5 levels keep their rules, admin picks the names people see. */
+function PlanNamesCard() {
+  const qc = useQueryClient()
+  type Row = { tier: PlanTier; name: string; default: string }
+  const q = useQuery({ queryKey: ['admin', 'plan-names'], queryFn: () => api.get<Row[]>('/admin/plan-prices/names') })
+  const [edits, setEdits] = useState<Record<string, string>>({})
+  const save = useMutation({
+    mutationFn: () => api.put<{ rows: Row[] }>('/admin/plan-prices/names', Object.fromEntries((q.data ?? []).map((r) => [r.tier, edits[r.tier] ?? r.name]))),
+    onSuccess: (v) => { qc.setQueryData(['admin', 'plan-names'], v.rows); setEdits({}); void qc.invalidateQueries({ queryKey: ['brand'] }); void qc.invalidateQueries({ queryKey: ['admin', 'plan-prices'] }); void qc.invalidateQueries({ queryKey: ['plans'] }) },
+  })
+  if (!q.data) return <Spinner />
+  return (
+    <Card className="max-w-2xl" title="Plan names">
+      <form className="space-y-3" data-plan-names onSubmit={(e) => { e.preventDefault(); save.mutate() }}>
+        <p className="text-sm text-muted">The names agencies see on every screen, email and help page. Each level still includes everything below it; only the name changes.</p>
+        {q.data.map((r, i) => (
+          <div key={r.tier} className="grid grid-cols-[6rem_1fr] items-center gap-3">
+            <span className="text-xs font-semibold text-accent">Level {i + 1}{i === 0 ? ' (free)' : ''}</span>
+            <Input aria-label={`Level ${i + 1} name`} maxLength={30} placeholder={r.default} value={edits[r.tier] ?? r.name} onChange={(e) => setEdits({ ...edits, [r.tier]: e.target.value })} data-plan-name={r.tier} />
+          </div>
+        ))}
+        <ErrorNote error={save.error} />
+        <Button type="submit" loading={save.isPending} disabled={Object.keys(edits).length === 0}>Save names</Button>
+      </form>
+    </Card>
   )
 }
 
@@ -555,7 +584,7 @@ function GraceSettings() {
       <ul className="mb-4 list-disc space-y-1 pl-5 text-sm text-muted">
         <li>Upgrades run one year from the day of the upgrade. Unused days of the old plan (and of add-ons the new plan includes) are deducted from the price.</li>
         <li>Agents are reminded 30, 7 and 1 day(s) before their plan ends; add-ons 3 and 1 day(s) before.</li>
-        <li>After the grace period an unpaid account drops to Basic and its listings are paused (not deleted). They come back when the agent renews.</li>
+        <li>After the grace period an unpaid account drops to {planName('Basic')} and its listings are paused (not deleted). They come back when the agent renews.</li>
       </ul>
       <div className="flex items-end gap-3">
         <Input label="Grace period after expiry (days)" type="number" min={0} max={90} className="w-48" value={days ?? String(q.data.graceDays)} onChange={(e) => setDays(e.target.value)} />

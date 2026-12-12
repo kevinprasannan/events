@@ -19,4 +19,4 @@ What the agent does:
 Good to know:
 - One link covers every product you sell.
 - Switching the link off stops it working.
-- Join links are for selling plans (Basic Plus and up).
+- Join links are for selling plans ({plan:BasicPlus} and up).

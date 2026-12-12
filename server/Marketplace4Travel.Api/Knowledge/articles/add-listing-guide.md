@@ -16,4 +16,4 @@ Other help:
 - Bulk upload (Excel or CSV) on My Inventory adds many listings at once.
 - After publishing, **Event check-in** scans the guests' QR e-tickets at the gate.
 
-Adding listings needs Basic Plus or higher.
+Adding listings needs {plan:BasicPlus} or higher.

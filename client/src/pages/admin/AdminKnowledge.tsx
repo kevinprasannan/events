@@ -9,6 +9,7 @@ import { DEFAULT_PAGES } from '../../lib/cms'
 import { Button, Card, ErrorNote, Input, Modal, Notice, PageHeader, Select, Spinner, Tabs, Textarea } from '../../components/ui'
 import { confirmBox } from '../../components/Dialogs'
 import { brandName } from '../../lib/brand'
+import { planName } from '../../lib/format'
 
 interface Settings { chat: boolean; tickets: boolean; payHelp: boolean; public: boolean; publicPerIpDaily: number; agencyDaily: number }
 interface Article { id: number; kind: string; title: string; audience: 'public' | 'agency' | 'admin'; source?: string | null; active: boolean; chunks: number; embedded: number; updatedAt: string; updatedBy?: string | null; body: string; keywords?: string | null }
@@ -197,7 +198,6 @@ function SettingsCard({ s, refresh }: { s: Settings; refresh: () => void }) {
 
 interface SiteChatSettings { enabled: boolean; plans: string[]; freePerMonth: Record<string, number>; pricePerChat: number; availability: boolean; enquiry: boolean; bookingCheck: boolean }
 interface SiteChatAdminView { settings: SiteChatSettings; agenciesSwitchedOn: number; revenueThisMonth: number; chargedChats: number; conversationsThisMonth: number; allPlans: string[] }
-const PLAN_NAMES: Record<string, string> = { Basic: 'Basic', BasicPlus: 'Basic Plus', Premium: 'Premium', PremiumPlus: 'Premium Plus', PremiumPlusApi: 'Premium Plus API' }
 
 /** The chat on agency websites as an add-on (30 Nov 2026): plans, free conversations a month per plan, price per conversation, what visitors can do. */
 function SiteChatAdmin() {
@@ -226,8 +226,8 @@ function SiteChatAdmin() {
             <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {q.data.allPlans.map((p) => (
                 <div key={p} className="flex items-center gap-2 rounded-lg border border-line-soft px-3 py-2">
-                  <label className="flex flex-1 items-center gap-2 text-sm"><input type="checkbox" checked={s.plans.includes(p)} onChange={(e) => set({ plans: e.target.checked ? [...s.plans, p] : s.plans.filter((x) => x !== p) })} /> {PLAN_NAMES[p] ?? p}</label>
-                  <input type="number" min={0} className="input w-24" value={s.freePerMonth[p] ?? 0} onChange={(e) => set({ freePerMonth: { ...s.freePerMonth, [p]: Math.max(0, Number(e.target.value) || 0) } })} aria-label={`Free conversations for ${PLAN_NAMES[p] ?? p}`} data-free-plan={p} />
+                  <label className="flex flex-1 items-center gap-2 text-sm"><input type="checkbox" checked={s.plans.includes(p)} onChange={(e) => set({ plans: e.target.checked ? [...s.plans, p] : s.plans.filter((x) => x !== p) })} /> {planName(p) ?? p}</label>
+                  <input type="number" min={0} className="input w-24" value={s.freePerMonth[p] ?? 0} onChange={(e) => set({ freePerMonth: { ...s.freePerMonth, [p]: Math.max(0, Number(e.target.value) || 0) } })} aria-label={`Free conversations for ${planName(p) ?? p}`} data-free-plan={p} />
                 </div>
               ))}
             </div>

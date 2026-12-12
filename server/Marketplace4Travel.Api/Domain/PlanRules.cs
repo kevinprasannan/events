@@ -20,13 +20,17 @@ public static class PlanRules
 
     public static bool Allows(PlanTier plan, Visibility visibility) => plan >= RequiredPlanFor(visibility);
 
-    public static string Name(PlanTier plan) => plan switch
+    /// <summary>
+    /// The plan names people see (EventGaruda, 12 Dec 2026: "one ladder, event wording"). The tiers (code names) never change; admin may
+    /// rename them on Plan pricing (SiteSettings plans.names, loaded at start, on save and on a cluster reload).
+    /// </summary>
+    public static readonly IReadOnlyDictionary<PlanTier, string> DefaultNames = new Dictionary<PlanTier, string>
     {
-        PlanTier.Basic => "Basic",
-        PlanTier.BasicPlus => "Basic Plus",
-        PlanTier.Premium => "Premium",
-        PlanTier.PremiumPlus => "Premium Plus",
-        PlanTier.PremiumPlusApi => "Premium Plus API",
-        _ => plan.ToString()
+        [PlanTier.Basic] = "Starter", [PlanTier.BasicPlus] = "Pro", [PlanTier.Premium] = "Partner",
+        [PlanTier.PremiumPlus] = "Network", [PlanTier.PremiumPlusApi] = "Network API",
     };
+    private static IReadOnlyDictionary<PlanTier, string> _names = DefaultNames;
+    public static IReadOnlyDictionary<PlanTier, string> Names => _names;
+    public static void SetNames(IReadOnlyDictionary<PlanTier, string> names) => _names = names;
+    public static string Name(PlanTier plan) => _names.TryGetValue(plan, out var n) && n.Length > 0 ? n : plan.ToString();
 }

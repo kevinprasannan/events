@@ -3,14 +3,14 @@
 import { useState } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { api } from '../../lib/api'
-import { money } from '../../lib/format'
+import { money, PLAN_PAIRS } from '../../lib/format'
 import { Button, Card, ErrorNote, Input, PageHeader, Select, Spinner } from '../../components/ui'
 import { promptBox } from '../../components/Dialogs'
 import { AnnounceTable, type AnnounceRow } from '../../components/Announcements'
 
 interface S { enabled: boolean; openEnabled: boolean; minPlanMyAgents: string; minPlanHandshake: string; minPlanOpen: string; perDay: number; perListingPerDay: number; maxDays: number; maxRecipients: number
   pricePerLevel: Record<string, number>; pricePerEmail: number; pricePerWhatsApp: number; freePerMonth: Record<string, number>; blockedSellers: number[] }
-const PLANS = [['Basic', 'Basic'], ['BasicPlus', 'Basic Plus'], ['Premium', 'Premium'], ['PremiumPlus', 'Premium Plus'], ['PremiumPlusApi', 'Premium Plus API']]
+const PLANS = PLAN_PAIRS
 const LEVELS = [['myagents', 'My agents'], ['handshake', 'Handshake agents'], ['open', 'Open (every agency)']]
 
 export default function AdminAnnouncements() {

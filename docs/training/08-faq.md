@@ -13,10 +13,10 @@ The price is converted with the platform exchange rate, for information only. Yo
 A manual payment needs two checks: the supplier confirms the money arrived, then you confirm the amount. Check **Money → Payments follow-up → To pay**.
 
 **I can't see My Inventory or Sales.**
-Selling starts on the **Basic Plus** plan. See Settings → All settings → Plans & status.
+Selling starts on the **{plan:BasicPlus}** plan. See Settings → All settings → Plans & status.
 
 **Why can't I sell on the open marketplace?**
-You need **Premium Plus**, and the supplier trust checks must be passed.
+You need **{plan:PremiumPlus}**, and the supplier trust checks must be passed.
 
 **Where do I report a page that isn't working?**
 Go to **Help → Complaints (technical)** or **Support**.

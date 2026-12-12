@@ -7,7 +7,7 @@ Badges next to an agency's name show {brand}'s premium customers.
 
 | Badge | Meaning |
 |---|---|
-| Purple gem: **Premium / Premium Plus / Premium Plus API** | The agency is on a premium plan ({brand} chooses which plans) |
+| Purple gem: **Premium / {plan:PremiumPlus} / {plan:PremiumPlusApi}** | The agency is on a premium plan ({brand} chooses which plans) |
 | Gold crown: **VIP** | Marked VIP by {brand} |
 | Blue **Top buyer** / green **Top seller** | Many confirmed bookings between agencies in recent months |
 

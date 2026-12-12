@@ -113,7 +113,7 @@ public class AutoRenewService(AppDbContext db, PaymentGateway gateway, IHttpClie
         if (!s.AutoRenew) throw new AppException("Auto-renew is switched off.");
         if (!gateway.Enabled) throw new AppException("Online payment is not enabled yet.", 503);
         if (!CanAutoRenew) throw new AppException("Auto-renew works with Razorpay. Renew from the Plans page when it is due.");
-        if (u.Plan == PlanTier.Basic) throw new AppException("Basic is free: nothing to renew.");
+        if (u.Plan == PlanTier.Basic) throw new AppException($"{PlanRules.Name(PlanTier.Basic)} is free: nothing to renew.");
         if (await db.AutoRenewals.AnyAsync(a => a.UserId == u.Id && (a.Status == AutoRenewStatus.Created || a.Status == AutoRenewStatus.Active)))
             throw new AppException("Auto-renew is already on.");
         var cycle = await db.SubscriptionPeriods.Where(p => p.UserId == u.Id && p.Kind == SubscriptionKind.Plan).OrderByDescending(p => p.Id).Select(p => (BillingCycle?)p.Cycle).FirstOrDefaultAsync() ?? BillingCycle.Yearly;

@@ -89,8 +89,7 @@ public class CustomerBadgeService(AppDbContext db, IMemoryCache cache)
     public async Task<bool> IsPremiumAsync(int agencyId) { var (_, m) = await MapAsync(); return m.ContainsKey(agencyId); }
 
     /// <summary>One short label for texts ("VIP", "Premium Plus", "Top buyer"…), null when none.</summary>
-    public static string? Label(AgencyBadgeDto? b) => b == null ? null : b.V ? "VIP" : b.P != null ? b.P switch
-    { nameof(PlanTier.PremiumPlusApi) => "Premium Plus API", nameof(PlanTier.PremiumPlus) => "Premium Plus", nameof(PlanTier.Premium) => "Premium", _ => b.P } : b.B ? "Top buyer" : b.S ? "Top seller" : null;
+    public static string? Label(AgencyBadgeDto? b) => b == null ? null : b.V ? "VIP" : b.P != null ? (Enum.TryParse<PlanTier>(b.P, out var pt) ? PlanRules.Name(pt) : b.P) : b.B ? "Top buyer" : b.S ? "Top seller" : null;
 
     public async Task<BadgeAdminView> AdminAsync()
     {

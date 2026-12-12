@@ -52,8 +52,12 @@ public class ChannelService(AppDbContext db, MarketService market, NotificationS
     /// marketplace (API or white-label website) access needs Premium Plus" (chose Premium Plus and up). Below this plan there is no own
     /// website or partner API, by plan setting or add-on; add-ons already paid keep running to their end date but can't be bought again.
     /// </summary>
-    public const PlanTier ChannelFloor = PlanTier.PremiumPlus;
-    public static bool ChannelsAllowed(PlanTier plan) => plan >= ChannelFloor;
+    /// EventGaruda (owner, 12 Dec 2026: "every tenant gets its own event website ... site all need premium"; chose "website on every
+    /// paid plan"): the own website starts at the first paid plan; the partner API stays at Premium Plus and up as before.
+    public const PlanTier WebsiteFloor = PlanTier.BasicPlus;
+    public const PlanTier ApiFloor = PlanTier.PremiumPlus;
+    public static bool WebsiteAllowed(PlanTier plan) => plan >= WebsiteFloor;
+    public static bool ApiAllowed(PlanTier plan) => plan >= ApiFloor;
 
     public async Task<ChannelSettingsDto> GetSettingsAsync()
     {
@@ -63,8 +67,8 @@ public class ChannelService(AppDbContext db, MarketService market, NotificationS
         decimal M(string k, decimal d) => decimal.TryParse(S(k, d.ToString(CultureInfo.InvariantCulture)), NumberStyles.Number, CultureInfo.InvariantCulture, out var v) ? v : d;
         var tiers = Enum.GetValues<PlanTier>();
         return new ChannelSettingsDto(
-            tiers.ToDictionary(t => t, t => ChannelsAllowed(t) && B($"portal.{t}", t >= PlanTier.PremiumPlus)),
-            tiers.ToDictionary(t => t, t => ChannelsAllowed(t) && B($"api.{t}", t == PlanTier.PremiumPlusApi)),
+            tiers.ToDictionary(t => t, t => WebsiteAllowed(t) && B($"portal.{t}", WebsiteAllowed(t))),
+            tiers.ToDictionary(t => t, t => ApiAllowed(t) && B($"api.{t}", t == PlanTier.PremiumPlusApi)),
             B("portalAddon", true), M("portalAddonPrepaid", 999), M("portalAddonPayLater", 1299),
             B("apiAddon", true), M("apiAddonPrepaid", 1499), M("apiAddonPayLater", 1999),
             int.TryParse(S("maxApiPartners", "10"), out var mp) ? mp : 10,
@@ -86,8 +90,8 @@ public class ChannelService(AppDbContext db, MarketService market, NotificationS
             ["channels.subdomains"] = Bo(s.AllowSubdomains), ["channels.customDomains"] = Bo(s.AllowCustomDomains), ["channels.app"] = Bo(s.AllowInstallableApp),
             ["channels.baseDomain"] = s.BaseDomain.Trim().ToLowerInvariant(), ["channels.b2cOnline"] = Bo(s.B2COnlinePaymentsAllowed),
         };
-        foreach (var (t, on) in s.PortalPlans) values[$"channels.portal.{t}"] = Bo(on && ChannelsAllowed(t));
-        foreach (var (t, on) in s.ApiPlans) values[$"channels.api.{t}"] = Bo(on && ChannelsAllowed(t));
+        foreach (var (t, on) in s.PortalPlans) values[$"channels.portal.{t}"] = Bo(on && WebsiteAllowed(t));
+        foreach (var (t, on) in s.ApiPlans) values[$"channels.api.{t}"] = Bo(on && ApiAllowed(t));
         var existing = await db.SiteSettings.Where(x => values.Keys.Contains(x.Key)).ToDictionaryAsync(x => x.Key);
         foreach (var (k, v) in values)
             if (existing.TryGetValue(k, out var row)) row.Value = v;
@@ -95,7 +99,7 @@ public class ChannelService(AppDbContext db, MarketService market, NotificationS
         await db.SaveChangesAsync();
     }
 
-    public record Entitlement(bool Portal, bool PortalByPlan, DateTime? PortalAddonUntil, bool Api, bool ApiByPlan, DateTime? ApiAddonUntil, bool AddonAllowed = true, string MinPlan = "Premium Plus");
+    public record Entitlement(bool Portal, bool PortalByPlan, DateTime? PortalAddonUntil, bool Api, bool ApiByPlan, DateTime? ApiAddonUntil, bool AddonAllowed = true, string MinPlan = "Basic Plus", bool ApiAddonAllowed = true, string ApiMinPlan = "Premium Plus");
 
     public async Task<Entitlement> EntitlementAsync(int userId)
     {
@@ -104,7 +108,7 @@ public class ChannelService(AppDbContext db, MarketService market, NotificationS
         var acc = await db.SellerAccounts.AsNoTracking().FirstOrDefaultAsync(a => a.UserId == userId);
         var now = DateTime.UtcNow;
         var pPlan = s.PortalPlans.GetValueOrDefault(plan); var aPlan = s.ApiPlans.GetValueOrDefault(plan);
-        return new Entitlement(pPlan || acc?.PortalAddonUntil > now, pPlan, acc?.PortalAddonUntil, aPlan || acc?.ApiAddonUntil > now, aPlan, acc?.ApiAddonUntil, ChannelsAllowed(plan));
+        return new Entitlement(pPlan || acc?.PortalAddonUntil > now, pPlan, acc?.PortalAddonUntil, aPlan || acc?.ApiAddonUntil > now, aPlan, acc?.ApiAddonUntil, WebsiteAllowed(plan), PlanRules.Name(WebsiteFloor), ApiAllowed(plan), PlanRules.Name(ApiFloor));
     }
 
     /// <summary>Buys 30 days of the portal or partner-API add-on, from the wallet or the pay-later bill.</summary>
@@ -115,7 +119,7 @@ public class ChannelService(AppDbContext db, MarketService market, NotificationS
         if (!portal && kind != "api") throw new AppException("Unknown add-on.");
         if (portal ? !s.PortalAddonEnabled : !s.ApiAddonEnabled) throw new AppException("This add-on is not offered.");
         var plan = await db.Users.Where(u => u.Id == userId).Select(u => u.Plan).FirstAsync();
-        if (!ChannelsAllowed(plan)) throw new AppException($"{(portal ? "Your own website" : "The partner API")} needs the Premium Plus plan or above. Upgrade on Plans.");
+        if (portal ? !WebsiteAllowed(plan) : !ApiAllowed(plan)) throw new AppException(portal ? "Your own website needs a paid plan. Upgrade on Plans." : $"The partner API needs the {PlanRules.Name(PlanTier.PremiumPlus)} plan or above. Upgrade on Plans.");
         var acc = await billing.AccountAsync(userId);
         await billing.ChargeAsync(acc, payWith, portal ? s.PortalAddonPrepaid : s.ApiAddonPrepaid, portal ? s.PortalAddonPayLater : s.ApiAddonPayLater,
             UsageKind.Addon, null, portal ? "Own portal add-on · 30 days" : "Partner API add-on · 30 days");

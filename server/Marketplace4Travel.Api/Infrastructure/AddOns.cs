@@ -207,14 +207,14 @@ public class AddOnService(AppDbContext db, IServiceProvider services)
             var s = await S<ChannelService>().GetSettingsAsync();
             var inc = Plans(s.PortalPlans.Where(x => x.Value).Select(x => x.Key.ToString()));
             return new("website", "Own website add-on", "Website & API", s.PortalAddonEnabled, inc + " (included)", $"₹{s.PortalAddonPrepaid:N0} / 30 days", usage.GetValueOrDefault("website"), 0, "/admin/portals",
-                "The agency's branded website for sub-agents and travellers, own domain and app.", [$"Add-on price: ₹{s.PortalAddonPrepaid:N0} for 30 days", $"Included in: {inc}", "Premium Plus and up only"]);
+                "The agency's own event website for sub-agents and customers, own domain and app.", [$"Add-on price: ₹{s.PortalAddonPrepaid:N0} for 30 days", $"Included in: {inc}", "Every paid plan; not the free plan"]);
         });
         await Add(list, async () =>
         {
             var s = await S<ChannelService>().GetSettingsAsync();
             var inc = Plans(s.ApiPlans.Where(x => x.Value).Select(x => x.Key.ToString()));
             return new("api", "Partner API add-on", "Website & API", s.ApiAddonEnabled, inc + " (included)", $"₹{s.ApiAddonPrepaid:N0} / 30 days", usage.GetValueOrDefault("own_api"), 0, "/admin/portals",
-                "The agency's own distribution API and keys for its partners, with callbacks.", [$"Add-on price: ₹{s.ApiAddonPrepaid:N0} for 30 days", $"Included in: {inc}", "Premium Plus and up only"]);
+                "The agency's own distribution API and keys for its partners, with callbacks.", [$"Add-on price: ₹{s.ApiAddonPrepaid:N0} for 30 days", $"Included in: {inc}", $"{PlanRules.Name(ChannelService.ApiFloor)} and up only"]);
         });
         await Add(list, async () =>
         {

@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { MessageCircle, Send } from 'lucide-react'
 import { api } from '../../lib/api'
-import { date } from '../../lib/format'
+import { date, PLAN_PAIRS } from '../../lib/format'
 import { Badge, Button, Card, ErrorNote, Input, Notice, PageHeader, Select, Spinner, cx } from '../../components/ui'
 import { PhoneInput } from '../../components/PhoneInput'
 import { brandName } from '../../lib/brand'
@@ -17,7 +17,7 @@ type View = {
 }
 type Purpose = { key: string; label: string; name: string; on: boolean; audience: string; body: string; example: string[]; sentThisMonth: number }
 type Row = { id: number; at: string; agency: string | null; purpose: string; via: string; provider: string; to: string; template: string; status: string; errorCode: string | null; error: string | null; charged: number; free: boolean }
-const PLANS: [string, string][] = [['Basic', 'Basic'], ['BasicPlus', 'Basic Plus'], ['Premium', 'Premium'], ['PremiumPlus', 'Premium Plus'], ['PremiumPlusApi', 'Premium Plus API']]
+const PLANS = PLAN_PAIRS
 
 export default function AdminWhatsApp() {
   const q = useQuery({ queryKey: ['admin', 'whatsapp'], queryFn: () => api.get<View>('/admin/whatsapp') })

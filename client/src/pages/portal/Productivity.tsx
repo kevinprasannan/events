@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Activity, ArrowDownUp, CalendarRange, Download, LogIn, Mail, Search, Send, Settings2, Timer, Trophy, Users, Workflow } from 'lucide-react'
 import { api } from '../../lib/api'
-import { dateTime, money } from '../../lib/format'
+import { dateTime, money, PLAN_PAIRS } from '../../lib/format'
 import { csvQuoted } from '../../lib/csv'
 import { useAuth } from '../../auth/AuthContext'
 import { Badge, Button, ButtonLink, Card, Empty, ErrorNote, Input, Modal, Notice, PageHeader, Select, Spinner, Stat, Tabs, cx } from '../../components/ui'
@@ -311,7 +311,7 @@ function DetailModal({ level, row, qs, labels, onClose }: { level: string; row: 
 
 interface EmailSettings { enabled: boolean; frequency: 'Daily' | 'Weekly'; hour: number; weekday: number; admins: boolean; agencies: boolean; lastSentAt?: string | null }
 interface StaffSettings { enabled: boolean; maxByPlan: Record<string, number> }
-const PLANS: [string, string][] = [['Basic', 'Basic'], ['BasicPlus', 'Basic Plus'], ['Premium', 'Premium'], ['PremiumPlus', 'Premium Plus'], ['PremiumPlusApi', 'Premium Plus API']]
+const PLANS = PLAN_PAIRS
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 
 /** Super admin: the scheduled email and how many staff logins each plan gets. */

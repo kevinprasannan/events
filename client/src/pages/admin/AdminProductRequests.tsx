@@ -3,14 +3,14 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Save } from 'lucide-react'
 import { api } from '../../lib/api'
 import { CATEGORIES, CATEGORY_MAP } from '../../lib/categories'
-import { dateTime, money } from '../../lib/format'
+import { dateTime, money, PLAN_PAIRS } from '../../lib/format'
 import { Badge, Button, Card, Empty, ErrorNote, Input, Notice, PageHeader, Select, Spinner, Tabs } from '../../components/ui'
 
 interface Settings { enabled: boolean; fee: number; feeByCategory: Record<string, number>; expiryHours: number; maxExpiryHours: number; maxInTalks: number; dailyCap: number
   maxOpenByPlan: Record<string, number>; minSupplierPlan: string; maxQuoteHours: number; blockedAgencyIds: number[] }
 interface Row { id: number; reference: string; category: string; title: string; origin?: string | null; destination?: string | null; status: string; expiresAt: string; sentTo: number
   feeAmount: number; feeStatus: string; bookingReference?: string | null; createdAt: string; buyer?: string | null; offers: { id: number; supplier: string; status: string; price: number; currency: string }[] }
-const PLANS: [string, string][] = [['Basic', 'Basic'], ['BasicPlus', 'Basic Plus'], ['Premium', 'Premium'], ['PremiumPlus', 'Premium Plus'], ['PremiumPlusApi', 'Premium Plus API']]
+const PLANS = PLAN_PAIRS
 
 /** Admin → Marketplace → Product requests: the rules (fee, expiry, limits, who receives) and every request. */
 export default function AdminProductRequests() {

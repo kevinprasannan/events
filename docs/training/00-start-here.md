@@ -23,11 +23,11 @@ Each plan includes everything in the plans before it.
 
 | Plan | What you can do |
 |---|---|
-| **Basic** | Buy from the marketplace |
-| **Basic Plus** | Add your own stock for in-house use |
-| **Premium** | Share your stock with agents you choose, resell other suppliers' stock |
-| **Premium Plus** | Sell on the open marketplace to every agent |
-| **Premium Plus API** | Your own distribution API for partners |
+| **{plan:Basic}** (free) | See and book events on the network |
+| **{plan:BasicPlus}** | List your own events, with your own event website |
+| **{plan:Premium}** | Share your events with partners you choose, resell other suppliers' events |
+| **{plan:PremiumPlus}** | Sell on the open network to every agency |
+| **{plan:PremiumPlusApi}** | Your own distribution API for partners |
 
 See and change your plan on **Settings → All settings → Plans & status**.
 
@@ -94,7 +94,7 @@ The test server has one test agency per plan, so you can try each one:
 
 Ask your {brand} contact for the password.
 
-**Test Agency - Premium Plus API** sells at least two listings in every category. **Test Agency - Basic** is its handshake buyer. Use this pair to try every kind of booking.
+**Test Agency - {plan:PremiumPlusApi}** sells at least two listings in every category. **Test Agency - Basic** is its handshake buyer. Use this pair to try every kind of booking.
 
 ## The rest of this guide
 

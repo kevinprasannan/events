@@ -16,4 +16,4 @@ What happens:
 
 Resale copies and supplier-API listings are not shown as your own stock.
 
-Selling your own stock needs Basic Plus or higher.
+Selling your own stock needs {plan:BasicPlus} or higher.

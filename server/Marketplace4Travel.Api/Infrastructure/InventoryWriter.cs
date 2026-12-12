@@ -218,7 +218,7 @@ public class InventoryWriter(AppDbContext db, TrustService trust, ListingExpiryS
     public async Task<Inventory> CreateResaleAsync(Inventory source, ResellRequest req, User me)
     {
         if (source.SellerId == me.Id) throw new AppException("You can't resell your own listing.");
-        if (!PlanRules.CanResell(me.Plan)) throw new AppException("Reselling needs the Premium plan or higher.", 403);
+        if (!PlanRules.CanResell(me.Plan)) throw new AppException($"Reselling needs the {PlanRules.Name(PlanTier.Premium)} plan or higher.", 403);
         if (!source.AllowResale) throw new AppException("This supplier does not allow resale of this listing.");
         if (!await db.Connections.AnyAsync(c => c.BuyerId == me.Id && c.SellerId == source.SellerId && c.Status == ConnectionStatus.Accepted))
             throw new AppException("Resale needs a handshake (credit account) with this supplier. Send them a request first.");

@@ -72,7 +72,7 @@ public static class AlertCatalog
         new("account.signed_out", "Signed out everywhere", Ag, Now), new("account.listing", $"Listing taken off / back on sale by {Brand.Name}", Ag, Now),
         new("account.manager", "Your account manager", Ag, Now),
         new("plan.expiring", "Plan ending soon", Ag, "30, 7 and 1 day before the end"), new("plan.expired", "Plan ended", Ag, "Once"),
-        new("plan.downgraded", "Moved to Basic after the grace days", Ag, "Once"), new("plan.changed", $"Plan changed by {Brand.Name}", Ag, Now),
+        new("plan.downgraded", "Moved to the free plan after the grace days", Ag, "Once"), new("plan.changed", $"Plan changed by {Brand.Name}", Ag, Now),
         new("plan.approved", "Plan request approved", Ag, Now), new("plan.rejected", "Plan request not approved", Ag, Now),
         new("plan.request", "New plan request", Mp4, Now), new("plan.restored", "Listings back after renewal", Ag, Now),
         new("plan.autorenew", "Plan renewed automatically", Ag, Now), new("plan.autorenew.failed", "Automatic renewal failed", Ag, Now),

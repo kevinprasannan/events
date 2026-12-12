@@ -6,8 +6,8 @@ keywords: api, api key, partner api, distribution api, callbacks, webhooks, avai
 **Network & channels → API & partners** holds your API keys, callbacks and documentation.
 
 Two kinds of keys use the same calls (catalogue, availability, quote, book, my bookings, booking details, cancel):
-- **Your API key** (Premium Plus API): sells your own listings that have **In API** switched on, at your own net price.
-- **Partner keys**: keys you give to partners, each with its own markup and credit. Included on Premium Plus API; an add-on on Premium Plus.
+- **Your API key** ({plan:PremiumPlusApi}): sells your own listings that have **In API** switched on, at your own net price.
+- **Partner keys**: keys you give to partners, each with its own markup and credit. Included on {plan:PremiumPlusApi}; an add-on on {plan:PremiumPlus}.
 
 Steps:
 1. Open the **Your API key** tab: generate (or regenerate / revoke) the key and switch **In API** on for the listings to include.

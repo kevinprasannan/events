@@ -142,7 +142,7 @@ public class ApiCallbackService(AppDbContext db, IDataProtectionProvider protect
         if (partnerId == null)
         {
             var plan = await db.Users.Where(u => u.Id == ownerId).Select(u => u.Plan).FirstAsync();
-            if (!PlanRules.CanUseApi(plan)) throw new AppException("Your own API key needs the Premium Plus API plan.", 403);
+            if (!PlanRules.CanUseApi(plan)) throw new AppException($"Your own API key needs the {PlanRules.Name(PlanTier.PremiumPlusApi)} plan.", 403);
             return null;
         }
         if (!await db.ApiPartners.AnyAsync(p => p.Id == partnerId && p.OwnerId == ownerId)) throw new AppException("Partner not found.", 404);
@@ -486,7 +486,7 @@ public class MyApiController(AppDbContext db, ApiCallbackService callbacks) : Co
     {
         var me = User.UserId();
         var plan = await db.Users.Where(u => u.Id == me).Select(u => u.Plan).FirstAsync();
-        if (r.Included && !PlanRules.CanUseApi(plan)) throw new AppException("Your own API needs the Premium Plus API plan.", 403);
+        if (r.Included && !PlanRules.CanUseApi(plan)) throw new AppException($"Your own API needs the {PlanRules.Name(PlanTier.PremiumPlusApi)} plan.", 403);
         var i = await db.Inventories.FirstOrDefaultAsync(x => x.Id == id && x.SellerId == me && x.SourceInventoryId == null && x.IssuedForId == null)
                 ?? throw new AppException("Not found", 404);
         i.ApiDistribution = r.Included; i.UpdatedAt = DateTime.UtcNow;

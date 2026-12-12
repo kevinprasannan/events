@@ -4,13 +4,13 @@ import { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ExternalLink } from 'lucide-react'
 import { api } from '../../lib/api'
-import { date, money } from '../../lib/format'
+import { date, money, PLAN_PAIRS } from '../../lib/format'
 import { Badge, Button, Card, Empty, ErrorNote, Input, PageHeader, Spinner, Tabs, Textarea } from '../../components/ui'
 import { promptBox } from '../../components/Dialogs'
 import { STATE_TONE, siteUrl, type MiniRow } from '../portal/MiniSites'
 
 interface Settings { enabled: boolean; plans: string[]; eventPrice: number; productMonthly: number; freeDays: number; maxSites: number; maxListings: number; defaultCloseDays: number; releaseDays: number; allowSubdomains: boolean; allowCustomDomains: boolean; note?: string | null }
-const PLANS: [string, string][] = [['Basic', 'Basic'], ['BasicPlus', 'Basic Plus'], ['Premium', 'Premium'], ['PremiumPlus', 'Premium Plus'], ['PremiumPlusApi', 'Premium Plus API']]
+const PLANS = PLAN_PAIRS
 
 export default function AdminMiniSites() {
   const [tab, setTab] = useState<'sites' | 'settings'>(() => (new URLSearchParams(window.location.search).get('tab') as 'settings') || 'sites')

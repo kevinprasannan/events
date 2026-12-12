@@ -7,7 +7,7 @@ import { useAuth } from '../../auth/AuthContext'
 import { api } from '../../lib/api'
 import { useUploadMb } from '../../lib/uploadLimits'
 import { CATEGORIES, CATEGORY_MAP, type FieldDef } from '../../lib/categories'
-import { PLAN_NAMES, money, toDateInput, todayIso } from '../../lib/format'
+import { PLAN_NAMES, money, toDateInput, todayIso, planName } from '../../lib/format'
 import { planRank, type AgentSummary, type Attributes, type BookingMode, type Inventory, type InventoryCategory, type InventoryStatus, type MarkupType, type PlanTier, type Visibility, type ListingMarketCheck } from '../../lib/types'
 import { Button, Card, ErrorNote, Input, Notice, Select, Spinner, Textarea, cx } from '../../components/ui'
 import { LocationMap } from '../../components/BubbleMap'
@@ -472,7 +472,7 @@ export default function InventoryForm() {
                 <div>
                   <p className="flex items-center gap-1.5 text-sm font-semibold"><Code2 className="size-4" /> API distribution {rank < 5 && <Lock className="size-3.5 text-muted" />}</p>
                   <p className="text-xs text-muted">Also publish to other portals through your API.</p>
-                  {rank < 5 && <p className="mt-0.5 text-xs font-semibold text-accent">Needs Premium Plus API</p>}
+                  {rank < 5 && <p className="mt-0.5 text-xs font-semibold text-accent">Needs {planName('PremiumPlusApi')}</p>}
                 </div>
               </label>
               {rank < 5 && <Link to="/app/plans" className="block text-center text-xs font-semibold text-brand hover:underline">Compare plans</Link>}
@@ -507,7 +507,7 @@ export default function InventoryForm() {
               <input type="checkbox" className="mt-1 accent-brand" checked={f.allowResale} onChange={(e) => set('allowResale', e.target.checked)} />
               <div>
                 <p className="flex items-center gap-1.5 text-sm font-semibold"><Repeat className="size-4" /> Allow resale</p>
-                <p className="text-xs text-muted">Connected agents on Premium or higher can resell this to their own buyers, in their market and currency. You still see them as your buyer.</p>
+                <p className="text-xs text-muted">Connected agents on {planName('Premium')} or higher can resell this to their own buyers, in their market and currency. You still see them as your buyer.</p>
               </div>
             </label>
 

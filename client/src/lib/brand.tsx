@@ -10,6 +10,8 @@ import { api } from './api'
 export interface Brand {
   logoUrl: string; name: string; shortName: string; tagline: string; company: string; taxNumber: string; address: string
   supportEmail: string; supportPhone: string; domain: string; primary: string; accent: string
+  /** Plan names admin set on Plan pricing (tier code → name). */
+  planNames?: Record<string, string>
 }
 
 export const DEFAULT_BRAND: Brand = {

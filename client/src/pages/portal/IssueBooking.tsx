@@ -7,7 +7,7 @@ import { Link } from 'react-router-dom'
 import { Handshake, Plus, Trash2 } from 'lucide-react'
 import { api } from '../../lib/api'
 import { CATEGORIES } from '../../lib/categories'
-import { money } from '../../lib/format'
+import { money, planName } from '../../lib/format'
 import type { Booking, InventoryCategory } from '../../lib/types'
 import { Badge, Button, ButtonLink, Card, ErrorNote, Input, Notice, PageHeader, Select, Textarea, cx } from '../../components/ui'
 import { PhoneInput } from '../../components/PhoneInput'
@@ -69,7 +69,7 @@ export default function IssueBookingPage() {
   return (
     <div>
       <PageHeader title="Manual booking" subtitle="Booked something that isn't on the platform for an agency? Enter it here: it becomes a normal confirmed booking in their My Trips, with ticket, invoice, chat and changes." />
-      {setup.data && !setup.data.allowed && <Notice tone="amber">Manual bookings need the Basic Plus plan or higher (selling). <Link className="underline" to="/app/plans">See plans</Link></Notice>}
+      {setup.data && !setup.data.allowed && <Notice tone="amber">Manual bookings need the {planName('BasicPlus')} plan or higher (selling). <Link className="underline" to="/app/plans">See plans</Link></Notice>}
       <form className="space-y-4" onSubmit={submit} data-issue-form>
         <Card title="1. The agency">
           {buyer ? (

@@ -828,7 +828,7 @@ export interface PortalSettings {
   isActive: boolean
   suspendedByAdmin: boolean
 }
-export interface Entitlement { portal: boolean; portalByPlan: boolean; portalAddonUntil?: string | null; api: boolean; apiByPlan: boolean; apiAddonUntil?: string | null; addonAllowed?: boolean; minPlan?: string }
+export interface Entitlement { portal: boolean; portalByPlan: boolean; portalAddonUntil?: string | null; api: boolean; apiByPlan: boolean; apiAddonUntil?: string | null; addonAllowed?: boolean; apiAddonAllowed?: boolean; apiMinPlan?: string; minPlan?: string }
 export interface MyPortalResponse {
   portal: PortalSettings | null
   entitlement: Entitlement

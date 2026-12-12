@@ -1,9 +1,9 @@
 ---
-title: How does two-step login and idle logout work for MP4 admins?
+title: How does two-step login and idle logout work for {brand} admins?
 audience: admin
 keywords: two-step login, 2fa, login code, admin security, idle logout, session, 30 minutes
 ---
-MP4 admin logins can require a second step: after the password, a code is sent and must be entered.
+{brand} admin logins can require a second step: after the password, a code is sent and must be entered.
 
 Switch it on:
 1. Open **Settings → Admin Team → Login security** (Super admin).

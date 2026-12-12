@@ -5,7 +5,7 @@ keywords: payments and payouts, didn't go through, not finished, failed payment,
 ---
 **Money → Payments & Payouts** shows what needs action first.
 
-Tiles on top: **Payouts due**, **Didn't go through** in 7 days (not finished + failed), **Paid today**, and **Manual payments disputed / late** (between agencies; MP4 only follows). Each opens its tab. Tabs: payouts, attempts, all, manual, settings.
+Tiles on top: **Payouts due**, **Didn't go through** in 7 days (not finished + failed), **Paid today**, and **Manual payments disputed / late** (between agencies; {brand} only follows). Each opens its tab. Tabs: payouts, attempts, all, manual, settings.
 
 Steps for an unfinished payment:
 1. Open the **Didn't go through** tab. Each row shows "Not finished" (with how long ago) or "Failed" with the reason.

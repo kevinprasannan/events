@@ -7,7 +7,7 @@ Every incoming email is sorted automatically.
 
 **Type**: Enquiry, Booking, Cancellation, Reschedule, Escalation, Payment or Documents.
 
-**Priority**: Low, Normal, High or **Critical**. It goes up for escalations and serious words, urgent words, travel within 72 hours (a cancellation or complaint within 24 hours is Critical), an upset tone, a VIP label or a repeat customer.
+**Priority**: Low, Normal, High or **Critical**. It goes up for escalations and serious words, urgent words, an event within 72 hours (a cancellation or complaint within 24 hours is Critical), an upset tone, a VIP label or a repeat customer.
 
 The lead also shows the **mood** (happy, neutral, upset), **why** it was sorted that way, and the booking the email points to (by reference, PNR or confirmation number).
 

@@ -13,7 +13,6 @@ How to book it:
 What happens:
 - The booking is **in-house**: confirmed at once, with no payment step.
 - It counts as your own sale in Sales pulse and Accounts.
-- Flight fares from your own listings are booked in-house too; the flight booking window says "Your own stock: in-house".
 
 Resale copies and supplier-API listings are not shown as your own stock.
 

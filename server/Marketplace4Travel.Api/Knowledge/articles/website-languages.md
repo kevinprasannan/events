@@ -3,7 +3,7 @@ title: Can I read the website in Arabic, Chinese or Hindi?
 audience: public
 keywords: language, arabic, chinese, hindi, translate, translation, globe, right to left, disclaimer, english
 ---
-Yes. The MP4 public website, agency websites and traveller pages (voucher, e-ticket and review links) can be shown in Arabic, Chinese (Simplified) and Hindi.
+Yes. The {brand} public website, agency websites and customer pages (voucher, e-ticket and review links) can be shown in Arabic, Chinese (Simplified) and Hindi.
 
 How to change the language:
 1. Press the **globe** in the website header (or in the phone menu).

@@ -1,12 +1,12 @@
-# For the MP4 team (admin)
+# For the {brand} team (admin)
 
-**Who this is for:** MP4 staff with an admin login.
+**Who this is for:** {brand} staff with an admin login.
 
 ## The admin's role
 
 The admin role has three parts:
 
-1. **Set MP4's own prices**:
+1. **Set {brand}'s own prices**:
    - plans (Plan Pricing);
    - platform fees;
    - services (Service Billing);
@@ -33,14 +33,14 @@ The admin does **not** decide deals, booking corrections, complaints about a boo
 
 | Screen | Use it for |
 |---|---|
-| **Overview** and the **to-do** checklist | What needs MP4's own action today |
+| **Overview** and the **to-do** checklist | What needs {brand}'s own action today |
 | **Live Monitor** | All open requests and the "looks" across the platform; spikes; agencies that look but never book |
 | **Product health** | Each listing over 7 / 30 / 90 days: views, price checks, requests, bookings, rating, score (Healthy / Watch / Poor). The only action is **Take off sale**, with a remark. |
 | **Agents** | Approve agencies, change a plan (needs a reason, and the agency is told), suspend (needs a reason) |
 | **Plan Requests** | Approve plan upgrades |
 | **Booking corrections** | View only. The supplier (seller) corrects booking details and decides the buyer's requests. **Bookings → View** shows a booking's details and its correction requests. |
 | **Support & Contact** | Technical support chats and tickets |
-| **Payments & Payouts** | MP4's own money: plans, fee bills, ticket-resale escrow |
+| **Payments & Payouts** | {brand}'s own money: plans, fee bills, ticket-resale escrow |
 
 ## Settings screens
 

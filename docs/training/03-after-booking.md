@@ -1,12 +1,12 @@
 # After the booking
 
-**Who this is for:** buyers and suppliers. Problems with a booking are settled **between the two agencies**. MP4 provides the tools but does not decide.
+**Who this is for:** buyers and suppliers. Problems with a booking are settled **between the two agencies**. {brand} provides the tools but does not decide.
 
 ## The booking window
 
 Open any booking from My Trips (buying) or Sales (selling). Everything about it is in one place:
 - the band at the top says **"You're buying from …"** or **"You're selling to …"**;
-- status, travellers, documents and payment;
+- status, guests, documents and payment;
 - **chat** with the other agency, about this booking only.
 
 ## Something is wrong in the booking details
@@ -19,7 +19,7 @@ A wrong name spelling, passport number, PNR and similar mistakes are fixed diffe
 | **Supplier** | You get the request on the sale. **Approve** it (you can adjust the value) or **reject** it with a reason. You can also correct your own booking directly with **Correct booking details**, giving a reason; the buyer is told. |
 | **In-house booking** | You own it, so correct it directly. |
 
-A new **travel date** is not a correction. It's a booking change (see below).
+A new **event date** is not a correction. It's a booking change (see below).
 
 In a resale chain, each agency asks **its own** supplier.
 
@@ -47,7 +47,7 @@ If a request is closed as **not solved**, it counts against the supplier's SLA s
 
 ## Complaints (technical only)
 
-**Help → Complaints (technical)** is only for problems with the platform itself: login, a page not working, an error message. These go to MP4 technical support.
+**Help → Complaints (technical)** is only for problems with the platform itself: login, a page not working, an error message. These go to {brand} technical support.
 
 Booking problems go to the supplier, as described above.
 

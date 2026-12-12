@@ -10,11 +10,11 @@ Add-ons listed there include WhatsApp alerts, your own email, email enquiries, y
 Each card shows a state:
 - **On** / **Off**: available to you; switch it on or off on its own page.
 - **Not in your plan**: needs a higher plan.
-- **Not available**: MP4 has it switched off for now.
+- **Not available**: {brand} has it switched off for now.
 
 How to use it:
 1. Open **Money → My add-ons** (also **Settings → All settings → My add-ons**, or **See all add-ons** on Plans & Status).
 2. Check your wallet balance and this month's total at the top.
 3. Press a card to open that add-on's own page and change its settings.
 
-Prices and free amounts are shown on the screen and set by MP4. Most add-on charges come from your **Wallet & Services** wallet.
+Prices and free amounts are shown on the screen and set by {brand}. Most add-on charges come from your **Wallet & Services** wallet.

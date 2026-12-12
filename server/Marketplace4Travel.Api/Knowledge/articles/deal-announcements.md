@@ -19,4 +19,4 @@ Good to know:
 - There are daily limits per seller and per listing.
 - Your list shows sent to, seen, opened and cost. "Stop showing it" ends it (no refund).
 - Agents can mute a supplier or all announcements.
-- Each level needs a minimum plan set by MP4.
+- Each level needs a minimum plan set by {brand}.

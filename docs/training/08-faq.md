@@ -1,7 +1,7 @@
 # Questions people ask
 
-**The supplier isn't answering. Will MP4 sort it out?**
-No. MP4 is the technical provider. Send a **Request to supplier** from the booking, and use the booking chat. Slow suppliers lose SLA score, and buyers can see it.
+**The supplier isn't answering. Will {brand} sort it out?**
+No. {brand} is the technical provider. Send a **Request to supplier** from the booking, and use the booking chat. Slow suppliers lose SLA score, and buyers can see it.
 
 **The customer's name is spelled wrong on the booking.**
 As the buyer, use **Request a correction** on the booking. The supplier approves or rejects it. As the supplier, use **Correct booking details**.
@@ -25,7 +25,7 @@ Go to **Help → Complaints (technical)** or **Support**.
 No. They are blocked, for legal reasons.
 
 **My listing was taken off sale.**
-You were sent the reason by bell and email. Fix the listing and contact MP4 support.
+You were sent the reason by bell and email. Fix the listing and contact {brand} support.
 
 **Can my staff use my login?**
 Give them their own login on **Settings → All settings → Staff logins**, so their work is tracked and you control what they can do.

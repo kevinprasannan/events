@@ -18,4 +18,4 @@ Good to know:
 - A custom offer becomes a private listing of yours for that booking.
 - You can withdraw an offer with a reason.
 - Answer quickly: product request answer times can count in Staff SLA.
-- Opting in needs a minimum plan set by MP4 (usually Basic Plus).
+- Opting in needs a minimum plan set by {brand} (usually Basic Plus).

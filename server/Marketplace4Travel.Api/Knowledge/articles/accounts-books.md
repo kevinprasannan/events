@@ -5,7 +5,7 @@ keywords: accounts, bookkeeping, ledger, profit and loss, balance sheet, gst, va
 ---
 **Money → Accounts** keeps proper double-entry books for your agency.
 
-What posts by itself: confirmed sales and purchases, payments, cancellations and refunds, website and API orders, MP4 plans, wallet top-ups, service charges and platform-fee bills. Tax is worked out from tax-inclusive prices: India GST (CGST + SGST in one state, else IGST), UAE VAT, US sales tax.
+What posts by itself: confirmed sales and purchases, payments, cancellations and refunds, website and API orders, {brand} plans, wallet top-ups, service charges and platform-fee bills. Tax is worked out from tax-inclusive prices: India GST (CGST + SGST in one state, else IGST), UAE VAT, US sales tax.
 
 Reports (per currency and period): overview, day book, ledger per account and party, receivables / payables with ageing, profit & loss, balance sheet, trial balance and tax summary. Every table exports to CSV; the day book also to Tally XML, Zoho Books and QuickBooks (if allowed).
 
@@ -16,5 +16,5 @@ Steps:
 
 Good to know:
 - Only manual vouchers can be deleted.
-- MP4 decides whether Accounts and each export are available on your plan.
+- {brand} decides whether Accounts and each export are available on your plan.
 - TDS is not calculated automatically, and US state sales-tax rates are not applied yet.

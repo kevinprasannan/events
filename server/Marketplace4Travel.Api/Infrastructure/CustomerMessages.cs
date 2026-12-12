@@ -74,7 +74,7 @@ public class VoucherController(AppDbContext db) : ControllerBase
         var id = await VoucherLinks.ReadAsync(db, token);
         var b = id == null ? null : await db.Bookings.AsNoTracking().Include(x => x.Inventory).Include(x => x.Buyer).FirstOrDefaultAsync(x => x.Id == id);
         if (b == null || (b.TravelDate is { } t && t.Date < DateTime.UtcNow.Date.AddDays(-60)))
-            return NotFound(new { message = "This voucher link is not valid any more. Ask your travel agency for a new copy." });
+            return NotFound(new { message = "This voucher link is not valid any more. Ask whoever sold you the ticket for a new copy." });
         // The organiser's booking (top of a resale chain) holds event e-tickets.
         var root = b;
         for (var k = 0; k < MarketService.MaxChainDepth && root.UpstreamBookingId != null; k++)

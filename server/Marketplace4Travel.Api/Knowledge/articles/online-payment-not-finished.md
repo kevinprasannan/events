@@ -3,10 +3,10 @@ title: My online payment didn't go through or the page closed. Was I charged?
 audience: agency
 keywords: payment failed, not finished, payment pending, money deducted, gateway, razorpay, paytm, try again, charged
 ---
-If an online payment to MP4 didn't finish, nothing is marked paid. You get a message "payment not finished" with the order number and a link to try again.
+If an online payment to {brand} didn't finish, nothing is marked paid. You get a message "payment not finished" with the order number and a link to try again.
 
 What happens to the money:
-- If money was taken from your account, MP4 checks with the payment gateway by itself. A payment that really went through is confirmed automatically, usually within minutes.
+- If money was taken from your account, {brand} checks with the payment gateway by itself. A payment that really went through is confirmed automatically, usually within minutes.
 - If the gateway did not capture it, the bank returns it as per the bank's rules.
 
 What you can do:

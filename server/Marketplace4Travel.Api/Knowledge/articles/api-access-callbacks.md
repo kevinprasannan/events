@@ -1,5 +1,5 @@
 ---
-title: How do I use the MP4 booking API and booking callbacks?
+title: How do I use the {brand} booking API and booking callbacks?
 audience: agency
 keywords: api, api key, partner api, distribution api, callbacks, webhooks, availability, quote, book, my bookings, signature
 ---

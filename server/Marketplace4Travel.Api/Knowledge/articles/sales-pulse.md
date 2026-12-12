@@ -16,4 +16,4 @@ What it shows:
 
 Good to know:
 - Sales count on the day they are confirmed, one currency at a time, on your agency's clock.
-- Alerts for sudden changes, and a daily sales report / weekly analysis, can come by bell, email and WhatsApp when MP4 has them on.
+- Alerts for sudden changes, and a daily sales report / weekly analysis, can come by bell, email and WhatsApp when {brand} has them on.

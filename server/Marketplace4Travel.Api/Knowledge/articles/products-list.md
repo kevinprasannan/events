@@ -1,9 +1,9 @@
 ---
-title: What can I buy and sell on MP4?
+title: What can I buy and sell on {brand}?
 audience: public
 keywords: products, events, tickets, concerts, festivals, comedy, conferences, sports, what can I sell
 ---
-MP4 sells one product: **event tickets**.
+{brand} sells one product: **event tickets**.
 
 Organisers, venues and promoters list their events: concerts, festivals, comedy nights, theatre, conferences, workshops, exhibitions, parties and sports matches. Each event can have:
 - **Seats, tables or standing zones** on a venue map, with a price per section.

@@ -4,13 +4,13 @@ Paste each one into `#mp4-updates` and add the link to the matching Notion page.
 
 ---
 
-**🆕 Guided tours inside Marketplace4Travel**
+**🆕 Guided tours inside {brand}**
 New to a screen? Press the **compass** at the top of any page for a short guide to that page. The first time you log in, a 1-minute welcome tour shows you around, and new agencies get a **Getting started** list on the dashboard. All tours are under Help → Guided tours.
 
 ---
 
 **🆕 Booking corrections now go to the supplier**
-Something wrong in a booking (a name, passport number or PNR)? The buyer sends **Request a correction** on the booking, and the **supplier** approves it (and can adjust it) or rejects it with a reason. Suppliers can also correct their own bookings directly with **Correct booking details**. A new travel date is a booking change, not a correction. MP4 admin only views corrections; it can't change booking details.
+Something wrong in a booking (a name, ID number or ticket number)? The buyer sends **Request a correction** on the booking, and the **supplier** approves it (and can adjust it) or rejects it with a reason. Suppliers can also correct their own bookings directly with **Correct booking details**. A new travel date is a booking change, not a correction. {brand} admin only views corrections; it can't change booking details.
 📖 Guide: After the booking
 
 ---
@@ -21,7 +21,7 @@ Admin → Marketplace → **Product health** shows every listing's views, price 
 ---
 
 **🆕 Email from your own address**
-Account → **Email settings**: add your agency's email login, and emails to your customers and sub-agents go from your own address. Without it, they go as "Your Agency via Marketplace4Travel" with your address set as the reply-to address.
+Account → **Email settings**: add your agency's email login, and emails to your customers and sub-agents go from your own address. Without it, they go as "Your Agency via {brand}" with your address set as the reply-to address.
 
 ---
 

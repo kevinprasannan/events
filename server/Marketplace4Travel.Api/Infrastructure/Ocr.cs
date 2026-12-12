@@ -114,7 +114,7 @@ public class OcrService(AppDbContext db, IOptions<OcrOptions> options, IHttpClie
     }
 
     private const string Prompt = """
-        You read identity documents for a travel agency. Extract the fields from this image of a {0}.
+        You read identity documents for an event ticket seller. Extract the fields from this image of a {0}.
         Read the machine-readable zone (MRZ) of a passport when present and prefer it for the document number, names, nationality, dates and sex.
         Dates as YYYY-MM-DD. Sex as M or F. Nationality as the 3-letter country code. Leave a field empty when you can't read it; never guess.
         If the image is not a {0}, set documentType to "Unknown".

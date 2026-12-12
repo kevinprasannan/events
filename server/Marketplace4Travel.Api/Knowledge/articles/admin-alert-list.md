@@ -8,11 +8,11 @@ keywords: alert list, alert types, email on off, digest, whatsapp template, edit
 Each row shows: the plain name and code, **who gets it**, **when / how often**, how many were sent in 7 days and the last time, and the channels:
 - **Bell**: always.
 - **Email**: As its group / On / Off. Account emails always go.
-- For MP4-admin alerts: **At once** or **In the admin digest**.
+- For {brand}-admin alerts: **At once** or **In the admin digest**.
 - **WhatsApp**: for agencies that picked the group, with the template it uses.
 - **Preview**: the latest real email of that type in the branded design, else a sample.
 
-Search and filter (to agencies / to MP4 admins / sent in 7 days).
+Search and filter (to agencies / to {brand} admins / sent in 7 days).
 
 **Edit a template**:
 1. Press **Edit** on a row.

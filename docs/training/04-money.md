@@ -39,7 +39,7 @@ Reminders are sent automatically before the due date, on the day and while overd
 
 **Money → Receive payments**: connect your own Razorpay or Paytm. It goes live at once.
 
-## What you pay MP4
+## What you pay {brand}
 
 | Item | Where |
 |---|---|

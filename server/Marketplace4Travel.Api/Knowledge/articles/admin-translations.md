@@ -3,7 +3,7 @@ title: How do I manage Arabic, Chinese and Hindi translations?
 audience: admin
 keywords: translations, arabic, chinese, hindi, ai translate, review, free translator, disclaimer, collect website texts
 ---
-**Settings → All settings → Translations** manages the public website, agency websites and traveller pages in Arabic, Chinese (Simplified) and Hindi.
+**Settings → All settings → Translations** manages the public website, agency websites and customer pages in Arabic, Chinese (Simplified) and Hindi.
 
 Steps:
 1. Press **Collect website texts** to gather the texts of the built-in and published website pages.

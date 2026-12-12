@@ -31,7 +31,7 @@ If you prefer your own exchange rates, set them on **My Profile**.
 2. Pick the show, then your seats on the venue map or the number of standing tickets.
 3. Fill in the customer details:
    - **Customer mobile is required, with the country code.** Type a local number and +91 / +971 / +1 is added for you.
-   - Typing a phone number, email or name suggests **your own saved customers**. Pick one to fill in their details. You can also reuse the travellers from their last booking.
+   - Typing a phone number, email or name suggests **your own saved customers**. Pick one to fill in their details. You can also reuse the guests from their last booking.
 4. Enter a **voucher code** if you have one. The best automatic offer is applied for you.
 5. Send the booking.
 

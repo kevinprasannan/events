@@ -13,9 +13,9 @@ Steps:
 If the amount received differs from what you sent, you can press **Doesn't match**. The seller then corrects it, or you press **Confirm after all**.
 
 Good to know:
-- A seller with no Manager login may need to add one, or may approve alone after a short wait, depending on MP4's rule.
+- A seller with no Manager login may need to add one, or may approve alone after a short wait, depending on {brand}'s rule.
 - Proof and a reference are needed; a duplicate reference is refused. There are limits per payment and per month.
-- A manual payment dispute is between the two agencies; MP4 doesn't decide it.
+- A manual payment dispute is between the two agencies; {brand} doesn't decide it.
 - Older payments may still follow the old flow (supplier, then buyer agency).
 
 Follow everything on **Money → Payments follow-up** and in your to-do list.

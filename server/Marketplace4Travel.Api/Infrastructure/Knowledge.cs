@@ -102,6 +102,11 @@ public class KnowledgeService(AppDbContext db, AiService ai, IMemoryCache cache,
 
     // ---------------- Sources ----------------
     /// <summary>The training guide and the help articles built into the app → articles (added / updated / switched off when removed).</summary>
+    // The AI's JSON is read loosely: a number or yes / no may come as text, a list item as an object.
+    private static string? Str(JsonNode? n) => n is JsonValue v ? (v.TryGetValue<string>(out var s) ? s : v.ToJsonString()) : null;
+    private static bool Bool(JsonNode? n) => n is JsonValue v && (v.TryGetValue<bool>(out var b) ? b : v.TryGetValue<string>(out var s) && s.Trim().Equals("true", StringComparison.OrdinalIgnoreCase));
+    private static int? Int(JsonNode? n) => n is JsonValue v ? (v.TryGetValue<int>(out var i) ? i : v.TryGetValue<double>(out var d) ? (int)d : v.TryGetValue<string>(out var s) && int.TryParse(s.Trim(), out var j) ? j : null) : null;
+
     public async Task<int> SyncBuiltInAsync()
     {
         var asm = Assembly.GetExecutingAssembly();
@@ -111,7 +116,7 @@ public class KnowledgeService(AppDbContext db, AiService ai, IMemoryCache cache,
         {
             using var st = asm.GetManifestResourceStream(name)!;
             using var rd = new StreamReader(st);
-            var text = await rd.ReadToEndAsync();
+            var text = Brand.Fill(await rd.ReadToEndAsync()); // {brand} in a help article = the brand name (a rename re-indexes it at the next sync)
             var kind = name.StartsWith("kb.training.") ? "guide" : "article";
             var file = name[(name.IndexOf('.', 3) + 1)..];
             var (title, audience, keywords, body) = Parse(text, file);
@@ -271,14 +276,14 @@ public class KnowledgeService(AppDbContext db, AiService ai, IMemoryCache cache,
         var sources = hits.Select((h, i) => (n: i + 1, h)).ToList();
         if (hits.Count > 0)
         {
-            var system = $"You are {Brand.Name}'s support assistant ({Brand.Name}, a B2B travel marketplace where travel agencies buy and sell travel products with each other). " +
+            var system = $"You are {Brand.Name}'s support assistant ({Brand.Name}, an event ticketing platform where organisers, venues, promoters and agencies sell event tickets and resell them through each other). " +
                 "Answer ONLY from the numbered help extracts the user message gives; never use other knowledge, never invent menus, prices, policies or promises. " +
                 $"{Brand.Name} is a technical provider: problems with a booking (PNR, tickets, delays, refunds, changes, complaints about the service) are between the buyer agency and the supplier; " +
                 $"point them to the booking's \"Request to supplier\" (a reply is not guaranteed) and never say {Brand.Name} will fix a booking. " +
                 "Write a short, friendly answer (under 120 words) with the exact menu path when the extracts give one, numbered steps when there are steps. " +
                 "If the extracts don't answer the question, say so in one sentence and set confident to false. " +
                 "Answer only JSON: {\"answer\":\"…\",\"used\":[numbers of the extracts you used],\"confident\":true|false}.";
-            var user = new StringBuilder($"Question ({(viewer == "public" ? "a website visitor, not logged in" : viewer == "admin" ? $"{Brand.Name} support staff" : "a logged-in travel agency")}): {qText}\n\nHelp extracts:\n");
+            var user = new StringBuilder($"Question ({(viewer == "public" ? "a website visitor, not logged in" : viewer == "admin" ? $"{Brand.Name} support staff" : "a logged-in organiser or agency")}): {qText}\n\nHelp extracts:\n");
             foreach (var (n, h) in sources) user.Append($"[{n}] {h.Doc.Text}\n\n");
             if (products.Count > 0) user.Append("Matching listings shown to the user as cards under your answer (mention them briefly if the question is about products; never invent others):\n" + string.Join("\n", products.Select(p => $"- {p.Title} ({p.Category}{(p.Place != null ? ", " + p.Place : "")}{(p.Price is { } pr ? $", from {pr:N0} {p.Currency}" : "")})")) + "\n");
             try
@@ -291,12 +296,12 @@ public class KnowledgeService(AppDbContext db, AiService ai, IMemoryCache cache,
                     var cover = qt.Count == 0 ? 0 : qt.Count(t => top.Doc.Terms.Contains(t)) / (double)qt.Count;
                     return new JsonObject { ["answer"] = Excerpt(top.Doc), ["used"] = new JsonArray(1), ["confident"] = top.Keyword >= 2.0 && cover >= 0.5 };
                 });
-                if (obj?["answer"]?.GetValue<string>() is { Length: > 0 } a)
+                if (Str(obj?["answer"]) is { Length: > 0 } a)
                 {
                     answer = a.Trim(); usedAi = true;
-                    confident = obj["confident"]?.GetValue<bool>() ?? false;
+                    confident = Bool(obj!["confident"]);
                     foreach (var u in obj["used"] as JsonArray ?? [])
-                        if (u?.GetValue<int>() is int n && n >= 1 && n <= sources.Count && used.All(x => x.Id != sources[n - 1].h.Doc.ArticleId))
+                        if (Int(u) is int n && n >= 1 && n <= sources.Count && used.All(x => x.Id != sources[n - 1].h.Doc.ArticleId))
                             used.Add(new KbSource(sources[n - 1].h.Doc.ArticleId, sources[n - 1].h.Doc.Title, sources[n - 1].h.Doc.Kind));
                 }
                 else answer = Fallback(hits, used);
@@ -327,9 +332,9 @@ public class KnowledgeService(AppDbContext db, AiService ai, IMemoryCache cache,
     {
         var qText = Cut(question.Trim(), 1000);
         var hits = await SearchAsync(qText, "public", 5, ownerId);
-        var system = $"You are the online assistant of {brand}, a travel agency, chatting with a traveller on the agency's website. " +
+        var system = $"You are the online assistant of {brand}, which sells event tickets, chatting with a visitor on its website. " +
             "Answer ONLY from the extracts in the user message (the agency's FAQ, its about / contact details and the details of its own listings); never invent prices, dates, inclusions or policies. " +
-            $"Never mention {Brand.Name}, {Brand.Name}, other agencies or suppliers. Be warm and short (under 110 words). When listings match, invite them to open one and book it, or to send an enquiry. " +
+            $"Never mention {Brand.Name}, other agencies or suppliers. Be warm and short (under 110 words). When listings match, invite them to open one and book it, or to send an enquiry. " +
             "If the extracts don't answer, say the team will help and suggest the enquiry form or contact details, and set confident to false. " +
             "Answer only JSON: {\"answer\":\"…\",\"confident\":true|false}.";
         var user = new StringBuilder($"Traveller's question: {qText}\n\nAbout the agency: {Cut(about, 1500)}\n\n");
@@ -341,8 +346,8 @@ public class KnowledgeService(AppDbContext db, AiService ai, IMemoryCache cache,
             var obj = await ai.JsonAsync("support", null, system, user.ToString(), 1200, () =>
                 new JsonObject { ["answer"] = products.Count > 0 ? $"We have {products.Count} option{(products.Count == 1 ? "" : "s")} for you. Open one to see the details and book." : hits.Count > 0 ? Excerpt(hits[0].Doc) : "Our team will help you: please send an enquiry.",
                                  ["confident"] = products.Count > 0 || hits.Count > 0 });
-            answer = obj?["answer"]?.GetValue<string>()?.Trim() ?? "";
-            confident = obj?["confident"]?.GetValue<bool>() ?? false; usedAi = answer.Length > 0;
+            answer = Str(obj?["answer"])?.Trim() ?? "";
+            confident = Bool(obj?["confident"]); usedAi = answer.Length > 0;
         }
         catch { answer = ""; }
         if (answer.Length == 0)

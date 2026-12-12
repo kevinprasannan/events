@@ -3,7 +3,7 @@ title: Why did a celebration pop up, and how do I turn it off?
 audience: agency
 keywords: celebration, fireworks, kingdom, record day, milestone, big booking, new city, popup, animation, turn off
 ---
-MP4 celebrates good moments with a short animation, once.
+{brand} celebrates good moments with a short animation, once.
 
 You may see one for:
 - a **record sales day** or a **sudden peak** today;
@@ -20,4 +20,4 @@ How to control it:
 
 A separate celebration plays when a **sales target** is achieved (press **Replay** on the target card).
 
-People who ask their device for less motion see a still picture instead. MP4 decides which celebrations are switched on.
+People who ask their device for less motion see a still picture instead. {brand} decides which celebrations are switched on.

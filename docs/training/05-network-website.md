@@ -22,7 +22,7 @@ On Premium and above, you can resell a handshake supplier's stock to your own bu
 ## Your own website
 
 **Network & channels → My Portal** gives you your own branded website at `/p/your-name`. You can also use a subdomain or your own domain.
-- It can sell to sub-agents (B2B), travellers (B2C), or both.
+- It can sell to sub-agents (B2B), customers (B2C), or both.
 - It shows your stock, plus stock from handshake suppliers who allow it.
 - An order on your website books the supplier for you, on your handshake credit.
 - Each agency website can be installed as its own app on a phone.
@@ -36,4 +36,4 @@ On Premium and above, you can resell a handshake supplier's stock to your own bu
 
 ## Look-to-book
 
-Searches and views count as "looks". MP4 sets limits per plan. You can set limits for your own sub-agents, website visitors and partners, within your plan's limit.
+Searches and views count as "looks". {brand} sets limits per plan. You can set limits for your own sub-agents, website visitors and partners, within your plan's limit.

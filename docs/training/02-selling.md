@@ -21,7 +21,7 @@ For each listing you choose:
 
 To add many listings at once, use **bulk upload** (Excel or CSV) on My Inventory.
 
-Tick **"Show my fares on the Marketplace4Travel home page"** if you want your events in the public showcase.
+Tick **"Show my fares on the {brand} home page"** if you want your events in the public showcase.
 
 ## Who sees your stock
 
@@ -58,7 +58,7 @@ See your own score on **Settings → All settings → Trust & verification → M
 
 ## Platform fee
 
-MP4 charges the **seller** a platform fee on each confirmed sale, collected on a **monthly bill** (Money → Platform fees). You may choose to collect it from the buyer instead:
+{brand} charges the **seller** a platform fee on each confirmed sale, collected on a **monthly bill** (Money → Platform fees). You may choose to collect it from the buyer instead:
 - set your default on the Platform fees page;
 - change it for one listing on that listing.
 

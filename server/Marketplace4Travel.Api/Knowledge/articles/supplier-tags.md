@@ -17,6 +17,6 @@ Every search result and view page shows who sells it and on what terms.
 
 **Bought N/10** is a score, not a count. It rises with your confirmed purchases from that supplier in the last 12 months and drops if your last purchase was more than 3 or 6 months ago. Hover over it to see the last date. It is not shown for suppliers you never bought from.
 
-You may also see the supplier's answer time, SLA score and rating, and premium badges (Premium, VIP, Top buyer / seller) if MP4 shows them to agencies.
+You may also see the supplier's answer time, SLA score and rating, and premium badges (Premium, VIP, Top buyer / seller) if {brand} shows them to agencies.
 
 Agency websites never show the supplier's name to their visitors.

@@ -18,5 +18,5 @@ Steps:
 
 Good to know:
 - A change over a date range is all or nothing.
-- Bus seat maps, events and cruises use their own maps instead.
+- Events with a seat map use the map instead.
 - Read-only staff can't change seats.

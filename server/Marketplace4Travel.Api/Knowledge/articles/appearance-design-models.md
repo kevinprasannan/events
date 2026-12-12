@@ -13,7 +13,7 @@ What you can set:
 5. **Page colours** for Buying, Selling, Paying and Receiving screens, and whether buttons take these colours.
 6. **Trip pages** (Classic / Showcase) and **Search results** (Classic / Showcase).
 
-Choices under "Just for me" are kept in this browser. MP4 sets a default for everyone.
+Choices under "Just for me" are kept in this browser. {brand} sets a default for everyone.
 
 Your website's look is set separately on the same page under **Trip pages on my website** (Website design: Classic or Studio).
 

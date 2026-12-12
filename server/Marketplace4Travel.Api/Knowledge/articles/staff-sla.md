@@ -9,7 +9,7 @@ What it covers:
 - **CRM**: first contact with a new lead, and follow-ups by their time.
 - **To-dos**: done by the due time.
 - **Booking requests you sell**: answered in time, and the ticket / PNR given in time after confirming.
-- **Supplier requests, visas and product requests**: answered or moved to the next step in time.
+- **Supplier requests and product requests**: answered or moved to the next step in time.
 
 Steps:
 1. Open **Settings → All settings → Staff SLA**.

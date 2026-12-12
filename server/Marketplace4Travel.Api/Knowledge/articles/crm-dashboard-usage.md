@@ -16,4 +16,4 @@ Keeping the CRM tidy:
 1. Move won or lost leads to the **Archive** tab (Restore brings one back).
 2. Use **Clean-up** (owner or Manager) to archive and delete closed leads after some months (at least 6).
 
-**CRM usage cost**: when MP4 switches CRM usage pricing on, a "CRM usage & cost" card shows your free amount per month (leads, emails, staff seats, auto-fills) and what is charged from your wallet. Nothing is blocked when the wallet is empty; the amount shows as due. Prices are shown on the screen.
+**CRM usage cost**: when {brand} switches CRM usage pricing on, a "CRM usage & cost" card shows your free amount per month (leads, emails, staff seats, auto-fills) and what is charged from your wallet. Nothing is blocked when the wallet is empty; the amount shows as due. Prices are shown on the screen.

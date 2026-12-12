@@ -11,7 +11,7 @@ How it behaves:
 - If there were **failed login attempts** since then, the line is amber and stays until you close it.
 - Otherwise it closes itself after about 20 seconds.
 - It shows once per login in each browser.
-- It works for MP4 admins, agency owners and staff logins (each sees their own logins).
+- It works for {brand} admins, agency owners and staff logins (each sees their own logins).
 
 What to do if something looks wrong:
 1. Press **Change your password** in the line (or open **My Profile**).

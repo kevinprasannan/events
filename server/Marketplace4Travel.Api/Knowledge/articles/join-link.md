@@ -1,5 +1,5 @@
 ---
-title: How do I bring my own agents onto MP4 with my join link?
+title: How do I bring my own agents onto {brand} with my join link?
 audience: agency
 keywords: join link, invite agents, referral, connect agents, whatsapp invite, approve agents
 ---

@@ -6,7 +6,7 @@ keywords: currency, roe, exchange rate, aed, inr, usd, converted price, own rate
 Sellers always price in their own trade currency. You see an approximate price converted to your currency, for information only.
 
 How it works:
-- MP4 updates market rates daily and may add a margin or fix a rate. The converted price shows as "≈ AED …" with the rate and a disclaimer under booking totals.
+- {brand} updates market rates daily and may add a margin or fix a rate. The converted price shows as "≈ AED …" with the rate and a disclaimer under booking totals.
 - Bookings are priced and paid in the **seller's currency**. Each payment note records the converted amount at that day's rate, for information.
 - Cross-border payment is agreed between the two agencies.
 

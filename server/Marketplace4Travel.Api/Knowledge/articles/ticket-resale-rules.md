@@ -12,9 +12,9 @@ The rules:
 4. The seller declares the ticket is transferable under the organiser's terms, with no name or ID check at entry.
 5. Some events are **blocked**, for example cricket, IPL, T20, ODI, Test matches and World Cup matches.
 6. The money is held until the buyer confirms or the show has passed.
-7. Resale is open in India; other markets only if MP4 switches them on.
+7. Resale is open in India; other markets only if {brand} switches them on.
 8. Ticket files are deleted some days after the show.
 
-**Report a listing:** anyone (organisers, rights holders or visitors, no login needed) can press **Report** on a listing or use the "Report a ticket" page linked from the Terms. MP4 reviews the report and emails the reporter.
+**Report a listing:** anyone (organisers, rights holders or visitors, no login needed) can press **Report** on a listing or use the "Report a ticket" page linked from the Terms. {brand} reviews the report and emails the reporter.
 
 Live sports tickets from the official sports-ticket broker inside Events are not resale, so these resale rules don't apply to them.

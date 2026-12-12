@@ -1,5 +1,5 @@
 ---
-title: How do I sign up my travel agency on MP4?
+title: How do I sign up my organisation or agency on {brand}?
 audience: public
 keywords: sign up, register, join, become an agent, confirm email, approval, account approved, cannot log in
 ---

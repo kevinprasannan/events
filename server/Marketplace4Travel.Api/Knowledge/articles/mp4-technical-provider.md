@@ -1,11 +1,11 @@
 ---
-title: Who solves a problem with my booking, MP4 or the supplier?
+title: Who solves a problem with my booking, {brand} or the supplier?
 audience: public
 keywords: complaint, pnr, delay, refund, dispute, booking problem, who handles, technical provider, support
 ---
-The supplier. MP4 is the technical provider only. Problems with a booking are settled between the buyer agency and the supplier, not by MP4.
+The supplier. {brand} is the technical provider only. Problems with a booking are settled between the buyer agency and the supplier, not by {brand}.
 
-This covers: complaints about a booking, PNR or ticket problems, late answers, booking changes, visa delays, refunds and disputes about a manual payment.
+This covers: complaints about a booking, PNR or ticket problems, late answers, booking changes, refunds and disputes about a manual payment.
 
 What to do with a booking problem:
 1. Open the booking from **My bookings → My Trips**.
@@ -15,4 +15,4 @@ What to do with a booking problem:
 
 Please note: a request only sends your message to the supplier. A reply or a solution is not guaranteed. A request closed as "not solved" counts against the supplier's SLA score, which every buyer can see.
 
-What MP4 support does help with: technical problems with the platform, such as login, a page not working or an error message. Use **Help → Complaints (technical)** or **Help → Support**.
+What {brand} support does help with: technical problems with the platform, such as login, a page not working or an error message. Use **Help → Complaints (technical)** or **Help → Support**.

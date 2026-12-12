@@ -45,7 +45,7 @@ The icon turns red when something is overdue. Press **See all** for the full lis
 
 **Settings → All settings → Email settings** (owner): add your own email login (SMTP). Emails to your customers and sub-agents then go from **your** address.
 
-If you don't set it up, they go as "Your Agency via Marketplace4Travel", with your address set as the reply-to address.
+If you don't set it up, they go as "Your Agency via {brand}", with your address set as the reply-to address.
 
 ## Time zone
 

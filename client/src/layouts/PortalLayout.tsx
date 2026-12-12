@@ -7,7 +7,7 @@ import { areaOfRoute, levelOfRoute, useAccess } from '../lib/access'
 import { useQuery } from '@tanstack/react-query'
 import {
   BadgePercent, BarChart3, Timer, MapPinned, BookOpen, Globe, Ticket, Wallet, IndianRupee, CalendarClock, Crown, Handshake, Headphones, LayoutDashboard, Lock, LogOut,
-  History, Menu, Package, UserCog, Plane, Receipt, ReceiptText, ShieldCheck, MessageSquareReply, PencilLine, MessageSquareWarning, Stamp, Store, User as UserIcon, Users, X, XCircle, type LucideIcon,
+  History, Menu, Package, UserCog, Plane, Receipt, ReceiptText, ShieldCheck, MessageSquareReply, PencilLine, MessageSquareWarning, Store, User as UserIcon, Users, X, XCircle, type LucideIcon,
   Waypoints, Gift, HandCoins, ChevronDown, Search, KanbanSquare, CarTaxiFront, Radar , Palette , Activity, UsersRound, MessageSquarePlus, Compass, FilePlus2, Settings as SettingsIcon, PanelLeftClose, PanelLeftOpen, Calculator, HeartPulse, ShieldAlert, Coins, TrendingUp, UserRoundCheck, Crosshair, Plug, Eye, Megaphone, LayoutGrid, Puzzle , Rocket, ClipboardCheck } from 'lucide-react'
 import { useAuth } from '../auth/AuthContext'
 import { api } from '../lib/api'
@@ -140,7 +140,6 @@ export default function PortalLayout({ admin = false }: { admin?: boolean }) {
       { to: '/app/upcoming', label: 'Upcoming Trips', icon: CalendarClock },
       { to: '/app/before-travel', label: 'Before travel', icon: ClipboardCheck },
       { to: '/app/cancellations', label: 'My Cancellations', icon: XCircle, badge: dash?.cancellationRequests },
-      { to: '/app/visas', label: 'Visa applications', icon: Stamp },
       { to: '/app/customers', label: 'Customers', icon: UsersRound },
       { to: '/app/supplier-requests', label: 'Requests to suppliers', icon: MessageSquareReply },
     ] },
@@ -214,7 +213,6 @@ export default function PortalLayout({ admin = false }: { admin?: boolean }) {
       { to: '/admin/corrections', label: 'Booking corrections', icon: PencilLine },
       { to: '/admin/before-travel', label: 'Before travel', icon: ClipboardCheck },
       { to: '/admin/product-requests', label: 'Product requests', icon: MessageSquarePlus },
-      { to: '/admin/visas', label: 'Visa applications', icon: Stamp },
       { to: '/admin/insurance', label: 'Insurance licences', icon: ShieldCheck },
       { to: '/admin/tickets', label: 'Ticket Resale', icon: Ticket },
       { to: '/admin/product-health', label: 'Content health', icon: Activity },

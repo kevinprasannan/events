@@ -233,17 +233,6 @@ public class EagleService(AppDbContext db, EscalationService escalation)
             var status = b.CounterUnitPrice != null ? "Counter offer sent" : b.AcknowledgedAt != null ? "Acknowledged, not answered" : "Waiting for the supplier";
             list.Add(new("Booking request", b.Reference, b.Inventory.Title, b.Buyer.AgencyName, b.Seller.AgencyName, b.Inventory.Origin, b.CreatedAt, b.AcknowledgedAt == null ? due : null, overdue, status, $"/admin/bookings?q={b.Reference}"));
         }
-        var visas = await db.VisaApplications.AsNoTracking().Include(v => v.Booking).ThenInclude(b => b.Inventory).Include(v => v.Booking).ThenInclude(b => b.Buyer).Include(v => v.Booking).ThenInclude(b => b.Seller)
-            .Where(v => v.Status != VisaStatus.Delivered && v.Status != VisaStatus.Rejected && v.Status != VisaStatus.Cancelled && v.Stage != VisaStage.Completed)
-            .OrderBy(v => v.Id).Take(300).ToListAsync();
-        foreach (var v in visas)
-        {
-            var due = v.Status == VisaStatus.InfoRequested ? v.InfoDueAt : v.ExpectedBy;
-            var overdue = due != null && due < now;
-            var status = v.Status == VisaStatus.InfoRequested ? "Additional information requested" : $"{Spaced(v.Stage.ToString())} · {Spaced(v.Status.ToString())}";
-            list.Add(new("Visa application", v.Booking.Reference, $"{v.TravellerName}: {v.Booking.Inventory.Title}", v.Booking.Buyer.AgencyName, v.Booking.Seller.AgencyName, v.Booking.Inventory.Origin,
-                v.Booking.CreatedAt, due, overdue, status, "/admin/visas"));
-        }
         var transfers = await db.TransferRequests.AsNoTracking().Include(r => r.Buyer).Include(r => r.Quotes)
             .Where(r => r.Status == TransferRequestStatus.Open).OrderBy(r => r.ExpiresAt).Take(200).ToListAsync();
         foreach (var r in transfers)

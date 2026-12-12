@@ -121,14 +121,10 @@ public class OcrService(AppDbContext db, IOptions<OcrOptions> options, IHttpClie
         """;
 
     /// <summary>Scans one document. Context: a visa application the user is part of, or "booking" (travellers of a booking being made).</summary>
-    public async Task<OcrResultDto> ScanAsync(int userId, string docType, string context, int? applicationId, IFormFile file, Func<int, Task<bool>> canUseApplication)
+    public async Task<OcrResultDto> ScanAsync(int userId, string docType, string context, IFormFile file)
     {
         if (!DocTypes.Contains(docType)) throw new AppException("Choose Passport or PAN card.");
-        if (context == "visa")
-        {
-            if (applicationId == null || !await canUseApplication(applicationId.Value)) throw new AppException("Visa application not found.", 404);
-        }
-        else if (context != "booking") throw new AppException("The scanner is only for visa applications and booking travellers.");
+        if (context != "booking") throw new AppException("The scanner is only for booking travellers.");
         var status = await StatusAsync(userId);
         if (!status.Available) throw new AppException(status.Reason!);
         // Size (admin), limits, type + content, risky PDFs (UploadGuard); the scan isn't kept, so the picture is sent as it is.
@@ -144,7 +140,7 @@ public class OcrService(AppDbContext db, IOptions<OcrOptions> options, IHttpClie
         catch (Exception ex)
         {
             log.LogWarning(ex, "OCR scan failed");
-            db.OcrScans.Add(new OcrScan { UserId = userId, DocType = docType, Context = context, VisaApplicationId = applicationId, Provider = ownKey != null ? "Gemini (own key)" : Provider, Success = false, CoveredBy = "not charged" });
+            db.OcrScans.Add(new OcrScan { UserId = userId, DocType = docType, Context = context, Provider = ownKey != null ? "Gemini (own key)" : Provider, Success = false, CoveredBy = "not charged" });
             await db.SaveChangesAsync();
             throw new AppException("The scanner could not read this image. Try a clearer, straight photo. You were not charged.", 502);
         }
@@ -172,7 +168,7 @@ public class OcrService(AppDbContext db, IOptions<OcrOptions> options, IHttpClie
                 db.ServiceUsages.Add(new ServiceUsage { UserId = userId, Kind = UsageKind.Ocr, Description = $"Document scan ({(docType == "PanCard" ? "PAN card" : "passport")})", Amount = amount, Method = BillingMethod.Prepaid });
             }
         }
-        db.OcrScans.Add(new OcrScan { UserId = userId, DocType = docType, Context = context, VisaApplicationId = applicationId, Provider = ownKey != null ? "Gemini (own key)" : Provider, Success = ok, Amount = amount, CoveredBy = covered });
+        db.OcrScans.Add(new OcrScan { UserId = userId, DocType = docType, Context = context, Provider = ownKey != null ? "Gemini (own key)" : Provider, Success = ok, Amount = amount, CoveredBy = covered });
         await db.SaveChangesAsync();
         string? C(string k) => string.IsNullOrWhiteSpace(f.GetValueOrDefault(k)) ? null : f[k]!.Trim();
         // Given names first ("ANNA MARIA ERIKSSON"), as booking forms expect; else what the scanner gave.

@@ -5,7 +5,6 @@ import { useAuth } from '../../auth/AuthContext'
 import { api } from '../../lib/api'
 import TransferSearch, { transferParam, type TransferOptions, type TransferResults } from '../../components/TransferSearch'
 import EventSearch, { type EventResults } from '../../components/EventSearch'
-import VisaSearch from '../../components/VisaSearch'
 import ProductSearch, { SEARCH_TABS, SearchTabs, productQueryFromParams, productQueryToParams, tabFromParams, type ProductResults, type SearchOptions } from '../../components/ProductSearch'
 import type { SearchSettings } from '../../lib/types'
 import { Button, Empty, Spinner } from '../../components/ui'
@@ -53,9 +52,6 @@ export default function PublicSearch() {
             search={post<TransferResults>('/public/search/transfers')}
             onBook={(o, q) => book(`/app/marketplace/${o.inventoryId}?book=1&qty=${o.vehicles}&transfer=${transferParam(q, o)}`)}
             bookLabel={user ? t('Book') : t('Log in to book')} request={user ? 'agent' : 'login'} />
-        ) : cat === 'Visa' ? (
-          <VisaSearch cacheKey="public" loadOptions={() => api.get<SearchOptions>('/public/search/options?category=Visa')} search={post<ProductResults>('/public/search')}
-            onBook={(o, _r, q) => book(`/app/marketplace/${o.inventoryId}?book=1&qty=${q.quantity}`)} bookLabel={user ? t('Apply') : t('Log in to apply')} />
         ) : cat === 'Event' ? (
           <EventSearch cacheKey="public" search={() => post<EventResults>('/public/search/events')({})}
             onBook={(o, s) => book(`/app/marketplace/${o.inventoryId}?book=1&show=${s.showId}&date=${s.start.slice(0, 10)}`)} bookLabel={user ? t('Choose seats') : t('Log in to book')} />

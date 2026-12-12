@@ -154,8 +154,6 @@ public class Inventory
     public string? PackageJson { get; set; }
     /// <summary>Event: venue sections (seated / tables / standing), shows, offers, content and channels (Infrastructure/Events.cs).</summary>
     public string? EventJson { get; set; }
-    /// <summary>Visa product: country, type, fees, processing, documents checklist (Infrastructure/Visas.cs).</summary>
-    public string? VisaJson { get; set; }
     public string? TrustHoldReason { get; set; }
     /// <summary>Alert when available stock falls to this level. Null = automatic (20% of stock), 0 = off. Per date on calendar listings.</summary>
     public int? LowStockAlert { get; set; }
@@ -1348,76 +1346,6 @@ public class BookingChange
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }
 
-/// <summary>A visa application for one traveller on the original (root) visa booking: documents, status steps and the timeline.</summary>
-public class VisaApplication
-{
-    public int Id { get; set; }
-    public int BookingId { get; set; }
-    public Booking Booking { get; set; } = null!;
-    public int TravellerIndex { get; set; }
-    public string TravellerName { get; set; } = "";
-    public VisaStatus Status { get; set; } = VisaStatus.DocumentsPending;
-    public DateTime? ExpectedBy { get; set; }
-    public DateTime? SubmittedAt { get; set; }
-    public DateTime? DecisionAt { get; set; }
-    public DateTime? DeliveredAt { get; set; }
-    public string? VisaNumber { get; set; }
-    /// <summary>The application number on the embassy / government visa portal, entered by the supplier.</summary>
-    public string? PortalRef { get; set; }
-    public string? CourierRef { get; set; }
-    public string? RejectionReason { get; set; }
-    /// <summary>The e-visa / scan (private file).</summary>
-    public string? VisaFileId { get; set; }
-    public DateTime? DelayAlertAt { get; set; }
-    /// <summary>The agency's own work stage (the official status is Status).</summary>
-    public VisaStage Stage { get; set; } = VisaStage.Documents;
-    /// <summary>Additional information required: what, by when, and the overdue alert.</summary>
-    public string? InfoRequest { get; set; }
-    public DateTime? InfoRequestedAt { get; set; }
-    public DateTime? InfoDueAt { get; set; }
-    public DateTime? InfoAlertAt { get; set; }
-    /// <summary>Passport details (typed or from the scanner, confirmed by a person): used for the document checks.</summary>
-    public string? PassportName { get; set; }
-    public string? PassportNumber { get; set; }
-    public DateTime? PassportExpiry { get; set; }
-    public string? PassportNationality { get; set; }
-    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-    public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
-    public List<VisaDocument> Documents { get; set; } = [];
-    public List<VisaEvent> Events { get; set; } = [];
-}
-
-/// <summary>A document uploaded for a visa application (private file), reviewed by the visa supplier.</summary>
-public class VisaDocument
-{
-    public int Id { get; set; }
-    public int ApplicationId { get; set; }
-    public string DocName { get; set; } = "";
-    /// <summary>Front / Back for two-sided documents; the applicant's label for "Other" documents.</summary>
-    public string? Part { get; set; }
-    public string FileId { get; set; } = "";
-    public string FileName { get; set; } = "";
-    public VisaDocStatus Status { get; set; } = VisaDocStatus.Uploaded;
-    public string? Note { get; set; }
-    public int UploadedById { get; set; }
-    public string UploadedByName { get; set; } = "";
-    public DateTime UploadedAt { get; set; } = DateTime.UtcNow;
-}
-
-/// <summary>A step on a visa application's timeline.</summary>
-public class VisaEvent
-{
-    public int Id { get; set; }
-    public int ApplicationId { get; set; }
-    public VisaStatus Status { get; set; }
-    /// <summary>Set when the step is the agency's own work stage (Status then keeps the official status at that time).</summary>
-    public VisaStage? Stage { get; set; }
-    public string? Note { get; set; }
-    public int? ById { get; set; }
-    public string ByName { get; set; } = "";
-    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-}
-
 /// <summary>A traveller's document on a booking (passport front / back, PAN card, other ID), stored privately on the original booking.</summary>
 public class TravellerDocument
 {
@@ -1444,7 +1372,6 @@ public class OcrScan
     public string DocType { get; set; } = "";
     /// <summary>"visa" (a visa application) or "booking" (travellers of a booking being made).</summary>
     public string Context { get; set; } = "";
-    public int? VisaApplicationId { get; set; }
     public string Provider { get; set; } = "";
     public bool Success { get; set; }
     public decimal Amount { get; set; }

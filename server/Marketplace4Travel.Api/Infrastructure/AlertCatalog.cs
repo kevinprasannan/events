@@ -100,9 +100,6 @@ public static class AlertCatalog
         new("transfer.booked", "Transfer quote accepted", Seller, Now), new("transfer.lost", "Transfer request went to another supplier", Seller, Now),
         new("flight.enquiry", "Airline fare request", Mp4, Now),
         // Visas
-        new("visa.status", "Visa status changed", Both, Now), new("visa.stage", "Visa work step changed", Both, Now),
-        new("visa.document", "Visa document uploaded", Seller, Now), new("visa.document.rejected", "Visa document rejected", Buyer, Now),
-        new("visa.info.overdue", "Visa: extra information overdue", Both, "Once when the reply date passes"), new("visa.delayed", "Visa delayed", "Agencies + MP4 admins", "Once when past the expected date"),
         // Support, SLA, reviews
         new("complaint.new", "New complaint (technical)", Mp4, Now), new("complaint.against", "Request to supplier", Seller, Now),
         new("complaint.status", "Complaint / request updated", "The other side", Now), new("chat.message", "New chat message", "The other side", Now),
@@ -171,7 +168,7 @@ public static class AlertCatalog
         "complaint.new", "contact.message", "escalation.admin", "escalation.refund", "fees.overdue", "flight.enquiry", "payment.attempt", "payment.booking", "payment.disputed",
         "payment.fees", "payment.overdue", "payment.plan", "payment.portal", "payment.recheck", "payment.servicebill", "payment.settlement", "payment.wallet", "penalty.applied",
         "plan.request", "portal.domain", "pulse.change", "refund.due", "roe.failed", "security.uploads", "security.waf", "security.suspicious", "support.ticket",
-        "system.health", "ticket.dispute", "ticket.payout", "ticket.report", "ticket.review", "trust.dispute", "trust.verify", "visa.delayed", "alert.*", "pulse.daily", "pulse.weekly",
+        "system.health", "ticket.dispute", "ticket.payout", "ticket.report", "ticket.review", "trust.dispute", "trust.verify", "alert.*", "pulse.daily", "pulse.weekly",
         "target.achieved", "target.weekly", "l2b.*", "signup.interest", "signup.new",
     };
 

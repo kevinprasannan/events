@@ -7,7 +7,6 @@ import { date, money, plural } from '../../lib/format'
 import { ChatPanel, PLATFORM_NOTICE } from '../../components/ChatPanel'
 import { Badge, Button, Card, Empty, ErrorNote, Input, Modal, Notice, PageHeader, Select, Spinner, Tabs, Textarea } from '../../components/ui'
 import { COMPLAINT_LABEL, COMPLAINT_TONE, type Complaint } from '../portal/Complaints'
-import VisaDesk from '../portal/VisaDesk'
 import { CHANGE_LABEL, STATUS_LABEL, STATUS_TONE, type BookingChange } from '../../components/BookingChanges'
 import { PremiumBadge } from '../../components/PremiumBadge'
 
@@ -30,14 +29,14 @@ export const penaltyWhat = (p: { kind: string; points?: number | null; amount?: 
 
 /** Admin: complaints, support chats, SLA breaches, penalties and the escalation / penalty rules. */
 export default function AdminEscalation() {
-  // A notification link (?tab=chats&chat=Kind-ID or ?tab=visas&booking=ID) opens the conversation.
+  // A notification link (?tab=chats&chat=Kind-ID) opens the conversation.
   const [sp] = useSearchParams()
-  const [tab, setTab] = useState<'complaints' | 'chats' | 'changes' | 'visas' | 'breaches' | 'penalties' | 'settings'>((['chats', 'visas'] as const).find((t) => t === sp.get('tab')) ?? 'complaints')
+  const [tab, setTab] = useState<'complaints' | 'chats' | 'changes' | 'breaches' | 'penalties' | 'settings'>((['chats'] as const).find((t) => t === sp.get('tab')) ?? 'complaints')
   return (
     <>
       <PageHeader title="Complaints & SLA" subtitle="Requests not acknowledged in time are escalated and recorded as breaches; the penalty program applies the rules below. Every penalty can be cancelled." />
-      <Tabs value={tab} onChange={setTab} tabs={[{ value: 'complaints', label: 'Complaints' }, { value: 'chats', label: 'Support chats' }, { value: 'changes', label: 'Booking changes' }, { value: 'visas', label: 'Visa tracker' }, { value: 'breaches', label: 'SLA breaches' }, { value: 'penalties', label: 'Penalties' }, { value: 'settings', label: 'Rules & alerts' }]} />
-      {tab === 'complaints' ? <Complaints /> : tab === 'chats' ? <Chats /> : tab === 'changes' ? <Changes /> : tab === 'visas' ? <VisaDesk admin /> : tab === 'breaches' ? <Breaches /> : tab === 'penalties' ? <Penalties /> : <SettingsForm />}
+      <Tabs value={tab} onChange={setTab} tabs={[{ value: 'complaints', label: 'Complaints' }, { value: 'chats', label: 'Support chats' }, { value: 'changes', label: 'Booking changes' }, { value: 'breaches', label: 'SLA breaches' }, { value: 'penalties', label: 'Penalties' }, { value: 'settings', label: 'Rules & alerts' }]} />
+      {tab === 'complaints' ? <Complaints /> : tab === 'chats' ? <Chats /> : tab === 'changes' ? <Changes /> : tab === 'breaches' ? <Breaches /> : tab === 'penalties' ? <Penalties /> : <SettingsForm />}
     </>
   )
 }

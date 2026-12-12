@@ -94,7 +94,7 @@ public class AdminEscalationController(AppDbContext db, EscalationService esc) :
     public Task<EscalationSettingsDto> Save(EscalationSettingsDto s) => esc.SaveSettingsAsync(s);
 
     [HttpPost("escalation/run")]
-    public async Task<object> Run([FromServices] BookingChangeService changes, [FromServices] VisaService visas) => new { alerts = await esc.RunAsync(), penalties = await esc.RunPenaltiesAsync(), changes = await changes.RunAsync(), visas = await visas.RunAsync() };
+    public async Task<object> Run([FromServices] BookingChangeService changes) => new { alerts = await esc.RunAsync(), penalties = await esc.RunPenaltiesAsync(), changes = await changes.RunAsync() };
 
     [HttpGet("penalties")]
     public async Task<object> Penalties([FromQuery] int days = 90) => new { breaches = await esc.BreachesAsync(null, days), penalties = await esc.PenaltiesAsync(null) };

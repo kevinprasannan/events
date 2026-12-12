@@ -495,10 +495,6 @@ public class EscalationService(AppDbContext db, NotificationService notify, Trus
                 await notify.NotifyAdminsAsync("chat.support", $"Support message: {title}", $"{me.AgencyName}: {preview}", ChatLink.Admin(kind, id));
             }
         }
-        // Visa chat: the visa assistant answers status / documents / refund questions at once from the tracker.
-        if (kind == ChatThreadKind.Visa && !isAdmin && role != "Supplier" && body.Length > 0
-            && await services.GetRequiredService<VisaService>().AssistantReplyAsync(id, body) is { } reply)
-            db.ChatMessages.Add(new ChatMessage { ThreadKind = kind, ThreadId = id, SenderUserId = 0, SenderName = "Visa assistant", SenderRole = "Bot", Body = reply });
         // Support answers from MP4's help (RAG, 30 Nov 2026): the agency's support chat and technical complaints get an answer at once; when the
         // help doesn't cover it, it says a person from MP4 support follows up (the admins were told above).
         if (!isAdmin && body.Length > 3 && (kind == ChatThreadKind.Support || kind == ChatThreadKind.Complaint && await db.Complaints.AnyAsync(c => c.Id == id && c.BookingId == null)))
@@ -566,7 +562,6 @@ public class EscalationJobs(IServiceScopeFactory scopes, ILogger<EscalationJobs>
                 var esc = scope.ServiceProvider.GetRequiredService<EscalationService>();
                 var n = await esc.RunAsync(ct);
                 n += await scope.ServiceProvider.GetRequiredService<BookingChangeService>().RunAsync(ct);
-                n += await scope.ServiceProvider.GetRequiredService<VisaService>().RunAsync(ct);
                 if (tick++ % 12 == 0) n += await esc.RunPenaltiesAsync(ct);
                 if (n > 0) log.LogInformation("Escalation: {N} alert(s) / penalties", n);
             }
@@ -584,8 +579,8 @@ public static class ChatLink
     {
         ChatThreadKind.Booking => $"/app/{(seller ? "sales" : "trips")}?booking={id}&chat=1",
         ChatThreadKind.Complaint => $"/app/complaints?open={id}",
-        ChatThreadKind.Visa => $"/app/visas?booking={id}",
+        ChatThreadKind.Visa => $"/app/trips?booking={id}",
         _ => "/app/support",
     };
-    public static string Admin(ChatThreadKind kind, int id) => kind == ChatThreadKind.Visa ? $"/admin/escalation?tab=visas&booking={id}" : $"/admin/escalation?tab=chats&chat={kind}-{id}";
+    public static string Admin(ChatThreadKind kind, int id) => $"/admin/escalation?tab=chats&chat={kind}-{id}";
 }

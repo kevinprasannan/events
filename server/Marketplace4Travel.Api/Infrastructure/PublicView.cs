@@ -83,12 +83,10 @@ public class PublicViewService(AppDbContext db, IConfiguration config)
             Offers = x.Offers.OrderBy(o => o.Price ?? decimal.MaxValue).Take(1).Select(o => o with
             {
                 SellerName = null, SellerId = null, Trust = NoTrust, Left = null, Capacity = null, Low = false, CreditAvailable = null,
-                Visa = o.Visa == null ? null : o.Visa with { Documents = [], MandatoryDocs = 0, RejectionPolicy = null },
             }).ToList(),
             Facts = x.Facts.Take(3).ToList(),
             TotalLeft = 0,
             Tour = x.Tour == null ? null : x.Tour with { Images = x.Tour.Images.Take(1).ToList(), Highlights = x.Tour.Highlights.Take(2).ToList(), Times = [], Stops = 0 },
-            Visa = x.Visa == null ? null : x.Visa with { Documents = [], Notes = [], Eligibility = [], Faqs = [], RejectionPolicy = null },
         }).ToList();
         return r with { Results = shown, CanBook = false, More = Math.Max(0, list.Count - shown.Count), Teaser = true };
     }

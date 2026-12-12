@@ -2,7 +2,6 @@ import { type CSSProperties } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import TransferSearch, { transferParam, type TransferOptions, type TransferResults } from '../../components/TransferSearch'
 import EventSearch, { type EventResults } from '../../components/EventSearch'
-import VisaSearch from '../../components/VisaSearch'
 import { useT } from '../../lib/i18n'
 import ProductSearch, { SearchTabs, productQueryFromParams, productQueryToParams, tabFromParams, type ProductResults, type SearchOptions } from '../../components/ProductSearch'
 
@@ -33,10 +32,6 @@ export function SiteSearch({ slug, base, req, token, loggedIn, pricesHidden }: {
           search={(q) => req<TransferResults>('POST', '/search/transfers', q)}
           onBook={(o, q) => (pricesHidden ? nav(`${base}/login`) : nav(`${base}/item/${o.inventoryId}?qty=${o.vehicles}&transfer=${transferParam(q, o)}`))}
           bookLabel={pricesHidden ? t('Log in to book') : t('Book')} hiddenPriceText={t('Log in for price')} />
-      ) : cat === 'Visa' ? (
-        <VisaSearch cacheKey={`site-${slug}-${token ?? ''}`} loadOptions={() => req<SearchOptions>('GET', '/search/options?category=Visa')} search={(q) => req<ProductResults>('POST', '/search', q)}
-          onBook={(o, _r, q) => (pricesHidden ? nav(`${base}/login`) : nav(`${base}/item/${o.inventoryId}?qty=${q.quantity}`))}
-          bookLabel={pricesHidden ? t('Log in to apply') : t('Apply')} hiddenPriceText={t('Log in for price')} />
       ) : cat === 'Event' ? (
         <EventSearch cacheKey={`site-${slug}-${token ?? ''}`} search={() => req<EventResults>('POST', '/search/events', {})}
           onBook={(o, s) => (pricesHidden ? nav(`${base}/login`) : nav(`${base}/item/${o.inventoryId}?show=${s.showId}&date=${s.start.slice(0, 10)}`))}

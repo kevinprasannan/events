@@ -21,7 +21,6 @@ import { AccessBadge } from './Marketplace'
 import { Fx, RoeNote, flag, useCurrencySettings, useMarkets as useMarketsList } from '../../lib/fx'
 import { useAuth } from '../../auth/AuthContext'
 import { DealCompare } from '../../components/Deals'
-import { VisaPage, VisaPicker, type VisaPick } from '../../components/Visa'
 import { ScanButton, ScanOffNote, ageFrom, type OcrResult } from '../../components/Ocr'
 import { IdDocPicker, idComplete, uploadTravellerDoc, type DocRule, type IdFiles } from '../../components/TravellerDocs'
 import { TourBooker, TourView, isTour, tourPeople, type TourPick, type TourSlotLeft } from '../../components/TourView'
@@ -35,7 +34,7 @@ import { pickSeats, type PackageFares, type PackagePick } from '../../components
 import { StopSaleNote } from '../../components/ListingExpiry'
 import { SupplierTag } from '../../components/Handshake'
 import { TemplateSwitch, TripShowcase, isShowcaseCategory, isTripCategory, useTripTemplate, type TripSection } from '../../components/TripTemplate'
-import { BedDouble, Coffee, Compass, Globe2, Info, Layers, ListChecks, Route, ShieldCheck, Sparkles, Stamp, Star, Ticket, Users } from 'lucide-react'
+import { BedDouble, Coffee, Compass, Globe2, Info, Layers, ListChecks, Route, ShieldCheck, Sparkles, Star, Ticket, Users } from 'lucide-react'
 
 export default function MarketItemPage() {
   const { id } = useParams()
@@ -192,7 +191,7 @@ export default function MarketItemPage() {
     </>
   )
 
-  // Template 2 · Showcase when chosen (owner, 27 Nov 2026): trips, then hotels, events and visa ("build as per table").
+  // Template 2 · Showcase when chosen (owner, 27 Nov 2026): trips, then hotels and events ("build as per table").
   const trip = isShowcaseCategory(item.category)
   if (trip && tpl === '2') {
     const pk = item.package
@@ -204,9 +203,9 @@ export default function MarketItemPage() {
     const from = item.event?.from ?? item.price
     const fromUnit = item.event ? 'ticket' : item.unit
     const about = item.event ? <EventPage ev={item.event} currency={item.currency} onPick={item.isOwn || item.canRequest ? (sid) => { setPickedShow(sid); setBookOpen(true); focusSeatPicker(400) } : undefined} />
-      : item.visa ? <VisaPage v={item.visa} currency={item.currency} /> : null
-    const aboutTitle = item.category === 'Hotel' ? 'Rooms & amenities' : item.event ? 'Shows & tickets' : item.visa ? 'About this visa' : 'Details'
-    const factIcon: Record<string, typeof Clock> = { starRating: Star, roomType: BedDouble, mealPlan: Coffee, visaType: Stamp, processingTime: Clock, venue: MapPin, entry: Ticket }
+      : null
+    const aboutTitle = item.category === 'Hotel' ? 'Rooms & amenities' : item.event ? 'Shows & tickets' : 'Details'
+    const factIcon: Record<string, typeof Clock> = { starRating: Star, roomType: BedDouble, mealPlan: Coffee, processingTime: Clock, venue: MapPin, entry: Ticket }
     const genericFacts = def.fields.filter((f) => f.highlight && item.attributes?.[f.key] && !PRIVATE_ATTRIBUTES.has(f.key)).slice(0, 5)
       .map((f) => ({ icon: factIcon[f.key] ?? Info, label: f.label, value: f.key === 'starRating' && /^\d$/.test(String(item.attributes[f.key])) ? `${item.attributes[f.key]}★` : String(item.attributes[f.key]) }))
     if (item.category === 'Hotel' && item.attributes?.checkInTime) genericFacts.push({ icon: Clock, label: 'Check-in', value: String(item.attributes.checkInTime) })
@@ -361,7 +360,6 @@ export default function MarketItemPage() {
             </Card>
           )}
 
-          {item.visa && <Card title="About this visa"><VisaPage v={item.visa} currency={item.currency} /></Card>}
           {item.event && <Card title="About this event"><EventPage ev={item.event} currency={item.currency} onPick={item.isOwn || item.canRequest ? (sid) => { setPickedShow(sid); setBookOpen(true); focusSeatPicker(400) } : undefined} /></Card>}
 
           {item.rateCard && (
@@ -501,18 +499,13 @@ function BookModal({ item, initialDate, initialQty = 1, initialNights = 1, rates
   const tourInfo = isTour(item.package) ? item.package! : null
   const [tour, setTour] = useState<TourPick>({ slotId: null, tickets: tourInfo?.tickets?.length ? { [tourInfo.tickets[0].id]: Math.max(1, initialQty) } : {} })
   const tourPax = tourInfo?.tickets?.length ? tourPeople(tour) : quantity
-  // Visa: adults, children and express; one traveller per applicant.
-  const visaInfo = item.visa ?? null
-  const [visa, setVisa] = useState<VisaPick>({ adults: Math.max(1, initialQty), children: 0, express: false })
-  const visaPax = visa.adults + visa.children
-  useEffect(() => { if (visaInfo) setTravellers((ts) => Array.from({ length: Math.max(1, visaPax) }, (_, k) => ts[k] ?? { name: '', age: null, gender: '', documentNumber: '' })) }, [visaPax]) // eslint-disable-line react-hooks/exhaustive-deps
   // Event: a show, exact seats and standing tickets.
   const eventInfo = item.event ?? null
   const [evPick, setEvPick] = useState<EventPick>(() => ({ showId: eventInfo?.shows.find((s) => s.id === initialShow)?.id ?? eventInfo?.shows.find((s) => initialDate && s.start.slice(0, 10) === initialDate)?.id ?? eventInfo?.shows[0]?.id ?? null, seats: [], standing: {} }))
   const eventShow = eventInfo?.shows.find((s) => s.id === evPick.showId) ?? null
   const evCount = pickCount(evPick)
   // Package add-ons travel as "extras" of the selection (priced per person on the server).
-  const rate: RateSelection | null = eventInfo ? (evCount ? { optionId: 'event', guided: false, extras: [], event: evPick } : null) : visaInfo ? { optionId: 'visa', guided: false, extras: [], visa } : tourInfo ? { optionId: 'tour', guided: false, extras: pkgAddons, tour }
+  const rate: RateSelection | null = eventInfo ? (evCount ? { optionId: 'event', guided: false, extras: [], event: evPick } : null) : tourInfo ? { optionId: 'tour', guided: false, extras: pkgAddons, tour }
     : item.rateCard ? cardRate : fares ? { optionId: 'package', guided: false, extras: pkgAddons, package: occ, choices } : pkgAddons.length || choiceGroups.length ? { optionId: 'package', guided: false, extras: pkgAddons, choices } : null
   const perNight = item.isPerNight && !item.rateCard
   // Transfers: the journey (date and time, passengers, bags) sets the date; seats and bags decide how many vehicles.
@@ -523,7 +516,7 @@ function BookModal({ item, initialDate, initialQty = 1, initialNights = 1, rates
   const bags = chosenVehicle?.bags ?? (Number(item.attributes?.bags) || null)
   const baseVehicle = { name: [item.attributes?.vehicleType, item.attributes?.model].filter(Boolean).join(' · ') || 'Standard vehicle', seats: Number(item.attributes?.seats) || null, bags: Number(item.attributes?.bags) || null }
   const trip = cardRate?.trip ?? null
-  const qtyUsed = eventInfo ? evCount : visaInfo ? visaPax : tourInfo ? tourPax : fares ? occSeats : isTransfer && tOption?.shared ? 1 : quantity
+  const qtyUsed = eventInfo ? evCount : tourInfo ? tourPax : fares ? occSeats : isTransfer && tOption?.shared ? 1 : quantity
   const dateUsed = eventShow ? eventShow.start.slice(0, 10) : isTransfer && trip?.pickupAt ? trip.pickupAt.slice(0, 10) : travelDate
 
   // Offers & vouchers: a code the buyer applies (else the best automatic offer is in the quote).
@@ -552,8 +545,8 @@ function BookModal({ item, initialDate, initialQty = 1, initialNights = 1, rates
 
   // Travellers' documents by product (26 Nov 2026, server DocRules): none / any ID (type by the buyer's market) / passport; required before booking,
   // optional, or upload later. Visas: passport front + back required (into the visa tracker).
-  const docRule: DocRule = item.docs ?? { need: 'passport', mode: visaInfo ? 'required' : 'optional', daysBefore: 7, required: !!visaInfo, international: false, source: 'default',
-    reason: visaInfo ? 'Visa: passport front and back needed' : 'Passport (optional)', types: [{ code: 'Passport', label: 'Passport', back: true, backRequired: true }], defaultNeed: 'passport', defaultMode: 'optional' }
+  const docRule: DocRule = item.docs ?? { need: 'passport', mode: 'optional', daysBefore: 7, required: false, international: false, source: 'default',
+    reason: 'Passport (optional)', types: [{ code: 'Passport', label: 'Passport', back: true, backRequired: true }], defaultNeed: 'passport', defaultMode: 'optional' }
   const docsAsked = docRule.need !== 'none'
   const [idDocs, setIdDocs] = useState<Record<number, IdFiles>>({})
   const [uploadNote, setUploadNote] = useState<string | null>(null)
@@ -566,19 +559,7 @@ function BookModal({ item, initialDate, initialQty = 1, initialNights = 1, rates
     })
     if (!list.length) return
     let failed = 0
-    if (visaInfo) {
-      // Visa: into each applicant's tracker (Passport front / back).
-      const tracker = await api.get<{ applications: { id: number; travellerIndex: number }[]; checklist: { name: string; frontBack?: boolean }[] }>(`/bookings/${b.id}/visa`)
-      const doc = tracker.checklist.find((d) => d.name.toLowerCase().startsWith('passport'))
-      for (const x of list) {
-        const app = tracker.applications.find((a) => a.travellerIndex === x.i)
-        if (!app || !doc) { failed++; continue }
-        const fd = new FormData(); fd.append('docName', doc.name); if (doc.frontBack) fd.append('part', x.part); fd.append('file', x.file)
-        try { await api.post(`/visa/applications/${app.id}/documents`, fd) } catch { failed++ }
-      }
-    } else {
-      for (const x of list) { try { await uploadTravellerDoc(b.id, x.i, x.type, x.part, x.file, x.masked) } catch { failed++ } }
-    }
+    for (const x of list) { try { await uploadTravellerDoc(b.id, x.i, x.type, x.part, x.file, x.masked) } catch { failed++ } }
     setUploadNote(failed ? `${failed} document file(s) could not be uploaded. Add them on the booking.` : `${list.length} document file(s) uploaded.`)
   }
   const m = useMutation({
@@ -656,7 +637,7 @@ function BookModal({ item, initialDate, initialQty = 1, initialNights = 1, rates
           {fromTopup && <span className="block text-[11px] font-semibold text-emerald-700">Paid from your top-up balance</span>}
         </div>
         <Button type="button" variant="outline" onClick={onClose} className="max-sm:hidden">Cancel</Button>
-        {missingPassport && <span className="w-full text-xs font-semibold text-amber-800 sm:order-first sm:w-auto" data-docs-missing-form>{visaInfo ? "Visa: add each traveller's passport front and back." : `Add each traveller's ${docRule.need === 'passport' ? 'passport' : 'ID'}${docRule.types.some((x) => x.code === 'Aadhaar') ? ' (Aadhaar: tick masked)' : ''}.`}</span>}
+        {missingPassport && <span className="w-full text-xs font-semibold text-amber-800 sm:order-first sm:w-auto" data-docs-missing-form>{`Add each traveller's ${docRule.need === 'passport' ? 'passport' : 'ID'}${docRule.types.some((x) => x.code === 'Aadhaar') ? ' (Aadhaar: tick masked)' : ''}.`}</span>}
         <Button type="submit" form={formId} variant="accent" loading={m.isPending} disabled={!quote.data || missingPassport}>
           {isRequest ? 'Send booking request' : 'Confirm booking'}
         </Button>
@@ -693,7 +674,7 @@ function BookModal({ item, initialDate, initialQty = 1, initialNights = 1, rates
         )}
 
         <div className={cx('grid gap-4', perNight ? 'sm:grid-cols-[110px_1.6fr_90px_1fr]' : isTransfer ? 'sm:grid-cols-[160px_1fr]' : 'sm:grid-cols-[120px_1.6fr_1fr]')}>
-          {eventInfo ? <div><span className="label">Tickets</span><p className="py-2 text-sm">{plural(evCount, 'ticket')}</p></div> : visaInfo ? <div><span className="label">Applicants</span><p className="py-2 text-sm">{plural(visaPax, 'applicant')}</p></div> : tourInfo?.tickets?.length ? <div><span className="label">Travellers</span><p className="py-2 text-sm">{plural(tourPax, 'ticket')}</p></div> : fares ? <div><span className="label">Travellers</span><p className="py-2 text-sm">{plural(occSeats, item.unit)}{occ.infant ? ` + ${plural(occ.infant, 'infant')}` : ''}</p></div> : isTransfer && tOption?.shared ? <div><span className="label">Booking</span><p className="py-2 text-sm">1 shared transfer for {plural((trip?.adults ?? 1) + (trip?.children ?? 0), 'passenger')}</p></div> : (
+          {eventInfo ? <div><span className="label">Tickets</span><p className="py-2 text-sm">{plural(evCount, 'ticket')}</p></div> : tourInfo?.tickets?.length ? <div><span className="label">Travellers</span><p className="py-2 text-sm">{plural(tourPax, 'ticket')}</p></div> : fares ? <div><span className="label">Travellers</span><p className="py-2 text-sm">{plural(occSeats, item.unit)}{occ.infant ? ` + ${plural(occ.infant, 'infant')}` : ''}</p></div> : isTransfer && tOption?.shared ? <div><span className="label">Booking</span><p className="py-2 text-sm">1 shared transfer for {plural((trip?.adults ?? 1) + (trip?.children ?? 0), 'passenger')}</p></div> : (
             <Input label={isTransfer ? 'Vehicles' : `Quantity (${item.unit}s)`} type="number" min={1} max={item.useRateCalendar ? undefined : item.availableQuantity} value={quantity} onChange={(e) => setQuantity(Math.max(1, Number(e.target.value)))} required />
           )}
           {eventInfo ? <div><span className="label">Show</span><p className="py-2 text-sm">{eventShow ? new Date(eventShow.start).toLocaleString('en-IN', { weekday: 'short', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Pick below'}</p></div> : isTransfer ? null : item.useRateCalendar && rates?.length ? (
@@ -745,7 +726,6 @@ function BookModal({ item, initialDate, initialQty = 1, initialNights = 1, rates
         {quote.error && <ErrorNote error={quote.error} />}
         {eventInfo && quote.data?.details && <p className="-mt-3 text-xs text-muted">{quote.data.details}</p>}
         {eventInfo && <EventBooker ev={eventInfo} currency={item.currency} value={evPick} onChange={setEvPick} loadTaken={(s) => api.get<EventTaken>(`/marketplace/${item.id}/event-seats?show=${s}`)} />}
-        {visaInfo && <VisaPicker v={visaInfo} value={visa} currency={item.currency} onChange={(v) => { setVisa(v); setTravellers((ts) => Array.from({ length: Math.max(1, v.adults + v.children) }, (_, k) => ts[k] ?? { name: '', age: null, gender: '', documentNumber: '' })) }} />}
         {fares && <OccupancyPicker f={fares} value={occ} onChange={setOcc} currency={item.currency} />}
         {tourInfo && (
           <TourBooker p={tourInfo} date={travelDate} currency={item.currency} value={tour}

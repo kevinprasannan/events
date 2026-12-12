@@ -115,9 +115,6 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<ManualBooking> ManualBookings => Set<ManualBooking>();
     public DbSet<BookingChange> BookingChanges => Set<BookingChange>();
     public DbSet<AutoRenewal> AutoRenewals => Set<AutoRenewal>();
-    public DbSet<VisaApplication> VisaApplications => Set<VisaApplication>();
-    public DbSet<VisaDocument> VisaDocuments => Set<VisaDocument>();
-    public DbSet<VisaEvent> VisaEvents => Set<VisaEvent>();
     public DbSet<OcrScan> OcrScans => Set<OcrScan>();
     public DbSet<TravellerDocument> TravellerDocuments => Set<TravellerDocument>();
 
@@ -536,7 +533,6 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         b.Entity<LookDetail>().HasIndex(x => new { x.OwnerUserId, x.Hour });
         b.Entity<EventTicket>().HasIndex(x => x.BookingId);
         b.Entity<EventTicket>().HasOne(x => x.Booking).WithMany().HasForeignKey(x => x.BookingId).OnDelete(DeleteBehavior.Cascade);
-        b.Entity<Inventory>().Property(x => x.VisaJson).HasMaxLength(60000);
         b.Entity<SellerAccount>().Property(x => x.OcrKeyEncrypted).HasMaxLength(2000);
         b.Entity<AuditLog>(e =>
         {
@@ -623,13 +619,6 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.Property(x => x.Travellers).HasMaxLength(2000); e.Property(x => x.Notes).HasMaxLength(2000);
         });
         b.Entity<Booking>().Property(x => x.OfflineNote).HasMaxLength(1000);
-        b.Entity<VisaApplication>(e =>
-        {
-            e.HasIndex(x => x.BookingId); e.HasIndex(x => new { x.Status, x.ExpectedBy });
-            e.HasOne(x => x.Booking).WithMany().HasForeignKey(x => x.BookingId).OnDelete(DeleteBehavior.Cascade);
-            e.HasMany(x => x.Documents).WithOne().HasForeignKey(x => x.ApplicationId).OnDelete(DeleteBehavior.Cascade);
-            e.HasMany(x => x.Events).WithOne().HasForeignKey(x => x.ApplicationId).OnDelete(DeleteBehavior.Cascade);
-        });
         b.Entity<TravellerDocument>(e => { e.HasIndex(x => new { x.BookingId, x.TravellerIndex }); });
         b.Entity<OcrScan>(e =>
         {

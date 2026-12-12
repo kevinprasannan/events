@@ -5,11 +5,11 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Marketplace4Travel.Api.Controllers;
 
-/// <summary>Document scanner (OCR): passports and PAN cards, only for visa applications and booking travellers, charged per scan.</summary>
+/// <summary>Document scanner (OCR): passports and PAN cards, only for booking travellers, charged per scan.</summary>
 [ApiController]
 [Authorize]
 [Route("api/ocr")]
-public class OcrController(OcrService ocr, VisaService visas) : ControllerBase
+public class OcrController(OcrService ocr) : ControllerBase
 {
     [HttpGet("status")]
     public Task<OcrStatusDto> Status() => ocr.StatusAsync(User.UserId());
@@ -17,11 +17,11 @@ public class OcrController(OcrService ocr, VisaService visas) : ControllerBase
     [HttpPost("scan")]
     [RequestSizeLimit(UploadGuard.RequestLimit)]
     [RequestFormLimits(MultipartBodyLengthLimit = UploadGuard.RequestLimit)]
-    public Task<OcrResultDto> Scan([FromForm] string docType, [FromForm] string context, [FromForm] int? applicationId, IFormFile file)
+    public Task<OcrResultDto> Scan([FromForm] string docType, [FromForm] string context, IFormFile file)
     {
         User.BlockWhenSwitched("scan documents");
         var me = User.UserId();
-        return ocr.ScanAsync(me, docType, context, applicationId, file, id => visas.CanUploadAsync(id, me));
+        return ocr.ScanAsync(me, docType, context, file);
     }
 
     [HttpGet("usage")]

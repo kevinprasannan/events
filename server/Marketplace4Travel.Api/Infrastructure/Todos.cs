@@ -49,7 +49,6 @@ public record TodoPersonDto(int Id, string Name, string Role);
 public class TodoService(AppDbContext db, EscalationService escalation, TrustService trust, PaymentFollowUpService pay, SlaReviewService sla,
     BookingChangeService changes, TransferRequestService transfers, ProductRequestService productRequests, NotificationService notify, IMemoryCache cache, DocsDueService docsDue, ListingExpiryService expiry, CustomerBadgeService badges, TripCheckService tripChecks, SignupInterestService interest)
 {
-    private static readonly VisaStatus[] VisaDone = [VisaStatus.Approved, VisaStatus.Rejected, VisaStatus.Delivered, VisaStatus.Cancelled];
 
     // ---------------- The list ----------------
     /// <param name="zone">The person's clock (staff zone or agency zone) for "due today"; null = the agency's.</param>
@@ -215,7 +214,6 @@ public class TodoService(AppDbContext db, EscalationService escalation, TrustSer
                 $"/app/trips?q={c.BookingReference}"));
 
         // ---- Visa applications ----
-        await VisasAsync(me, now, list);
 
         // ---- Transfers: requests in my cities to price (supplier) and prices to choose (buyer) ----
         foreach (var r in (await transfers.IncomingAsync(me)).Where(r => r.Status == "Open" && r.MyQuote == null))
@@ -309,64 +307,6 @@ public class TodoService(AppDbContext db, EscalationService escalation, TrustSer
         return list.OrderByDescending(i => i.Overdue).ThenByDescending(i => i.Urgent).ThenBy(i => i.DueAt ?? DateTime.MaxValue).ThenBy(i => i.CreatedAt).ToList();
     }
 
-    /// <summary>
-    /// Visa work. The supplier of the original booking reviews documents and moves the application on; the end buyer (on the original booking, or
-    /// one step down a resale) uploads documents and answers "additional information" requests.
-    /// </summary>
-    private async Task VisasAsync(int me, DateTime now, List<TodoItemDto> list)
-    {
-        var mine = db.Bookings.Where(b => b.BuyerId == me || b.SellerId == me).Select(b => b.Id);
-        var downstreamRoots = db.Bookings.Where(b => b.BuyerId == me && b.UpstreamBookingId != null).Select(b => b.UpstreamBookingId!.Value);
-        var apps = await db.VisaApplications.AsNoTracking().Include(a => a.Documents).Include(a => a.Booking).ThenInclude(b => b.Inventory)
-            .Include(a => a.Booking).ThenInclude(b => b.Buyer).Include(a => a.Booking).ThenInclude(b => b.Seller)
-            .Where(a => !VisaDone.Contains(a.Status) && a.Stage != VisaStage.Completed && (mine.Contains(a.BookingId) || downstreamRoots.Contains(a.BookingId))
-                        && (a.Booking.Status == BookingStatus.Pending || a.Booking.Status == BookingStatus.Confirmed))
-            .OrderBy(a => a.Id).Take(300).ToListAsync();
-        if (apps.Count == 0) return;
-        var roots = apps.Select(a => a.BookingId).Distinct().ToList();
-        var resold = (await db.Bookings.AsNoTracking().Where(b => b.SellerId == me && b.UpstreamBookingId != null && roots.Contains(b.UpstreamBookingId.Value))
-            .Select(b => b.UpstreamBookingId!.Value).ToListAsync()).ToHashSet();
-        var endBuyerOf = (await db.Bookings.AsNoTracking().Where(b => b.BuyerId == me && b.UpstreamBookingId != null && roots.Contains(b.UpstreamBookingId.Value))
-            .Select(b => new { Root = b.UpstreamBookingId!.Value, b.Reference, b.Seller.AgencyName }).ToListAsync()).GroupBy(x => x.Root).ToDictionary(g => g.Key, g => g.First());
-
-        foreach (var a in apps)
-        {
-            var b = a.Booking;
-            var v = Visas.Parse(b.Inventory.VisaJson);
-            var label = $"{a.TravellerName}: {v?.Country ?? b.Inventory.Title}{(v?.VisaType is { Length: > 0 } t ? $" {t}" : "")}";
-            if (b.SellerId == me)
-            {
-                var toReview = a.Documents.Count(d => d.Status == VisaDocStatus.Uploaded);
-                if (toReview > 0)
-                    list.Add(new($"visadoc:{a.Id}", "Visa documents", "Selling", "Review the documents", label, $"{toReview} document(s) waiting for review", b.Reference, b.Buyer.AgencyName,
-                        null, false, true, a.CreatedAt, "/app/visas"));
-                else if (a.Status == VisaStatus.DocumentsReceived)
-                    list.Add(new($"visago:{a.Id}", "Visa application", "Selling", "Prepare and submit", label, $"Agency step: {a.Stage}", b.Reference, b.Buyer.AgencyName,
-                        a.ExpectedBy, a.ExpectedBy < now, false, a.CreatedAt, "/app/visas"));
-                else if (a.ExpectedBy < now && a.Status is VisaStatus.Submitted or VisaStatus.InProcess)
-                    list.Add(new($"visalate:{a.Id}", "Visa application", "Selling", "Past the expected date: update the status", label, $"Expected {a.ExpectedBy:dd MMM yyyy}",
-                        b.Reference, b.Buyer.AgencyName, a.ExpectedBy, true, false, a.CreatedAt, "/app/visas"));
-                continue;
-            }
-            // Buyer side: only the agency that serves the traveller (not a reseller in the middle).
-            var endBuyer = endBuyerOf.ContainsKey(b.Id) || (b.BuyerId == me && !resold.Contains(b.Id));
-            if (!endBuyer) continue;
-            var reference = endBuyerOf.TryGetValue(b.Id, out var leg) ? leg.Reference : b.Reference;
-            var supplier = leg?.AgencyName ?? b.Seller.AgencyName;
-            if (a.Status == VisaStatus.InfoRequested)
-                list.Add(new($"visainfo:{a.Id}", "Visa: information requested", "Buying", "Send the additional information", label, a.Documents.Count > 0 ? null : "Nothing uploaded yet",
-                    reference, supplier, a.InfoDueAt, a.InfoDueAt < now, true, a.CreatedAt, "/app/visas"));
-            else if (a.Status == VisaStatus.DocumentsPending && v != null)
-            {
-                var missing = v.Documents.Count(d => d.Mandatory && !a.Documents.Any(x => x.DocName == d.Name && x.Status != VisaDocStatus.Rejected));
-                var rejected = a.Documents.Count(d => d.Status == VisaDocStatus.Rejected);
-                if (missing > 0)
-                    list.Add(new($"visaup:{a.Id}", "Visa documents", "Buying", "Upload the documents", label,
-                        $"{missing} required document(s) missing{(rejected > 0 ? $" · {rejected} rejected" : "")}", reference, supplier, null, false, b.TravelDate < now.AddDays(14), a.CreatedAt, "/app/visas"));
-            }
-        }
-    }
-
     // ---------------- Admin work, by role ----------------
     /// <summary>
     /// What waits on the MP4 team. Super admin: everything; Support: complaints, stuck requests and tickets, overdue visas, airline fare
@@ -409,15 +349,6 @@ public class TodoService(AppDbContext db, EscalationService escalation, TrustSer
                     pending ? "Not acknowledged in time" : "Confirmed, no ticket / PNR yet", b.Reference, $"{b.Seller.AgencyName} ← {b.Buyer.AgencyName}",
                     null, true, true, b.CreatedAt, $"/admin/bookings?q={b.Reference}"));
             }
-
-            var visas = await db.VisaApplications.AsNoTracking().Where(_ => PlatformRole.HandlesServiceIssues).Include(v => v.Booking).ThenInclude(b => b.Inventory).Include(v => v.Booking).ThenInclude(b => b.Seller)
-                .Where(v => !VisaDone.Contains(v.Status) && v.Stage != VisaStage.Completed
-                            && ((v.Status == VisaStatus.InfoRequested && v.InfoDueAt < now) || (v.Status != VisaStatus.InfoRequested && v.ExpectedBy < now)))
-                .OrderBy(v => v.ExpectedBy).Take(100).ToListAsync();
-            foreach (var v in visas)
-                list.Add(new($"a-visa:{v.Id}", "Visa overdue", "Support", "Check the delayed visa", $"{v.TravellerName}: {v.Booking.Inventory.Title}",
-                    v.Status == VisaStatus.InfoRequested ? "Additional information not sent in time" : $"Past the expected date · {v.Status}", v.Booking.Reference,
-                    v.Booking.Seller.AgencyName, v.Status == VisaStatus.InfoRequested ? v.InfoDueAt : v.ExpectedBy, true, false, v.CreatedAt, "/admin/visas"));
 
             // Correction requests are the supplier's to decide (24 Nov 2026); admins only get them in the old mode.
             var corrections = !PlatformRole.HandlesServiceIssues ? [] : await db.BookingCorrections.AsNoTracking().Include(c => c.Booking).Include(c => c.RequestedBy).Where(c => c.Status == "Pending").OrderBy(c => c.CreatedAt).Take(100).ToListAsync();

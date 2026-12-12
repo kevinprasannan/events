@@ -37,14 +37,14 @@ public class AdminController(AppDbContext db, NotificationService notify) : Cont
     public async Task<IActionResult> InventoryMap()
     {
         var rows = await db.Inventories.AsNoTracking().Where(i => i.SourceInventoryId == null && i.IssuedForId == null && Products.On.Contains(i.Category))
-            .Select(i => new { i.Category, i.Status, i.Origin, i.Destination, i.VisaJson, i.AttributesJson, Market = i.Seller.MarketCode, i.SellerId, i.Visibility }).ToListAsync();
+            .Select(i => new { i.Category, i.Status, i.Origin, i.Destination, i.AttributesJson, Market = i.Seller.MarketCode, i.SellerId, i.Visibility }).ToListAsync();
         string? Clean(string? s) => string.IsNullOrWhiteSpace(s) ? null : System.Text.RegularExpressions.Regex.Replace(s, @"\s*\([^)]*\)", "").Split('→', '|', ',')[0].Trim();
         var places = rows.Select(r =>
         {
             string? place, country = null;
             if (r.Category == InventoryCategory.Visa)
             {
-                country = Visas.Parse(r.VisaJson)?.Country ?? (Json.ParseObject(r.AttributesJson) as System.Text.Json.Nodes.JsonObject)?["country"]?.ToString() ?? r.Origin;
+                country = (Json.ParseObject(r.AttributesJson) as System.Text.Json.Nodes.JsonObject)?["country"]?.ToString() ?? r.Origin;
                 place = null;
             }
             else if (r.Category == InventoryCategory.Holidays) place = Clean(r.Destination) ?? Clean(r.Origin);

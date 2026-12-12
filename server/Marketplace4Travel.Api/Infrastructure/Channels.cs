@@ -198,7 +198,6 @@ public class ChannelService(AppDbContext db, MarketService market, NotificationS
                 ? RateCards.View(card, b => ApplyMarkup(e.Conn == null ? b : MarketService.UnitPrice(i, MarketService.TierFor(e.Conn, false), e.Conn, b), markup.Type, markup.Value))
                 : null,
             details ? Packages.View(Packages.Parse(i.PackageJson), b => ApplyMarkup(e.Conn == null ? b : MarketService.UnitPrice(i, MarketService.TierFor(e.Conn, false), e.Conn, b), markup.Type, markup.Value), i.NetPrice) : null,
-            details && Visas.Parse(i.VisaJson) is { } visa ? Visas.View(visa, b => ApplyMarkup(e.Conn == null ? b : MarketService.UnitPrice(i, MarketService.TierFor(e.Conn, false), e.Conn, b), markup.Type, markup.Value)) : null,
             details && Events.Parse(i.EventJson) is { } ev ? Events.View(ev, b => ApplyMarkup(e.Conn == null ? b : MarketService.UnitPrice(i, MarketService.TierFor(e.Conn, false), e.Conn, b), markup.Type, markup.Value)) : null);
     }
 

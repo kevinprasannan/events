@@ -14,22 +14,15 @@ public record ProductFactDto(string Label, string Value);
 public record ProductOfferDto(int InventoryId, string? SellerName, decimal? Price, decimal? Total, string Currency, string How, bool Instant, string Label,
     int? Left, decimal? CreditAvailable, bool RateCard, string PriceNote, int? Capacity = null, bool Low = false, string Unit = "",
     /// <summary>Agents only (seller shown): the seller's SLA, rating and badges.</summary>
-    int? SellerId = null, TrustBadgesDto? Trust = null,
-    /// <summary>Visas: this agency's own terms, to compare agencies side by side.</summary>
-    VisaOfferDto? Visa = null)
+    int? SellerId = null, TrustBadgesDto? Trust = null)
 {
     /// <summary>The buyer's price type with this seller: Own, MyAgent, Handshake (null = open price). Shown as a symbol on the results.</summary>
     public string? Tier { get; init; }
 }
-public record VisaOfferDto(int ProcessingDays, bool Express, int? ExpressDays, bool EVisa, int MandatoryDocs, List<string> Documents, string Entry, int? StayDays, int? ValidityDays, string? RejectionPolicy);
 public record ProductResultDto(string Key, InventoryCategory Category, string Title, string? Subtitle, string? Place, DateTime? Start, DateTime? End,
     List<ProductFactDto> Facts, Dictionary<string, string> Facets, string? Image, List<ProductOfferDto> Offers, int TotalLeft = 0, string Unit = "",
     /// <summary>Sightseeing / activities: what the attractive card shows.</summary>
-    TourCardDto? Tour = null,
-    /// <summary>Visas: what the country page shows (type filter, documents per type, important info).</summary>
-    VisaCardDto? Visa = null);
-public record VisaCardDto(string Country, string VisaType, string Entry, int? StayDays, int? ValidityDays, int ProcessingDays, bool EVisa, bool Express, int? ExpressDays,
-    List<VisaDoc> Documents, List<string> Notes, List<string> Eligibility, string? RejectionPolicy, List<VisaFaq> Faqs);
+    TourCardDto? Tour = null);
 public record TourCardDto(string? Category, string? Duration, List<string> Badges, List<string> Languages, List<string> Times, List<string> Highlights, int Stops, List<string> Images);
 /// <summary>Transfers: a pickup point and the drops it serves. Kind = Airport transfer / Train station / Bus station, or Zone (going to the airport).</summary>
 public record TransferPlaceDto(string From, string Kind, List<string> To);
@@ -183,10 +176,7 @@ public class ProductSearch(CatalogService flights, MarketService market, IServic
             var note = card ? $"from, per {unitName}" : perNight ? $"per {unitName}, {nights} night{(nights > 1 ? "s" : "")}" : i.IsPerNight ? $"per {unitName}, {nights} day{(nights > 1 ? "s" : "")}" : $"per {unitName}";
             var label = c.Access == "own" ? "Your stock" : c.Instant ? "Online" : c.How == "Offline" || i.BookingMode == BookingMode.Offline ? "Seller confirms" : i.BookingMode == BookingMode.RequestOnly ? "Request only" : "Request";
             results.Add((KeyOf(i), i, new ProductOfferDto(i.Id, c.SellerName, hidden ? null : unit, hidden ? null : unit * qty, i.Currency, c.How, c.Instant, label,
-                left, c.Credit, card, note, capacity, low, unitName, c.SellerName != null ? c.SellerId : null, null,
-                i.Category == InventoryCategory.Visa && Visas.Parse(i.VisaJson) is { } vo
-                    ? new VisaOfferDto(vo.ProcessingDays, vo.Express, vo.ExpressDays, vo.EVisa, vo.Documents.Count(d => d.Mandatory), vo.Documents.Select(d => d.Name + (d.Mandatory ? "" : " (optional)")).ToList(), vo.Entry, vo.StayDays, vo.ValidityDays, vo.RejectionPolicy)
-                    : null) with { Tier = c.Tier?.ToString() }));
+                left, c.Credit, card, note, capacity, low, unitName, c.SellerName != null ? c.SellerId : null, null) with { Tier = c.Tier?.ToString() }));
         }
         var grouped = results.GroupBy(x => x.Key).Select(g =>
         {
@@ -211,11 +201,8 @@ public class ProductSearch(CatalogService flights, MarketService market, IServic
                 tour = new TourCardDto(pk.TourCategory, pk.DurationText, badges, pk.Languages ?? [], (pk.Slots ?? []).Select(x => x.Time).ToList(), (pk.Highlights ?? []).Take(3).ToList(),
                     pk.Stops?.Count ?? 0, images.Concat((pk.Stops ?? []).Select(x => x.Image).Where(x => x != null).Select(x => x!)).Distinct().Take(4).ToList());
             }
-            var vi = inv.Category == InventoryCategory.Visa ? Visas.Parse(inv.VisaJson) : null;
-            var visa = vi == null ? null : new VisaCardDto(vi.Country, vi.VisaType, vi.Entry, vi.StayDays, vi.ValidityDays, vi.ProcessingDays, vi.EVisa, vi.Express, vi.ExpressDays,
-                vi.Documents, vi.Notes ?? [], vi.Eligibility ?? [], vi.RejectionPolicy, vi.Faqs ?? []);
             return new ProductResultDto(g.Key, inv.Category, title, subtitle, Show(PlacesOf(inv).FirstOrDefault()), inv.StartDate, inv.EndDate, facts, facets,
-                images.FirstOrDefault(), offers, offers.Sum(o => o.Left ?? 0), inv.Unit, tour, visa);
+                images.FirstOrDefault(), offers, offers.Sum(o => o.Left ?? 0), inv.Unit, tour);
         }).OrderBy(x => x.Offers[0].Price ?? decimal.MaxValue).ToList();
         return new ProductSearchResultDto(r.Category, grouped, hidden, canBook, nights, qty,
             grouped.Count == 0 ? "Nothing available for this search. Try another date or place." : null);

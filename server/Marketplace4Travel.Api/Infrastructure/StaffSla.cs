@@ -114,8 +114,6 @@ public class StaffSlaService(AppDbContext db, NotificationService notify, Messag
         ["bk-ticket"] = "Ticket / PNR after confirming", ["sup-request"] = "Answer a request to supplier", ["visa-step"] = "Next visa step", ["preq-offer"] = "Offer on a product request", ["trip-check"] = "Before-travel checklist item",
     };
     public const int Team = -1, Owner = 0;
-    private static readonly VisaStatus[] VisaFinal = [VisaStatus.Rejected, VisaStatus.Delivered, VisaStatus.Cancelled];
-    private static readonly VisaStatus[] VisaAgencyTurn = [VisaStatus.DocumentsReceived, VisaStatus.Approved];
     private static readonly string[] CrmActTypes = CrmService.Types;
 
     public static string Key(int agencyId) => $"staffsla.{agencyId}";
@@ -374,44 +372,6 @@ public class StaffSlaService(AppDbContext db, NotificationService notify, Messag
                 }
             }
 
-            // Visa steps on the agency's sales, while it is the agency's turn (documents received, visa approved).
-            var apps = await db.VisaApplications.AsNoTracking().Where(v => v.Booking.SellerId == a && (v.CreatedAt >= since || !VisaFinal.Contains(v.Status)) && v.CreatedAt < until)
-                .Select(v => new { v.Id, v.BookingId, v.TravellerName, v.Status, v.CreatedAt, Ref = v.Booking.Reference }).ToListAsync();
-            if (apps.Count > 0)
-            {
-                var aIds = apps.Select(v => v.Id).ToList();
-                var events = (await db.VisaEvents.AsNoTracking().Where(e => aIds.Contains(e.ApplicationId)).OrderBy(e => e.CreatedAt).ThenBy(e => e.Id)
-                    .Select(e => new { e.Id, e.ApplicationId, e.Status, e.Stage, e.ById, e.CreatedAt }).ToListAsync()).GroupBy(e => e.ApplicationId).ToDictionary(g => g.Key, g => g.ToList());
-                var evIds = events.Values.SelectMany(x => x).Where(e => e.ById == a).Select(e => e.Id.ToString()).ToList();
-                var evStaff = evIds.Count == 0 ? [] : (await db.AuditLogs.AsNoTracking().Where(x => x.EntityType == "VisaEvent" && x.Action == "visaevent.created" && evIds.Contains(x.EntityId!))
-                    .Select(x => new { x.EntityId, x.ActorStaffId }).ToListAsync()).GroupBy(x => x.EntityId!).ToDictionary(g => int.Parse(g.Key), g => g.First().ActorStaffId);
-                foreach (var v in apps)
-                {
-                    var evs = events.GetValueOrDefault(v.Id) ?? [];
-                    var status = evs.Count > 0 ? VisaStatus.DocumentsPending : v.Status;
-                    var stage = VisaStage.Documents;
-                    (DateTime At, int EvId)? waiting = evs.Count == 0 && VisaAgencyTurn.Contains(status) ? (v.CreatedAt, 0) : null;
-                    void Add(DateTime start, int evId, DateTime? done, int? doer)
-                    {
-                        if (start < since) return;
-                        list.Add(new Item
-                        {
-                            Key = $"visa-step:{v.Id}:{evId}", Op = "supplier", Measure = "visa-step", ItemKind = KVisa, ItemId = v.Id, Title = $"Visa: {v.TravellerName}", Reference = v.Ref,
-                            Link = $"/app/visas?booking={v.BookingId}", Start = start, Due = start.AddMinutes(s.VisaStepMins), DoneAt = done, Assignee = AssigneeOf(KVisa, v.Id), Doer = doer,
-                        });
-                    }
-                    foreach (var e in evs)
-                    {
-                        if (waiting is { } w && e.ById == a) { Add(w.At, w.EvId, e.CreatedAt, evStaff.TryGetValue(e.Id, out var st) ? st ?? Owner : Owner); waiting = null; }
-                        status = e.Status; if (e.Stage is { } sg) stage = sg;
-                        if (VisaFinal.Contains(status) || stage == VisaStage.Completed) { waiting = null; continue; }
-                        if (waiting == null && VisaAgencyTurn.Contains(status)) waiting = (e.CreatedAt, e.Id);
-                        else if (waiting != null && !VisaAgencyTurn.Contains(status)) waiting = null; // the step moved it out of the agency's hands
-                    }
-                    if (waiting is { } open) Add(open.At, open.EvId, null, null);
-                }
-            }
-
             // Product requests for this agency as a supplier: an offer or a decline.
             var pref = await db.ProductRequestPrefs.AsNoTracking().FirstOrDefaultAsync(p => p.UserId == a);
             var offers = await db.ProductRequestOffers.AsNoTracking().Where(o => o.SupplierId == a && o.Request.CreatedAt >= since)
@@ -567,8 +527,7 @@ public class StaffSlaService(AppDbContext db, NotificationService notify, Messag
                 title = await db.Complaints.AsNoTracking().Where(c => c.Id == r.ItemId && c.AgainstSellerId == a && c.BookingId != null).Select(c => c.Reference + " · " + c.Subject).FirstOrDefaultAsync() ?? throw new AppException("Request not found.", 404);
                 current = await CurrentAsync(a, kind, r.ItemId); break;
             case KVisa:
-                title = await db.VisaApplications.AsNoTracking().Where(x => x.Id == r.ItemId && x.Booking.SellerId == a).Select(x => "Visa: " + x.TravellerName + " · " + x.Booking.Reference).FirstOrDefaultAsync() ?? throw new AppException("Visa application not found.", 404);
-                current = await CurrentAsync(a, kind, r.ItemId); break;
+                throw new AppException("Visa applications are not part of this product.", 404);
             default:
             {
                 // Only requests that reached this agency: it sent an offer, or it is an opted-in supplier the request matches (27 Nov 2026).

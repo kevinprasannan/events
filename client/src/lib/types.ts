@@ -134,7 +134,6 @@ export interface Inventory {
   /** Platform fee: true = the buyer pays it, false = the supplier pays it, null = the supplier's default. */
   feeFromBuyer?: boolean | null
   rateCard?: RateCardData | null
-  visa?: import('../components/Visa').VisaInfo | null
   event?: import('../components/Event').EventInfo | null
   marketReferencePrice?: number | null
   marketReferenceSource?: string | null
@@ -180,7 +179,6 @@ export interface MarketItem {
   myResaleId?: number | null
   deal?: DealInfo | null
   rateCard?: RateCardView | null
-  visa?: import('../components/Visa').VisaView | null
   event?: import('../components/Event').EventView | null
   /** Travellers' documents this buyer is asked for (server DocRules: by product, the seller's setting, ID types by the buyer's market). */
   docs?: import('../components/TravellerDocs').DocRule | null
@@ -753,7 +751,6 @@ export interface ChannelItem {
   instant: boolean
   rateCard?: RateCardView | null
   package?: import('../components/PackageView').PackageInfo | null
-  visa?: import('../components/Visa').VisaView | null
   event?: import('../components/Event').EventView | null
 }
 export interface ChannelOrder {

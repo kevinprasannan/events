@@ -9,7 +9,6 @@ import { SIDE, SideBand, SideChip, sideOf } from '../../components/BookingSide'
 import { CorrectionRequestBox } from '../../components/BookingCorrections'
 import { ManualBookingsCard, OfflineActions } from '../../components/OfflineDeals'
 import { ChangesBox, PendingChangesCard } from '../../components/BookingChanges'
-import { VisaTracker } from '../../components/Visa'
 import { TravellerDocsBox } from '../../components/TravellerDocs'
 import { Link, useSearchParams } from 'react-router-dom'
 import { api, qs } from '../../lib/api'
@@ -539,7 +538,7 @@ export function BookingDetail({ booking: b, onClose, onChange }: { booking: Book
         )}
         {b.cancelReason && <div><h4 className="label">Cancellation reason</h4><p className="text-sm">{b.cancelReason}</p></div>}
         <TrustActions b={b} onChange={onChange} />
-        {b.category === 'Visa' && b.source === 'Network' ? <VisaTracker bookingId={b.id} /> : <TravellerDocsBox bookingId={b.id} />}
+        <TravellerDocsBox bookingId={b.id} />
         <ChangesBox b={b} />
         <OfflineActions b={b} onChange={onChange} />
         <EscalationBox b={b} onChange={onChange} />

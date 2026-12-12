@@ -6,7 +6,6 @@ import { InvHero } from '../../components/InventoryChrome'
 import { Search as SearchIcon } from 'lucide-react'
 import { BookForBanner } from '../../components/CrmInsight'
 import TransferSearch, { transferParam, type TransferOptions, type TransferResults } from '../../components/TransferSearch'
-import VisaSearch from '../../components/VisaSearch'
 import EventSearch, { type EventResults } from '../../components/EventSearch'
 import { LookSwitch, useSearchLook } from '../../components/TripTemplate'
 import { cx } from '../../components/ui'
@@ -56,10 +55,6 @@ export default function Search() {
           loadOptions={() => api.get<TransferOptions>('/search/transfers/options')}
           search={(q) => api.post<TransferResults>('/search/transfers', q)}
           onBook={(o, q) => nav(`/app/marketplace/${o.inventoryId}?book=1&qty=${o.vehicles}&transfer=${transferParam(q, o)}`)} request="agent" />
-      ) : cat === 'Visa' ? (
-        <VisaSearch cacheKey="agent" loadOptions={() => api.get<SearchOptions>('/search/options?category=Visa')} search={(q) => api.post<ProductResults>('/search', q)}
-          onBook={(o, _r, q) => nav(`/app/marketplace/${o.inventoryId}?book=1&qty=${q.quantity}`)}
-          onView={(o, _r, q) => nav(`/app/marketplace/${o.inventoryId}?qty=${q.quantity}`)} />
       ) : cat === 'Event' ? (
         <EventSearch cacheKey="agent" search={() => api.post<EventResults>('/search/events', {})}
           onBook={(o, s) => nav(`/app/marketplace/${o.inventoryId}?book=1&show=${s.showId}&date=${s.start.slice(0, 10)}`)}

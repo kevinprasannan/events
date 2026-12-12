@@ -40,7 +40,7 @@ public record TransferTrip(bool Return, DateTime PickupAt, string? FlightNumber,
     string? From = null, string? To = null, decimal? Km = null);
 
 /// <summary>What the buyer picked: one service (guided or not, where offered), any extras and, for transfers, the journey.</summary>
-public record RateSelection(string OptionId = "", bool Guided = false, List<string>? Extras = null, TransferTrip? Trip = null, TourPick? Tour = null, VisaPick? Visa = null, EventPick? Event = null, PackagePick? Package = null, string? VehicleId = null,
+public record RateSelection(string OptionId = "", bool Guided = false, List<string>? Extras = null, TransferTrip? Trip = null, TourPick? Tour = null, EventPick? Event = null, PackagePick? Package = null, string? VehicleId = null,
     // Holiday package choices: group key (hotel / flight / transport / meal) → choice id; a group not given = its first (included) choice.
     Dictionary<string, string>? Choices = null);
 

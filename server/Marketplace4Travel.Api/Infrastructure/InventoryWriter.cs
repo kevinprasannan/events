@@ -43,8 +43,7 @@ public class InventoryWriter(AppDbContext db, TrustService trust, ListingExpiryS
         if (req.NetPrice < 0) throw new AppException("Net price can't be negative.");
         // Price 0 = "no price" (e.g. booked on the seller's own website from a mini-site, 2 Dec 2026): only on a Private listing, so nobody books it free.
         // Products whose price comes from their own tables (rate card, venue plan, date-wise rates) are not affected.
-        if (req.NetPrice == 0 && req.Visibility != Visibility.Private && !req.UseRateCalendar && req.RateCard == null && req.Event == null
-            && req.Category is not InventoryCategory.Visa)
+        if (req.NetPrice == 0 && req.Visibility != Visibility.Private && !req.UseRateCalendar && req.RateCard == null && req.Event == null)
             throw new AppException("A listing with price 0 can only be Private (Sharing), so it can't be booked for free. Enter a price or make it Private.");
         if (!req.UseRateCalendar && req.TotalQuantity < 1) throw new AppException("Total quantity must be at least 1.");
         if (req.StartDate.HasValue && req.EndDate.HasValue && req.EndDate < req.StartDate)
@@ -177,11 +176,6 @@ public class InventoryWriter(AppDbContext db, TrustService trust, ListingExpiryS
             inv.PackageJson = req.Package == null ? null : Packages.Serialize(Packages.Normalize(req.Package));
             // Occupancy prices: the twin / double share price is the listing's price.
             if (Packages.Parse(inv.PackageJson)?.Fares is { } fares && !inv.UseRateCalendar) inv.NetPrice = fares.Twin;
-            // Visa product: the listing price is the adult price (embassy + service fee).
-            var visa = Visas.Normalize(req.Visa);
-            if (visa != null && req.Category != InventoryCategory.Visa) throw new AppException("Visa details are for visa listings.");
-            inv.VisaJson = Visas.Serialize(visa);
-            if (visa != null) inv.NetPrice = Visas.Adult(visa);
             inv.EventJson = Events.Serialize(ev);
         }
         var images = (req.Images ?? new()).Where(s => !string.IsNullOrWhiteSpace(s)).Select(s => s.Trim()).Take(10).ToList();

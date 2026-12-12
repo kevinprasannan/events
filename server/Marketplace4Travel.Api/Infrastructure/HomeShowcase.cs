@@ -96,11 +96,11 @@ public class HomeShowcaseService(AppDbContext db, DealService deals, DealSetting
         var mapRows = await db.Inventories.AsNoTracking()
             .Where(i => Products.On.Contains(i.Category))
             .Where(i => i.Status == InventoryStatus.Active && i.Visibility == Visibility.Marketplace && i.SourceInventoryId == null && !i.TrustHold)
-            .Select(i => new { i.Category, i.Origin, i.Destination, i.VisaJson, i.AttributesJson, Market = i.Seller.MarketCode }).ToListAsync();
+            .Select(i => new { i.Category, i.Origin, i.Destination, i.AttributesJson, Market = i.Seller.MarketCode }).ToListAsync();
         var map = mapRows.Select(r =>
         {
             string? place = null, country = null;
-            if (r.Category == InventoryCategory.Visa) country = Visas.Parse(r.VisaJson)?.Country ?? r.Origin;
+            if (r.Category == InventoryCategory.Visa) country = r.Origin;
             else if (r.Category is InventoryCategory.Holidays or InventoryCategory.Cruise) place = Clean(r.Destination) ?? Clean(r.Origin);
             else place = Clean(r.Origin) ?? Clean(r.Destination);
             return (place, country, r.Market, r.Category);

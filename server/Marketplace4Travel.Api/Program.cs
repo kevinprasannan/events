@@ -250,7 +250,6 @@ builder.Services.AddScoped<OfflineDealService>();
 builder.Services.AddScoped<BookingChangeService>();
 builder.Services.AddScoped<BookingTimelineService>();
 builder.Services.AddScoped<AutoRenewService>();
-builder.Services.AddScoped<VisaService>();
 builder.Services.Configure<OcrOptions>(builder.Configuration.GetSection("Ocr"));
 builder.Services.AddHttpClient("ocr", c => c.Timeout = TimeSpan.FromSeconds(40));
 builder.Services.AddHttpClient("roe", c => { c.Timeout = TimeSpan.FromSeconds(20); c.MaxResponseContentBufferSize = 2_000_000; });

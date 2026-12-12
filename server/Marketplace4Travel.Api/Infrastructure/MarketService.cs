@@ -288,16 +288,6 @@ public class MarketService(AppDbContext db, NotificationService notify, IService
         return slots.Select(s => new TourSlotLeft(s.Id, s.Time, s.Label, s.Capacity, Math.Max(0, s.Capacity - booked.GetValueOrDefault(s.Id)))).ToList();
     }
 
-    /// <summary>The visa product of a listing (from the original listing for resale) with prices at the viewer's level.</summary>
-    public static object? VisaFor(Inventory leaf, int viewerId, Connection? c, ResaleView? rv)
-    {
-        var stock = rv?.Chain.Root ?? leaf;
-        if (Visas.Parse(stock.VisaJson) is not { } v) return null;
-        var access = AccessFor(viewerId, leaf, c);
-        var visible = PriceFor(leaf, access, c, 1m) != null;
-        return Visas.View(v, visible ? b => PriceFor(leaf, access, c, rv?.Chain.LeafBase(b) ?? b)!.Value : null);
-    }
-
     /// <summary>A whole-number listing detail (e.g. a car's seats / bags).</summary>
     private static int? IntAttr(Inventory i, string key) => int.TryParse(CatalogService.Attr(i, key), out var n) && n > 0 ? n : null;
 
@@ -395,17 +385,6 @@ public class MarketService(AppDbContext db, NotificationService notify, IService
             foreach (var t in tickets) { var c = Cost(t.Price); eNet += c; eGross += UnitPrice(inv, tier, conn, c); }
             var unitNetE = Math.Round(eNet / quantity, 2);
             return new Quote(unitNetE, Math.Round(eGross / quantity, 2) - unitNetE, [], 1, stock, eventSummary, show.Start.Date, show.Id);
-        }
-
-        // Visa: per applicant (adult / child) embassy + service fee, plus express. The product lives on the original listing.
-        if (Visas.Parse(stock.VisaJson) is { } visa)
-        {
-            if (stock.AvailableQuantity < quantity && !stock.UseRateCalendar) throw new AppException($"Only {stock.AvailableQuantity} application(s) available.");
-            var (vPeople, vSummary) = Visas.Price(visa, rate?.Visa, quantity, booking);
-            decimal vNet = 0, vGross = 0;
-            foreach (var p in vPeople) { var c = Cost(p); vNet += c; vGross += UnitPrice(inv, tier, conn, c); }
-            var unitNetV = Math.Round(vNet / quantity, 2);
-            return new Quote(unitNetV, Math.Round(vGross / quantity, 2) - unitNetV, [], 1, stock, vSummary);
         }
 
         // Tours (sightseeing / activities): a time slot with its own places, and ticket types priced on their own (per person, plus add-ons).

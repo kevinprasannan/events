@@ -299,7 +299,6 @@ public class AdService(AppDbContext db, NotificationService notify, IHttpContext
             Add(inv.Origin, inv.Destination, inv.Seller?.Country);
             if (Packages.Parse(inv.PackageJson) is { } pkg) foreach (var d in pkg.Destinations ?? []) Add(d.City, d.State, d.Country);
             if (Events.Parse(inv.EventJson) is { } ev) Add(ev.City);
-            if (Visas.Parse(inv.VisaJson) is { } v) Add(v.Country);
             if (reference.Length == 0) reference = $"i{inv.Id}";
         }
         if (placement == "Agent" && viewerId != null)

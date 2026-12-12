@@ -106,7 +106,6 @@ const AdminAds = lazy(() => import('./pages/admin/AdminAds'))
 const Trust = lazy(() => import('./pages/portal/Trust'))
 const Complaints = lazy(() => import('./pages/portal/Complaints'))
 const SupplierRequests = lazy(() => import('./pages/portal/Complaints').then((m) => ({ default: m.SupplierRequests })))
-const VisaDesk = lazy(() => import('./pages/portal/VisaDesk'))
 const AdminEscalation = lazy(() => import('./pages/admin/AdminEscalation'))
 const WebsitesPage = lazy(() => import('./pages/portal/Websites'))
 const ApiHub = lazy(() => import('./pages/portal/ApiHub'))
@@ -220,7 +219,6 @@ function MainApp() {
             <Route path="trust" element={<Trust />} />
             <Route path="complaints" element={<Complaints />} />
             <Route path="supplier-requests" element={<SupplierRequests />} />
-            <Route path="visas" element={<VisaDesk />} />
             <Route path="my-portal" element={<ToWebsites site="main" />} />
             <Route path="websites" element={<WebsitesPage />} />
             <Route path="tickets" element={<Tickets />} />
@@ -301,7 +299,6 @@ function MainApp() {
             <Route path="transfers" element={<AdminTransfers />} />
             <Route path="live-monitor" element={<AdminEagle />} />
             <Route path="eagle" element={<Navigate to="/admin/live-monitor" replace />} />
-            <Route path="visas" element={<VisaDesk admin />} />
             <Route path="seller-gateways" element={<AdminSellerGateways />} />
             <Route path="audit" element={<AdminAudit />} />
             <Route path="stock-risk" element={<AdminStockRisk />} />

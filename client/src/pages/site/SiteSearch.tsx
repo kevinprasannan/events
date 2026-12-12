@@ -1,8 +1,6 @@
 import { type CSSProperties } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import TransferSearch, { transferParam, type TransferOptions, type TransferResults } from '../../components/TransferSearch'
-import BusSearch, { type BusResults } from '../../components/BusSearch'
-import CruiseSearch, { type CruiseResults } from '../../components/CruiseSearch'
 import EventSearch, { type EventResults } from '../../components/EventSearch'
 import VisaSearch from '../../components/VisaSearch'
 import { useT } from '../../lib/i18n'
@@ -43,14 +41,6 @@ export function SiteSearch({ slug, base, req, token, loggedIn, pricesHidden }: {
         <EventSearch cacheKey={`site-${slug}-${token ?? ''}`} search={() => req<EventResults>('POST', '/search/events', {})}
           onBook={(o, s) => (pricesHidden ? nav(`${base}/login`) : nav(`${base}/item/${o.inventoryId}?show=${s.showId}&date=${s.start.slice(0, 10)}`))}
           bookLabel={pricesHidden ? t('Log in to book') : t('Choose seats')} hiddenPriceText={t('Log in for price')} />
-      ) : cat === 'Cruise' ? (
-        <CruiseSearch cacheKey={`site-${slug}-${token ?? ''}`} search={(q) => req<CruiseResults>('POST', '/search/cruises', q)}
-          onBook={(o, d, g) => (pricesHidden ? nav(`${base}/login`) : nav(`${base}/item/${o.inventoryId}?date=${d.date.slice(0, 10)}&sailing=${d.sailingId}&guests=${g}`))}
-          bookLabel={pricesHidden ? t('Log in to book') : t('View & book')} hiddenPriceText={t('Log in for price')} />
-      ) : cat === 'Bus' ? (
-        <BusSearch cacheKey={`site-${slug}-${token ?? ''}`} loadOptions={() => req<SearchOptions>('GET', '/search/options?category=Bus')} search={(q) => req<BusResults>('POST', '/search/buses', q)}
-          onBook={(o, q) => (pricesHidden ? nav(`${base}/login`) : nav(`${base}/item/${o.inventoryId}?qty=${q.seats}&date=${q.date}`))}
-          bookLabel={pricesHidden ? t('Log in to book') : t('Select seats')} hiddenPriceText={t('Log in for price')} />
       ) : (
         <ProductSearch key={cat} category={cat} cacheKey={`site-${slug}-${token ?? ''}`}
           loadOptions={(c) => req<SearchOptions>('GET', `/search/options?category=${c}`)}

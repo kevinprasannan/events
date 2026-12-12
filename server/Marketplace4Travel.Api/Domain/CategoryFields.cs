@@ -92,7 +92,6 @@ public static class CategoryFields
         [
             new("operator", "Operator", true), new("helipad", "Helipad"),
             new("tripType", "Trip type", Options: ["One way", "Round trip", "Joy ride", "Charter"]), new("flightDuration", "Flight duration"), new("weightLimit", "Weight limit"),
-            new("privatePrice", "Private flight price (whole helicopter)"), new("privateSeats", "Private flight: up to persons"),
         ],
         [InventoryCategory.Cruise] =
         [

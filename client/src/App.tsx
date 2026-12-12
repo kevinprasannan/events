@@ -8,9 +8,7 @@ import PortalLayout from './layouts/PortalLayout'
 import PublicLayout from './layouts/PublicLayout'
 import { AdminCorrections } from './components/BookingCorrections'
 import { GuidedToursPage } from './components/Tours'
-import { AdminInsuranceLicences } from './components/InsuranceRail'
-import { PageHeader } from './components/ui'
-const PageHeaderInsurance = () => <PageHeader title="Insurance licences" subtitle="Agencies that sell travel insurance and their IRDAI licence / POSP numbers." />
+
 import { useParams } from 'react-router-dom'
 import { Spinner } from './components/ui'
 import { ReportTicketPage } from './components/TicketReport'
@@ -355,7 +353,6 @@ function MainApp() {
             <Route path="listing-expiry" element={<AdminListingExpiry />} />
             <Route path="before-travel" element={<AdminBeforeTravel />} />
             <Route path="profile" element={<Profile />} />
-            <Route path="insurance" element={<div><PageHeaderInsurance /><AdminInsuranceLicences /></div>} />
             <Route path="roe" element={<AdminRoe />} />
           </Route>
         </Routes>

@@ -64,7 +64,6 @@ public class MarketService(AppDbContext db, NotificationService notify, IService
             (own && i.SellerId == viewerId && i.Status == InventoryStatus.Active && i.SourceInventoryId == null && i.IssuedForId == null) ||
             i.SellerId != viewerId &&
             i.Status == InventoryStatus.Active &&
-            (i.Category != InventoryCategory.Insurance || i.Seller.InsuranceVerifiedAt != null) && // insurance only from licence-verified agencies
             i.Seller.Status == AccountStatus.Active &&
             ((i.Visibility == Visibility.Marketplace && (i.AllMarkets || i.Markets.Contains(token)) &&
               (!i.TrustHold || db.Connections.Any(c => c.SellerId == i.SellerId && c.BuyerId == viewerId && c.Status == ConnectionStatus.Accepted))) ||
@@ -97,7 +96,7 @@ public class MarketService(AppDbContext db, NotificationService notify, IService
     }
 
     /// <summary>Attribute keys only the seller sees, such as the airline PNR.</summary>
-    public static readonly string[] PrivateAttributes = ["pnr", "hotelPnr", "privatePrice", InsuranceRail.RatesKey, InsuranceRail.OptionsKey, CharterMice.TermsKey];
+    public static readonly string[] PrivateAttributes = ["pnr", "hotelPnr"];
 
     /// <summary>
     /// Open stock (Marketplace) can be requested by any agent who isn't blocked. Connected buyers can also book on credit.
@@ -210,19 +209,6 @@ public class MarketService(AppDbContext db, NotificationService notify, IService
         var attributes = Json.ParseObject(i.AttributesJson);
         if (access != AccessState.Own && attributes is System.Text.Json.Nodes.JsonObject obj)
             foreach (var key in PrivateAttributes) obj.Remove(key);
-        // Helicopter private flight: the whole helicopter at this viewer's level (per seat × seats); hidden when prices are.
-        if (Helicopters.Private(rv?.Chain.Root ?? i) is { } pf && attributes is System.Text.Json.Nodes.JsonObject ho)
-        {
-            var perSeat = PriceFor(i, access, c, rv?.Chain.LeafBase(pf.Price / pf.Seats) ?? pf.Price / pf.Seats);
-            ho["privateSeats"] = pf.Seats.ToString(System.Globalization.CultureInfo.InvariantCulture);
-            ho["privateFlightPrice"] = perSeat == null ? null : Math.Round(perSeat.Value * pf.Seats, 2).ToString(System.Globalization.CultureInfo.InvariantCulture);
-        }
-        // Insurance / rail: the price tables at this viewer's level (the seller's own table never leaves the server).
-        if ((rv?.Chain.Root ?? i).Category is InventoryCategory.Insurance or InventoryCategory.Rail && attributes is System.Text.Json.Nodes.JsonObject io)
-            InsuranceRail.View(rv?.Chain.Root ?? i, io, b => PriceFor(i, access, c, rv?.Chain.LeafBase(b) ?? b) is { } v ? Math.Round(v, 2) : null);
-        // Charter: the terms with the extras at this viewer's level.
-        if ((rv?.Chain.Root ?? i).Category == InventoryCategory.Charter && attributes is System.Text.Json.Nodes.JsonObject co)
-            CharterMice.View(rv?.Chain.Root ?? i, co, b => PriceFor(i, access, c, rv?.Chain.LeafBase(b) ?? b) is { } v ? Math.Round(v, 2) : null);
 
         return new MarketItemDto(
             i.Id, i.Category, i.Title, includeDetails ? i.Description : Truncate(i.Description, 180),
@@ -259,29 +245,6 @@ public class MarketService(AppDbContext db, NotificationService notify, IService
         return Packages.View(p, visible ? b => PriceFor(leaf, access, c, rv?.Chain.LeafBase(b) ?? b)!.Value : null, reference);
     }
 
-    /// <summary>Bus: seats held on a date at the original listing (pending and confirmed bookings), and those held by women.</summary>
-    public async Task<BusTakenDto> TakenSeatsAsync(int stockId, DateTime day)
-    {
-        var rows = await db.Bookings.AsNoTracking()
-            .Where(b => b.InventoryId == stockId && b.Seats != null && (b.Status == BookingStatus.Pending || b.Status == BookingStatus.Confirmed)
-                        && b.TravelDate != null && b.TravelDate.Value.Date == day.Date)
-            .Select(b => new { b.Seats, b.TravellersJson }).ToListAsync();
-        var taken = new List<string>(); var female = new List<string>();
-        foreach (var r in rows)
-        {
-            var seats = r.Seats!.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-            var people = Json.Deserialize<List<TravellerDto>>(r.TravellersJson) ?? [];
-            for (var k = 0; k < seats.Length; k++)
-            {
-                taken.Add(seats[k]);
-                if (k < people.Count && string.Equals(people[k].Gender, "Female", StringComparison.OrdinalIgnoreCase)) female.Add(seats[k]);
-            }
-        }
-        var stock = await db.Inventories.AsNoTracking().Where(i => i.Id == stockId).Select(i => new { i.BusJson }).FirstAsync();
-        var sellable = Buses.Parse(stock.BusJson) is { } bus ? Buses.SellableSeats(bus) : 0;
-        return new BusTakenDto(day.Date, taken.Distinct().ToList(), female.Distinct().ToList(), Math.Max(0, sellable - taken.Distinct().Count()));
-    }
-
     /// <summary>Event: seats taken on a show and tickets left per standing section (pending and confirmed bookings at the original listing hold them).</summary>
     public async Task<EventTakenDto> EventTakenAsync(int stockId, string showId)
     {
@@ -312,26 +275,6 @@ public class MarketService(AppDbContext db, NotificationService notify, IService
         return Events.View(ev, visible ? b => PriceFor(leaf, access, c, rv?.Chain.LeafBase(b) ?? b)!.Value : null);
     }
 
-    /// <summary>Cruise: cabins left per sail date and category (pending and confirmed bookings at the original listing hold them).</summary>
-    public async Task<List<CruiseLeftDto>> CruiseLeftAsync(int stockId)
-    {
-        var stock = await db.Inventories.AsNoTracking().Where(i => i.Id == stockId).Select(i => new { i.CruiseJson }).FirstAsync();
-        if (Cruises.Parse(stock.CruiseJson) is not { } cruise) return [];
-        var held = await CruiseHeldAsync(stockId);
-        return Cruises.Upcoming(cruise).Select(s => new CruiseLeftDto(s.Id, s.Date,
-            s.Fares.ToDictionary(f => f.CabinId, f => Math.Max(0, f.Cabins - held.GetValueOrDefault((s.Date.Date, f.CabinId)))))).ToList();
-    }
-
-    private async Task<Dictionary<(DateTime, string), int>> CruiseHeldAsync(int stockId, DateTime? day = null)
-    {
-        var rows = await db.Bookings.AsNoTracking()
-            .Where(b => b.InventoryId == stockId && b.Cabins != null && b.TravelDate != null && (b.Status == BookingStatus.Pending || b.Status == BookingStatus.Confirmed)
-                        && (day == null || b.TravelDate.Value.Date == day.Value.Date))
-            .Select(b => new { b.TravelDate, b.Cabins }).ToListAsync();
-        return rows.SelectMany(r => r.Cabins!.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(c => (r.TravelDate!.Value.Date, c)))
-            .GroupBy(x => x).ToDictionary(g => g.Key, g => g.Count());
-    }
-
     /// <summary>Tours: places left in each time slot on a date (bookings pending or confirmed at the original listing).</summary>
     public async Task<List<TourSlotLeft>> TourSlotsAsync(int stockId, DateTime day)
     {
@@ -353,26 +296,6 @@ public class MarketService(AppDbContext db, NotificationService notify, IService
         var access = AccessFor(viewerId, leaf, c);
         var visible = PriceFor(leaf, access, c, 1m) != null;
         return Visas.View(v, visible ? b => PriceFor(leaf, access, c, rv?.Chain.LeafBase(b) ?? b)!.Value : null);
-    }
-
-    /// <summary>The cruise of a listing (from the original listing for resale) with fares at the viewer's level.</summary>
-    public static object? CruiseFor(Inventory leaf, int viewerId, Connection? c, ResaleView? rv)
-    {
-        var stock = rv?.Chain.Root ?? leaf;
-        if (Cruises.Parse(stock.CruiseJson) is not { } cruise) return null;
-        var access = AccessFor(viewerId, leaf, c);
-        var visible = PriceFor(leaf, access, c, 1m) != null;
-        return Cruises.View(cruise, visible ? b => PriceFor(leaf, access, c, rv?.Chain.LeafBase(b) ?? b)!.Value : null);
-    }
-
-    /// <summary>The bus map of a listing (from the original listing for resale) with seat prices at the viewer's level.</summary>
-    public static BusView? BusFor(Inventory leaf, int viewerId, Connection? c, ResaleView? rv)
-    {
-        var stock = rv?.Chain.Root ?? leaf;
-        if (Buses.Parse(stock.BusJson) is not { } bus) return null;
-        var access = AccessFor(viewerId, leaf, c);
-        var visible = PriceFor(leaf, access, c, 1m) != null;
-        return Buses.View(bus, visible ? b => PriceFor(leaf, access, c, rv?.Chain.LeafBase(b) ?? b)!.Value : null, stock.NetPrice);
     }
 
     /// <summary>A whole-number listing detail (e.g. a car's seats / bags).</summary>
@@ -441,16 +364,6 @@ public class MarketService(AppDbContext db, NotificationService notify, IService
         }
         decimal Cost(decimal rootBase) => chain?.LeafBase(rootBase) ?? rootBase;
 
-        // Insurance (by trip length × age) and rail passes (by option × traveller type): each traveller at the buyer's level.
-        if (InsuranceRail.People(stock, rate, quantity) is { } ir)
-        {
-            if (!stock.UseRateCalendar && stock.AvailableQuantity < quantity) throw new AppException($"Only {stock.AvailableQuantity} {inv.Unit}(s) available.");
-            decimal irNet = 0, irGross = 0;
-            foreach (var b in ir.People) { var c = Cost(b); irNet += c; irGross += UnitPrice(inv, tier, conn, c); }
-            var irUnit = Math.Round(irNet / quantity, 2);
-            return new Quote(irUnit, Math.Round(irGross / quantity, 2) - irUnit, [], 1, stock, ir.Summary, travelDate?.Date);
-        }
-
         // Manual booking for an agent: the price the seller typed for the whole booking (per unit here), nothing added.
         if (stock.IssuedForId != null)
         {
@@ -458,26 +371,6 @@ public class MarketService(AppDbContext db, NotificationService notify, IService
             if (stock.AvailableQuantity < quantity) throw new AppException($"Only {stock.AvailableQuantity} {inv.Unit}(s) available.");
             var issuedNights = stock.EndDate is { } e && stock.StartDate is { } st && inv.IsPerNight ? Math.Max(1, (e.Date - st.Date).Days) : 1;
             return new Quote(stock.NetPrice, 0, [], issuedNights, stock, null, stock.StartDate?.Date);
-        }
-
-        // Helicopter private flight: the whole helicopter (all its seats on that date) for one price.
-        if (rate?.OptionId == Helicopters.PrivateOption)
-        {
-            var (privatePrice, privateSeats) = Helicopters.Private(stock) ?? throw new AppException("This flight has no private option.");
-            if (quantity != privateSeats) throw new AppException($"A private flight books all {privateSeats} seats of the helicopter.");
-            var day = (stock.UseRateCalendar ? travelDate : travelDate ?? stock.StartDate)?.Date;
-            List<InventoryRate> pRates = [];
-            if (stock.UseRateCalendar)
-            {
-                if (day == null) throw new AppException("Pick a travel date.");
-                var r = await db.InventoryRates.FirstOrDefaultAsync(x => x.InventoryId == stock.Id && x.Date == day);
-                if (r == null || r.IsClosed) throw new AppException($"No flights on {day:dd MMM yyyy}.");
-                if (r.AvailableQuantity < privateSeats) throw new AppException($"Only {r.AvailableQuantity} seat(s) left on {day:dd MMM yyyy}: a private flight needs all {privateSeats}.");
-                pRates = [r];
-            }
-            else if (stock.AvailableQuantity < privateSeats) throw new AppException($"Only {stock.AvailableQuantity} seat(s) left: a private flight needs all {privateSeats}.");
-            var seatNet = Cost(Math.Round(privatePrice / privateSeats, 2));
-            return new Quote(seatNet, UnitPrice(inv, tier, conn, seatNet) - seatNet, pRates, 1, stock, Helicopters.Summary(privateSeats), day);
         }
 
         // Event: the show and the seats / standing tickets set the price (section price, early-bird and group offers); seats are held per show.
@@ -504,61 +397,6 @@ public class MarketService(AppDbContext db, NotificationService notify, IService
             return new Quote(unitNetE, Math.Round(eGross / quantity, 2) - unitNetE, [], 1, stock, eventSummary, show.Start.Date, show.Id);
         }
 
-        // Cruise: the sail date and the cabins (category, adults, children) set the price; cabins are held per sail date.
-        // Fares follow the buyer's level; port charges and gratuities are per guest at cost. The cruise lives on the original listing.
-        if (Cruises.Parse(stock.CruiseJson) is { } cruise)
-        {
-            var sailing = Cruises.FindSailing(cruise, rate?.Cruise?.SailingId, travelDate)
-                ?? throw new AppException(travelDate == null ? "Choose a sail date." : $"No sailing on {travelDate:dd MMM yyyy}. Choose one of the sail dates.");
-            if (sailing.Closed || sailing.Date.Date < AgencyTime.EarliestToday) throw new AppException($"The {sailing.Date:dd MMM yyyy} sailing is not on sale.");
-            var held = await CruiseHeldAsync(stock.Id, sailing.Date);
-            var left = sailing.Fares.ToDictionary(f => f.CabinId, f => Math.Max(0, f.Cabins - held.GetValueOrDefault((sailing.Date.Date, f.CabinId))));
-            var charges = Cruises.ChargesPerGuest(cruise);
-            if (rate?.Cruise?.Rooms is not { Count: > 0 })
-            {
-                if (booking) throw new AppException("Choose your cabin(s).");
-                var cheapest = sailing.Fares.Where(f => left.GetValueOrDefault(f.CabinId) >= quantity).OrderBy(f => f.PerPerson).FirstOrDefault()
-                    ?? throw new AppException($"Sold out on {sailing.Date:dd MMM yyyy}.");
-                var fc = Cost(Cruises.CabinFare(cheapest, 2, 0));
-                return new Quote(fc + charges * 2, UnitPrice(inv, tier, conn, fc) - fc, [], 1, stock, null, sailing.Date.Date);
-            }
-            var (rooms, cruiseSummary) = Cruises.Check(cruise, sailing, rate.Cruise, quantity, left);
-            decimal cNet = 0, cGross = 0;
-            foreach (var r in rooms) { var c = Cost(r.Fare); cNet += c + charges * r.Guests; cGross += UnitPrice(inv, tier, conn, c) + charges * r.Guests; }
-            var unitNetC = Math.Round(cNet / quantity, 2);
-            return new Quote(unitNetC, Math.Round(cGross / quantity, 2) - unitNetC, [], 1, stock, cruiseSummary, sailing.Date.Date);
-        }
-
-        // Bus seat map: the chosen seats set the price (by seat type); seats are held per travel date. The map lives on the original listing.
-        if (Buses.Parse(stock.BusJson) is { } bus)
-        {
-            var day = (stock.UseRateCalendar ? travelDate : travelDate ?? stock.StartDate)?.Date;
-            if (day == null) throw new AppException("Pick a travel date.");
-            if (day < AgencyTime.EarliestToday) throw new AppException("The travel date is in the past.");
-            List<InventoryRate> busRates = [];
-            if (stock.UseRateCalendar)
-            {
-                var r = await db.InventoryRates.FirstOrDefaultAsync(x => x.InventoryId == stock.Id && x.Date == day);
-                if (r == null || r.IsClosed) throw new AppException($"No bus on {day:dd MMM yyyy}.");
-                if (r.AvailableQuantity < quantity) throw new AppException($"Only {r.AvailableQuantity} seat(s) left on {day:dd MMM yyyy}.");
-                busRates = [r];
-            }
-            else if (stock.AvailableQuantity < quantity) throw new AppException($"Only {stock.AvailableQuantity} seat(s) left.");
-            var listing = stock.UseRateCalendar ? busRates[0].NetPrice : stock.NetPrice;
-            if (rate?.Bus == null)
-            {
-                if (booking) throw new AppException("Choose your seats on the seat map.");
-                var from = Cost(Buses.FromPrice(bus, listing));
-                return new Quote(from, UnitPrice(inv, tier, conn, from) - from, busRates, 1, stock);
-            }
-            var taken = await TakenSeatsAsync(stock.Id, day.Value);
-            var (seats, busSummary) = Buses.Check(bus, rate.Bus, quantity, taken.Taken, booking);
-            decimal net = 0, gross = 0;
-            foreach (var seat in seats) { var c = Cost(Buses.SeatPrice(bus, seat, listing)); net += c; gross += UnitPrice(inv, tier, conn, c); }
-            var unitNetB = Math.Round(net / quantity, 2);
-            return new Quote(unitNetB, Math.Round(gross / quantity, 2) - unitNetB, busRates, 1, stock, busSummary);
-        }
-
         // Visa: per applicant (adult / child) embassy + service fee, plus express. The product lives on the original listing.
         if (Visas.Parse(stock.VisaJson) is { } visa)
         {
@@ -568,42 +406,6 @@ public class MarketService(AppDbContext db, NotificationService notify, IService
             foreach (var p in vPeople) { var c = Cost(p); vNet += c; vGross += UnitPrice(inv, tier, conn, c); }
             var unitNetV = Math.Round(vNet / quantity, 2);
             return new Quote(unitNetV, Math.Round(vGross / quantity, 2) - unitNetV, [], 1, stock, vSummary);
-        }
-
-        var agreedDeal = rate?.OptionId is { } oid && (oid.StartsWith("preq:") || oid.StartsWith("treq:"));
-        // MICE: a minimum group of delegates (not on a deal agreed through a product request).
-        if (booking && !agreedDeal && CharterMice.MinGroup(stock) is > 0 and var minGroup && quantity < minGroup)
-            throw new AppException($"This MICE package is for a group of at least {minGroup} delegates.");
-
-        // Charter (25 Nov 2026): rate per trip / hour / day × hours or days + extras, per aircraft / boat / vehicle; guests up to its capacity.
-        if (!agreedDeal && CharterMice.Terms(stock) is { } charter)
-        {
-            var day = (stock.UseRateCalendar ? travelDate : travelDate ?? stock.StartDate)?.Date;
-            if (day == null) throw new AppException("Pick a date.");
-            if (day < AgencyTime.EarliestToday) throw new AppException("The date is in the past.");
-            if (!stock.UseRateCalendar && (stock.StartDate?.Date > day || stock.EndDate?.Date < day)) throw new AppException($"Not available on {day:dd MMM yyyy}.");
-            List<InventoryRate> chRates = [];
-            decimal chRate;
-            if (stock.UseRateCalendar)
-            {
-                var r = await db.InventoryRates.FirstOrDefaultAsync(x => x.InventoryId == stock.Id && x.Date == day);
-                if (r == null || r.IsClosed) throw new AppException($"Not available on {day:dd MMM yyyy}.");
-                if (r.AvailableQuantity < quantity) throw new AppException($"Only {r.AvailableQuantity} available on {day:dd MMM yyyy}.");
-                chRates = [r]; chRate = r.NetPrice;
-            }
-            else
-            {
-                // Without the rate calendar the stock is the fleet (aircraft / boats / vehicles): each date has all of them, less that date's bookings.
-                var taken = await db.Bookings.Where(b => b.InventoryId == stock.Id && b.TravelDate != null && b.TravelDate.Value.Date == day.Value
-                        && (b.Status == BookingStatus.Pending || b.Status == BookingStatus.Confirmed)).SumAsync(b => (int?)b.Quantity) ?? 0;
-                var left = Math.Max(0, stock.TotalQuantity - taken);
-                if (left < quantity) throw new AppException(left == 0 ? $"Fully booked on {day:dd MMM yyyy}." : $"Only {left} available on {day:dd MMM yyyy}.");
-                chRate = stock.NetPrice;
-            }
-            var (per, chSummary) = CharterMice.Price(charter, chRate, rate?.Charter, quantity, booking);
-            var chNet = Cost(per);
-            var chUnit = Math.Round(chNet, 2);
-            return new Quote(chUnit, Math.Round(UnitPrice(inv, tier, conn, chNet), 2) - chUnit, chRates, 1, stock, chSummary, day);
         }
 
         // Tours (sightseeing / activities): a time slot with its own places, and ticket types priced on their own (per person, plus add-ons).
@@ -905,27 +707,6 @@ public class MarketService(AppDbContext db, NotificationService notify, IService
         var tier = TierFor(conn, inHouse);
         var quote = await QuoteAsync(inv, tier, conn, req.TravelDate ?? req.Rate?.Trip?.PickupAt.Date ?? (inv.IsResale ? null : inv.StartDate) ?? inv.StartDate, req.Nights, req.Quantity, req.Rate, booking: true);
 
-        // Bus: one traveller per seat, in seat order; ladies seats only for women.
-        if (req.Rate?.Bus is { } pick && Buses.Parse(quote.StockListing.BusJson) is { } busMap)
-        {
-            var people = req.Travellers ?? [];
-            if (people.Count != pick.Seats.Count || people.Any(t => string.IsNullOrWhiteSpace(t.Name))) throw new AppException("Enter a traveller (name, age, gender) for each seat.");
-            for (var k = 0; k < pick.Seats.Count; k++)
-            {
-                var seat = busMap.Seats.First(s => s.Id == pick.Seats[k].Trim().ToUpperInvariant());
-                if (seat.Ladies && !string.Equals(people[k].Gender, "Female", StringComparison.OrdinalIgnoreCase))
-                    throw new AppException($"Seat {seat.Id} is a ladies seat: the traveller must be female.");
-            }
-        }
-
-        // Cruise: one traveller (name) per guest.
-        if (req.Rate?.Cruise?.Rooms is { Count: > 0 } cruiseRooms && quote.StockListing.CruiseJson != null)
-        {
-            var guests = cruiseRooms.Sum(r => r.Adults + r.Children);
-            var named = (req.Travellers ?? []).Count(t => !string.IsNullOrWhiteSpace(t.Name));
-            if (named != guests) throw new AppException($"Enter the name of each guest ({guests} guest(s) in {cruiseRooms.Count} cabin(s)).");
-        }
-
         // Online listing, buyer without credit: pay the seller's own gateway now (confirmed once paid),
         // or, if the seller only has a payment link, the booking goes live at once and the buyer pays on that link.
         var payOnline = false; string? sellerLink = null;
@@ -982,16 +763,13 @@ public class MarketService(AppDbContext db, NotificationService notify, IService
             ServiceDetails = quote.ServiceDetails,
             TimeSlot = quote.Slot ?? req.Rate?.Tour?.SlotId,
             Tickets = req.Rate?.Event is { } evPick && quote.StockListing.EventJson != null ? Events.Stored(evPick) : null,
-            Seats = req.Rate?.Bus?.Seats is { Count: > 0 } busSeats ? string.Join(",", busSeats.Select(x => x.Trim().ToUpperInvariant())) : null,
-            Cabins = req.Rate?.Cruise?.Rooms is { Count: > 0 } rooms && quote.StockListing.CruiseJson != null ? string.Join(",", rooms.Select(r => r.CabinId)) : null,
             Source = inHouse ? BookingSource.InHouse : BookingSource.Network,
             ConnectionId = method == BookingPaymentMethod.Credit ? conn?.Id : null,
             PaymentMethod = method,
             CustomerTier = tier,
             PaymentStatus = method == BookingPaymentMethod.Direct ? BookingPaymentStatus.Awaiting : BookingPaymentStatus.NotRequired,
             UpstreamBookingId = upstream?.Id,
-            HoldsStock = !inv.IsResale // API fares: the supplier holds the seats
-                && !(inv.Category == InventoryCategory.Charter && !inv.UseRateCalendar), // charters: the fleet is counted per date
+            HoldsStock = !inv.IsResale,
             PayOnline = payOnline,
             // Events hold the seats only for the event's hold time while the buyer pays.
             PayBy = payOnline ? DateTime.UtcNow.AddMinutes(Events.Parse(quote.StockListing.EventJson)?.HoldMinutes ?? PayOnlineMinutes) : null,

@@ -22,28 +22,12 @@ public class SearchController(ProductSearch search) : ControllerBase
         return await trust.WithTrustAsync(await search.SearchAsync(new CatalogViewer.Agent(User.UserId(), Request.Headers["X-M4T-Own"] == "1"), req));
     }
 
-    /// <summary>Buses on a route and date (rich bus search: times, points, seats left, seat types).</summary>
-    [HttpPost("buses")]
-    public async Task<BusSearchResultDto> Buses(BusSearchRequest req, [FromServices] LookToBook l2b, [FromServices] TrustService trust)
-    {
-        Response.LookWarning(await l2b.AgentAsync(User.UserId(), User.IsSwitched()));
-        return await trust.WithTrustAsync(await search.BusesAsync(new CatalogViewer.Agent(User.UserId(), Request.Headers["X-M4T-Own"] == "1"), req));
-    }
-
     /// <summary>Events: every event the viewer may book, with shows, tickets left and section prices.</summary>
     [HttpPost("events")]
     public async Task<EventSearchResultDto> Events([FromServices] LookToBook l2b, [FromServices] TrustService trust)
     {
         Response.LookWarning(await l2b.AgentAsync(User.UserId(), User.IsSwitched()));
         return await trust.WithTrustAsync(await search.EventsAsync(new CatalogViewer.Agent(User.UserId(), Request.Headers["X-M4T-Own"] == "1")));
-    }
-
-    /// <summary>Cruises: every sailing the viewer may book, with dates, cabins left and per-person fares by cabin type.</summary>
-    [HttpPost("cruises")]
-    public async Task<CruiseSearchResultDto> Cruises(CruiseSearchRequest req, [FromServices] LookToBook l2b, [FromServices] TrustService trust)
-    {
-        Response.LookWarning(await l2b.AgentAsync(User.UserId(), User.IsSwitched()));
-        return await trust.WithTrustAsync(await search.CruisesAsync(new CatalogViewer.Agent(User.UserId(), Request.Headers["X-M4T-Own"] == "1"), req));
     }
 
     /// <summary>Transfers: pickup points (airports, stations, zones) and where each goes.</summary>
@@ -100,16 +84,6 @@ public class PublicSearchController(ProductSearch search, CatalogService flights
         return await search.TransferOptionsAsync(await Viewer());
     }
 
-    [HttpPost("buses")]
-    [EnableRateLimiting("auth")]
-    public async Task<BusSearchResultDto> Buses(BusSearchRequest req, [FromServices] LookToBook l2b)
-    {
-        var (mode, take) = await view.RequireAsync(InventoryCategory.Bus);
-        Response.LookWarning(await l2b.PublicAsync(HttpContext));
-        var r = await search.BusesAsync(await Viewer(), req);
-        return mode == PublicViewMode.Teaser ? PublicViewService.Trim(r, take) : r;
-    }
-
     [HttpPost("events")]
     [EnableRateLimiting("auth")]
     public async Task<EventSearchResultDto> Events([FromServices] LookToBook l2b)
@@ -117,16 +91,6 @@ public class PublicSearchController(ProductSearch search, CatalogService flights
         var (mode, take) = await view.RequireAsync(InventoryCategory.Event);
         Response.LookWarning(await l2b.PublicAsync(HttpContext));
         var r = await search.EventsAsync(await Viewer());
-        return mode == PublicViewMode.Teaser ? PublicViewService.Trim(r, take) : r;
-    }
-
-    [HttpPost("cruises")]
-    [EnableRateLimiting("auth")]
-    public async Task<CruiseSearchResultDto> Cruises(CruiseSearchRequest req, [FromServices] LookToBook l2b)
-    {
-        var (mode, take) = await view.RequireAsync(InventoryCategory.Cruise);
-        Response.LookWarning(await l2b.PublicAsync(HttpContext));
-        var r = await search.CruisesAsync(await Viewer(), req);
         return mode == PublicViewMode.Teaser ? PublicViewService.Trim(r, take) : r;
     }
 

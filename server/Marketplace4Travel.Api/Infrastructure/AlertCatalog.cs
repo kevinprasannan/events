@@ -112,7 +112,7 @@ public static class AlertCatalog
         new("escalation.refund", "Refund late (SLA)", Mp4, Now), new("penalty.applied", "SLA penalty applied", "Seller + MP4 admins", Now), new("penalty.cancelled", "SLA penalty removed", Seller, Now),
         new("review.request", "Please rate your supplier", Buyer, "After travel"), new("review.reminder", "Reminder to rate your supplier", Buyer, "Once, a few days later"),
         new("review.traveller", "Traveller left a review", Seller, Now), new("trust.verify", "Agency asks for verification", Mp4, Now), new("trust.verified", "You're verified", Ag, Now),
-        new("trust.dispute", "Trust score disputed", Mp4, Now), new("insurance.licence", "Insurance licence checked", Ag, Now),
+        new("trust.dispute", "Trust score disputed", Mp4, Now),
         // CRM & to-do & staff
         new("crm.enquiry", "New website / brochure enquiry", "The agency (+ the assigned staff)", Now), new("crm.email", "New enquiry by email", "The agency (+ the assigned staff)", Now),
         new("crm.urgent", "Urgent / critical email (CRM)", "The agency, Managers + assigned staff", Now), new("crm.assigned", "CRM lead assigned to you", Staff, Now),

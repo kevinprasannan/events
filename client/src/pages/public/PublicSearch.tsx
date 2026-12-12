@@ -4,8 +4,6 @@ import { useQuery } from '@tanstack/react-query'
 import { useAuth } from '../../auth/AuthContext'
 import { api } from '../../lib/api'
 import TransferSearch, { transferParam, type TransferOptions, type TransferResults } from '../../components/TransferSearch'
-import BusSearch, { type BusResults } from '../../components/BusSearch'
-import CruiseSearch, { type CruiseResults } from '../../components/CruiseSearch'
 import EventSearch, { type EventResults } from '../../components/EventSearch'
 import VisaSearch from '../../components/VisaSearch'
 import ProductSearch, { SEARCH_TABS, SearchTabs, productQueryFromParams, productQueryToParams, tabFromParams, type ProductResults, type SearchOptions } from '../../components/ProductSearch'
@@ -61,12 +59,6 @@ export default function PublicSearch() {
         ) : cat === 'Event' ? (
           <EventSearch cacheKey="public" search={() => post<EventResults>('/public/search/events')({})}
             onBook={(o, s) => book(`/app/marketplace/${o.inventoryId}?book=1&show=${s.showId}&date=${s.start.slice(0, 10)}`)} bookLabel={user ? t('Choose seats') : t('Log in to book')} />
-        ) : cat === 'Cruise' ? (
-          <CruiseSearch cacheKey="public" search={post<CruiseResults>('/public/search/cruises')}
-            onBook={(o, d, g) => book(`/app/marketplace/${o.inventoryId}?book=1&date=${d.date.slice(0, 10)}&sailing=${d.sailingId}&guests=${g}`)} bookLabel={user ? t('View & book') : t('Log in to book')} />
-        ) : cat === 'Bus' ? (
-          <BusSearch cacheKey="public" loadOptions={() => api.get<SearchOptions>('/public/search/options?category=Bus')} search={post<BusResults>('/public/search/buses')}
-            onBook={(o, q) => book(`/app/marketplace/${o.inventoryId}?book=1&date=${q.date}&qty=${q.seats}`)} bookLabel={user ? t('Select seats') : t('Log in to book')} />
         ) : (
           <ProductSearch key={cat} category={cat} cacheKey="public"
             loadOptions={(c) => api.get<SearchOptions>(`/public/search/options?category=${c}`)}

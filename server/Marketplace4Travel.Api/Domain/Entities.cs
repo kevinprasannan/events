@@ -29,11 +29,6 @@ public class User
     /// <summary>Convert prices with my own ROE table instead of the platform's daily rates (display only).</summary>
     public bool UseOwnRoe { get; set; }
     public string? GstNumber { get; set; }
-    /// <summary>Insurance (25 Nov 2026): the agency's IRDAI licence / POSP number and type; MP4 admin verifies it before other agents see its plans.</summary>
-    public string? InsuranceLicence { get; set; }
-    public string? InsuranceLicenceType { get; set; }
-    public string? InsuranceInsurer { get; set; }
-    public DateTime? InsuranceVerifiedAt { get; set; }
     public string? About { get; set; }
 
     public UserRole Role { get; set; } = UserRole.Agent;
@@ -157,10 +152,6 @@ public class Inventory
     public bool TrustHold { get; set; }
     /// <summary>Package builder (holidays, activities, sightseeing): overview, highlights, day-by-day itinerary, add-ons, FAQs… as JSON.</summary>
     public string? PackageJson { get; set; }
-    /// <summary>Bus seat map, seat-type prices, boarding / dropping points, amenities, cancellation (Infrastructure/Buses.cs).</summary>
-    public string? BusJson { get; set; }
-    /// <summary>Cruise: ship, day-by-day itinerary, cabin categories, sail dates with per-person fares and cabins for sale (Infrastructure/Cruises.cs).</summary>
-    public string? CruiseJson { get; set; }
     /// <summary>Event: venue sections (seated / tables / standing), shows, offers, content and channels (Infrastructure/Events.cs).</summary>
     public string? EventJson { get; set; }
     /// <summary>Visa product: country, type, fees, processing, documents checklist (Infrastructure/Visas.cs).</summary>
@@ -496,10 +487,6 @@ public class Booking
     /// <summary>Paid from the buyer's top-up balance with this seller (given back to the balance if it is rejected / cancelled).</summary>
     public decimal AdvanceUsed { get; set; }
     public string? ServiceDetails { get; set; }
-    /// <summary>Bus: the seat numbers held, in traveller order ("L3,L4").</summary>
-    public string? Seats { get; set; }
-    /// <summary>Cruise: the cabin category of each cabin booked ("B1,B1,S1"); held per sail date (the travel date).</summary>
-    public string? Cabins { get; set; }
     /// <summary>Event: the tickets held on the show (TimeSlot = show id): seat ids, and "S3*4" for 4 standing tickets in section S3.</summary>
     public string? Tickets { get; set; }
     /// <summary>Tours: the time slot id booked ("s1").</summary>

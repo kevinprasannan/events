@@ -72,17 +72,6 @@ public class MarketplaceController(AppDbContext db, MarketService market, DealSe
         return new PagedResult<MarketItemDto>(await deals.EnrichAsync(me, dtos), total, page, pageSize);
     }
 
-    /// <summary>Bus: seats already held on a date (at the original listing for resale), and those held by women.</summary>
-    [HttpGet("{id:int}/bus-seats")]
-    public async Task<BusTakenDto> BusSeats(int id, [FromQuery] DateTime date)
-    {
-        var me = User.UserId();
-        var inv = await db.Inventories.FirstOrDefaultAsync(i => i.Id == id) ?? throw new AppException("Not found", 404);
-        if (inv.SellerId != me && !await market.CanSeeAsync(me, id)) throw new AppException("Not found", 404);
-        var root = inv.IsResale ? (await market.LoadChainAsync(inv))?.Root ?? throw new AppException("No longer available.", 404) : inv;
-        return await market.TakenSeatsAsync(root.Id, date);
-    }
-
     /// <summary>Event: seats taken on a show and tickets left per standing section (at the original listing for resale).</summary>
     [HttpGet("{id:int}/event-seats")]
     public async Task<EventTakenDto> EventSeats(int id, [FromQuery] string show)
@@ -94,16 +83,6 @@ public class MarketplaceController(AppDbContext db, MarketService market, DealSe
         return await market.EventTakenAsync(root.Id, show);
     }
 
-    /// <summary>Cruise: cabins left per sail date and cabin category (at the original listing for resale).</summary>
-    [HttpGet("{id:int}/cruise-cabins")]
-    public async Task<List<CruiseLeftDto>> CruiseCabins(int id)
-    {
-        var me = User.UserId();
-        var inv = await db.Inventories.FirstOrDefaultAsync(i => i.Id == id) ?? throw new AppException("Not found", 404);
-        if (inv.SellerId != me && !await market.CanSeeAsync(me, id)) throw new AppException("Not found", 404);
-        var root = inv.IsResale ? (await market.LoadChainAsync(inv))?.Root ?? throw new AppException("No longer available.", 404) : inv;
-        return await market.CruiseLeftAsync(root.Id);
-    }
 
     /// <summary>Tours: places left in each time slot on a date.</summary>
     [HttpGet("{id:int}/tour-slots")]
@@ -150,7 +129,7 @@ public class MarketplaceController(AppDbContext db, MarketService market, DealSe
         }
         var badges = await trust.BadgesAsync([inv.SellerId]);
         return dto with { CanResell = canResell, MyResaleId = myResale, RateCard = MarketService.RateCardFor(inv, me, conn, rv), SellerPays = sellerPays, Trust = badges.GetValueOrDefault(inv.SellerId),
-            Package = MarketService.PackageFor(inv, me, conn, rv), Bus = MarketService.BusFor(inv, me, conn, rv), Visa = MarketService.VisaFor(inv, me, conn, rv), Cruise = MarketService.CruiseFor(inv, me, conn, rv), Event = MarketService.EventFor(inv, me, conn, rv),
+            Package = MarketService.PackageFor(inv, me, conn, rv), Visa = MarketService.VisaFor(inv, me, conn, rv), Event = MarketService.EventFor(inv, me, conn, rv),
             Docs = DocRules.For(rv?.Chain.Root ?? inv, viewer?.MarketCode, viewer?.Country, await docsDue.AadhaarAllowedAsync()) };
     }
 

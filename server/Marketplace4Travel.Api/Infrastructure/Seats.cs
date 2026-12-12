@@ -27,9 +27,7 @@ public class SeatsService(AppDbContext db, AuditService audit)
     private static string? Unsupported(Inventory i) =>
         i.IsResale ? "This is a resale listing: its stock comes from your supplier."
         : i.IssuedForId != null ? "This listing's stock can't be changed here."
-        : i.BusJson != null ? "This bus sells from a seat map: add, remove or mark seats \"Not for sale\" in the seat map (Edit)."
         : i.EventJson != null ? "This event sells from its venue plan: change sections or block seats in the section designer (Edit)."
-        : i.CruiseJson != null ? "This cruise sells cabins per sail date: change the cabins for sale in the cruise details (Edit)."
         : null;
 
     public async Task<Inventory> LoadAsync(int id, int sellerId) =>

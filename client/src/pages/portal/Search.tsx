@@ -1,14 +1,12 @@
 import { useRef, type FormEvent } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { api } from '../../lib/api'
 import ProductSearch, { FIRST_TAB, SEARCH_TABS, SearchTabs, productQueryFromParams, productQueryToParams, tabFromParams, type ProductResults, type SearchOptions, type SearchTab } from '../../components/ProductSearch'
 import { InvHero } from '../../components/InventoryChrome'
 import { Search as SearchIcon } from 'lucide-react'
 import { BookForBanner } from '../../components/CrmInsight'
 import TransferSearch, { transferParam, type TransferOptions, type TransferResults } from '../../components/TransferSearch'
-import BusSearch, { type BusResults } from '../../components/BusSearch'
 import VisaSearch from '../../components/VisaSearch'
-import CruiseSearch, { type CruiseResults } from '../../components/CruiseSearch'
 import EventSearch, { type EventResults } from '../../components/EventSearch'
 import { LookSwitch, useSearchLook } from '../../components/TripTemplate'
 import { cx } from '../../components/ui'
@@ -66,20 +64,8 @@ export default function Search() {
         <EventSearch cacheKey="agent" search={() => api.post<EventResults>('/search/events', {})}
           onBook={(o, s) => nav(`/app/marketplace/${o.inventoryId}?book=1&show=${s.showId}&date=${s.start.slice(0, 10)}`)}
           onView={(o, s) => nav(`/app/marketplace/${o.inventoryId}?show=${s.showId}&date=${s.start.slice(0, 10)}`)} />
-      ) : cat === 'Cruise' ? (
-        <CruiseSearch cacheKey="agent" search={(q) => api.post<CruiseResults>('/search/cruises', q)}
-          onBook={(o, d, g) => nav(`/app/marketplace/${o.inventoryId}?book=1&date=${d.date.slice(0, 10)}&sailing=${d.sailingId}&guests=${g}`)}
-          onView={(o, d, g) => nav(`/app/marketplace/${o.inventoryId}?date=${d.date.slice(0, 10)}&sailing=${d.sailingId}&guests=${g}`)} />
-      ) : cat === 'Bus' ? (
-        <BusSearch cacheKey="agent" loadOptions={() => api.get<SearchOptions>('/search/options?category=Bus')} search={(q) => api.post<BusResults>('/search/buses', q)}
-          onBook={(o, q) => nav(`/app/marketplace/${o.inventoryId}?book=1&date=${q.date}&qty=${q.seats}`)} />
       ) : (
         <>
-        {cat === 'Mice' && (
-          <p className="mb-4 rounded-xl border border-line bg-white px-4 py-3 text-sm" data-mice-search>
-            Ready MICE packages are below. For your own group (delegates, dates, hall, rooms, budget), send a <Link to="/app/product-requests?mice=1" className="font-semibold text-brand underline">MICE enquiry</Link>: MICE suppliers send you quotes.
-          </p>
-        )}
         <ProductSearch key={cat} category={cat} cacheKey="agent"
           loadOptions={(c) => api.get<SearchOptions>(`/search/options?category=${c}`)}
           search={(q) => api.post<ProductResults>('/search', q)}

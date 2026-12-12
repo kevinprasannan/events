@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { BellRing, CheckCircle2, Clock, Handshake, MessageSquare, MessageSquarePlus, Plus, Presentation, Send, Star, Trash2, Wallet, X, XCircle } from 'lucide-react'
+import { BellRing, CheckCircle2, Clock, Handshake, MessageSquare, MessageSquarePlus, Plus, Send, Star, Trash2, Wallet, X, XCircle } from 'lucide-react'
 import { api } from '../../lib/api'
 import { CATEGORIES, CATEGORY_MAP, PRIVATE_ATTRIBUTES } from '../../lib/categories'
 import { date, dateTime, money, todayIso, plural } from '../../lib/format'
@@ -45,16 +45,14 @@ export default function ProductRequests() {
   const tab = sp.get('tab') === 'incoming' ? 'incoming' : 'mine'
   const from = sp.get('from')
   const fromAi = sp.get('ai') === '1'
-  // MICE enquiry (25 Nov 2026): a product request for a group (delegates, rooms, hall, needs) that MICE suppliers quote on.
-  const [mice, setMice] = useState(sp.get('mice') === '1')
-  const [newOpen, setNewOpen] = useState(!!from || fromAi || mice)
+  const [newOpen, setNewOpen] = useState(!!from || fromAi)
   return (
     <div>
       <PageHeader title="Product requests" subtitle="Ask suppliers for any product you need, or a customised one. Opted-in suppliers send offers; you talk to a few and close the deal with one."
-        action={<div className="flex flex-wrap gap-2"><Button variant="outline" onClick={() => { setMice(true); setNewOpen(true) }} data-mice-enquiry><Presentation className="size-4" /> MICE enquiry</Button><Button onClick={() => { setMice(false); setNewOpen(true) }}><Plus className="size-4" /> New request</Button></div>} />
+        action={<Button onClick={() => setNewOpen(true)}><Plus className="size-4" /> New request</Button>} />
       <Tabs value={tab} onChange={(v) => setSp(v === 'incoming' ? { tab: 'incoming' } : {})} tabs={[{ value: 'mine', label: 'My requests' }, { value: 'incoming', label: 'Requests for me (supplier)' }]} />
       {tab === 'mine' ? <MyRequests /> : <Incoming />}
-      {newOpen && <NewRequest fromId={from ? Number(from) : null} fromAi={fromAi} mice={mice} onClose={() => { setNewOpen(false); setMice(false); if (from || fromAi || sp.get('mice')) setSp({}) }} />}
+      {newOpen && <NewRequest fromId={from ? Number(from) : null} fromAi={fromAi} onClose={() => { setNewOpen(false); if (from || fromAi) setSp({}) }} />}
     </div>
   )
 }
@@ -201,21 +199,14 @@ function Thread({ requestId, offer, canWrite }: { requestId: number; offer: Offe
 }
 
 /** The request form: typed by hand, or started from a listing (its details filled in, all editable). */
-const MICE_TYPES = ['Conference', 'Meeting / offsite', 'Incentive trip', 'Exhibition / trade show', 'Product launch', 'Gala dinner / awards', 'Team building', 'Dealer meet']
-const MICE_NEEDS = ['Meeting / conference hall', 'Rooms', 'AV / stage / LED wall', 'Gala dinner', 'Airport transfers', 'Local transport', 'Team building / activities', 'Flights', 'Visa', 'Branding & printing', 'Photography / video', 'Entertainment']
-function NewRequest({ fromId, fromAi, mice, onClose }: { fromId: number | null; fromAi?: boolean; mice?: boolean; onClose: () => void }) {
+function NewRequest({ fromId, fromAi, onClose }: { fromId: number | null; fromAi?: boolean; onClose: () => void }) {
   const qc = useQueryClient()
   const { user } = useAuth()
   const src = useQuery({ queryKey: ['market-item', fromId], queryFn: () => api.get<MarketItem>(`/marketplace/${fromId}`), enabled: !!fromId })
-  const [f, setF] = useState({ category: (mice ? 'Mice' : 'Holidays') as InventoryCategory, title: '', details: '', origin: '', destination: '', travelDate: '', endDate: '', quantity: mice ? 50 : 1, adults: mice ? 50 : 2, children: 0,
+  const [f, setF] = useState({ category: 'Event' as InventoryCategory, title: '', details: '', origin: '', destination: '', travelDate: '', endDate: '', quantity: 1, adults: 2, children: 0,
     budget: '', budgetCurrency: user?.displayCurrency ?? user?.tradeCurrencies?.[0] ?? 'INR', expiryHours: 0 })
   const [fields, setFields] = useState<Field[]>([])
   const [loaded, setLoaded] = useState(false)
-  const [mi, setMi] = useState({ type: 'Conference', rooms: '', setup: 'Theatre', needs: ['Meeting / conference hall', 'Rooms', 'AV / stage / LED wall'] as string[] })
-  const isMice = f.category === 'Mice'
-  // A MICE enquiry sends its group details as the first product details.
-  const miceFields: Field[] = isMice ? [{ label: 'MICE type', value: mi.type }, { label: 'Delegates', value: String(f.quantity) }, ...(mi.rooms ? [{ label: 'Rooms needed', value: mi.rooms }] : []),
-    { label: 'Hall set-up', value: mi.setup }, ...(mi.needs.length ? [{ label: 'Needs', value: mi.needs.join(', ') }] : [])] : []
   useEffect(() => {
     const it = src.data
     if (!it || loaded) return
@@ -244,14 +235,14 @@ function NewRequest({ fromId, fromAi, mice, onClose }: { fromId: number | null; 
   const cat = CATEGORY_MAP[f.category]
   const save = useMutation({
     mutationFn: () => api.post('/product-requests', { ...f, budget: f.budget ? Number(f.budget) : null, travelDate: f.travelDate || null, endDate: f.endDate || null,
-      fromInventoryId: fromId, fields: [...miceFields, ...fields], details: f.details || null, origin: f.origin || null, destination: f.destination || null }),
+      fromInventoryId: fromId, fields, details: f.details || null, origin: f.origin || null, destination: f.destination || null }),
     onSuccess: () => { void qc.invalidateQueries({ queryKey: ['preq'] }); onClose() },
   })
   const placeMode = (p?: 'city' | 'country' | 'airport') => (p === 'airport' ? 'airport' : p === 'country' ? 'country' : 'city')
   const short = i && i.fee > 0 && i.walletBalance < i.fee
   const formId = useId()
   return (
-    <Modal open onClose={onClose} title={fromId ? 'Request a customised offer' : isMice ? 'MICE enquiry' : 'New product request'} size="lg"
+    <Modal open onClose={onClose} title={fromId ? 'Request a customised offer' : 'New product request'} size="lg"
       footer={!(fromId && src.isLoading) && <div className="flex justify-end gap-2"><Button type="button" variant="ghost" onClick={onClose}>Cancel</Button><Button type="submit" form={formId} loading={save.isPending} disabled={!i?.enabled || !!short || !!i?.blocked}><Send className="size-4" /> Send to suppliers</Button></div>}>
       {fromId && src.isLoading ? <Spinner /> : (
         <form id={formId} className="space-y-3" onSubmit={(e) => { e.preventDefault(); save.mutate() }}>
@@ -261,7 +252,7 @@ function NewRequest({ fromId, fromAi, mice, onClose }: { fromId: number | null; 
             <Select label="Product" value={f.category} onChange={(e) => setF({ ...f, category: e.target.value as InventoryCategory })}>
               {CATEGORIES.map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}
             </Select>
-            <Input label="What do you need?" required minLength={3} maxLength={200} placeholder={isMice ? 'e.g. 3-day dealer conference in Goa for 120' : 'e.g. 5N Bali honeymoon with private pool villa'} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} />
+            <Input label="What do you need?" required minLength={3} maxLength={200} placeholder="e.g. 40 tickets for a corporate group, front sections" value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} />
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             {cat?.origin && <PlaceInput mode={placeMode(cat.origin.place)} label={cat.origin.label} placeholder={cat.origin.placeholder} value={f.origin} onChange={(v) => setF({ ...f, origin: v })} />}
@@ -275,21 +266,6 @@ function NewRequest({ fromId, fromAi, mice, onClose }: { fromId: number | null; 
             <Input label="Adults" type="number" min={0} value={f.adults} onChange={(e) => setF({ ...f, adults: Number(e.target.value) })} />
             <Input label="Children" type="number" min={0} value={f.children} onChange={(e) => setF({ ...f, children: Number(e.target.value) })} />
           </div>
-          {isMice && (
-            <div className="space-y-3 rounded-xl border border-line bg-paper p-3" data-mice-form>
-              <p className="text-sm font-semibold">Group details <span className="font-normal text-muted">· MICE suppliers for this city get your enquiry and send quotes</span></p>
-              <div className="grid gap-3 sm:grid-cols-3">
-                <Select label="Type" value={mi.type} onChange={(e) => setMi({ ...mi, type: e.target.value })}>{MICE_TYPES.map((t) => <option key={t}>{t}</option>)}</Select>
-                <Input label="Rooms needed" placeholder="e.g. 25 twin, 2 nights" value={mi.rooms} onChange={(e) => setMi({ ...mi, rooms: e.target.value })} />
-                <Select label="Hall set-up" value={mi.setup} onChange={(e) => setMi({ ...mi, setup: e.target.value })}>{['Theatre', 'Classroom', 'Cluster', 'U-shape', 'Boardroom', 'Banquet', 'Cocktail', 'No hall'].map((t) => <option key={t}>{t}</option>)}</Select>
-              </div>
-              <div><p className="label">What you need</p>
-                <div className="grid gap-1.5 sm:grid-cols-3">{MICE_NEEDS.map((n) => (
-                  <label key={n} className="flex items-center gap-2 text-sm"><input type="checkbox" className="accent-brand" checked={mi.needs.includes(n)} onChange={() => setMi({ ...mi, needs: mi.needs.includes(n) ? mi.needs.filter((x) => x !== n) : [...mi.needs, n] })} />{n}</label>
-                ))}</div>
-              </div>
-            </div>
-          )}
           <Textarea label="Details (anything the supplier should know)" rows={4} maxLength={3000} value={f.details} onChange={(e) => setF({ ...f, details: e.target.value })}
             placeholder="Hotel category, meal plan, inclusions, flexibility on dates, special needs…" />
           <div>

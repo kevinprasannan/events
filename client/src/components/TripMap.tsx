@@ -10,7 +10,6 @@ import { loadGoogleMaps, useMapsConfig } from './BubbleMap'
 import { placeLabel } from './TransferMap'
 import { cx } from './ui'
 import type { PackageInfo } from './PackageView'
-import type { CruiseDay } from './Cruise'
 import type { RateCardView } from './RateCard'
 import { isTransferGroup } from './RateCard'
 
@@ -68,23 +67,6 @@ export function packagePlan(p: PackageInfo): TripPlan | null {
     for (const t of d.transfers ?? []) if (t.from && t.to && t.kind !== 'Inter-city') legs.push({ from: t.from, to: t.to, mode: 'transfer', label: `Day ${d.day} · ${t.kind}${t.vehicle ? ` · ${t.vehicle}` : ''}` })
   }
   return { kind: 'route', hubs, legs }
-}
-
-/** A cruise: ports in order (a round trip ends where it began), sea days on the leg. */
-export function cruisePlan(days: CruiseDay[]): TripPlan | null {
-  const hubs: TripHub[] = []; const legs: TripLeg[] = []
-  let prev: string | null = null; let sea = 0
-  for (const d of [...days].sort((a, b) => a.day - b.day)) {
-    if (d.atSea || !d.port?.trim()) { sea++; continue }
-    const name = [d.port.trim(), d.country?.trim()].filter(Boolean).join(', ')
-    const times = [d.arrive && `arrive ${d.arrive}`, d.depart && `depart ${d.depart}`].filter(Boolean).join(' – ')
-    const hub = hubs.find((h) => key(h.name) === key(name))
-    if (hub) hub.detail = `${hub.detail} · Day ${d.day}${times ? ` (${times})` : ''}`
-    else hubs.push({ name, label: d.port.trim(), detail: `Day ${d.day}${times ? ` (${times})` : ''}` })
-    if (prev && key(prev) !== key(name)) legs.push({ from: prev, to: name, mode: 'sea', label: sea ? `${plural(sea, 'day')} at sea` : undefined })
-    prev = name; sea = 0
-  }
-  return hubs.length ? { kind: 'route', hubs, legs } : null
 }
 
 /** A car listing's transfer routes: each pickup point is a hub, its drop areas the spokes. */

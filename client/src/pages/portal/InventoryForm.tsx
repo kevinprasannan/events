@@ -1,4 +1,3 @@
-import { CharterTermsEditor, readCharterTerms } from '../../components/Charter'
 import { useEffect, useRef, useState, type ComponentType, type FormEvent, type ReactNode } from 'react'
 import { RateCardEditor, type RateCardData } from '../../components/RateCard'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
@@ -16,9 +15,6 @@ import { LocationMap } from '../../components/BubbleMap'
 import { InvTabs } from '../../components/InventoryChrome'
 import { PlaceInput } from '../../components/PlaceInput'
 import { ListingChangeButton } from '../../components/BookingChanges'
-import { InsuranceRatesEditor, RailOptionsEditor, readRail, readRates, type RailOpt } from '../../components/InsuranceRail'
-import { BusLayoutEditor, newBus, type BusInfo } from '../../components/Bus'
-import { CruiseEditor, newCruise, type CruiseInfo } from '../../components/Cruise'
 import { EventDesigner, newEvent, sellable, type EventInfo } from '../../components/Event'
 import { VisaEditor, newVisa, type VisaInfo } from '../../components/Visa'
 import { PackageBuilder, emptyPackage } from './PackageBuilder'
@@ -29,9 +25,9 @@ import { TripCheckEditor } from '../../components/TripChecklist'
 import { StopSaleField } from '../../components/ListingExpiry'
 import { listingTour, packageTour, TIPS } from '../../lib/listingGuide'
 import { runTour, usePageGuide } from '../../components/Tours'
-import { ArrowLeft, ArrowRight, BookOpen, Boxes, Bus, Car, CheckCircle2, Circle, Compass, Eye, FileText, LayoutGrid, Lightbulb, ListChecks, ScrollText, Send, Stamp, Tags, TrendingDown } from 'lucide-react'
+import { ArrowLeft, ArrowRight, BookOpen, Boxes, Car, CheckCircle2, Circle, Compass, Eye, FileText, LayoutGrid, Lightbulb, ListChecks, ScrollText, Send, Stamp, Tags, TrendingDown } from 'lucide-react'
 
-const PACKAGE_CATS = ['Holidays', 'Activity', 'Sightseeing', 'Mice']
+const PACKAGE_CATS = ['Holidays', 'Activity', 'Sightseeing']
 // Fare buckets, also with date-wise rates (25 Nov 2026: then each bucket's price is a step over the date's fare).
 
 interface FormState {
@@ -66,9 +62,7 @@ interface FormState {
   /** Car rate card (services + extras); null = one price. */
   rateCard: RateCardData | null
   pkg: PackageInfo | null
-  bus: BusInfo | null
   visa: VisaInfo | null
-  cruise: CruiseInfo | null
   /** Flights: fare buckets sold cheapest first (empty = one price for all seats). */
   event: EventInfo | null
   purchaseCost: string
@@ -96,7 +90,7 @@ const empty = (category: InventoryCategory = CATEGORIES[0]?.key ?? 'Event'): For
   totalQuantity: '1', unit: CATEGORY_MAP[category].unit, currency: 'INR', netPrice: '',
   visibility: 'Private', bookingMode: 'Offline', apiDistribution: false, status: 'Active',
   attributes: {}, images: [], inclusions: '', exclusions: '', cancellationPolicy: '', terms: '', selectedAgentIds: [],
-  gstPercent: '0', useRateCalendar: false, rateCard: null, pkg: null, bus: null, visa: null, cruise: null, event: null, purchaseCost: '', lowStockAlert: '', advertiseDeal: true, allowPartnerChannels: false, feeFromBuyer: 'default', marketReferencePrice: '', marketReferenceSource: '',
+  gstPercent: '0', useRateCalendar: false, rateCard: null, pkg: null, visa: null, event: null, purchaseCost: '', lowStockAlert: '', advertiseDeal: true, allowPartnerChannels: false, feeFromBuyer: 'default', marketReferencePrice: '', marketReferenceSource: '',
   agentPrice: '', handshakePrice: '', openPrice: '',
   agentRule: noRule, handshakeRule: noRule, openRule: noRule,
   allMarkets: false, markets: [], allowResale: false, isResale: false,
@@ -109,7 +103,7 @@ const fromInventory = (i: Inventory): FormState => ({
   apiDistribution: i.apiDistribution, status: i.status, attributes: i.attributes ?? {}, images: i.images,
   inclusions: i.inclusions ?? '', exclusions: i.exclusions ?? '', cancellationPolicy: i.cancellationPolicy ?? '', terms: i.terms ?? '',
   selectedAgentIds: i.selectedAgents.map((a) => a.id),
-  gstPercent: String(i.gstPercent ?? 0), useRateCalendar: i.useRateCalendar, rateCard: i.rateCard ?? null, pkg: i.package ?? null, bus: i.bus ?? null, visa: i.visa ?? null, cruise: i.cruise ?? null, event: i.event ?? null,
+  gstPercent: String(i.gstPercent ?? 0), useRateCalendar: i.useRateCalendar, rateCard: i.rateCard ?? null, pkg: i.package ?? null, visa: i.visa ?? null, event: i.event ?? null,
   advertiseDeal: i.advertiseDeal ?? true, allowPartnerChannels: i.allowPartnerChannels ?? false, feeFromBuyer: i.feeFromBuyer == null ? 'default' : i.feeFromBuyer ? 'buyer' : 'me', marketReferencePrice: i.marketReferencePrice != null ? String(i.marketReferencePrice) : '', marketReferenceSource: i.marketReferenceSource ?? '',
   purchaseCost: i.purchaseCost != null ? String(i.purchaseCost) : '', lowStockAlert: i.lowStockAlert != null ? String(i.lowStockAlert) : '',
   allMarkets: i.allMarkets, markets: i.markets, allowResale: i.allowResale, isResale: !!i.resale,
@@ -123,14 +117,12 @@ const fromInventory = (i: Inventory): FormState => ({
 
 /** Converts the form's customer-type prices into the API's add-on rules. */
 const usesRateCard = (f: FormState) => f.category === 'Car' && !!f.rateCard && !f.isResale
-/** Cruise with sail dates: dates, stock, price and the cruise details come from the cruise editor. */
-const usesCruise = (f: FormState) => (f.category === 'Cruise' && !!f.cruise && !f.isResale) || usesEvent(f)
 /** Event with seating and shows: dates, stock, price and the event details come from the section designer. */
 const usesEvent = (f: FormState) => f.category === 'Event' && !!f.event && !f.isResale
 const cardFrom = (c: RateCardData) => Math.min(...c.options.map((o) => Number(o.price) || 0))
 
 function tierPayload(f: FormState) {
-  if (f.useRateCalendar || f.isResale || usesRateCard(f) || usesCruise(f)) {
+  if (f.useRateCalendar || f.isResale || usesRateCard(f) || usesEvent(f)) {
     const r = (x: Rule) => ({ type: x.type, value: Number(x.value || 0) })
     const a = r(f.agentRule), h = r(f.handshakeRule), o = r(f.openRule)
     return { agentMarkupType: a.type, agentMarkup: a.value, handshakeMarkupType: h.type, handshakeMarkup: h.value, openMarkupType: o.type, openMarkup: o.value }
@@ -190,13 +182,11 @@ export default function InventoryForm() {
     mutationFn: () => {
       const body = {
         ...f,
-        totalQuantity: f.useRateCalendar ? 0 : usesEvent(f) ? Math.max(1, f.event!.sections.reduce((n, s) => n + sellable(s), 0) * f.event!.shows.length) : usesCruise(f) ? Math.max(1, f.cruise!.sailings.reduce((n, s) => n + s.fares.reduce((m, x) => m + (x.cabins || 0), 0), 0)) : Number(f.totalQuantity),
+        totalQuantity: f.useRateCalendar ? 0 : usesEvent(f) ? Math.max(1, f.event!.sections.reduce((n, s) => n + sellable(s), 0) * f.event!.shows.length) : Number(f.totalQuantity),
         netPrice: f.useRateCalendar ? 0 : usesRateCard(f) && f.rateCard!.options.length ? cardFrom(f.rateCard!) : Number(f.netPrice),
         rateCard: usesRateCard(f) ? f.rateCard : null,
         package: PACKAGE_CATS.includes(f.category) && !f.isResale ? f.pkg : null,
-        bus: f.category === 'Bus' && !f.isResale ? f.bus : null,
         visa: f.category === 'Visa' && !f.isResale ? f.visa : null,
-        cruise: f.category === 'Cruise' && usesCruise(f) ? f.cruise : null,
         event: usesEvent(f) ? f.event : null,
         gstPercent: Number(f.gstPercent || 0),
         purchaseCost: f.purchaseCost === '' ? null : Number(f.purchaseCost),
@@ -242,12 +232,12 @@ export default function InventoryForm() {
 
   const submit = (e: FormEvent) => { e.preventDefault(); save.mutate() }
   const checks = checklist(f, def, { isEdit })
-  const extra = usesRateCard(f) ? 'Rate card' : f.category === 'Visa' && !f.isResale ? 'Visa & documents' : f.category === 'Bus' && !f.isResale ? 'Seat map' : PACKAGE_CATS.includes(f.category) && !f.isResale ? 'Package page' : ''
+  const extra = usesRateCard(f) ? 'Rate card' : f.category === 'Visa' && !f.isResale ? 'Visa & documents' : PACKAGE_CATS.includes(f.category) && !f.isResale ? 'Package page' : ''
   const steps: WizStep[] = [
     { id: 'product', label: 'Product', hint: def.label, icon: LayoutGrid },
     { id: 'basics', label: 'Basics', hint: 'Title, places, dates', icon: FileText },
     { id: 'details', label: 'Details', hint: `${def.label} facts`, icon: ListChecks },
-    ...(extra ? [{ id: 'extra', label: extra, hint: 'What buyers see on the page', icon: extra === 'Rate card' ? Car : extra === 'Seat map' ? Bus : extra === 'Package page' ? BookOpen : Stamp }] : []),
+    ...(extra ? [{ id: 'extra', label: extra, hint: 'What buyers see on the page', icon: extra === 'Rate card' ? Car : extra === 'Package page' ? BookOpen : Stamp }] : []),
     { id: 'stock', label: f.isResale ? 'Supply' : 'Stock & price', hint: 'Quantity and net price', icon: Boxes },
     { id: 'prices', label: 'Prices', hint: 'By customer type', icon: Tags },
     { id: 'photos', label: 'Photos', hint: 'Cover first', icon: ImagePlus },
@@ -333,8 +323,8 @@ export default function InventoryForm() {
                 {def.destination && (def.destination.place
                   ? <PlaceInput mode={def.destination.place} label={def.destination.label} value={f.destination} onChange={(v) => set('destination', v)} placeholder={def.destination.placeholder} />
                   : <Input label={def.destination.label} value={f.destination} onChange={(e) => set('destination', e.target.value)} placeholder={def.destination.placeholder} />)}
-                {!f.useRateCalendar && !f.isResale && !usesCruise(f) && <Input label={def.startLabel} type="date" min={!id || !f.startDate || f.startDate >= todayIso() ? todayIso() : undefined} value={f.startDate} onChange={(e) => set('startDate', e.target.value)} required={f.category !== 'Visa'} />}
-                {!f.useRateCalendar && !f.isResale && !usesCruise(f) && def.endLabel && <Input label={def.endLabel} type="date" min={f.startDate || todayIso()} value={f.endDate} onChange={(e) => set('endDate', e.target.value)} />}
+                {!f.useRateCalendar && !f.isResale && !usesEvent(f) && <Input label={def.startLabel} type="date" min={!id || !f.startDate || f.startDate >= todayIso() ? todayIso() : undefined} value={f.startDate} onChange={(e) => set('startDate', e.target.value)} required={f.category !== 'Visa'} />}
+                {!f.useRateCalendar && !f.isResale && !usesEvent(f) && def.endLabel && <Input label={def.endLabel} type="date" min={f.startDate || todayIso()} value={f.endDate} onChange={(e) => set('endDate', e.target.value)} />}
                 {!f.isResale && <StopSaleField category={f.category} status={f.status} value={(f.attributes.stopSaleHours as string | undefined) ?? ''} onChange={(v) => setAttr('stopSaleHours', v)} />}
               </div>
               <Textarea label="Description" rows={4} value={f.description} onChange={(e) => set('description', e.target.value)} placeholder="Highlight what makes this special for the end customer." />
@@ -346,19 +336,13 @@ export default function InventoryForm() {
           {/* Category-specific */}
           <StepCard Icon={ListChecks} title={`${def.label} details`} hint="The facts buyers compare before they book." tour="inv-details">
             <Tip text={TIPS[f.category]?.details} />
-            {f.category === 'Cruise' && !f.isResale && (
-              <label data-tour="inv-cruise" className={cx('mb-4 flex cursor-pointer items-start gap-3 rounded-lg border p-3', f.cruise ? 'border-brand bg-brand-light' : 'border-line')}>
-                <input type="checkbox" className="mt-1 accent-brand" checked={!!f.cruise} onChange={(e) => setF((x) => ({ ...x, cruise: e.target.checked ? { ...newCruise(), line: x.attributes?.cruiseLine ?? '', ship: x.attributes?.shipName ?? '', embarkPort: x.origin } : null, useRateCalendar: e.target.checked ? false : x.useRateCalendar }))} />
-                <span className="text-sm"><b>Full cruise page with sail dates and cabins</b><span className="block text-xs text-muted">Ship, day-by-day ports (arrive / depart, sea days, tips), cabin categories with photos, several sail dates with per-person fares (2 sharing, single, 3rd / 4th guest, child) and cabins for sale. Buyers pick a date, cabins and guests; cabins are held per sail date.</span></span>
-              </label>
-            )}
             {f.category === 'Event' && !f.isResale && (
               <label data-tour="inv-event" className={cx('mb-4 flex cursor-pointer items-start gap-3 rounded-lg border p-3', f.event ? 'border-brand bg-brand-light' : 'border-line')}>
                 <input type="checkbox" className="mt-1 accent-brand" checked={!!f.event} onChange={(e) => setF((x) => ({ ...x, event: e.target.checked ? { ...newEvent(), city: x.origin, venueName: x.destination || x.attributes?.venue || '' } : null, useRateCalendar: e.target.checked ? false : x.useRateCalendar }))} />
                 <span className="text-sm"><b>Seating, shows and e-tickets</b><span className="block text-xs text-muted">Design the venue (seated rows, banquet tables, standing zones; templates for auditorium, hall, open ground and stadium), add shows, prices per section, early-bird and group offers. Buyers pick exact seats per show and get e-tickets with a QR code you scan at the gate.</span></span>
               </label>
             )}
-            {usesEvent(f) ? <EventDesigner value={f.event!} onChange={(v) => set('event', v)} currency={f.currency} /> : usesCruise(f) ? <CruiseEditor value={f.cruise!} onChange={(v) => set('cruise', v)} currency={f.currency} /> : (
+            {usesEvent(f) ? <EventDesigner value={f.event!} onChange={(v) => set('event', v)} currency={f.currency} /> : (
             <>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {def.fields.map((field) => <AttrField key={field.key} field={field} value={f.attributes[field.key] ?? ''} onChange={(v) => setAttr(field.key, v)} />)}
@@ -366,19 +350,6 @@ export default function InventoryForm() {
             {def.fields.some((x) => x.key === 'latitude') && (
               <FindOnMap address={[f.attributes.hotelName, f.attributes.address, f.attributes.location, f.origin].filter(Boolean).join(', ')}
                 lat={f.attributes.latitude ?? ''} lng={f.attributes.longitude ?? ''} onFound={(la, lo) => { setAttr('latitude', String(la)); setAttr('longitude', String(lo)) }} />
-            )}
-            {/* Insurance: price per traveller by trip length × age; rail: pass options by traveller type (25 Nov 2026). The lowest price is the "from" price. */}
-            {f.category === 'Insurance' && !f.isResale && (
-              <InsuranceRatesEditor value={readRates(f.attributes.insuranceRates)} currency={f.currency}
-                onChange={(v) => { setAttr('insuranceRates', JSON.stringify(v)); const min = Math.min(...v.prices.flat().filter((p) => p > 0)); if (Number.isFinite(min)) set('netPrice', String(min)) }} />
-            )}
-            {/* Charter: per trip / hour / day, guests, extras (25 Nov 2026). The listing price is the rate. */}
-            {f.category === 'Charter' && !f.isResale && (
-              <CharterTermsEditor value={readCharterTerms(f.attributes.charter)} currency={f.currency} onChange={(v) => setAttr('charter', JSON.stringify(v))} />
-            )}
-            {f.category === 'Rail' && !f.isResale && (
-              <RailOptionsEditor value={readRail<RailOpt>(f.attributes.railOptions)} currency={f.currency}
-                onChange={(v) => { setAttr('railOptions', v.length ? JSON.stringify(v) : ''); const min = Math.min(...v.map((o) => o.adult).filter((p) => p > 0)); if (Number.isFinite(min)) set('netPrice', String(min)) }} />
             )}
             </>
             )}
@@ -407,8 +378,8 @@ export default function InventoryForm() {
                   <span className="text-xs text-muted">Price each service: airport/station transfers by zone, full/half day, tours, day trips, and extras like meet &amp; assist. Buyers pick one and the price is worked out for them.</span></span>
               </label>
             )}
-            {usesEvent(f) ? <p className="mb-3 text-sm text-muted">Shows, seats and section prices are set in the event details above. The listing price is the cheapest section.</p> : usesCruise(f) && <p className="mb-3 text-sm text-muted">Sail dates, cabins for sale and fares are set in the cruise details above. The listing price is the cheapest cabin for 2.</p>}
-            <label data-tour="inv-calendar" className={cx('mb-4 flex cursor-pointer items-start gap-3 rounded-lg border p-3', f.useRateCalendar ? 'border-brand bg-brand-light' : 'border-line', (usesRateCard(f) || usesCruise(f)) && 'hidden')}>
+            {usesEvent(f) ? <p className="mb-3 text-sm text-muted">Shows, seats and section prices are set in the event details above. The listing price is the cheapest section.</p> : null}
+            <label data-tour="inv-calendar" className={cx('mb-4 flex cursor-pointer items-start gap-3 rounded-lg border p-3', f.useRateCalendar ? 'border-brand bg-brand-light' : 'border-line', (usesRateCard(f) || usesEvent(f)) && 'hidden')}>
               <input type="checkbox" className="mt-1 accent-brand" checked={f.useRateCalendar} onChange={(e) => { const on = e.target.checked; setF((x) => ({ ...x, useRateCalendar: on })) }} />
               <span>
                 <span className="flex items-center gap-1.5 text-sm font-semibold"><CalendarDays className="size-4" /> Date-wise rates (rate calendar)</span>
@@ -416,12 +387,12 @@ export default function InventoryForm() {
               </span>
             </label>
             <div className="grid gap-4 sm:grid-cols-5">
-              {!f.useRateCalendar && !usesCruise(f) && <Input label="Total quantity" type="number" min={1} value={f.totalQuantity} onChange={(e) => set('totalQuantity', e.target.value)} required hint={source.data?.blockedQuantity ? `+ ${source.data.blockedQuantity} blocked (Seats button)` : isEdit ? 'Or use the Seats button above' : undefined} />}
+              {!f.useRateCalendar && !usesEvent(f) && <Input label="Total quantity" type="number" min={1} value={f.totalQuantity} onChange={(e) => set('totalQuantity', e.target.value)} required hint={source.data?.blockedQuantity ? `+ ${source.data.blockedQuantity} blocked (Seats button)` : isEdit ? 'Or use the Seats button above' : undefined} />}
               <Input label="Unit" value={f.unit} onChange={(e) => set('unit', e.target.value)} required />
               <Select label="Currency" value={f.currency} onChange={(e) => set('currency', e.target.value)}>
                 {Array.from(new Set([...(user.tradeCurrencies ?? []), f.currency])).map((c) => <option key={c}>{c}</option>)}
               </Select>
-              {!f.useRateCalendar && !usesRateCard(f) && !usesCruise(f) && <Input label={`Net price / ${f.unit}${def.key === 'Hotel' ? ' / night' : def.key === 'Car' ? ' / day' : ''}`} type="number" min={0} step="0.01" value={f.netPrice} onChange={(e) => set('netPrice', e.target.value)} required
+              {!f.useRateCalendar && !usesRateCard(f) && !usesEvent(f) && <Input label={`Net price / ${f.unit}${def.key === 'Hotel' ? ' / night' : def.key === 'Car' ? ' / day' : ''}`} type="number" min={0} step="0.01" value={f.netPrice} onChange={(e) => set('netPrice', e.target.value)} required
                 hint={f.netPrice.trim() !== '' && Number(f.netPrice) === 0 ? (f.visibility === 'Private' ? 'Price 0: no price shown (e.g. booked on your own website from a mini-site).' : 'Price 0 can be booked for free: keep it Private (Sharing) or enter a price.') : undefined} />}
               <Input label="GST % (included)" type="number" min={0} max={28} step="0.01" value={f.gstPercent} onChange={(e) => set('gstPercent', e.target.value)} hint="For the invoice" />
             </div>
@@ -461,15 +432,6 @@ export default function InventoryForm() {
             </StepCard>
           )}
 
-          {f.category === 'Bus' && !f.isResale && (
-            <StepCard Icon={Bus} title="Seat map, boarding and dropping" hint="Draw the bus and its stops." tour="inv-bus">
-              <label className={cx('mb-3 flex cursor-pointer items-start gap-3 rounded-lg border p-3', f.bus ? 'border-brand bg-brand-light' : 'border-line')}>
-                <input type="checkbox" className="mt-1 accent-brand" checked={!!f.bus} onChange={(e) => set('bus', e.target.checked ? newBus(f.attributes?.busType?.includes('Seater') ? '2+2 Seater' : '2+1 Sleeper', f.attributes?.busType?.includes('Seater') ? 10 : 6) : null)} />
-                <span className="text-sm"><b>Sell with a seat map</b><span className="block text-xs text-muted">Buyers pick exact seats per date (lower / upper, sleeper / seater, ladies seats), a boarding and a dropping point. Seats are held per date.</span></span>
-              </label>
-              {f.bus && <BusLayoutEditor value={f.bus} onChange={(v) => set('bus', v)} currency={f.currency} />}
-            </StepCard>
-          )}
 
           {PACKAGE_CATS.includes(f.category) && !f.isResale && (
             <StepCard Icon={BookOpen} title="Package page" hint="Itinerary, hotels, choices, add-ons and payments." tour="inv-package" action={f.pkg ? <Button type="button" size="sm" variant="ghost" onClick={() => void runTour(packageTour())} data-guide-package><Compass className="size-4" /> Guide: package page</Button> : undefined}>
@@ -674,10 +636,10 @@ const TIERS = [
 
 function CustomerPricing({ f, set, unit, currency }: { f: FormState; set: <K extends keyof FormState>(k: K, v: FormState[K]) => void; unit: string; currency: string }) {
   const base = Number(f.netPrice || 0)
-  if (f.useRateCalendar || f.isResale || usesRateCard(f) || usesCruise(f)) {
+  if (f.useRateCalendar || f.isResale || usesRateCard(f) || usesEvent(f)) {
     return (
       <div className="space-y-3">
-        <p className="text-sm text-muted">{usesEvent(f) ? 'Each section price is your own (Mine) price per ticket (offers come off it).' : usesCruise(f) ? 'Each cruise fare (per person, single, 3rd / 4th guest, child) is your own (Mine) price; port charges and gratuities are added at cost.' : usesRateCard(f) ? 'Each service price on the rate card is your own (Mine) price.' : f.isResale ? 'Your cost from the supplier is your own (Mine) price.' : "Each date's base price on the rate calendar is your own (Mine) price."} Add an amount or % for each customer type. Example: base ₹8,900 + ₹600 = ₹9,500 for Handshake agents.</p>
+        <p className="text-sm text-muted">{usesEvent(f) ? 'Each section price is your own (Mine) price per ticket (offers come off it).' : usesRateCard(f) ? 'Each service price on the rate card is your own (Mine) price.' : f.isResale ? 'Your cost from the supplier is your own (Mine) price.' : "Each date's base price on the rate calendar is your own (Mine) price."} Add an amount or % for each customer type. Example: base ₹8,900 + ₹600 = ₹9,500 for Handshake agents.</p>
         {TIERS.map((t) => {
           const rule = f[`${t.key}Rule` as const]
           const setRule = (r: Rule) => set(`${t.key}Rule` as const, r)
@@ -894,17 +856,15 @@ function checklist(f: FormState, def: (typeof CATEGORY_MAP)[InventoryCategory], 
   add('title', 'Title (clear, 10+ letters)', f.title.trim().length >= 10, true, S('inv-basic'))
   if (def.origin) add('origin', def.origin.label, has(f.origin), true, S('inv-basic'))
   if (def.destination && f.category === 'Airline') add('destination', def.destination.label, has(f.destination), true, S('inv-basic'))
-  if (!f.useRateCalendar && !f.isResale && !usesCruise(f) && f.category !== 'Visa') add('dates', def.startLabel, has(f.startDate), true, S('inv-basic'))
+  if (!f.useRateCalendar && !f.isResale && !usesEvent(f) && f.category !== 'Visa') add('dates', def.startLabel, has(f.startDate), true, S('inv-basic'))
   const req = def.fields.filter((x) => x.required)
-  if (req.length && !usesCruise(f)) add('required', `Required details: ${req.map((x) => x.label).join(', ')}`, req.every((x) => attr(x.key)), true, S('inv-details'))
+  if (req.length && !usesEvent(f)) add('required', `Required details: ${req.map((x) => x.label).join(', ')}`, req.every((x) => attr(x.key)), true, S('inv-details'))
   if (f.category === 'Airline' && !f.isResale) {
     add('flightno', 'Flight number + times', attr('flightNumber') && attr('departureTime'), false, S('inv-details'))
     add('baggage', 'Baggage and cabin class', attr('baggage') && attr('cabinClass'), false, S('inv-details'))
   }
-  if (f.category === 'Insurance') add('ins', 'Price table (trip days × age)', attr('insuranceRates'), true, S('inv-details'))
   // Stock and price
   if (usesEvent(f)) add('event', 'Venue sections and shows', !!f.event?.sections.length && !!f.event?.shows.length, true, S('inv-details'))
-  else if (usesCruise(f)) add('cruise', 'Sail dates with cabins and fares', !!f.cruise?.sailings.length, true, S('inv-details'))
   else if (usesRateCard(f)) add('ratecard', 'Rate card: at least one service with a price', !!f.rateCard?.options.length, true, S('inv-ratecard'))
   else if (f.useRateCalendar) add('calendar', o.isEdit ? 'Prices and stock per date (rate calendar)' : 'After saving: prices and stock per date on the rate calendar', o.isEdit, false, S('inv-calendar'))
   // Price 0 = no price shown (e.g. booked on the seller's own website from a mini-site): fine only while the listing is Private.
@@ -915,8 +875,7 @@ function checklist(f: FormState, def: (typeof CATEGORY_MAP)[InventoryCategory], 
     add('pkgfares', 'Prices per room type (occupancy)', !!f.pkg?.fares, false, S('inv-package'))
     add('pkgpay', 'Payment milestones and cancellation', !!f.pkg?.payments?.length && !!f.pkg?.cancellation?.length, false, S('inv-package'))
   }
-  if ((f.category === 'Activity' || f.category === 'Sightseeing' || f.category === 'Mice') && !f.isResale) add('pkg', 'Package / tour page', !!f.pkg, false, S('inv-package'))
-  if (f.category === 'Bus' && !f.isResale) add('bus', 'Seat map', !!f.bus, false, S('inv-bus'))
+  if ((f.category === 'Activity' || f.category === 'Sightseeing') && !f.isResale) add('pkg', 'Package / tour page', !!f.pkg, false, S('inv-package'))
   if (f.category === 'Visa' && !f.isResale) add('visa', 'Visa product: fees and documents', !!f.visa, false, S('inv-visa'))
   if (f.category === 'Car' && !f.isResale) add('rc', 'Rate card (transfers, tours, per km)', !!f.rateCard, false, S('inv-ratecard-toggle'))
   const hl = def.fields.filter((x) => x.highlight && !x.required)
@@ -1007,7 +966,7 @@ function ListingHero({ title, product, Icon, checks, onGuide }: { title: string;
 interface WizStep { id: string; label: string; hint: string; icon: ComponentType<{ className?: string }> }
 /** Which step a checklist item belongs to (by its data-tour target). */
 const STEP_OF: Record<string, string> = {
-  'inv-category': 'product', 'inv-basic': 'basics', 'inv-details': 'details', 'inv-connections': 'details', 'inv-ratecard': 'extra', 'inv-visa': 'extra', 'inv-bus': 'extra', 'inv-package': 'extra',
+  'inv-category': 'product', 'inv-basic': 'basics', 'inv-details': 'details', 'inv-connections': 'details', 'inv-ratecard': 'extra', 'inv-visa': 'extra', 'inv-package': 'extra',
   'inv-stock': 'stock', 'inv-calendar': 'stock', 'inv-prices': 'prices', 'inv-market': 'prices', 'inv-photos': 'photos', 'inv-policies': 'policies', 'inv-tripchecks': 'policies', 'inv-sharing': 'sharing', 'inv-mode': 'sharing',
 }
 

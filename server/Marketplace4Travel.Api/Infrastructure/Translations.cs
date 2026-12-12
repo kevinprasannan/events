@@ -303,7 +303,7 @@ public class TranslationService(AppDbContext db, IMemoryCache cache, IWebHostEnv
                     break;
             }
         }
-        foreach (var json in new[] { i.AttributesJson, i.PackageJson, i.CruiseJson, i.EventJson, i.VisaJson })
+        foreach (var json in new[] { i.AttributesJson, i.PackageJson, i.EventJson, i.VisaJson })
         {
             if (string.IsNullOrWhiteSpace(json)) continue;
             try { Walk(JsonNode.Parse(json), null); } catch { }

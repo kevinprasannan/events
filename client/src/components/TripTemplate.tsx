@@ -14,7 +14,7 @@ import { cx } from './ui'
 export const TRIP_CATEGORIES = ['Holidays', 'Sightseeing', 'Activity']
 export const isTripCategory = (c?: string | null) => !!c && TRIP_CATEGORIES.includes(c)
 /** Products whose page has Template 2 · Showcase (owner, 27 Nov 2026: "hotel also view page ... build as per table"). */
-export const SHOWCASE_CATEGORIES = [...TRIP_CATEGORIES, 'Hotel', 'Cruise', 'Event', 'Mice', 'Charter', 'Visa', 'Helicopter']
+export const SHOWCASE_CATEGORIES = [...TRIP_CATEGORIES, 'Hotel', 'Event', 'Visa']
 export const isShowcaseCategory = (c?: string | null) => !!c && SHOWCASE_CATEGORIES.includes(c)
 /** Products whose search result opens the view page first (Book now stays as a shortcut). Car, transfers, bus, rail, flights and airport services book directly. */
 export const VIEW_FIRST = [...SHOWCASE_CATEGORIES, 'Insurance']

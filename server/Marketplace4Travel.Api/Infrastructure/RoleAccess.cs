@@ -54,7 +54,7 @@ public static class RoleAccess
         new("agents", "Agents & account managers", "Agents & plans", ["/admin/agents", "/admin/onboarding", "/admin/agency-usage", "/admin/badges", "/admin/signup-interest"], ["/api/admin/users", "/api/admin/signup-interest", "/api/admin/onboarding", "/api/admin/agency-usage", "/api/admin/badges", "/api/admin/switch", "/api/admin/signup-settings"], Note: "Includes \"Switch to agency\"."),
         new("plans", "Plans, prices & plan requests", "Agents & plans", ["/admin/plan-requests", "/admin/plan-pricing", "/admin/addons"], ["/api/admin/addons", "/api/admin/plan-requests", "/api/admin/plan-prices", "/api/admin/subscriptions"]),
         new("productivity", "User productivity & staff SLA", "Agents & plans", ["/admin/productivity"], ["/api/admin/productivity", "/api/admin/staff-sla", "/api/admin/staff"]),
-        new("inventory", "Inventory, content health & listing expiry", "Listings & rules", ["/admin/inventory", "/admin/product-health", "/admin/content-health", "/admin/insurance", "/admin/listing-expiry", "/admin/themes"], ["/api/admin/inventory", "/api/admin/product-health", "/api/admin/insurance", "/api/admin/insurance-licences", "/api/admin/listing-expiry", "/api/admin/themes"]),
+        new("inventory", "Inventory, content health & listing expiry", "Listings & rules", ["/admin/inventory", "/admin/product-health", "/admin/content-health", "/admin/listing-expiry", "/admin/themes"], ["/api/admin/inventory", "/api/admin/product-health", "/api/admin/insurance", "/api/admin/insurance-licences", "/api/admin/listing-expiry", "/api/admin/themes"]),
         new("bookings", "Bookings & booking corrections", "Listings & rules", ["/admin/bookings", "/admin/corrections", "/admin/before-travel"], ["/api/admin/bookings", "/api/admin/trip-checks", "/api/admin/booking-data", "/api/admin/corrections", "/api/admin/booking-changes", "/api/admin/docs-due"]),
         new("preq", "Product requests", "Listings & rules", ["/admin/product-requests"], ["/api/admin/product-requests"]),
         new("visas", "Visa applications", "Listings & rules", ["/admin/visas"], ["/api/admin/visa"]),
@@ -79,7 +79,7 @@ public static class RoleAccess
     [
         new("pulse", "Sales pulse & targets", "Overview", ["/app/sales-pulse", "/app/targets"], ["/api/sales-pulse", "/api/targets"]),
         new("crm", "CRM", "Overview", ["/app/crm"], ["/api/crm"]),
-        new("search", "Search & Explore", "Buy", ["/app/search", "/app/marketplace", "/app/suppliers", "/app/flights"], ["/api/search", "/api/marketplace", "/api/flights", "/api/deals", "/api/airport", "/api/airportzo", "/api/sports365", "/api/insurance", "/api/purchase-history"], Note: "Booking from a search also needs My Trips on Full."),
+        new("search", "Search & Explore", "Buy", ["/app/search", "/app/marketplace", "/app/suppliers"], ["/api/search", "/api/marketplace", "/api/deals", "/api/purchase-history"], Note: "Booking from a search also needs My Trips on Full."),
         new("transferreq", "Transfer requests", "Buy", ["/app/transfer-requests"], ["/api/transfer-requests"]),
         new("preq", "Product requests", "Buy", ["/app/product-requests"], ["/api/product-requests"]),
         new("tickets", "Movie & event tickets", "Buy", ["/app/tickets"], ["/api/tickets"]),

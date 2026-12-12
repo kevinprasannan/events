@@ -84,9 +84,9 @@ public record InventoryUpsertRequest(
     bool AllMarkets = false, List<string>? Markets = null, bool AllowResale = false,
     decimal? PurchaseCost = null, int? LowStockAlert = null,
     bool AdvertiseDeal = true, decimal? MarketReferencePrice = null, string? MarketReferenceSource = null, bool AllowPartnerChannels = false,
-    RateCard? RateCard = null, PackageInfo? Package = null, BusInfo? Bus = null, VisaInfo? Visa = null,
+    RateCard? RateCard = null, PackageInfo? Package = null, VisaInfo? Visa = null,
     /// <summary>Platform fee: true = the buyer pays it, false = I pay it, null = my default.</summary>
-    bool? FeeFromBuyer = null, CruiseInfo? Cruise = null, EventInfo? Event = null);
+    bool? FeeFromBuyer = null, EventInfo? Event = null);
 
 /// <summary>Reason (24 Nov 2026): when an admin changes a listing's status, the seller is told why.</summary>
 public record InventoryStatusRequest(InventoryStatus Status, string? Reason = null);
@@ -105,8 +105,8 @@ public record InventoryDto(
     bool AllMarkets, List<string> Markets, bool AllowResale, ResaleInfoDto? Resale,
     decimal? PurchaseCost, int? LowStockAlert, int LowStockLevel, bool LowStock,
     bool AdvertiseDeal, decimal? MarketReferencePrice, string? MarketReferenceSource, bool AllowPartnerChannels, RateCard? RateCard,
-    int ContentScore = 0, List<string>? ContentMissing = null, bool TrustHold = false, string? TrustHoldReason = null, PackageInfo? Package = null, BusInfo? Bus = null, VisaInfo? Visa = null,
-    bool? FeeFromBuyer = null, CruiseInfo? Cruise = null, EventInfo? Event = null, int BlockedQuantity = 0)
+    int ContentScore = 0, List<string>? ContentMissing = null, bool TrustHold = false, string? TrustHoldReason = null, PackageInfo? Package = null, VisaInfo? Visa = null,
+    bool? FeeFromBuyer = null, EventInfo? Event = null, int BlockedQuantity = 0)
 {
     public static InventoryDto From(Inventory i, int bookingsCount = 0, ResaleInfoDto? resale = null, decimal? costOverride = null, int? availableOverride = null) => new(
         i.Id, i.Category, i.Title, i.Description, i.Origin, i.Destination, i.StartDate, i.EndDate,
@@ -123,7 +123,7 @@ public record InventoryDto(
         StockRules.Level(i.LowStockAlert, i.UseRateCalendar ? i.Rates.Select(r => r.TotalQuantity).DefaultIfEmpty(0).Max() : i.TotalQuantity),
         StockRules.NeedsAttention(i),
         i.AdvertiseDeal, i.MarketReferencePrice, i.MarketReferenceSource, i.AllowPartnerChannels, RateCards.Parse(i.RateCardJson),
-        TrustService.Content(i).Score, TrustService.Content(i).Missing, i.TrustHold, i.TrustHoldReason, Packages.Parse(i.PackageJson), Buses.Parse(i.BusJson), Visas.Parse(i.VisaJson), i.FeeFromBuyer, Cruises.Parse(i.CruiseJson), Events.Parse(i.EventJson), i.BlockedQuantity);
+        TrustService.Content(i).Score, TrustService.Content(i).Missing, i.TrustHold, i.TrustHoldReason, Packages.Parse(i.PackageJson), Visas.Parse(i.VisaJson), i.FeeFromBuyer, Events.Parse(i.EventJson), i.BlockedQuantity);
 }
 
 // ---------- Stock & break-even ----------
@@ -168,12 +168,8 @@ public record MarketItemDto(
     TrustBadgesDto? Trust = null,
     /// <summary>Package details (itinerary, add-ons at the buyer's price, FAQs…) for holidays / activities / sightseeing.</summary>
     object? Package = null,
-    /// <summary>Bus seat map with seat prices at the buyer's level (taken seats per date: GET /marketplace/{id}/bus-seats).</summary>
-    BusView? Bus = null,
     /// <summary>Visa product with prices at the buyer's level.</summary>
     object? Visa = null,
-    /// <summary>Cruise (itinerary, cabins, sail dates) with fares at the buyer's level (cabins left: GET /marketplace/{id}/cruise-cabins).</summary>
-    object? Cruise = null,
     /// <summary>Event (venue sections, shows, content) with ticket prices at the buyer's level (seats taken: GET /marketplace/{id}/event-seats?show=).</summary>
     object? Event = null,
     /// <summary>Travellers' documents this buyer is asked for (by product, the seller's setting, the buyer's market's ID types).</summary>
@@ -305,7 +301,7 @@ public record BookingDto(
     /// <summary>Escalation: acknowledged by the supplier, escalated (not acknowledged in time), marked SLA delayed.</summary>
     DateTime? AcknowledgedAt = null, DateTime? EscalatedAt = null, bool SlaDelayed = false,
     /// <summary>Finished outside the platform (by Buyer / Seller), with the amount agreed.</summary>
-    DateTime? OfflineCompletedAt = null, string? OfflineCompletedBy = null, decimal? OfflineAmount = null, string? OfflineNote = null, string? Seats = null,
+    DateTime? OfflineCompletedAt = null, string? OfflineCompletedBy = null, decimal? OfflineAmount = null, string? OfflineNote = null,
     /// <summary>Platform fee collected from the buyer (part of TotalAmount, shown as its own line).</summary>
     decimal PlatformFee = 0,
     /// <summary>Received so far on a booking paid separately (part payments / instalments).</summary>
@@ -340,7 +336,7 @@ public record BookingDto(
             // Only the reseller sees their own purchase behind a sale; the buyer never sees the chain.
             isSeller ? b.UpstreamBooking?.Reference : null, isSeller ? b.UpstreamBooking?.Status : null, b.ServiceDetails,
             b.PaymentLink, b.CounterUnitPrice, b.CounterNote, b.CounterAt, b.PayOnline, b.PayBy, b.Inventory.BookingMode, null,
-            b.RefundedAt, b.RefundReference, b.RefundDisputedAt, b.RefundDisputeNote, b.AutoExpiredAt, null, b.AcknowledgedAt, b.EscalatedAt, b.SlaDelayed, b.OfflineCompletedAt, b.OfflineCompletedBy, b.OfflineAmount, b.OfflineNote, b.Seats, b.BuyerFee,
+            b.RefundedAt, b.RefundReference, b.RefundDisputedAt, b.RefundDisputeNote, b.AutoExpiredAt, null, b.AcknowledgedAt, b.EscalatedAt, b.SlaDelayed, b.OfflineCompletedAt, b.OfflineCompletedBy, b.OfflineAmount, b.OfflineNote, b.BuyerFee,
             b.PaymentStatus == BookingPaymentStatus.Paid ? b.TotalAmount : b.PaidAmount, b.Discount, b.DiscountLabel, b.CustomerEmail, b.OverCredit, isSeller ? b.SupplierPnr : null, isSeller ? b.CostAmount : null,
             b.BuyerFxCurrency != null && b.BuyerFxRate is > 0 && b.BuyerFxAt != null
                 ? new BookingFxDto(b.BuyerFxCurrency, b.BuyerFxRate.Value, Math.Round(b.TotalAmount * b.BuyerFxRate.Value, 2), b.BuyerFxAt.Value) : null)
@@ -459,7 +455,7 @@ public record PayoutRequest(string Reference);
 /// <summary>A product as a portal customer or API partner sees it: their price only, no supplier details.</summary>
 public record ChannelItemDto(int Id, InventoryCategory Category, string Title, string? Description, string? Origin, string? Destination,
     DateTime? StartDate, DateTime? EndDate, int Available, string Unit, string Currency, decimal Price, bool IsPerNight, bool UseRateCalendar,
-    JsonNode? Attributes, List<string> Images, string? Inclusions, string? Exclusions, string? CancellationPolicy, bool Instant, RateCardView? RateCard = null, object? Package = null, BusView? Bus = null, object? Visa = null, object? Cruise = null, object? Event = null);
+    JsonNode? Attributes, List<string> Images, string? Inclusions, string? Exclusions, string? CancellationPolicy, bool Instant, RateCardView? RateCard = null, object? Package = null, object? Visa = null, object? Event = null);
 public record ChannelRateDto(DateTime Date, decimal Price, int Available);
 public record ChannelQuoteRequest(int InventoryId, int Quantity, DateTime? TravelDate, int? Nights, RateSelection? Rate = null);
 public record ChannelQuoteDto(decimal UnitPrice, decimal Total, int Nights, string Currency, string? Details = null);

@@ -1,4 +1,3 @@
-import { InsuranceLicenceCard } from '../../components/InsuranceRail'
 import { PhoneInput } from '../../components/PhoneInput'
 import { useState, type FormEvent } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -270,7 +269,6 @@ export function Profile() {
           </Card>
           <AccountManagerCard />
           <TimeZoneCard />
-          {user?.role === 'Agent' && planRank(user.plan) >= 1 && <InsuranceLicenceCard />}
 
           <Card title="Change password">
             <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); setPwSaved(false); changePw.mutate() }}>

@@ -17,8 +17,6 @@ import { SiteTicketList, SiteTicketPurchase } from './SiteTickets'
 import { SiteSearch } from './SiteSearch'
 import { VisaPage, VisaPicker, type VisaPick } from '../../components/Visa'
 import { TourBooker, TourView, isTour, tourPeople, type TourPick, type TourSlotLeft } from '../../components/TourView'
-import { BusFacts, BusSeatPicker, type BusPick, type BusTaken } from '../../components/Bus'
-import { CruiseBooker, CruisePage, cruiseGuests, type CruiseLeft, type CruisePick } from '../../components/Cruise'
 import { EventBooker, EventPage, TicketList, focusSeatPicker, pickCount, type EventPick, type EventTaken, type EventTicket } from '../../components/Event'
 import { TripMap, transferPlan } from '../../components/TripMap'
 import { RateCardPicker, TransferTripForm, isTransferGroup, selectionFromParam, vehiclesFor, withTrip, type RateSelection } from '../../components/RateCard'
@@ -289,41 +287,29 @@ function ItemPage() {
   const origToggle = hasLt ? <button type="button" onClick={() => setOrig((o) => !o)} className="text-xs font-semibold underline" style={{ color: 'var(--pc)' }} data-show-original>{orig ? t('Show translation') : t('Show original')}</button> : null
   // From a transfer search: the chosen route and journey arrive in the link.
   const cardRate = picked ?? (i?.rateCard ? (() => { const s = selectionFromParam(sp.get('transfer')); return s ? withTrip(i.rateCard, s) : null })() : null)
-  const [pick, setPick] = useState<BusPick>({ seats: [], boardingId: null, droppingId: null })
-  const isBus = !!i?.bus
   const tourInfo = isTour(i?.package) ? i!.package! : null
   const [tour, setTour] = useState<TourPick>({ slotId: null, tickets: {} })
   const tourPax = tourInfo?.tickets?.length ? tourPeople(tour) : qty
   const visaInfo = i?.visa ?? null
   const [visa, setVisa] = useState<VisaPick>({ adults: 1, children: 0, express: false })
-  // Cruise: sail date + cabins (category, adults, children); one traveller per guest.
-  const cruiseInfo = i?.cruise ?? null
-  const cruiseLeft = useQuery({ queryKey: ['site', slug, 'cruise-left', id, token], queryFn: () => req<CruiseLeft[]>('GET', `/catalog/${id}/cruise-cabins`), enabled: !!cruiseInfo && canBook })
-  const [cruiseSel, setCruise] = useState<CruisePick | null>(null)
-  const cruise: CruisePick = cruiseSel ?? (() => {
-    const s = cruiseInfo?.sailings.find((x) => x.id === sp.get('sailing')) ?? cruiseInfo?.sailings.find((x) => x.date.slice(0, 10) === sp.get('date')) ?? cruiseInfo?.sailings[0]
-    const best = s ? [...s.fares].filter((f) => f.cabins > 0).sort((a, b) => (a.perPerson ?? 0) - (b.perPerson ?? 0))[0] : undefined
-    return s && best ? { sailingId: s.id, rooms: [{ cabinId: best.cabinId, adults: Math.max(1, Math.min(Number(sp.get('guests')) || 2, cruiseInfo!.cabins.find((x) => x.id === best.cabinId)?.maxGuests ?? 4)), children: 0 }] } : { sailingId: null, rooms: [] }
-  })()
-  const cruiseSailing = cruiseInfo?.sailings.find((s) => s.id === cruise.sailingId) ?? null
   const eventInfo = i?.event ?? null
   const [evSel, setEvPick] = useState<EventPick | null>(null)
   const evPick: EventPick = evSel ?? { showId: eventInfo?.shows.find((s) => s.id === sp.get('show'))?.id ?? eventInfo?.shows.find((s) => s.start.slice(0, 10) === sp.get('date'))?.id ?? eventInfo?.shows[0]?.id ?? null, seats: [], standing: {} }
   const eventShow = eventInfo?.shows.find((s) => s.id === evPick.showId) ?? null
   const evCount = pickCount(evPick)
-  const rate: RateSelection | null = eventInfo ? (evCount ? { optionId: 'event', guided: false, extras: [], event: evPick } : null) : cruiseInfo ? (cruise.rooms.length ? { optionId: 'cruise', guided: false, extras: [], cruise } : null) : visaInfo ? { optionId: 'visa', guided: false, extras: [], visa } : tourInfo ? { optionId: 'tour', guided: false, extras: addons, tour } : isBus ? (pick.seats.length ? { optionId: 'bus', guided: false, extras: [], bus: pick } : null)
+  const rate: RateSelection | null = eventInfo ? (evCount ? { optionId: 'event', guided: false, extras: [], event: evPick } : null) : visaInfo ? { optionId: 'visa', guided: false, extras: [], visa } : tourInfo ? { optionId: 'tour', guided: false, extras: addons, tour }
     : i?.rateCard ? cardRate : addons.length ? { optionId: 'package', guided: false, extras: addons } : null
   const perNight = !!i?.isPerNight && !i?.rateCard
   const tOption = i?.rateCard?.options.find((o) => o.id === cardRate?.optionId)
   const trip = isTransferGroup(tOption?.group) ? cardRate?.trip ?? null : null
   const seats = Number(i?.attributes?.seats) || null
   const bags = Number(i?.attributes?.bags) || null
-  const qtyUsed = eventInfo ? evCount : cruiseInfo ? cruise.rooms.length : visaInfo ? visa.adults + visa.children : tourInfo ? tourPax : isBus ? pick.seats.length : trip && tOption?.shared ? 1 : qty
-  const travelDate = eventShow ? eventShow.start.slice(0, 10) : cruiseSailing ? cruiseSailing.date.slice(0, 10) : trip ? trip.pickupAt.slice(0, 10) : i?.useRateCalendar ? day || undefined : (i?.rateCard || isBus || tourInfo) && day ? day : isBus ? i?.startDate?.slice(0, 10) : undefined
+  const qtyUsed = eventInfo ? evCount : visaInfo ? visa.adults + visa.children : tourInfo ? tourPax : trip && tOption?.shared ? 1 : qty
+  const travelDate = eventShow ? eventShow.start.slice(0, 10) : trip ? trip.pickupAt.slice(0, 10) : i?.useRateCalendar ? day || undefined : (i?.rateCard || tourInfo) && day ? day : undefined
   const quote = useQuery({
     queryKey: ['site', slug, 'quote', id, qtyUsed, travelDate, nights, token, rate],
     queryFn: () => req<{ unitPrice: number; total: number; nights: number; currency: string; details?: string | null }>('POST', '/quote', { inventoryId: Number(id), quantity: qtyUsed, travelDate, nights: perNight ? nights : undefined, rate }),
-    enabled: !!i && canBook && (!eventInfo || (!!eventShow && evCount > 0)) && (!cruiseInfo || (!!cruiseSailing && cruise.rooms.length > 0)) && (!i.useRateCalendar || !!day) && (!i.rateCard || !!rate) && (!isBus || pick.seats.length > 0) && (!tourInfo || (tourPax > 0 && (!tourInfo.slots?.length || !!tour.slotId))),
+    enabled: !!i && canBook && (!eventInfo || (!!eventShow && evCount > 0)) && (!i.useRateCalendar || !!day) && (!i.rateCard || !!rate) && (!tourInfo || (tourPax > 0 && (!tourInfo.slots?.length || !!tour.slotId))),
   })
   const order = useMutation({
     mutationFn: () => req<ChannelOrder>('POST', '/orders', {
@@ -336,7 +322,7 @@ function ItemPage() {
       else nav(`${base}/booking/${o.reference}${o.customerEmail ? `?email=${encodeURIComponent(o.customerEmail)}` : ''}`)
     },
   })
-  const paxNeeded = cruiseInfo ? cruiseGuests(cruise) : eventInfo ? 1 : qtyUsed
+  const paxNeeded = eventInfo ? 1 : qtyUsed
   useEffect(() => { setTravellers((t) => Array.from({ length: Math.max(1, paxNeeded) }, (_, k) => t[k] ?? { name: '' })) }, [paxNeeded])
 
   if (item.isLoading) return <Spinner />
@@ -356,16 +342,12 @@ function ItemPage() {
             {i.rateCard && <div><p className="label">{t('Choose a service')}</p><RateCardPicker card={i.rateCard} currency={i.currency} value={cardRate} onChange={setRate} /><TripMap plan={transferPlan(i.rateCard)} title={t('Transfer routes on the map')} className="mt-3" /></div>}
             {visaInfo && <VisaPicker v={visaInfo} value={visa} currency={i.currency} onChange={setVisa} />}
             {eventInfo && <EventBooker ev={eventInfo} currency={i.currency} value={evPick} onChange={setEvPick} loadTaken={(s) => req<EventTaken>('GET', `/catalog/${id}/event-seats?show=${s}`)} />}
-            {cruiseInfo && <CruiseBooker c={cruiseInfo} currency={i.currency} left={cruiseLeft.data} value={cruise} onChange={setCruise} />}
             {tourInfo && <>
               {!i.useRateCalendar && <Input label={t('Date')} type="date" value={day} min={bookableRange(i.startDate, i.endDate).min} max={bookableRange(i.startDate, i.endDate).max} onChange={(e) => setDay(e.target.value)} required />}
               <TourBooker p={tourInfo} date={travelDate} currency={i.currency} value={tour} loadSlots={(d) => req<TourSlotLeft[]>('GET', `/catalog/${id}/tour-slots?date=${d}`)} onChange={setTour} />
             </>}
-            {isBus && i.bus && (travelDate
-              ? <BusSeatPicker bus={i.bus} date={travelDate} currency={i.currency} value={pick} loadTaken={(d) => req<BusTaken>('GET', `/catalog/${id}/bus-seats?date=${d}`)} onChange={setPick} />
-              : <p className="text-sm text-muted">{t('Choose the date to see the seats.')}</p>)}
             {trip && tOption && <TransferTripForm compact option={tOption} value={trip} seats={seats} bags={bags} onChange={(t) => { setRate({ ...cardRate!, trip: t }); if (!tOption.shared) setQty((q) => Math.max(q, vehiclesFor(t, seats, bags))) }} />}
-            {eventInfo ? (eventInfo.from != null && <p className="text-sm text-muted">{t('from')} <b className="text-xl" style={{ color: 'var(--pc)' }}>{money(eventInfo.from, i.currency)}</b> {t('per ticket')}</p>) : cruiseInfo ? (cruiseInfo.from != null && <p className="text-sm text-muted">{t('from')} <b className="text-xl" style={{ color: 'var(--pc)' }}>{money(cruiseInfo.from, i.currency)}</b> {t('per person')}</p>) : <p className="text-3xl font-bold" style={{ color: 'var(--pc)' }}>{money(i.price, i.currency)}</p>}
+            {eventInfo ? (eventInfo.from != null && <p className="text-sm text-muted">{t('from')} <b className="text-xl" style={{ color: 'var(--pc)' }}>{money(eventInfo.from, i.currency)}</b> {t('per ticket')}</p>) : <p className="text-3xl font-bold" style={{ color: 'var(--pc)' }}>{money(i.price, i.currency)}</p>}
             {i.useRateCalendar && (
               <label className="block text-sm"><span className="label">{t('Date')}</span>
                 <select className="input" value={day} onChange={(e) => setDay(e.target.value)} required>
@@ -374,7 +356,7 @@ function ItemPage() {
                 </select></label>
             )}
             <div className="grid grid-cols-2 gap-3">
-              {!(trip && tOption?.shared) && !isBus && !tourInfo?.tickets?.length && !visaInfo && !cruiseInfo && !eventInfo && <Input label={trip ? t('Vehicles') : tx(`${i.unit}s`)} type="number" min={1} max={Math.max(1, i.available)} value={qty} onChange={(e) => setQty(Math.max(1, Number(e.target.value)))} />}
+              {!(trip && tOption?.shared) && !tourInfo?.tickets?.length && !visaInfo && !eventInfo && <Input label={trip ? t('Vehicles') : tx(`${i.unit}s`)} type="number" min={1} max={Math.max(1, i.available)} value={qty} onChange={(e) => setQty(Math.max(1, Number(e.target.value)))} />}
               {i.rateCard && !trip && <Input label={t('Pickup date')} type="date" value={day} min={bookableRange(i.startDate, i.endDate).min} max={bookableRange(i.startDate, i.endDate).max} onChange={(e) => setDay(e.target.value)} required />}
               {perNight && <Input label={i.category === 'Car' ? t('Days') : t('Nights')} type="number" min={1} max={30} value={nights} onChange={(e) => setNights(Math.max(1, Number(e.target.value)))} />}
             </div>
@@ -383,12 +365,11 @@ function ItemPage() {
               <div className="space-y-2">
                 {travellers.map((tr, k) => (
                   <div key={k} className="flex gap-2">
-                    <input className="input" placeholder={isBus && pick.seats[k] ? t('Seat {seat}: full name', { seat: pick.seats[k] }) : t('Traveller {n} full name', { n: k + 1 })} value={tr.name} onChange={(e) => setTravellers((ts) => ts.map((x, j) => j === k ? { ...x, name: e.target.value } : x))} required={k === 0 || isBus} />
-                    {isBus && <select className="input w-28" required value={tr.gender ?? ''} onChange={(e) => setTravellers((ts) => ts.map((x, j) => j === k ? { ...x, gender: e.target.value } : x))} aria-label={t('Gender')}><option value="">{t('Gender')}</option><option value="Male">{t('Male')}</option><option value="Female">{t('Female')}</option></select>}
+                    <input className="input" placeholder={t('Traveller {n} full name', { n: k + 1 })} value={tr.name} onChange={(e) => setTravellers((ts) => ts.map((x, j) => j === k ? { ...x, name: e.target.value } : x))} required={k === 0} />
                     {travellers.length > 1 && <button type="button" className="text-muted" onClick={() => setTravellers((ts) => ts.filter((_, j) => j !== k))}><Trash2 className="size-4" /></button>}
                   </div>
                 ))}
-                {!cruiseInfo && !eventInfo && travellers.length < qty * 2 && <button type="button" className="inline-flex items-center gap-1 text-xs font-semibold" style={{ color: 'var(--pc)' }} onClick={() => setTravellers((t) => [...t, { name: '' }])}><Plus className="size-3" /> {t('Add traveller')}</button>}
+                {!eventInfo && travellers.length < qty * 2 && <button type="button" className="inline-flex items-center gap-1 text-xs font-semibold" style={{ color: 'var(--pc)' }} onClick={() => setTravellers((t) => [...t, { name: '' }])}><Plus className="size-3" /> {t('Add traveller')}</button>}
               </div>
             </div>
             {!customer && <>
@@ -399,7 +380,7 @@ function ItemPage() {
               </div>
             </>}
             <Textarea label={t('Requests (optional)')} rows={2} value={lead.notes} onChange={(e) => setLead({ ...lead, notes: e.target.value })} />
-            {(cruiseInfo || eventInfo) && quote.data?.details && <p className="text-xs text-muted">{tc(quote.data.details)}</p>}
+            {eventInfo && quote.data?.details && <p className="text-xs text-muted">{tc(quote.data.details)}</p>}
             <Link to={`${base}/enquiry?item=${id}`} className="block text-center text-xs font-semibold underline" style={{ color: 'var(--pc)' }}>{t('Have a question? Ask the agency')}</Link>
             <AdBanner placement="Website" slug={slug} inventory={Number(id)} />
             {quote.data && <div className="flex items-center justify-between rounded-lg bg-paper p-3"><span className="text-sm">{t('Total')}{quote.data.nights > 1 ? ` · ${t('{n} nights', { n: quote.data.nights })}` : ''}</span><b className="text-lg">{money(quote.data.total, quote.data.currency)}</b></div>}
@@ -475,16 +456,14 @@ function ItemPage() {
         </p>
         {i.images[0] && <img src={i.images[0]} alt="" className="max-h-80 w-full rounded-xl object-cover" />}
         {i.description && <p className="text-sm whitespace-pre-line">{tx(i.description)}</p>}
-        {attrs.length > 0 && !i.cruise && !i.event && <div className="grid gap-2 rounded-xl border border-line bg-white p-4 sm:grid-cols-2">{attrs.map(([k, v]) => <p key={k} className="text-sm"><span className="text-xs text-muted uppercase">{tx(k.replace(/([A-Z])/g, ' $1'))}</span><br />{typeof v === 'string' ? tx(v) : v}</p>)}</div>}
+        {attrs.length > 0 && !i.event && <div className="grid gap-2 rounded-xl border border-line bg-white p-4 sm:grid-cols-2">{attrs.map(([k, v]) => <p key={k} className="text-sm"><span className="text-xs text-muted uppercase">{tx(k.replace(/([A-Z])/g, ' $1'))}</span><br />{typeof v === 'string' ? tx(v) : v}</p>)}</div>}
         {(i.inclusions || i.exclusions) && <div className="grid gap-3 sm:grid-cols-2">
           {i.inclusions && <div className="rounded-xl border border-line bg-white p-4 text-sm"><p className="mb-1 font-semibold">{t('Included')}</p><p className="whitespace-pre-line text-muted">{tx(i.inclusions)}</p></div>}
           {i.exclusions && <div className="rounded-xl border border-line bg-white p-4 text-sm"><p className="mb-1 font-semibold">{t('Not included')}</p><p className="whitespace-pre-line text-muted">{tx(i.exclusions)}</p></div>}
         </div>}
         {i.cancellationPolicy && <div className="rounded-xl border border-line bg-white p-4 text-sm"><p className="mb-1 font-semibold">{t('Cancellation')}</p><p className="text-muted">{tx(i.cancellationPolicy)}</p></div>}
         {i.visa && <div className="rounded-xl border border-line bg-white p-4"><VisaPage v={i.visa} currency={i.currency} /></div>}
-        {i.bus && <div className="rounded-xl border border-line bg-white p-4"><BusFacts bus={i.bus} /></div>}
         {i.event && <div className="rounded-xl border border-line bg-white p-4"><EventPage ev={i.event} currency={i.currency} onPick={canBook ? (sid) => { setEvPick({ showId: sid, seats: [], standing: {} }); focusSeatPicker() } : undefined} /></div>}
-        {i.cruise && <div className="rounded-xl border border-line bg-white p-4"><CruisePage c={i.cruise} currency={i.currency} onPick={canBook ? (sid) => { setCruise({ ...cruise, sailingId: sid }); window.scrollTo({ top: 0, behavior: 'smooth' }) } : undefined} /></div>}
         {i.package && tourInfo && <div className="rounded-xl border border-line bg-white p-4"><TourView p={i.package} currency={i.currency} instant={i.instant} selected={addons} onToggle={canBook ? (x) => setAddons((a) => a.includes(x) ? a.filter((y) => y !== x) : [...a, x]) : undefined} /></div>}
         {i.package && !tourInfo && <div className="rounded-xl border border-line bg-white p-4"><PackageView p={i.package} currency={i.currency} unit={i.unit} price={canBook ? i.price : null} selected={addons} onToggle={canBook ? (x) => setAddons((a) => a.includes(x) ? a.filter((y) => y !== x) : [...a, x]) : undefined} /></div>}
       </div>

@@ -93,26 +93,6 @@ public class PublicViewService(AppDbContext db, IConfiguration config)
         return r with { Results = shown, CanBook = false, More = Math.Max(0, list.Count - shown.Count), Teaser = true };
     }
 
-    public static BusSearchResultDto Trim(BusSearchResultDto r, int take)
-    {
-        var shown = r.Buses.OrderBy(b => b.FromPrice ?? decimal.MaxValue).Take(take).Select(b => b with
-        {
-            Boarding = b.Boarding.Take(1).ToList(), Dropping = b.Dropping.Take(1).ToList(), Cancellation = [], SeatTypes = [],
-            SeatsLeft = Hidden, TotalSeats = null, Operator = null, SellerName = null, SellerId = null, Trust = NoTrust, HasSeatMap = false,
-        }).ToList();
-        return r with { Buses = shown, CanBook = false, More = Math.Max(0, r.Buses.Count - shown.Count), Teaser = true };
-    }
-
-    public static CruiseSearchResultDto Trim(CruiseSearchResultDto r, int take)
-    {
-        var shown = r.Cruises.OrderBy(c => c.From ?? decimal.MaxValue).Take(take).Select(c => c with
-        {
-            Dates = c.Dates.Take(1).Select(d => d with { CabinsLeft = Hidden, Kinds = [] }).ToList(),
-            Highlights = c.Highlights.Take(2).ToList(), SellerName = null, SellerId = null, Trust = NoTrust, Rich = false,
-        }).ToList();
-        return r with { Cruises = shown, CanBook = false, More = Math.Max(0, r.Cruises.Count - shown.Count), Teaser = true };
-    }
-
     public static EventSearchResultDto Trim(EventSearchResultDto r, int take)
     {
         var shown = r.Events.Take(take).Select(e => e with

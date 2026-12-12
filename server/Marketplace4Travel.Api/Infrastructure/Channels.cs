@@ -198,9 +198,7 @@ public class ChannelService(AppDbContext db, MarketService market, NotificationS
                 ? RateCards.View(card, b => ApplyMarkup(e.Conn == null ? b : MarketService.UnitPrice(i, MarketService.TierFor(e.Conn, false), e.Conn, b), markup.Type, markup.Value))
                 : null,
             details ? Packages.View(Packages.Parse(i.PackageJson), b => ApplyMarkup(e.Conn == null ? b : MarketService.UnitPrice(i, MarketService.TierFor(e.Conn, false), e.Conn, b), markup.Type, markup.Value), i.NetPrice) : null,
-            details && Buses.Parse(i.BusJson) is { } bus ? Buses.View(bus, b => ApplyMarkup(e.Conn == null ? b : MarketService.UnitPrice(i, MarketService.TierFor(e.Conn, false), e.Conn, b), markup.Type, markup.Value), i.NetPrice) : null,
             details && Visas.Parse(i.VisaJson) is { } visa ? Visas.View(visa, b => ApplyMarkup(e.Conn == null ? b : MarketService.UnitPrice(i, MarketService.TierFor(e.Conn, false), e.Conn, b), markup.Type, markup.Value)) : null,
-            details && Cruises.Parse(i.CruiseJson) is { } cruise ? Cruises.View(cruise, b => ApplyMarkup(e.Conn == null ? b : MarketService.UnitPrice(i, MarketService.TierFor(e.Conn, false), e.Conn, b), markup.Type, markup.Value)) : null,
             details && Events.Parse(i.EventJson) is { } ev ? Events.View(ev, b => ApplyMarkup(e.Conn == null ? b : MarketService.UnitPrice(i, MarketService.TierFor(e.Conn, false), e.Conn, b), markup.Type, markup.Value)) : null);
     }
 
@@ -256,10 +254,6 @@ public class ChannelService(AppDbContext db, MarketService market, NotificationS
         {
             MarketService.CheckChosenDate(e.Inv, req.TravelDate ?? req.Rate?.Trip?.PickupAt.Date);
             await expiry.CheckAsync(e.Inv, req.TravelDate ?? req.Rate?.Trip?.PickupAt.Date);
-            if (e.Inv.Category == InventoryCategory.Insurance && req.Rate?.Insurance == null)
-                throw new AppException($"Insurance is priced per traveller: send rate.insurance with the trip length in days and the age of each traveller ({qty}).");
-            if (e.Inv.Category == InventoryCategory.Rail && InsuranceRail.Options(e.Inv) is { Count: > 0 } && req.Rate?.Rail == null)
-                throw new AppException($"This rail pass has options: send rate.rail with the option id and the travellers ({qty}).");
         }
         var q = await market.QuoteAsync(e.Inv, MarketService.TierFor(e.Conn, e.Conn == null), e.Conn, req.TravelDate ?? req.Rate?.Trip?.PickupAt.Date ?? e.Inv.StartDate, req.Nights, qty, req.Rate, booking: strict);
         var m = ctx.Markup;

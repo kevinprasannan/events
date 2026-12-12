@@ -274,24 +274,6 @@ public class SitesController(AppDbContext db, ChannelService channels, PaymentGa
         return await search.SearchAsync(new CatalogViewer.Portal(ctx, ctx.Customer == null && !p.B2CEnabled), req);
     }
 
-    [HttpPost("{slug}/search/buses")]
-    public async Task<BusSearchResultDto> Buses(string slug, BusSearchRequest req, [FromServices] ProductSearch search, [FromServices] LookToBook l2b)
-    {
-        var p = await LivePortalAsync(slug);
-        var ctx = await ContextAsync(p);
-        Response.LookWarning(await l2b.PortalAsync(p, ctx.Customer, HttpContext));
-        return await search.BusesAsync(new CatalogViewer.Portal(ctx, ctx.Customer == null && !p.B2CEnabled), req);
-    }
-
-    [HttpPost("{slug}/search/cruises")]
-    public async Task<CruiseSearchResultDto> Cruises(string slug, CruiseSearchRequest req, [FromServices] ProductSearch search, [FromServices] LookToBook l2b)
-    {
-        var p = await LivePortalAsync(slug);
-        var ctx = await ContextAsync(p);
-        Response.LookWarning(await l2b.PortalAsync(p, ctx.Customer, HttpContext));
-        return await search.CruisesAsync(new CatalogViewer.Portal(ctx, ctx.Customer == null && !p.B2CEnabled), req);
-    }
-
     [HttpGet("{slug}/search/transfers/options")]
     public async Task<TransferOptionsDto> TransferOptions(string slug, [FromServices] ProductSearch search)
     {
@@ -318,14 +300,6 @@ public class SitesController(AppDbContext db, ChannelService channels, PaymentGa
         var e = await channels.FindAsync(ctx, id);
         var dto = ChannelService.ToItem(e, ctx.Markup, true);
         return ctx.Customer == null && !p.B2CEnabled ? dto with { Price = 0 } : dto;
-    }
-
-    [HttpGet("{slug}/catalog/{id:int}/bus-seats")]
-    public async Task<BusTakenDto> BusSeats(string slug, int id, [FromQuery] DateTime date, [FromServices] MarketService market)
-    {
-        var p = await LivePortalAsync(slug);
-        var e = await channels.FindAsync(await ContextAsync(p), id);
-        return await market.TakenSeatsAsync(e.Inv.Id, date);
     }
 
     [HttpGet("{slug}/catalog/{id:int}/event-seats")]
@@ -364,14 +338,6 @@ public class SitesController(AppDbContext db, ChannelService channels, PaymentGa
         var p = await LivePortalAsync(slug);
         await crm.EnquiryAsync(p, req);
         return Ok(new { message = "Thank you! The agency will contact you shortly." });
-    }
-
-    [HttpGet("{slug}/catalog/{id:int}/cruise-cabins")]
-    public async Task<List<CruiseLeftDto>> CruiseCabins(string slug, int id, [FromServices] MarketService market)
-    {
-        var p = await LivePortalAsync(slug);
-        var e = await channels.FindAsync(await ContextAsync(p), id);
-        return await market.CruiseLeftAsync(e.Inv.Id);
     }
 
     [HttpGet("{slug}/catalog/{id:int}/tour-slots")]
@@ -886,16 +852,6 @@ public abstract class ApiSurfaceController(ChannelService channels) : Controller
     [HttpGet("catalog/{id:int}/rates")]
     public async Task<List<ChannelRateDto>> Rates([FromHeader(Name = "X-Api-Key")] string? key, int id) => await channels.RatesAsync(await Ctx(key), id);
 
-    /// <summary>Bus seats already held on a date (send the free seats as rate.bus.seats with the booking).</summary>
-    [HttpGet("catalog/{id:int}/bus-seats")]
-    public async Task<BusTakenDto> BusSeats([FromHeader(Name = "X-Api-Key")] string? key, int id, [FromQuery] DateTime? date, [FromServices] MarketService market)
-    {
-        var e = await channels.FindAsync(await Ctx(key), id);
-        if (Buses.Parse(e.Inv.BusJson) == null) throw new AppException("This product is not a bus with a seat map.");
-        if (date is not { } d || d.Year < 2000) throw new AppException("Send the travel date: ?date=yyyy-MM-dd.");
-        return await market.TakenSeatsAsync(e.Inv.Id, d.Date);
-    }
-
     /// <summary>Seats taken on a show and tickets left per standing section (send rate.event with showId, seats and standing).</summary>
     [HttpGet("catalog/{id:int}/event-seats")]
     public async Task<EventTakenDto> EventSeats([FromHeader(Name = "X-Api-Key")] string? key, int id, [FromQuery] string? show, [FromServices] MarketService market)
@@ -904,15 +860,6 @@ public abstract class ApiSurfaceController(ChannelService channels) : Controller
         if (Events.Parse(e.Inv.EventJson) is not { } ev) throw new AppException("This product is not an event.");
         if (string.IsNullOrWhiteSpace(show) || ev.Shows.All(x => x.Id != show)) throw new AppException("Send one of the event's show ids: ?show=...");
         return await market.EventTakenAsync(e.Inv.Id, show);
-    }
-
-    /// <summary>Cabins left per sail date and category (send rate.cruise with the sailing and one room per cabin).</summary>
-    [HttpGet("catalog/{id:int}/cruise-cabins")]
-    public async Task<List<CruiseLeftDto>> CruiseCabins([FromHeader(Name = "X-Api-Key")] string? key, int id, [FromServices] MarketService market)
-    {
-        var e = await channels.FindAsync(await Ctx(key), id);
-        if (Cruises.Parse(e.Inv.CruiseJson) == null) throw new AppException("This product is not a cruise.");
-        return await market.CruiseLeftAsync(e.Inv.Id);
     }
 
     /// <summary>Sightseeing / activities: places left per time slot on a date (send rate.tour.slotId).</summary>

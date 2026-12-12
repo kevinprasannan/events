@@ -364,8 +364,6 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         // but PostgreSQL and SQL Server enforce them, so every field that can be longer needs its own limit.
         b.Entity<Inventory>().Property(x => x.RateCardJson).HasMaxLength(60000); // transfers carry more per service
         b.Entity<Inventory>().Property(x => x.PackageJson).HasMaxLength(60000);
-        b.Entity<Inventory>().Property(x => x.BusJson).HasMaxLength(60000);
-        b.Entity<Inventory>().Property(x => x.CruiseJson).HasMaxLength(200000);
         b.Entity<Inventory>().Property(x => x.EventJson).HasMaxLength(400000);
         b.Entity<Booking>().Property(x => x.Tickets).HasMaxLength(4000);
         b.Entity<EventTicket>().HasIndex(x => x.Code).IsUnique();

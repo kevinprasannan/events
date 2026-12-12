@@ -40,33 +40,11 @@ public class InventoryWriter(AppDbContext db, TrustService trust, ListingExpiryS
             };
         }
 
-        // Cruise: the sail dates set the dates, the cabins for sale the stock and the cheapest cabin for 2 the "from" price;
-        // the cruise fills the line / ship / nights / ports details.
-        CruiseInfo? cruise = null;
-        if (req.Cruise != null && !resale)
-        {
-            if (req.Category != InventoryCategory.Cruise) throw new AppException("Cruise details are for cruise listings.");
-            cruise = Cruises.Normalize(req.Cruise)!;
-            var open = Cruises.Upcoming(cruise).ToList();
-            var a = req.Attributes ?? new System.Text.Json.Nodes.JsonObject();
-            a["cruiseLine"] = cruise.Line ?? cruise.Ship; a["shipName"] = cruise.Ship; a["nights"] = cruise.Nights.ToString();
-            a["ports"] = string.Join(", ", cruise.Days.Where(d => !d.AtSea).Select(d => d.Port).Distinct());
-            a["cabinType"] = cruise.Cabins.Select(c => c.Kind).Distinct().OrderBy(k => Array.IndexOf(Cruises.Kinds, k)).First();
-            req = req with
-            {
-                Attributes = a, UseRateCalendar = false, TotalQuantity = Cruises.SellableCabins(cruise), NetPrice = Cruises.FromCabin(cruise),
-                StartDate = open.FirstOrDefault()?.Date ?? cruise.Sailings[0].Date, EndDate = cruise.Sailings[^1].Date,
-                Origin = string.IsNullOrWhiteSpace(req.Origin) ? cruise.EmbarkPort : req.Origin,
-                Destination = string.IsNullOrWhiteSpace(req.Destination) ? cruise.Region ?? cruise.Days[^1].Port : req.Destination,
-                Unit = "cabin",
-            };
-        }
-
         if (req.NetPrice < 0) throw new AppException("Net price can't be negative.");
         // Price 0 = "no price" (e.g. booked on the seller's own website from a mini-site, 2 Dec 2026): only on a Private listing, so nobody books it free.
-        // Products whose price comes from their own tables (rate card, seat map, cabins, fare buckets, date-wise rates) are not affected.
-        if (req.NetPrice == 0 && req.Visibility != Visibility.Private && !req.UseRateCalendar && req.RateCard == null && req.Bus == null && req.Event == null
-            && req.Cruise == null && req.Category is not (InventoryCategory.Insurance or InventoryCategory.Rail or InventoryCategory.Visa))
+        // Products whose price comes from their own tables (rate card, venue plan, date-wise rates) are not affected.
+        if (req.NetPrice == 0 && req.Visibility != Visibility.Private && !req.UseRateCalendar && req.RateCard == null && req.Event == null
+            && req.Category is not InventoryCategory.Visa)
             throw new AppException("A listing with price 0 can only be Private (Sharing), so it can't be booked for free. Enter a price or make it Private.");
         if (!req.UseRateCalendar && req.TotalQuantity < 1) throw new AppException("Total quantity must be at least 1.");
         if (req.StartDate.HasValue && req.EndDate.HasValue && req.EndDate < req.StartDate)
@@ -110,14 +88,9 @@ public class InventoryWriter(AppDbContext db, TrustService trust, ListingExpiryS
             var v = attrs[f.Key]?.ToString();
             if (string.IsNullOrWhiteSpace(v)) throw new AppException($"{f.Label} is required.");
         }
-        // Insurance: only agencies with an insurance licence on file (MP4 verifies it before others see the plans); price table checked.
-        if (req.Category == InventoryCategory.Insurance && string.IsNullOrWhiteSpace(me.InsuranceLicence))
-            throw new AppException("Insurance plans need your IRDAI licence / POSP number: add it on My Profile → Insurance licence first.");
-        if (!resale && InsuranceRail.Prepare(req.Category, attrs) is { } fromPrice && !req.UseRateCalendar) req = req with { NetPrice = fromPrice };
         if (expiry != null) ListingExpiryService.Normalize(attrs, await expiry.SettingsAsync()); // stop sale before travel: the seller's own cut-off
         TripCheckService.Normalize(attrs); // before-travel checklist: the seller's own items (empty = product default)
         DocRules.Normalize(req.Category, attrs); // travellers' documents: the seller's own setting (visa stays passport required)
-        if (!resale) CharterMice.Prepare(req.Category, attrs); // charter terms (per trip / hour / day, guests, extras), MICE minimum group
 
         if (resale)
         {
@@ -133,14 +106,6 @@ public class InventoryWriter(AppDbContext db, TrustService trust, ListingExpiryS
                 sold = (await db.Bookings.Where(b => b.InventoryId == inv.Id && b.Tickets != null && b.TravelDate >= now && (b.Status == BookingStatus.Pending || b.Status == BookingStatus.Confirmed))
                     .Select(b => b.Tickets!).ToListAsync()).Sum(x => x.Split(',', StringSplitOptions.RemoveEmptyEntries).Sum(t => t.Contains('*') && int.TryParse(t[(t.IndexOf('*') + 1)..], out var n) ? n : 1));
                 if (req.TotalQuantity < sold) throw new AppException($"{sold} ticket(s) are already booked on the coming shows: the venue needs at least that many.");
-            }
-            if (cruise != null)
-            {
-                // Cruise: cabins held on the sail dates still on sale.
-                var today = DateTime.UtcNow.Date;
-                sold = isNew ? 0 : (await db.Bookings.Where(b => b.InventoryId == inv.Id && b.Cabins != null && b.TravelDate >= today && (b.Status == BookingStatus.Pending || b.Status == BookingStatus.Confirmed))
-                    .Select(b => b.Cabins!).ToListAsync()).Sum(x => x.Split(',', StringSplitOptions.RemoveEmptyEntries).Length);
-                if (req.TotalQuantity < sold) throw new AppException($"{sold} cabin(s) are already booked on the coming sail dates: keep at least that many cabins for sale.");
             }
             if (req.TotalQuantity < sold)
                 throw new AppException($"{sold} unit(s) are already booked. Total quantity can't be less than that.");
@@ -217,23 +182,7 @@ public class InventoryWriter(AppDbContext db, TrustService trust, ListingExpiryS
             if (visa != null && req.Category != InventoryCategory.Visa) throw new AppException("Visa details are for visa listings.");
             inv.VisaJson = Visas.Serialize(visa);
             if (visa != null) inv.NetPrice = Visas.Adult(visa);
-            inv.CruiseJson = Cruises.Serialize(cruise);
             inv.EventJson = Events.Serialize(ev);
-            // Bus seat map: the number of seats for sale is the stock (per date for date-wise buses).
-            var bus = Buses.Normalize(req.Bus);
-            if (bus != null && req.Category != InventoryCategory.Bus) throw new AppException("The seat map is for bus listings.");
-            inv.BusJson = Buses.Serialize(bus);
-            if (bus != null)
-            {
-                var seats = Buses.SellableSeats(bus);
-                if (!inv.UseRateCalendar && inv.TotalQuantity != seats)
-                {
-                    var sold = inv.TotalQuantity - inv.AvailableQuantity;
-                    if (sold > seats) throw new AppException($"{sold} seats are already sold: the map needs at least that many seats for sale.");
-                    inv.TotalQuantity = seats; inv.AvailableQuantity = seats - sold;
-                }
-                if (inv.NetPrice <= 0) inv.NetPrice = Buses.FromPrice(bus, 0);
-            }
         }
         var images = (req.Images ?? new()).Where(s => !string.IsNullOrWhiteSpace(s)).Select(s => s.Trim()).Take(10).ToList();
         if (images.Any(s => s.Length > 500 || !(s.StartsWith("/uploads/") || s.StartsWith("/demo/") || s.StartsWith("https://") || s.StartsWith("http://"))))

@@ -201,7 +201,7 @@ function DocsTab() {
         <pre className={`mt-3 ${pre}`}>{`GET  /catalog                      products and prices
 GET  /catalog/{id}                 one product with details
 GET  /catalog/{id}/rates           availability: price and stock by date
-GET  /catalog/{id}/bus-seats?date= seats taken · /event-seats?show= · /cruise-cabins · /tour-slots?date=
+GET  /catalog/{id}/event-seats?show= seats taken · /tour-slots?date=
 POST /quote                        select: the exact price { inventoryId, quantity, travelDate, nights, rate }
 POST /bookings                     book: + customerName, customerPhone, travellers, externalReference
 GET  /bookings                     my bookings (latest 200)

@@ -95,8 +95,6 @@ public static class DocRules
         Add(i.Origin); Add(i.Destination);
         if (Packages.Parse(i.PackageJson) is { } p)
             foreach (var d in p.Destinations ?? []) { if (Places.HomeOf(d.City).Country is { } hc) set.Add(hc); else if (!string.IsNullOrWhiteSpace(d.Country)) set.Add(d.Country); }
-        if (Cruises.Parse(i.CruiseJson) is { } cr)
-            foreach (var d in cr.Days ?? []) { if (d.AtSea) continue; if (!string.IsNullOrWhiteSpace(d.Country)) set.Add(d.Country!); else Add(d.Port); }
         if (Visas.Parse(i.VisaJson) is { } v) Add(v.Country);
         return set;
     }

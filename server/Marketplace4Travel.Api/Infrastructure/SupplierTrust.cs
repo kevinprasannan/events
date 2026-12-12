@@ -294,22 +294,10 @@ public class TrustService(AppDbContext db, NotificationService notify, MarketSer
         return r with { Results = r.Results.Select(x => x with { Offers = x.Offers.Select(o => o.SellerId is int id ? o with { Trust = map.GetValueOrDefault(id) } : o).ToList() }).ToList() };
     }
 
-    public async Task<BusSearchResultDto> WithTrustAsync(BusSearchResultDto r)
-    {
-        var map = await BadgesAsync(r.Buses.Where(o => o.SellerId != null).Select(o => o.SellerId!.Value));
-        return r with { Buses = r.Buses.Select(o => o.SellerId is int id ? o with { Trust = map.GetValueOrDefault(id) } : o).ToList() };
-    }
-
     public async Task<EventSearchResultDto> WithTrustAsync(EventSearchResultDto r)
     {
         var map = await BadgesAsync(r.Events.Where(o => o.SellerId != null).Select(o => o.SellerId!.Value));
         return r with { Events = r.Events.Select(o => o.SellerId is int id ? o with { Trust = map.GetValueOrDefault(id) } : o).ToList() };
-    }
-
-    public async Task<CruiseSearchResultDto> WithTrustAsync(CruiseSearchResultDto r)
-    {
-        var map = await BadgesAsync(r.Cruises.Where(o => o.SellerId != null).Select(o => o.SellerId!.Value));
-        return r with { Cruises = r.Cruises.Select(o => o.SellerId is int id ? o with { Trust = map.GetValueOrDefault(id) } : o).ToList() };
     }
 
     public async Task<TransferSearchResultDto> WithTrustAsync(TransferSearchResultDto r)

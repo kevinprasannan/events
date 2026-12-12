@@ -300,7 +300,6 @@ public class AdService(AppDbContext db, NotificationService notify, IHttpContext
             if (Packages.Parse(inv.PackageJson) is { } pkg) foreach (var d in pkg.Destinations ?? []) Add(d.City, d.State, d.Country);
             if (Events.Parse(inv.EventJson) is { } ev) Add(ev.City);
             if (Visas.Parse(inv.VisaJson) is { } v) Add(v.Country);
-            if (Cruises.Parse(inv.CruiseJson) is { } cr) { Add(cr.Region, cr.EmbarkPort); foreach (var d in cr.Days) Add(d.Port, d.Country); }
             if (reference.Length == 0) reference = $"i{inv.Id}";
         }
         if (placement == "Agent" && viewerId != null)

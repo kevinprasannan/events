@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState, type CSSProperties, type FormEvent } from
 import { useQuery } from '@tanstack/react-query'
 import { CarFront, Check, ChevronDown, ChevronUp, Clock, Globe2, Lock, Zap } from 'lucide-react'
 import { CATEGORY_MAP, categoryIcon } from '../lib/categories'
+import { productOn } from '../lib/products'
 import { money } from '../lib/format'
 import { Fx } from '../lib/fx'
 import type { InventoryCategory } from '../lib/types'
@@ -369,12 +370,16 @@ function ResultCard({ r, data, query, onBook, onView, bookLabel, hiddenPriceText
 export type SearchTab = InventoryCategory | 'Transfer'
 /** The product tabs of the Search page (Flights first). */
 // Search tabs in the order the market needs them (owner, 25 Nov 2026): transfers right after holidays.
-export const SEARCH_TABS: { key: SearchTab; label: string }[] = [
+const ALL_SEARCH_TABS: { key: SearchTab; label: string }[] = [
   { key: 'Airline', label: 'Flights' }, { key: 'Hotel', label: 'Hotels' }, { key: 'Holidays', label: 'Holidays' }, { key: 'AirportService', label: 'Airport services' }, { key: 'Transfer', label: 'Transfers' }, { key: 'Visa', label: 'Visa' },
   { key: 'Activity', label: 'Activities' }, { key: 'Sightseeing', label: 'Sightseeing' }, { key: 'Insurance', label: 'Insurance' }, { key: 'Car', label: 'Car' }, { key: 'Bus', label: 'Bus' },
   { key: 'Rail', label: 'Rail' }, { key: 'Cruise', label: 'Cruise' }, { key: 'Event', label: 'Events' }, { key: 'Mice', label: 'MICE' }, { key: 'Charter', label: 'Charter' },
   { key: 'Helicopter', label: 'Helicopter' },
 ]
+/** The tabs of the products that are on (lib/products.ts); Transfers follows Car. */
+export const SEARCH_TABS = ALL_SEARCH_TABS.filter((t) => productOn(t.key === 'Transfer' ? 'Car' : t.key))
+/** The tab a search opens on when nothing else is asked for. */
+export const FIRST_TAB: SearchTab = SEARCH_TABS[0]?.key ?? 'Event'
 /**
  * The product tabs as equal tiles, icon above the name (owner, 24 Nov 2026: the one-line strip showed a horizontal scroll bar on laptops):
  * all in one row on wide screens, two rows of up to 6 on narrower ones (container width, so it fits beside the portal menu too),
@@ -421,7 +426,7 @@ export function SearchTabs({ value, onChange, allowed, deck }: { value: SearchTa
     </div>
   )
 }
-export const tabFromParams = (sp: URLSearchParams): SearchTab => (SEARCH_TABS.find((t) => t.key === sp.get('cat'))?.key ?? 'Airline')
+export const tabFromParams = (sp: URLSearchParams): SearchTab => (SEARCH_TABS.find((t) => t.key === sp.get('cat'))?.key ?? FIRST_TAB)
 
 /** Search results · Showcase look (owner, 27 Nov 2026: "new theme for all the products" → search results): a photo-led card for every product. */
 function ShowcaseCard({ r, data, query, onBook, onView, bookLabel, hiddenPriceText, index }: { r: ProductResult; data: ProductResults; query: ProductQuery; onBook: Props['onBook']; onView?: Props['onView']; bookLabel: string; hiddenPriceText: string; index: number }) {

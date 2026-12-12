@@ -259,6 +259,7 @@ public partial class FlightService(AppDbContext db, MarketService market, Channe
     internal async Task<List<Candidate>> CandidatesAsync(FlightViewer viewer, InventoryCategory category = InventoryCategory.Airline)
     {
         var list = new List<Candidate>();
+        if (!Products.IsActive(category)) return list; // events-only platform (Domain/Products.cs)
         switch (viewer)
         {
             case FlightViewer.Agent a:

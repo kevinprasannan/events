@@ -30,7 +30,7 @@ async function send(category: InventoryCategory, file: File, dryRun: boolean): P
 }
 
 export default function BulkImport() {
-  const [category, setCategory] = useState<InventoryCategory>('Airline')
+  const [category, setCategory] = useState<InventoryCategory>(CATEGORIES[0]?.key ?? 'Event')
   const [file, setFile] = useState<File | null>(null)
   const [result, setResult] = useState<ImportResult | null>(null)
   const [busy, setBusy] = useState(false)

@@ -1,4 +1,5 @@
 import { Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { pageOn } from '../lib/products'
 import { useIdleLogout } from '../components/IdleLogout'
 import { alertBox } from '../components/Dialogs'
 import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
@@ -247,6 +248,8 @@ export default function PortalLayout({ admin = false }: { admin?: boolean }) {
   // Super admin only items (Health monitor, Access & IP security) are left out for Finance / Support / Read-only admins.
   const isSuper = user.role === 'Admin' && (!user.adminRole || user.adminRole === 'SuperAdmin')
   for (const sec of adminNav) sec.items = sec.items.filter((it) => !it.superOnly || isSuper)
+  // Pages of products that are off (lib/products.ts) are left out of the menus.
+  for (const sec of [...adminNav, ...agentNav]) sec.items = sec.items.filter((it) => pageOn(it.to))
   if (access?.custom) for (const sec of [...adminNav, ...agentNav]) sec.items = sec.items.filter((it) => levelOfRoute(access, it.to) !== 'Off')
   const pageArea = areaOfRoute(access, loc.pathname)
   const pageLevel = pageArea ? (access?.levels[pageArea.key] ?? 'Off') : 'Full'

@@ -3,6 +3,7 @@
 // of the menu onto this page). One page per side (admin / agency) with every setup screen in groups, a search box and each one's state
 // (On / Off / Not set up) read from GET /api/admin/settings-hub or /api/account/settings-hub. Each card opens the screen that changes it.
 import { useMemo, useState } from 'react'
+import { pageOn } from '../../lib/products'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import {
@@ -157,7 +158,7 @@ const AGENCY: Group[] = [
 ]
 
 /** Every page on the Settings page, for the menu: "Find a page" finds them and "All settings" stays marked while one is open. */
-export const hubLinks = (admin: boolean) => (admin ? ADMIN : AGENCY).flatMap((g) => g.items.map((it) => ({ to: it.to, path: it.to.split('?')[0], label: it.title, icon: it.icon, words: it.words ?? '', minPlan: it.minPlan })))
+export const hubLinks = (admin: boolean) => (admin ? ADMIN : AGENCY).flatMap((g) => g.items.filter((it) => pageOn(it.to)).map((it) => ({ to: it.to, path: it.to.split('?')[0], label: it.title, icon: it.icon, words: it.words ?? '', minPlan: it.minPlan })))
 
 const TONE: Record<string, string> = {
   emerald: 'bg-emerald-50 text-emerald-700', amber: 'bg-amber-50 text-amber-700', violet: 'bg-violet-50 text-violet-700', sky: 'bg-sky-50 text-sky-700',
@@ -175,7 +176,7 @@ export default function SettingsHub({ admin = false }: { admin?: boolean }) {
   const isSuper = !!user && user.role === 'Admin' && (!user.adminRole || user.adminRole === 'SuperAdmin')
   const access = useAccess(!!user).data // custom roles: screens set to Off are left out
   const groups = useMemo(() => (admin ? ADMIN : AGENCY)
-    .map((g) => ({ ...g, items: g.items.filter((it) => (!it.superOnly || (isSuper && !access?.custom)) && levelOfRoute(access, it.to) !== 'Off') }))
+    .map((g) => ({ ...g, items: g.items.filter((it) => pageOn(it.to) && (!it.superOnly || (isSuper && !access?.custom)) && levelOfRoute(access, it.to) !== 'Off') }))
     .map((g) => ({ ...g, items: g.items.filter((it) => !q || `${g.title} ${it.title} ${it.text} ${it.words ?? ''}`.toLowerCase().includes(q)) }))
     .filter((g) => g.items.length > 0), [admin, q, isSuper, access])
   const needs = admin ? Object.values(status.data ?? {}).filter((s) => s.state === 'setup').length : 0

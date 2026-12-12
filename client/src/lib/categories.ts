@@ -3,6 +3,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import type { InventoryCategory } from './types'
+import { productOn } from './products'
 
 /** Sports for event listings and the Events search's Sports filter (same list as the server's CategoryFields). */
 export const SPORTS = ['Football', 'Cricket', 'Tennis', 'Formula 1', 'Motorsport', 'Rugby', 'Basketball', 'Golf', 'Athletics', 'Boxing / MMA', 'Horse racing', 'Other']
@@ -323,9 +324,12 @@ const DEFS: CategoryDef[] = [
  * list (search tabs, drop-downs, filters, admin screens) follows it. The server has the same order (CategoryFields.MarketOrder).
  */
 export const MARKET_ORDER: InventoryCategory[] = ['Airline', 'Hotel', 'Holidays', 'AirportService', 'Visa', 'Activity', 'Sightseeing', 'Insurance', 'Car', 'Bus', 'Rail', 'Cruise', 'Event', 'Mice', 'Charter', 'Helicopter']
-export const CATEGORIES: CategoryDef[] = [...DEFS].sort((a, b) => MARKET_ORDER.indexOf(a.key) - MARKET_ORDER.indexOf(b.key))
+/** Every product's definition (old bookings and listings still read their labels / icons). */
+export const ALL_CATEGORIES: CategoryDef[] = [...DEFS].sort((a, b) => MARKET_ORDER.indexOf(a.key) - MARKET_ORDER.indexOf(b.key))
+/** The products that are on (lib/products.ts): what every product list, filter and form offers. */
+export const CATEGORIES: CategoryDef[] = ALL_CATEGORIES.filter((c) => productOn(c.key))
 
-export const CATEGORY_MAP = Object.fromEntries(CATEGORIES.map((c) => [c.key, c])) as Record<InventoryCategory, CategoryDef>
+export const CATEGORY_MAP = Object.fromEntries(ALL_CATEGORIES.map((c) => [c.key, c])) as Record<InventoryCategory, CategoryDef>
 
 export const categoryIcon = (c: InventoryCategory): LucideIcon => CATEGORY_MAP[c]?.icon ?? CarFront
 

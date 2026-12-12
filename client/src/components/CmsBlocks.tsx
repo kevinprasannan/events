@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { ArrowRight, CarFront, Check, ChevronDown, Mail, MapPin, MessageCircle, Phone } from 'lucide-react'
 import { api } from '../lib/api'
 import { CATEGORIES, categoryIcon } from '../lib/categories'
+import { productOn } from '../lib/products'
 import { Reveal, SectionHead } from './Motion'
 import { PageHero } from './PageHero'
 import { Icon, Rich, SmartLink, safeLink, siteOf, type Block, type SiteContent } from '../lib/cms'
@@ -113,6 +114,8 @@ function Hero({ b }: { b: Block }) {
   const words = ts(b.title).split(/\s+/).filter(Boolean)
   const glow = words.length >= 6 ? 3 : words.length >= 3 ? 1 : 0
   const pics = image && image !== '/hotel.jpg' ? [{ src: image, label: COLLAGE[0].label }, ...COLLAGE.slice(1)] : COLLAGE
+  /** The Garuda wings need a feather per product; with only a few products on (lib/products.ts) the picture collage is shown. */
+  const collage = b.heroLook === 'pictures' || CATEGORIES.length < 4
   return (
     <section className="tg-hero relative isolate overflow-hidden bg-[linear-gradient(180deg,#d7e9f6_0%,#eaf3fa_45%,var(--color-paper)_100%)] text-ink">
       <WingArcs />
@@ -140,10 +143,10 @@ function Hero({ b }: { b: Block }) {
             </p>
           )}
         </div>
-        {!!b.showCategories && b.heroLook !== 'pictures' && (
+        {!!b.showCategories && !collage && (
           <div className="m4t-in relative w-full max-sm:hidden max-lg:mx-auto max-lg:max-w-md" style={dl('300ms')}><GarudaWings /></div>
         )}
-        {!!b.showCategories && b.heroLook === 'pictures' && (
+        {!!b.showCategories && collage && (
           <div className="m4t-in relative mx-auto h-[22rem] w-full max-w-[34rem] max-sm:hidden sm:h-[26rem]" style={dl('300ms')} data-hero-collage>
             <figure className="tg-photo absolute top-6 left-0 w-[62%] -rotate-3">
               <img src={pics[0].src} alt="" className="aspect-[4/5] w-full object-cover" /><figcaption>{tc(pics[0].label)}</figcaption>
@@ -154,10 +157,12 @@ function Hero({ b }: { b: Block }) {
             <figure className="tg-photo absolute right-[6%] bottom-0 w-[44%] -rotate-1">
               <img src={pics[2].src} alt="" className="aspect-[4/3] w-full object-cover" /><figcaption>{tc(pics[2].label)}</figcaption>
             </figure>
-            <div className="m4t-float absolute bottom-10 -left-2 rounded-2xl bg-deep px-4 py-3 text-white shadow-float sm:-left-6">
-              <p className="text-2xl leading-none font-extrabold text-accent">{CATEGORIES.length}</p>
-              <p className="mt-1 text-xs font-semibold text-white/75">{t('travel products')}</p>
-            </div>
+            {CATEGORIES.length >= 4 && (
+              <div className="m4t-float absolute bottom-10 -left-2 rounded-2xl bg-deep px-4 py-3 text-white shadow-float sm:-left-6">
+                <p className="text-2xl leading-none font-extrabold text-accent">{CATEGORIES.length}</p>
+                <p className="mt-1 text-xs font-semibold text-white/75">{t('travel products')}</p>
+              </div>
+            )}
             <div className="m4t-float absolute top-[42%] right-[-0.5rem] rounded-full bg-white px-3.5 py-2 text-xs font-semibold text-ink shadow-float ring-1 ring-line-soft [animation-delay:-3s]">
               <Check className="mr-1 inline size-3.5 text-emerald-600" strokeWidth={3} />{t('Verified suppliers')}
             </div>
@@ -190,7 +195,7 @@ function FlightBlock({ b }: { b: Block }) {
   const fo = flightOptions.data
   const view = usePublicView()
   const { tc, ts } = useTs()
-  const flights = !!fo?.enabled && !!(user || (fo.publicMode !== 'Off' && publicMode(view.data, 'Airline') !== 'Off'))
+  const flights = productOn('Airline') && !!fo?.enabled && !!(user || (fo.publicMode !== 'Off' && publicMode(view.data, 'Airline') !== 'Off'))
   const base = user ? '/app/search' : '/search'
   return (
     <section className="relative z-10 mx-auto -mt-24 max-w-7xl px-4">

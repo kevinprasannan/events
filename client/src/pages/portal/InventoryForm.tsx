@@ -99,7 +99,7 @@ interface FormState {
 interface Rule { type: MarkupType; value: string }
 const noRule: Rule = { type: 'Fixed', value: '0' }
 
-const empty = (category: InventoryCategory = 'Airline'): FormState => ({
+const empty = (category: InventoryCategory = CATEGORIES[0]?.key ?? 'Event'): FormState => ({
   category, title: '', description: '', origin: '', destination: '', startDate: '', endDate: '',
   totalQuantity: '1', unit: CATEGORY_MAP[category].unit, currency: 'INR', netPrice: '',
   visibility: 'Private', bookingMode: 'Offline', apiDistribution: false, status: 'Active',

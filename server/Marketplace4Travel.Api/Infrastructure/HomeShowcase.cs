@@ -35,7 +35,7 @@ public class HomeShowcaseService(AppDbContext db, DealService deals, DealSetting
 {
     public const string SettingsKey = "home.showcase";
     public const string OptInMarker = "demo.homeoptin";
-    private static readonly InventoryCategory[] PackageCats = [InventoryCategory.Holidays, InventoryCategory.Cruise, InventoryCategory.Sightseeing, InventoryCategory.Activity];
+    private static readonly InventoryCategory[] PackageCats = [InventoryCategory.Event, InventoryCategory.Holidays, InventoryCategory.Cruise, InventoryCategory.Sightseeing, InventoryCategory.Activity];
 
     // ---------------- Settings ----------------
     public async Task<HomeSettingsDto> SettingsAsync()
@@ -74,6 +74,7 @@ public class HomeShowcaseService(AppDbContext db, DealService deals, DealSetting
         var premium = s.PremiumPlans.Select(p => Enum.Parse<PlanTier>(p)).ToList();
         // Open marketplace stock from sellers who opted in: the same rules as public deals (active, on sale, not held by the trust gate).
         var pool = await db.Inventories.AsNoTracking().Include(i => i.Seller)
+            .Where(i => Products.On.Contains(i.Category))
             .Where(i => i.Status == InventoryStatus.Active && i.Visibility == Visibility.Marketplace && i.AdvertiseDeal && !i.TrustHold && i.SourceInventoryId == null
                         && i.SupplierConnectionId == null && i.AvailableQuantity > 0 && i.Seller.Status == AccountStatus.Active && i.Seller.ShowOnHome
                         && (i.UseRateCalendar ? i.EndDate == null || i.EndDate >= today : i.StartDate == null || i.StartDate >= today))
@@ -102,6 +103,7 @@ public class HomeShowcaseService(AppDbContext db, DealService deals, DealSetting
 
         // Map: every active open-marketplace listing in the network, counted per place (no names, no prices).
         var mapRows = await db.Inventories.AsNoTracking()
+            .Where(i => Products.On.Contains(i.Category))
             .Where(i => i.Status == InventoryStatus.Active && i.Visibility == Visibility.Marketplace && i.SourceInventoryId == null && i.SupplierConnectionId == null && !i.TrustHold)
             .Select(i => new { i.Category, i.Origin, i.Destination, i.VisaJson, i.AttributesJson, Market = i.Seller.MarketCode }).ToListAsync();
         var map = mapRows.Select(r =>

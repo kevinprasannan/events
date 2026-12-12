@@ -23,7 +23,7 @@ export default function AdminBeforeTravel() {
   const q = useQuery({ queryKey: ['admin', 'trip-checks', days], queryFn: () => api.get<V>(`/admin/trip-checks?days=${days}`) })
   const [s, setS] = useState<S | null>(null)
   const [lists, setLists] = useState<Record<string, TripCheckItem[]>>({})
-  const [cat, setCat] = useState('Airline')
+  const [cat, setCat] = useState<string>(CATEGORIES[0]?.key ?? 'Event')
   useEffect(() => { if (q.data) { setS(q.data.settings); setLists(q.data.effective) } }, [q.data])
   const save = useMutation({ mutationFn: () => api.put('/admin/trip-checks', { ...s, defaults: lists }), onSuccess: () => void q.refetch() })
   const run = useMutation({ mutationFn: () => api.post<{ sent: number }>('/admin/trip-checks/run') })

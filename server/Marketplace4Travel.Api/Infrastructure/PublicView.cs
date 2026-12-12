@@ -29,15 +29,16 @@ public class PublicViewService(AppDbContext db, IConfiguration config)
     public async Task<PublicViewSettingsDto> GetAsync()
     {
         var rows = await db.SiteSettings.AsNoTracking().Where(s => s.Key.StartsWith("public.")).ToDictionaryAsync(s => s.Key, s => s.Value);
-        var cats = CategoryFields.MarketOrder.Select(c =>
-            new PublicViewCategoryDto(c, rows.TryGetValue(Prefix + c, out var v) && Enum.TryParse<PublicViewMode>(v, out var m) ? m : Default)).ToList();
+        // Products that are switched off (Domain/Products.cs) are always Off for visitors, so home feeds and public searches leave them out.
+        var cats = CategoryFields.AllMarketOrder.Select(c =>
+            new PublicViewCategoryDto(c, !Products.IsOn(c) ? PublicViewMode.Off : rows.TryGetValue(Prefix + c, out var v) && Enum.TryParse<PublicViewMode>(v, out var m) ? m : Default)).ToList();
         int Num(string k, int d) => rows.TryGetValue(k, out var v) && int.TryParse(v, out var n) ? n : d;
         return new PublicViewSettingsDto(cats, Math.Clamp(Num(TeaserKey, 3), 1, 20), Math.Clamp(Num(DealsKey, 6), 0, 24));
     }
 
     public async Task<PublicViewSettingsDto> SaveAsync(PublicViewSettingsDto s)
     {
-        var values = s.Categories.ToDictionary(c => Prefix + c.Category, c => c.Mode.ToString());
+        var values = s.Categories.Where(c => Products.IsOn(c.Category)).ToDictionary(c => Prefix + c.Category, c => c.Mode.ToString());
         values[TeaserKey] = Math.Clamp(s.TeaserResults, 1, 20).ToString();
         values[DealsKey] = Math.Clamp(s.DealsOnHome, 0, 24).ToString();
         var rows = await db.SiteSettings.Where(x => values.Keys.Contains(x.Key)).ToListAsync();

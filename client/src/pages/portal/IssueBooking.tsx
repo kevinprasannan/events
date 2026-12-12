@@ -25,7 +25,7 @@ export default function IssueBookingPage() {
   const agencies = useQuery({ queryKey: ['issued', 'agencies', q], queryFn: () => api.get<Agency[]>(`/issued-bookings/agencies${q.trim().length >= 2 ? `?q=${encodeURIComponent(q.trim())}` : ''}`) })
   const [buyer, setBuyer] = useState<Agency | null>(null)
   const [f, setF] = useState({
-    category: 'Airline' as InventoryCategory, title: '', origin: '', destination: '', travelDate: '', endDate: '', quantity: '1', total: '', cost: '', currency: '',
+    category: (CATEGORIES[0]?.key ?? 'Event') as InventoryCategory, title: '', origin: '', destination: '', travelDate: '', endDate: '', quantity: '1', total: '', cost: '', currency: '',
     details: '', customerName: '', customerPhone: '', customerEmail: '', pnr: '', ticketDetails: '', notes: '', paymentReference: '',
   })
   const [pay, setPay] = useState<Pay>('separately')

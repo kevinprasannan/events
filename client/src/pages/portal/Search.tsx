@@ -1,7 +1,7 @@
 import { useRef, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { api } from '../../lib/api'
-import ProductSearch, { SEARCH_TABS, SearchTabs, productQueryFromParams, productQueryToParams, tabFromParams, type ProductResults, type SearchOptions, type SearchTab } from '../../components/ProductSearch'
+import ProductSearch, { FIRST_TAB, SEARCH_TABS, SearchTabs, productQueryFromParams, productQueryToParams, tabFromParams, type ProductResults, type SearchOptions, type SearchTab } from '../../components/ProductSearch'
 import { InvHero } from '../../components/InventoryChrome'
 import { Search as SearchIcon } from 'lucide-react'
 import { BookForBanner } from '../../components/CrmInsight'
@@ -19,7 +19,7 @@ import { cx } from '../../components/ui'
 const LAST_TAB = 'm4t.searchTab'
 /** The product searched last on this browser (owner, 24 Nov 2026: Search should not always open on Flights). */
 function lastTab(): SearchTab {
-  try { const v = localStorage.getItem(LAST_TAB); return SEARCH_TABS.find((t) => t.key === v)?.key ?? 'Airline' } catch { return 'Airline' }
+  try { const v = localStorage.getItem(LAST_TAB); return SEARCH_TABS.find((t) => t.key === v)?.key ?? FIRST_TAB } catch { return FIRST_TAB }
 }
 
 /**
@@ -43,14 +43,14 @@ function scrollToResults(e: FormEvent) {
 export default function Search() {
   const nav = useNavigate()
   const [params, setParams] = useSearchParams()
-  const cat = params.get('cat') ? tabFromParams(params) : params.get('legs') ? 'Airline' : lastTab()
+  const cat = params.get('cat') ? tabFromParams(params) : params.get('legs') && SEARCH_TABS.some((t) => t.key === 'Airline') ? 'Airline' : lastTab()
   const { look, choose } = useSearchLook()
   const area = useRef<HTMLDivElement>(null)
   const pick = (c: SearchTab) => { try { localStorage.setItem(LAST_TAB, c) } catch { /* private mode */ } setParams({ cat: c }) }
   return (
     <>
       <InvHero eyebrow="Search & book" title="Where to next?" Icon={SearchIcon}
-        subtitle="Every travel product from agencies across the network, at your own price. Only what's on sale is offered."
+        subtitle="Every event from organisers across the network, at your own price. Only what's on sale is offered."
         right={<LookSwitch value={look} onChange={choose} />}>
         <SearchTabs value={cat} onChange={pick} deck />
       </InvHero>

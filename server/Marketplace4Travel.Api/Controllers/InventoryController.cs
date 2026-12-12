@@ -20,7 +20,7 @@ public class InventoryController(AppDbContext db, InventoryWriter writer, Market
     {
         var id = User.UserId();
         var query = db.Inventories.Include(i => i.SelectedAgents).ThenInclude(s => s.Agent).Include(i => i.Rates)
-            .Where(i => i.SellerId == id && i.SupplierConnectionId == null && i.IssuedForId == null); // supplier-API listings live on Supplier APIs
+            .Where(i => i.SellerId == id && i.SupplierConnectionId == null && i.IssuedForId == null && Products.On.Contains(i.Category)); // supplier-API listings live on Supplier APIs
         if (category.HasValue) query = query.Where(i => i.Category == category);
         if (status.HasValue) query = query.Where(i => i.Status == status);
         if (!string.IsNullOrWhiteSpace(q))

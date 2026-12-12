@@ -503,6 +503,7 @@ using (var scope = app.Services.CreateScope())
     await db.Database.EnsureCreatedAsync();
     using (AuditScope.Suppress()) // demo/first-run data isn't real activity
     {
+        using (Marketplace4Travel.Api.Domain.Products.Everything())
         await Seeder.SeedAsync(db, scope.ServiceProvider.GetRequiredService<MarketService>(), config, app.Logger);
         await scope.ServiceProvider.GetRequiredService<MarketPriceService>().EnsureProvidersAsync();
         if (config.GetValue("Seed:DemoData", false)) await scope.ServiceProvider.GetRequiredService<TicketResale>().SeedDemoAsync();

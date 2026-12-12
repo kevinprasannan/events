@@ -6,6 +6,7 @@ import { CATEGORY_MAP } from '../lib/categories'
 import type { InventoryCategory } from '../lib/types'
 import { useAuth } from '../auth/AuthContext'
 import { Button, ButtonLink, Card, cx } from './ui'
+import { productOn } from '../lib/products'
 
 /**
  * What visitors who are not logged in may see (owner, 21 Nov 2026: restrict the open front screen, "Teaser + admin control"):
@@ -77,7 +78,7 @@ export function PublicViewAdminCard() {
           Agents always see everything they may book.
         </p>
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-          {s.categories.map((c) => (
+          {s.categories.filter((c) => productOn(c.category)).map((c) => (
             <div key={c.category} className="flex items-center justify-between gap-2 rounded-lg border border-line px-3 py-2">
               <span className="text-sm font-semibold">{CATEGORY_MAP[c.category]?.label ?? c.category}{c.category === 'Car' ? ' + transfers' : ''}</span>
               <div className="flex overflow-hidden rounded-md border border-line text-xs">

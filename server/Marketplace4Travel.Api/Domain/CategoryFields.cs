@@ -10,12 +10,15 @@ public static class CategoryFields
     /// Products in the order the market needs them (owner, 25 Nov 2026: "rearrange product order, market needs, on all the areas"): flights,
     /// hotels, holidays first; helicopter last. Every list of products follows it (client: lib/categories.ts MARKET_ORDER).
     /// </summary>
-    public static readonly InventoryCategory[] MarketOrder =
+    public static readonly InventoryCategory[] AllMarketOrder =
     [
         InventoryCategory.Airline, InventoryCategory.Hotel, InventoryCategory.Holidays, InventoryCategory.AirportService, InventoryCategory.Visa, InventoryCategory.Activity, InventoryCategory.Sightseeing,
         InventoryCategory.Insurance, InventoryCategory.Car, InventoryCategory.Bus, InventoryCategory.Rail, InventoryCategory.Cruise, InventoryCategory.Event,
         InventoryCategory.Mice, InventoryCategory.Charter, InventoryCategory.Helicopter,
     ];
+
+    /// <summary>The products that are on (Domain/Products.cs), in market order: what every product list shows.</summary>
+    public static readonly InventoryCategory[] MarketOrder = AllMarketOrder.Where(Products.IsOn).ToArray();
 
     public record Field(string Key, string Label, bool Required = false, string[]? Options = null);
 

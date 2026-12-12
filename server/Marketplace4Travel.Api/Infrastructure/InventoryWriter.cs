@@ -13,6 +13,7 @@ public class InventoryWriter(AppDbContext db, TrustService trust, ListingExpiryS
         if (string.IsNullOrWhiteSpace(req.Title)) throw new AppException("Title is required.");
         if (req.Title.Length > 200) throw new AppException("Title must be 200 characters or fewer.");
         if (!Enum.IsDefined(req.Category)) throw new AppException("Unknown category.");
+        if (isNew && !Products.IsActive(req.Category)) throw new AppException("This platform sells events only.");
         if (!isNew && req.Category != inv.Category) throw new AppException("The category can't be changed after creation.");
         var resale = inv.IsResale;
         if (resale) req = req with { UseRateCalendar = inv.UseRateCalendar, NetPrice = 0, TotalQuantity = 1, Currency = inv.Currency, ApiDistribution = false };

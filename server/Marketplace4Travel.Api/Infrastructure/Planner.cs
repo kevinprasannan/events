@@ -247,7 +247,7 @@ public record PlannerStatsDto(int TripsAgent, int TripsPublic, int TripsSite, in
 /// <summary>Who is using the planner: an agency (or one of its staff logins), a public visitor or a visitor on an agency website.</summary>
 public record PlanViewer(string Channel, int? UserId, int? StaffId, string? Ip, Portal? Portal, PlanTier? Plan, string? Market, string? StaffRole, bool Admin = false);
 
-public class PlannerService(AppDbContext db, IMemoryCache cache, PlannerMaps maps, AiService ai, ProductSearch search, FlightService flights, PublicViewService publicView,
+public class PlannerService(AppDbContext db, IMemoryCache cache, PlannerMaps maps, AiService ai, ProductSearch search, CatalogService flights, PublicViewService publicView,
     InventoryWriter writer, CrmService crm, NotificationService notify, IConfiguration config, ILogger<PlannerService> log)
 {
     public Task<PlannerSettings> SettingsAsync() => PlannerSettingsStore.GetAsync(db, cache);
@@ -1040,19 +1040,19 @@ public class PlannerService(AppDbContext db, IMemoryCache cache, PlannerMaps map
         if (date < Today.AddDays(1)) date = Today.AddDays(1);
         if (!s.MatchListings) return new PlannerMatchesDto(day, place, date, [], "Matching listings are switched off.");
         if (place == null) return new PlannerMatchesDto(day, null, date, [], "This day has no place yet.");
-        FlightViewer viewer;
+        CatalogViewer viewer;
         var teaser = 0;
-        if (v.Channel == "agent") viewer = new FlightViewer.Agent(v.UserId!.Value, IncludeOwn: true);
+        if (v.Channel == "agent") viewer = new CatalogViewer.Agent(v.UserId!.Value, IncludeOwn: true);
         else if (v.Channel == "site")
         {
             var p = v.Portal!;
-            viewer = new FlightViewer.Portal(new ChannelContext(p.OwnerId, p.B2CEnabled ? ChannelKind.PortalB2C : ChannelKind.PortalB2B, p, null, null), !p.B2CEnabled);
+            viewer = new CatalogViewer.Portal(new ChannelContext(p.OwnerId, p.B2CEnabled ? ChannelKind.PortalB2C : ChannelKind.PortalB2B, p, null, null), !p.B2CEnabled);
         }
         else
         {
             var fo = await flights.OptionsAsync();
-            if (fo.PublicMode == FlightPublicMode.Off) return new PlannerMatchesDto(day, place, date, [], "Log in as an agent to see matching listings.");
-            viewer = new FlightViewer.Public(fo.PublicMode == FlightPublicMode.LoginToSee);
+            if (fo.PublicMode == PublicSearchMode.Off) return new PlannerMatchesDto(day, place, date, [], "Log in as an agent to see matching listings.");
+            viewer = new CatalogViewer.Public(fo.PublicMode == PublicSearchMode.LoginToSee);
         }
         var cats = MatchCats.ToList();
         if (day == 1) cats.Insert(0, (InventoryCategory.Holidays, "Holiday packages"));

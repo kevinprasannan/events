@@ -251,7 +251,7 @@ public class CrmAvailability(AppDbContext db, ProductSearch search)
         var today = DateTime.UtcNow.Date;
         var date = l.TravelDate is { } d && d.Date > today ? d.Date : today.AddDays(14);
         if (string.IsNullOrWhiteSpace(l.Destination)) return new CrmAvailDto(null, date, pax, [], "Add a destination to the lead (Edit details) to see what's available.");
-        var viewer = new FlightViewer.Agent(me, IncludeOwn: true);
+        var viewer = new CatalogViewer.Agent(me, IncludeOwn: true);
         var groups = new List<CrmAvailGroup>();
         foreach (var (cat, label) in Cats)
         {

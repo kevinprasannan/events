@@ -104,7 +104,6 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<TransferQuote> TransferQuotes => Set<TransferQuote>();
     public DbSet<LookDetail> LookDetails => Set<LookDetail>();
     public DbSet<TicketSale> TicketSales => Set<TicketSale>();
-    public DbSet<FlightEnquiry> FlightEnquiries => Set<FlightEnquiry>();
     public DbSet<SellerGateway> SellerGateways => Set<SellerGateway>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
     public DbSet<AlertRule> AlertRules => Set<AlertRule>();
@@ -860,12 +859,5 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.Property(x => x.DecidedBy).HasMaxLength(200); e.Property(x => x.Ip).HasMaxLength(64);
         });
         b.Entity<TicketSale>(e => { e.Property(x => x.DisputeReason).HasMaxLength(2000); e.Property(x => x.ResolutionNote).HasMaxLength(2000); });
-        b.Entity<FlightEnquiry>(e =>
-        {
-            e.Property(x => x.OfferJson).HasMaxLength(4000);
-            e.Property(x => x.TravellersJson).HasMaxLength(8000);
-            e.Property(x => x.Notes).HasMaxLength(2000);
-            e.Property(x => x.AdminNote).HasMaxLength(2000);
-        });
     }
 }

@@ -129,7 +129,6 @@ const AdminSupplierApis = lazy(() => import('./pages/admin/AdminSupplierApis'))
 const AdminWebsite = lazy(() => import('./pages/admin/AdminWebsite'))
 const AdminChannels = lazy(() => import('./pages/admin/AdminChannels'))
 const AdminTickets = lazy(() => import('./pages/admin/AdminTickets'))
-const AdminFlights = lazy(() => import('./pages/admin/AdminFlights'))
 const AdminSellerGateways = lazy(() => import('./pages/admin/AdminSellerGateways'))
 const AdminTeam = lazy(() => import('./pages/admin/AdminTeam'))
 const AdminAudit = lazy(() => import('./pages/admin/AdminTeam').then((m) => ({ default: m.AdminAudit })))
@@ -142,8 +141,8 @@ const Payments = lazy(() => import('./pages/portal/Payments'))
 const AppearancePage = lazy(() => import('./pages/portal/Appearance'))
 const AdminRoe = lazy(() => import('./pages/admin/AdminRoe'))
 const Search = lazy(() => import('./pages/portal/Search'))
+const AdminSearchSettings = lazy(() => import('./pages/admin/AdminSearchSettings'))
 const PublicSearch = lazy(() => import('./pages/public/PublicSearch'))
-const PublicFlights = lazy(() => import('./pages/public/PublicFlights'))
 const Tickets = lazy(() => import('./pages/portal/Tickets'))
 const TicketInvoicePage = lazy(() => import('./pages/portal/Tickets').then((m) => ({ default: m.TicketInvoicePage })))
 const HostPortal = lazy(() => import('./pages/site/PortalSite').then((m) => ({ default: m.HostPortal })))
@@ -198,7 +197,7 @@ function MainApp() {
           <Route element={<I18nScope><PublicLayout /></I18nScope>}>
             <Route index element={<CmsPage slug="home" />} />
             <Route path="become-an-agent" element={<CmsPage slug="become-an-agent" />} />
-            <Route path="flights" element={<PublicFlights />} />
+            <Route path="flights" element={<Navigate to="/search" replace />} />
             <Route path="search" element={<PublicSearch />} />
             <Route path="planner" element={<PublicPlannerPage />} />
             <Route path="planner/:key" element={<PublicPlannerTrip />} />
@@ -243,7 +242,7 @@ function MainApp() {
             <Route path="my-portal" element={<ToWebsites site="main" />} />
             <Route path="websites" element={<WebsitesPage />} />
             <Route path="tickets" element={<Tickets />} />
-            <Route path="flights" element={<FlightsToSearch />} />
+            <Route path="flights" element={<Navigate to="/app/search" replace />} />
             <Route path="search" element={<Search />} />
             <Route path="receive-payments" element={<ReceivePayments />} />
             <Route path="payments" element={<Payments />} />
@@ -327,7 +326,6 @@ function MainApp() {
             <Route path="portals" element={<AdminChannels />} />
             <Route path="mini-sites" element={<AdminMiniSites />} />
             <Route path="tickets" element={<AdminTickets />} />
-            <Route path="flights" element={<AdminFlights />} />
             <Route path="transfers" element={<AdminTransfers />} />
             <Route path="live-monitor" element={<AdminEagle />} />
             <Route path="eagle" element={<Navigate to="/admin/live-monitor" replace />} />
@@ -351,6 +349,7 @@ function MainApp() {
             <Route path="agency-usage" element={<AdminAgencyUsage />} />
             <Route path="trip-tracker" element={<AdminTripTracker />} />
             <Route path="themes" element={<AdminThemes />} />
+            <Route path="search-settings" element={<AdminSearchSettings />} />
             <Route path="badges" element={<AdminBadges />} />
             <Route path="addons" element={<AdminAddOns />} />
             <Route path="translations" element={<AdminTranslations />} />
@@ -398,12 +397,6 @@ function MainApp() {
 function TicketInvoiceRoute() {
   const { reference } = useParams()
   return <TicketInvoicePage reference={reference!} />
-}
-
-/** The old flight page (/app/flights) is Search → Flights now (24 Nov 2026); the query (route, dates, tab) is kept. */
-function FlightsToSearch() {
-  const { search } = useLocation()
-  return <Navigate to={`/app/search?cat=Airline${search ? '&' + search.slice(1) : ''}`} replace />
 }
 
 /** The old My portal / Mini-sites addresses open the matching tab of My websites (2 Dec 2026), keeping their own query (tab, orders). */

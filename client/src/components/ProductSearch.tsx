@@ -10,7 +10,6 @@ import { money } from '../lib/format'
 import { Fx } from '../lib/fx'
 import type { InventoryCategory } from '../lib/types'
 import { Button, Empty, ErrorNote, Spinner, cx } from './ui'
-import { shortDate } from './FlightSearch'
 import { StockMeter, plural } from './StockMeter'
 import { SlaLine, type TrustBadges } from './TrustBadges'
 import { useT } from '../lib/i18n'
@@ -365,6 +364,9 @@ function ResultCard({ r, data, query, onBook, onView, bookLabel, hiddenPriceText
     </div>
   )
 }
+
+/** "Sat, 05 Sep" for date chips and result lines. */
+export const shortDate = (d: string) => new Date(d).toLocaleDateString('en-IN', { weekday: 'short', day: '2-digit', month: 'short' })
 
 /** A Search page tab: a product, or Transfers (car rate cards searched by route). */
 export type SearchTab = InventoryCategory | 'Transfer'

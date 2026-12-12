@@ -1010,3 +1010,6 @@ export interface TicketSettings {
   markets: string
   deleteFilesAfterDays: number
 }
+
+/** Platform search switches (server CatalogService.OptionsAsync, GET /api/search/settings). */
+export interface SearchSettings { enabled: boolean; portalSearch: boolean; publicMode: 'Off' | 'LoginToSee' | 'Prices' }

@@ -327,8 +327,8 @@ public class TransferRequestService(AppDbContext db, NotificationService notify,
     {
         string? bref = r.BookingId != null ? await db.Bookings.Where(b => b.Id == r.BookingId).Select(b => b.Reference).FirstOrDefaultAsync() : null;
         var trust = services.GetService<TrustService>();
-        async Task<TransferQuoteDto> Q(TransferQuote q) => new(q.Id, q.Supplier.AgencyName, q.SupplierId, q.InventoryId, q.Inventory.Title, FlightService.Attr(q.Inventory, "vehicleType"),
-            int.TryParse(FlightService.Attr(q.Inventory, "seats"), out var st) ? st : null, q.Price, q.Currency, q.Note, q.Status.ToString(), q.CreatedAt,
+        async Task<TransferQuoteDto> Q(TransferQuote q) => new(q.Id, q.Supplier.AgencyName, q.SupplierId, q.InventoryId, q.Inventory.Title, CatalogService.Attr(q.Inventory, "vehicleType"),
+            int.TryParse(CatalogService.Attr(q.Inventory, "seats"), out var st) ? st : null, q.Price, q.Currency, q.Note, q.Status.ToString(), q.CreatedAt,
             trust == null ? null : (await trust.BadgesAsync([q.SupplierId])).GetValueOrDefault(q.SupplierId));
         var quotes = new List<TransferQuoteDto>();
         if (!asSupplier) foreach (var q in r.Quotes.OrderBy(q => q.Price)) quotes.Add(await Q(q));
@@ -369,8 +369,8 @@ public class TransferRequestService(AppDbContext db, NotificationService notify,
         {
             decimal? kmPrice = null;
             if (req?.Km is { } km && RateCards.Parse(i.RateCardJson)?.Km is { } k && km <= k.MaxKm) kmPrice = RateCards.KmFare(k, km) * (req.Return ? 2 : 1);
-            return new MyCarDto(i.Id, i.Title, FlightService.Attr(i, "vehicleType"), int.TryParse(FlightService.Attr(i, "seats"), out var s) ? s : null,
-                int.TryParse(FlightService.Attr(i, "bags"), out var b) ? b : null, i.Currency, kmPrice);
+            return new MyCarDto(i.Id, i.Title, CatalogService.Attr(i, "vehicleType"), int.TryParse(CatalogService.Attr(i, "seats"), out var s) ? s : null,
+                int.TryParse(CatalogService.Attr(i, "bags"), out var b) ? b : null, i.Currency, kmPrice);
         }).ToList();
     }
 

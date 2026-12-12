@@ -65,7 +65,7 @@ public class AuditInterceptor(IHttpContextAccessor http, IServiceScopeFactory sc
         ["Inventory"] = AuditCategory.Change, ["InventoryRate"] = AuditCategory.Change, ["InventorySelectedAgent"] = AuditCategory.Change,
         ["Connection"] = AuditCategory.Change, ["Portal"] = AuditCategory.Change, ["TicketListing"] = AuditCategory.Change, ["UserFxRate"] = AuditCategory.Change,
         ["SupportTicket"] = AuditCategory.Change, ["PlanRequest"] = AuditCategory.Money,
-        ["Booking"] = AuditCategory.Booking, ["ChannelOrder"] = AuditCategory.Booking, ["FlightEnquiry"] = AuditCategory.Booking,
+        ["Booking"] = AuditCategory.Booking, ["ChannelOrder"] = AuditCategory.Booking,
         ["Payment"] = AuditCategory.Money, ["LedgerEntry"] = AuditCategory.Money, ["SellerAccount"] = AuditCategory.Money, ["ServiceUsage"] = AuditCategory.Money,
         ["TicketSale"] = AuditCategory.Money, ["Notification"] = AuditCategory.Notification,
         ["SiteSetting"] = AuditCategory.Settings, ["PlanPrice"] = AuditCategory.Settings, ["Market"] = AuditCategory.Settings, ["PriceProvider"] = AuditCategory.Settings,
@@ -316,7 +316,7 @@ public class AuditInterceptor(IHttpContextAccessor http, IServiceScopeFactory sc
     public static string Pretty(string t) => t switch
     {
         "Inventory" => "Listing", "Connection" => "Handshake", "LedgerEntry" => "Credit ledger entry", "ChannelOrder" => "Portal/API order",
-        "FlightEnquiry" => "Airline fare request", "SiteSetting" => "Setting", "User" => "Account", "SellerAccount" => "Service account",
+        "SiteSetting" => "Setting", "User" => "Account", "SellerAccount" => "Service account",
         "ServiceUsage" => "Service charge", "PriceProvider" => "Price API", "UserFxRate" => "Exchange rate", "PortalCustomer" => "Portal sub-agent",
         "ApiPartner" => "API partner", "InventorySelectedAgent" => "Shared agent", _ => Regex.Replace(t, "(?<=[a-z])([A-Z])", " $1"),
     };

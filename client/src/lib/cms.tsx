@@ -167,9 +167,8 @@ export const BLOCKS: BlockDef[] = [
     make: () => ({ title: 'Questions', items: [{ q: 'A question?', a: 'The answer.' }], background: 'none' }) },
   { type: 'spacer', label: 'Space', group: 'Content', description: 'Empty space between blocks.',
     fields: [{ key: 'size', label: 'Size', kind: 'select', options: [['small', 'Small'], ['medium', 'Medium'], ['large', 'Large']] }], make: () => ({ size: 'medium', background: 'none' }) },
-  { type: 'flightSearch', label: 'Flight search box', group: 'Live', description: 'The flight search with links to the other product searches (shown when flight search is on).',
+  { type: 'flightSearch', label: 'Product tiles', group: 'Live', description: 'Tiles that open the search of each product.',
     fields: [t('chipsTitle', 'Text before the product links')], make: () => ({ chipsTitle: 'Search across the network:' }) },
-  { type: 'fareStrip', label: 'Fare strip', group: 'Live', description: 'The thin strip of lowest fares (Home page showcase), best at the very top.', fields: [], make: () => ({}) },
   { type: 'ad', label: 'Advert space', group: 'Live', description: 'Adverts for the public website (Advertising → Public placement).', fields: [], make: () => ({}) },
   { type: 'deals', label: 'Best deals', group: 'Live', description: 'Lowest fares from suppliers (Home page showcase).', fields: intro, make: () => ({ eyebrow: 'Lowest fares', title: "Today's best deals from our suppliers", text: '' }) },
   { type: 'packages', label: 'Premium packages', group: 'Live', description: 'Packages from premium suppliers (Home page showcase).', fields: intro, make: () => ({ eyebrow: 'Premium suppliers', title: 'Holiday packages and experiences', text: '' }) },
@@ -225,7 +224,6 @@ export const DEFAULT_PAGES: Record<string, () => PageContent> = {
         text: 'Find suppliers the market never shows you, sell your own seats and rooms, and book flights, hotels, holidays and 13 more products with agencies you trust.',
         image: '', primaryLabel: 'Start selling free', primaryLink: '/become-an-agent', secondaryLabel: 'Sign in', secondaryLink: '#login', note: 'Agencies across India, UAE and USA', showCategories: true, background: 'none' }),
       b('flightSearch', { chipsTitle: 'Pick a product' }),
-      b('fareStrip', {}),
       b('ad', {}),
       b('deals', { eyebrow: 'Fresh fares', title: 'Lowest fares on the exchange today', text: 'The cheapest offer on every route, straight from supplier agencies. Sign in to book at your own price.' }),
       b('cards', { columns: '3', background: 'white', eyebrow: 'Why agencies join', title: 'One exchange, three ways to grow', items: [

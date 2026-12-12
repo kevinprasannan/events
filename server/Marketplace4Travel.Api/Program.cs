@@ -242,7 +242,7 @@ builder.Services.AddOnceJob<RoeJob>(); // once-only job (one server in cluster m
 builder.Services.AddScoped<PaymentAssistant>();
 builder.Services.AddOnceJob<PaymentFollowUpJob>(); // once-only job (one server in cluster mode)
 builder.Services.AddScoped<TicketResale>();
-builder.Services.AddScoped<FlightService>();
+builder.Services.AddScoped<CatalogService>();
 builder.Services.AddScoped<ProductSearch>();
 builder.Services.AddScoped<AuditService>();
 builder.Services.AddScoped<StockRisk>();

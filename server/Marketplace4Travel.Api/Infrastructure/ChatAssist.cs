@@ -19,7 +19,7 @@ namespace Marketplace4Travel.Api.Infrastructure;
 /// </summary>
 public record ChatProduct(int Id, string Title, string Category, string? Place, decimal? Price, string Currency, string Unit, string? Image, string? Seller, string Link, bool Instant, InventoryCategory Cat = default);
 
-public class ChatProductService(FlightService flights, ILogger<ChatProductService> log)
+public class ChatProductService(CatalogService flights, ILogger<ChatProductService> log)
 {
     private static readonly (string Word, InventoryCategory Cat)[] Words =
     [
@@ -44,7 +44,7 @@ public class ChatProductService(FlightService flights, ILogger<ChatProductServic
     /// <summary>Whether a question looks like it is about products (a product word, or a place / name that matches a listing).</summary>
     public static bool Looks(string q) => !HowTo.IsMatch(q) || Words.Any(w => q.Contains(w.Word, StringComparison.OrdinalIgnoreCase));
 
-    public async Task<List<ChatProduct>> FindAsync(FlightViewer viewer, string question, Func<int, string> link, bool showSeller, int max = 4)
+    public async Task<List<ChatProduct>> FindAsync(CatalogViewer viewer, string question, Func<int, string> link, bool showSeller, int max = 4)
     {
         try
         {
@@ -67,7 +67,7 @@ public class ChatProductService(FlightService flights, ILogger<ChatProductServic
                     if (tokens.Count > 0 && score < 2) continue;
                     if (cats.Count == 0 && score == 0) continue;
                     decimal? price = null;
-                    var hidden = viewer is FlightViewer.Portal { PricesHidden: true } or FlightViewer.Public { PricesHidden: true };
+                    var hidden = viewer is CatalogViewer.Portal { PricesHidden: true } or CatalogViewer.Public { PricesHidden: true };
                     if (!hidden)
                     {
                         var date = c.Start is { } s && s > today ? s : today.AddDays(7);

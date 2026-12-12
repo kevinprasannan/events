@@ -13,13 +13,13 @@ namespace Marketplace4Travel.Api.Controllers;
 public class SearchController(ProductSearch search) : ControllerBase
 {
     [HttpGet("options")]
-    public Task<SearchOptionsDto> Options([FromQuery] InventoryCategory category) => search.OptionsAsync(new FlightViewer.Agent(User.UserId(), Request.Headers["X-M4T-Own"] == "1"), category);
+    public Task<SearchOptionsDto> Options([FromQuery] InventoryCategory category) => search.OptionsAsync(new CatalogViewer.Agent(User.UserId(), Request.Headers["X-M4T-Own"] == "1"), category);
 
     [HttpPost]
     public async Task<ProductSearchResultDto> Search(ProductSearchRequest req, [FromServices] LookToBook l2b, [FromServices] TrustService trust)
     {
         Response.LookWarning(await l2b.AgentAsync(User.UserId(), User.IsSwitched()));
-        return await trust.WithTrustAsync(await search.SearchAsync(new FlightViewer.Agent(User.UserId(), Request.Headers["X-M4T-Own"] == "1"), req));
+        return await trust.WithTrustAsync(await search.SearchAsync(new CatalogViewer.Agent(User.UserId(), Request.Headers["X-M4T-Own"] == "1"), req));
     }
 
     /// <summary>Buses on a route and date (rich bus search: times, points, seats left, seat types).</summary>
@@ -27,7 +27,7 @@ public class SearchController(ProductSearch search) : ControllerBase
     public async Task<BusSearchResultDto> Buses(BusSearchRequest req, [FromServices] LookToBook l2b, [FromServices] TrustService trust)
     {
         Response.LookWarning(await l2b.AgentAsync(User.UserId(), User.IsSwitched()));
-        return await trust.WithTrustAsync(await search.BusesAsync(new FlightViewer.Agent(User.UserId(), Request.Headers["X-M4T-Own"] == "1"), req));
+        return await trust.WithTrustAsync(await search.BusesAsync(new CatalogViewer.Agent(User.UserId(), Request.Headers["X-M4T-Own"] == "1"), req));
     }
 
     /// <summary>Events: every event the viewer may book, with shows, tickets left and section prices.</summary>
@@ -35,7 +35,7 @@ public class SearchController(ProductSearch search) : ControllerBase
     public async Task<EventSearchResultDto> Events([FromServices] LookToBook l2b, [FromServices] TrustService trust)
     {
         Response.LookWarning(await l2b.AgentAsync(User.UserId(), User.IsSwitched()));
-        return await trust.WithTrustAsync(await search.EventsAsync(new FlightViewer.Agent(User.UserId(), Request.Headers["X-M4T-Own"] == "1")));
+        return await trust.WithTrustAsync(await search.EventsAsync(new CatalogViewer.Agent(User.UserId(), Request.Headers["X-M4T-Own"] == "1")));
     }
 
     /// <summary>Cruises: every sailing the viewer may book, with dates, cabins left and per-person fares by cabin type.</summary>
@@ -43,18 +43,18 @@ public class SearchController(ProductSearch search) : ControllerBase
     public async Task<CruiseSearchResultDto> Cruises(CruiseSearchRequest req, [FromServices] LookToBook l2b, [FromServices] TrustService trust)
     {
         Response.LookWarning(await l2b.AgentAsync(User.UserId(), User.IsSwitched()));
-        return await trust.WithTrustAsync(await search.CruisesAsync(new FlightViewer.Agent(User.UserId(), Request.Headers["X-M4T-Own"] == "1"), req));
+        return await trust.WithTrustAsync(await search.CruisesAsync(new CatalogViewer.Agent(User.UserId(), Request.Headers["X-M4T-Own"] == "1"), req));
     }
 
     /// <summary>Transfers: pickup points (airports, stations, zones) and where each goes.</summary>
     [HttpGet("transfers/options")]
-    public Task<TransferOptionsDto> TransferOptions() => search.TransferOptionsAsync(new FlightViewer.Agent(User.UserId(), Request.Headers["X-M4T-Own"] == "1"));
+    public Task<TransferOptionsDto> TransferOptions() => search.TransferOptionsAsync(new CatalogViewer.Agent(User.UserId(), Request.Headers["X-M4T-Own"] == "1"));
 
     [HttpPost("transfers")]
     public async Task<TransferSearchResultDto> Transfers(TransferSearchRequest req, [FromServices] LookToBook l2b, [FromServices] TrustService trust)
     {
         Response.LookWarning(await l2b.AgentAsync(User.UserId(), User.IsSwitched()));
-        return await trust.WithTrustAsync(await search.TransfersAsync(new FlightViewer.Agent(User.UserId(), Request.Headers["X-M4T-Own"] == "1"), req));
+        return await trust.WithTrustAsync(await search.TransfersAsync(new CatalogViewer.Agent(User.UserId(), Request.Headers["X-M4T-Own"] == "1"), req));
     }
 }
 
@@ -62,13 +62,13 @@ public class SearchController(ProductSearch search) : ControllerBase
 [ApiController]
 [AllowAnonymous]
 [Route("api/public/search")]
-public class PublicSearchController(ProductSearch search, FlightService flights, PublicViewService view) : ControllerBase
+public class PublicSearchController(ProductSearch search, CatalogService flights, PublicViewService view) : ControllerBase
 {
-    private async Task<FlightViewer> Viewer()
+    private async Task<CatalogViewer> Viewer()
     {
         var s = await flights.OptionsAsync();
-        if (s.PublicMode == FlightPublicMode.Off) throw new AppException("Log in to search.", 401);
-        return new FlightViewer.Public(s.PublicMode == FlightPublicMode.LoginToSee);
+        if (s.PublicMode == PublicSearchMode.Off) throw new AppException("Log in to search.", 401);
+        return new CatalogViewer.Public(s.PublicMode == PublicSearchMode.LoginToSee);
     }
 
     /// <summary>Which categories visitors may search (Off / Teaser / Full), so the page shows only those tabs.</summary>

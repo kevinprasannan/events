@@ -75,8 +75,6 @@ public class PublicViewService(AppDbContext db, IConfiguration config)
         Routes = o.Routes.Select(r => r with { Units = 0 }).ToList(),
     };
 
-    public static List<FlightRouteDto> Trim(List<FlightRouteDto> r) => r.Select(x => x with { Seats = 0 }).ToList();
-
     public static ProductSearchResultDto Trim(ProductSearchResultDto r, int take)
     {
         var list = r.Results.Where(x => x.Offers.Count > 0).ToList();
@@ -134,22 +132,4 @@ public class PublicViewService(AppDbContext db, IConfiguration config)
         return r with { Offers = shown, CanBook = false, More = Math.Max(0, r.Offers.Count - shown.Count), Teaser = true };
     }
 
-    public static FlightSearchResultDto Trim(FlightSearchResultDto r, int take)
-    {
-        FlightDto Flight(FlightDto f) => f with
-        {
-            Offers = f.Offers.OrderBy(o => o.Price ?? decimal.MaxValue).Take(1).Select(o => o with
-            {
-                SellerName = null, SellerId = null, Trust = NoTrust, SeatsLeft = null, SeatsTotal = null, Low = false, CreditAvailable = null, Refund = null,
-            }).ToList(),
-        };
-        static decimal Cheapest(FlightDto f) => f.Offers.Min(o => o.Price) ?? decimal.MaxValue;
-        var more = r.Legs.Sum(l => Math.Max(0, l.Flights.Count - take)) + Math.Max(0, r.RoundTrips.Count - take);
-        return r with
-        {
-            Legs = r.Legs.Select(l => l with { Flights = l.Flights.Where(f => f.Offers.Count > 0).OrderBy(Cheapest).Take(take).Select(Flight).ToList() }).ToList(),
-            RoundTrips = r.RoundTrips.Where(f => f.Offers.Count > 0).OrderBy(Cheapest).Take(take).Select(Flight).ToList(),
-            CanBook = false, More = more, Teaser = true,
-        };
-    }
 }

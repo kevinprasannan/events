@@ -272,7 +272,7 @@ public class AdService(AppDbContext db, NotificationService notify, IHttpContext
     private async Task<Ctx?> ContextAsync(string placement, int? bookingId, string? ticketCode, int? inventoryId, string? slug, int? viewerId, string? place)
     {
         var places = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        void Add(params string?[] xs) { foreach (var x in xs) if (!string.IsNullOrWhiteSpace(x)) { places.Add(x.Trim()); var p = FlightService.Place(x); if (p != null) places.Add(p); var paren = x.IndexOf('('); if (paren > 0) places.Add(x[..paren].Trim()); } }
+        void Add(params string?[] xs) { foreach (var x in xs) if (!string.IsNullOrWhiteSpace(x)) { places.Add(x.Trim()); var p = CatalogService.Place(x); if (p != null) places.Add(p); var paren = x.IndexOf('('); if (paren > 0) places.Add(x[..paren].Trim()); } }
         Inventory? inv = null; int? agency = null; string reference;
         if (ticketCode != null)
         {

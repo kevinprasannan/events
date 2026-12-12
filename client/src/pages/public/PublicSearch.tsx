@@ -9,9 +9,10 @@ import CruiseSearch, { type CruiseResults } from '../../components/CruiseSearch'
 import EventSearch, { type EventResults } from '../../components/EventSearch'
 import VisaSearch from '../../components/VisaSearch'
 import ProductSearch, { SEARCH_TABS, SearchTabs, productQueryFromParams, productQueryToParams, tabFromParams, type ProductResults, type SearchOptions } from '../../components/ProductSearch'
-import type { FlightOptions } from '../../components/FlightSearch'
+import type { SearchSettings } from '../../lib/types'
 import { Button, Empty, Spinner } from '../../components/ui'
-import PublicFlights, { AFTER_LOGIN_KEY } from './PublicFlights'
+/** Where the agent page should open after login, so a public search carries through (read by LoginModal). */
+const AFTER_LOGIN_KEY = 'm4t.afterLogin'
 import { publicMode, TeaserNote, usePublicView, useTeaser } from '../../components/PublicView'
 import type { SearchTab } from '../../components/ProductSearch'
 import { PageHero } from '../../components/PageHero'
@@ -22,7 +23,7 @@ export default function PublicSearch() {
   const { t } = useT()
   const nav = useNavigate()
   const [params, setParams] = useSearchParams()
-  const options = useQuery({ queryKey: ['flight-options'], queryFn: () => api.get<FlightOptions>('/flights/options'), staleTime: 300_000 })
+  const options = useQuery({ queryKey: ['search-settings'], queryFn: () => api.get<SearchSettings>('/search/settings'), staleTime: 300_000 })
   const o = options.data
   // Only the categories admin opened to visitors (Off / Teaser / Full); a closed one falls back to the first open tab.
   const view = usePublicView()
@@ -39,8 +40,8 @@ export default function PublicSearch() {
   }
   return (
     <>
-    <PageHero eyebrow={t('Search')} title={t('Flights, hotels, holidays and more')} size="sm"
-      text={<>{t('Travel products from agencies across the network.')} {o?.publicMode === 'LoginToSee' ? t('Log in as an agent to see prices and book.') : t('Prices shown are open network prices. Log in as an agent to see your own price and book.')}</>} />
+    <PageHero eyebrow={t('Search')} title={t('Events near you')} size="sm"
+      text={<>{t('Events from organisers across the network.')} {o?.publicMode === 'LoginToSee' ? t('Log in as an agent to see prices and book.') : t('Prices shown are open network prices. Log in as an agent to see your own price and book.')}</>} />
     <div className="m4t-in relative mx-auto -mt-8 max-w-7xl px-4 pb-12" style={{ '--d': '350ms' } as React.CSSProperties}>
       <div className="rounded-3xl border border-line bg-white/80 p-3 shadow-float backdrop-blur sm:p-5">
       {options.isLoading || view.isLoading ? <Spinner /> : !o?.enabled || o.publicMode === 'Off' || noneOpen ? (
@@ -48,7 +49,7 @@ export default function PublicSearch() {
       ) : <>
         <SearchTabs value={cat} onChange={(c) => setParams({ cat: c })} allowed={open} />
         <AdBanner placement="Public" className="mb-4" />
-        {cat === 'Airline' ? <PublicFlights embedded /> : cat === 'Transfer' ? (
+        {cat === 'Transfer' ? (
           <TransferSearch cacheKey="public"
             loadOptions={() => api.get<TransferOptions>('/public/search/transfers/options')}
             search={post<TransferResults>('/public/search/transfers')}

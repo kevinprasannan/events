@@ -204,7 +204,6 @@ public enum TicketListingStatus { PendingReview = 1, Live = 2, Sold = 3, Expired
 public enum TicketSaleStatus { AwaitingPayment = 1, Paid = 2, Completed = 3, Disputed = 4, Refunded = 5, Cancelled = 6 }
 public enum FeePayer { Seller = 1, Buyer = 2, Split = 3 }
 
-public enum FlightEnquiryStatus { New = 0, InProgress = 1, Booked = 2, Closed = 3 }
 
 public enum SellerGatewayStatus { Active = 1, Failed = 2, DisabledByAdmin = 3 }
 

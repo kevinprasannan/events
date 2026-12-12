@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useState, type CSSProperties } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { BubbleMap, isDaylight, type Spot } from './BubbleMap'
-import { ArrowLeft, ArrowRight, Clock, Crown, Globe2, House, MapPin, Plane, RefreshCw, Save, Sparkles, TrendingDown } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Clock, Crown, Globe2, House, MapPin, RefreshCw, Save, Sparkles, TrendingDown } from 'lucide-react'
 import { CountUp, Reveal, SectionHead } from './Motion'
 import { api } from '../lib/api'
 import { CATEGORY_MAP, categoryIcon } from '../lib/categories'
@@ -15,45 +15,13 @@ import { Badge, Button, Card, ErrorNote, Input, cx } from './ui'
 import { useT } from '../lib/i18n'
 import { useThemes } from './Themes'
 
-interface Ticker { from: string; to: string; label: string; price: number; currency: string }
 interface HomePackage { id: number; category: InventoryCategory; title: string; destination?: string | null; duration?: string | null; price: number; currency: string; unit: string; image?: string | null; sellerMarket: string; featured: boolean }
 interface MapRow { place?: string | null; country?: string | null; market: string; category: InventoryCategory; count: number }
-interface PublicHome { updatedAt?: string | null; dealsMode: 'Off' | 'Savings' | 'Prices'; ticker: Ticker[]; deals: PublicDeal[]; packages: HomePackage[]; map: MapRow[]; mapOn: boolean }
+interface PublicHome { updatedAt?: string | null; dealsMode: 'Off' | 'Savings' | 'Prices'; deals: PublicDeal[]; packages: HomePackage[]; map: MapRow[]; mapOn: boolean }
 
 /** The home page snapshot (built by the server every few hours; the same for every visitor). */
 export function useHome() {
   return useQuery({ queryKey: ['public-home'], queryFn: () => api.get<PublicHome>('/public/home'), staleTime: 300_000 })
-}
-
-/** Fare strip: the lowest open fares from suppliers who show them on the home page. Hidden when there are none (no made-up fares). */
-export function HomeTicker() {
-  const { data } = useHome()
-  const { t, tc } = useT()
-  if (!data?.ticker.length) return null
-  const item = (f: Ticker, k: string) => (
-    <Link key={k} to="/flights" className="group flex shrink-0 items-center gap-2 rounded-full border border-line bg-paper/60 px-3 py-1 transition hover:border-brand hover:bg-brand-light">
-      <Plane className="size-3.5 text-brand transition group-hover:translate-x-0.5" />
-      <b>{tc(f.from)} → {tc(f.to)}</b> <span className="text-muted">{tc(f.label)}</span>
-      <span className="font-bold text-accent-ink">{money(f.price, f.currency)}</span>
-    </Link>
-  )
-  // Two copies side by side scroll left forever (half the width per loop); slower when there are more fares.
-  return (
-    <div className="border-b border-line bg-white">
-      <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-2 text-xs">
-        <span className="flex shrink-0 items-center gap-2 font-semibold text-muted" title={t('Lowest open fares from our suppliers. Agents log in to book.')}>
-          <span className="relative flex size-2"><span className="m4t-ping absolute inset-0 rounded-full bg-emerald-500" /><span className="relative size-2 rounded-full bg-emerald-500" /></span>
-          {t('Lowest fares')}{data.updatedAt && <span className="hidden font-normal sm:inline"> · {ago(data.updatedAt)}</span>}
-        </span>
-        <div className="m4t-marquee-wrap m4t-mask-x min-w-0 flex-1 overflow-hidden">
-          <div className="m4t-marquee flex w-max gap-3 whitespace-nowrap" style={{ '--speed': `${Math.max(25, data.ticker.length * 6)}s` } as CSSProperties}>
-            {data.ticker.map((f, i) => item(f, 'a' + i))}
-            <span aria-hidden className="contents">{data.ticker.map((f, i) => item(f, 'b' + i))}</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  )
 }
 
 /** "Today's best deals from our suppliers": lowest fare first, from the snapshot. */
@@ -238,8 +206,8 @@ export function ShowOnHomeToggle() {
   )
 }
 
-interface HomeStatus { settings: { enabled: boolean; refreshHours: number; tickerCount: number; dealsCount: number; packagesEnabled: boolean; packagesCount: number; premiumPlans: string[]; mapEnabled: boolean }
-  updatedAt?: string | null; nextAt?: string | null; ticker: number; deals: number; packages: number; mapListings: number; optedIn: number }
+interface HomeStatus { settings: { enabled: boolean; refreshHours: number; dealsCount: number; packagesEnabled: boolean; packagesCount: number; premiumPlans: string[]; mapEnabled: boolean }
+  updatedAt?: string | null; nextAt?: string | null; deals: number; packages: number; mapListings: number; optedIn: number }
 const PLANS: [string, string][] = [['BasicPlus', 'Basic Plus'], ['Premium', 'Premium'], ['PremiumPlus', 'Premium Plus'], ['PremiumPlusApi', 'Premium Plus API']]
 
 /** Admin → Website (CMS): the home page showcase (refresh hours, counts, premium plans for packages, map) and "Refresh now". */
@@ -260,13 +228,12 @@ export function HomeShowcaseAdminCard() {
       </p>
       <div className="mb-4 flex flex-wrap gap-2 text-xs">
         <Badge tone="brand">Updated {data.updatedAt ? ago(data.updatedAt) : 'never'}</Badge>
-        <Badge tone="gray">{data.ticker} fares · {data.deals} deals · {data.packages} packages · {data.mapListings} on the map</Badge>
+        <Badge tone="gray">{data.deals} deals · {data.packages} packages · {data.mapListings} on the map</Badge>
         <Badge tone={data.optedIn ? 'green' : 'amber'}>{plural(data.optedIn, 'seller')} opted in</Badge>
       </div>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <label className="flex items-center gap-2 text-sm font-semibold sm:col-span-2 lg:col-span-4"><input type="checkbox" className="accent-brand" checked={s.enabled} onChange={(e) => setS({ ...s, enabled: e.target.checked })} /> Showcase on (off = no fare strip, deals, packages or map)</label>
         <Input label="Refresh every (hours)" type="number" min={1} max={168} value={s.refreshHours} onChange={(e) => setS({ ...s, refreshHours: Number(e.target.value) })} />
-        <Input label="Fares in the strip" type="number" min={0} max={20} value={s.tickerCount} onChange={(e) => setS({ ...s, tickerCount: Number(e.target.value) })} />
         <Input label="Best deals" type="number" min={0} max={24} value={s.dealsCount} onChange={(e) => setS({ ...s, dealsCount: Number(e.target.value) })} hint="Also capped by 'Deals on the home page' above." />
         <Input label="Packages" type="number" min={0} max={24} value={s.packagesCount} onChange={(e) => setS({ ...s, packagesCount: Number(e.target.value) })} />
       </div>

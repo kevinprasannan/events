@@ -441,13 +441,6 @@ public class TodoService(AppDbContext db, EscalationService escalation, TrustSer
                     v.Status == VisaStatus.InfoRequested ? "Additional information not sent in time" : $"Past the expected date · {v.Status}", v.Booking.Reference,
                     v.Booking.Seller.AgencyName, v.Status == VisaStatus.InfoRequested ? v.InfoDueAt : v.ExpectedBy, true, false, v.CreatedAt, "/admin/visas"));
 
-            var fares = await db.FlightEnquiries.AsNoTracking().Where(_ => PlatformRole.HandlesServiceIssues).Include(f => f.User)
-                .Where(f => f.Status == FlightEnquiryStatus.New || f.Status == FlightEnquiryStatus.InProgress).OrderBy(f => f.CreatedAt).Take(100).ToListAsync();
-            foreach (var f in fares)
-                list.Add(new($"a-fare:{f.Id}", "Airline fare request", "Support", f.Status == FlightEnquiryStatus.New ? "Handle the fare request" : "Finish the fare request",
-                    $"{f.From} → {f.To} · {f.FlightLabel}", $"Travel {f.TravelDate:dd MMM yyyy} · {f.Adults + f.Children + f.Infants} pax", f.Reference, f.User?.AgencyName ?? f.CustomerName,
-                    f.CreatedAt.AddHours(2), f.Status == FlightEnquiryStatus.New && now > f.CreatedAt.AddHours(2), f.TravelDate < now.AddDays(3), f.CreatedAt, "/admin/flights"));
-
             // Correction requests are the supplier's to decide (24 Nov 2026); admins only get them in the old mode.
             var corrections = !PlatformRole.HandlesServiceIssues ? [] : await db.BookingCorrections.AsNoTracking().Include(c => c.Booking).Include(c => c.RequestedBy).Where(c => c.Status == "Pending").OrderBy(c => c.CreatedAt).Take(100).ToListAsync();
             foreach (var c in corrections)

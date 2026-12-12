@@ -89,7 +89,7 @@ public class LookWatch(IServiceProvider services) : IAsyncActionFilter
     private static string Norm(string? place)
     {
         if (string.IsNullOrWhiteSpace(place)) return "";
-        var p = Places.Find(place)?.City ?? FlightService.Place(place) ?? place.Trim();
+        var p = Places.Find(place)?.City ?? CatalogService.Place(place) ?? place.Trim();
         return p.Length > 60 ? p[..60] : p;
     }
 
@@ -175,7 +175,7 @@ public class EagleService(AppDbContext db, EscalationService escalation)
         var books = await db.Bookings.AsNoTracking().Where(b => b.CreatedAt >= since && b.Source == BookingSource.Network)
             .Select(b => new { b.CreatedAt, b.BuyerId, b.Inventory.Category, b.Inventory.Origin, b.Inventory.Destination }).ToListAsync();
         var orders = await db.ChannelOrders.AsNoTracking().Where(o => o.CreatedAt >= since).Select(o => new { o.CreatedAt, o.OwnerId }).ToListAsync();
-        string BookPlace(InventoryCategory c, string? o, string? d) => Places.Find(c is InventoryCategory.Airline or InventoryCategory.Bus or InventoryCategory.Helicopter ? d ?? o : o)?.City ?? FlightService.Place(c is InventoryCategory.Airline ? d ?? o : o) ?? o ?? "";
+        string BookPlace(InventoryCategory c, string? o, string? d) => Places.Find(c is InventoryCategory.Airline or InventoryCategory.Bus or InventoryCategory.Helicopter ? d ?? o : o)?.City ?? CatalogService.Place(c is InventoryCategory.Airline ? d ?? o : o) ?? o ?? "";
         int totalLooks = looks.Sum(x => x.Looks), totalBooks = books.Count + orders.Count;
         decimal? R(int l, int b) => b > 0 ? Math.Round((decimal)l / b, 1) : null;
         EagleLookRowDto Row(string key, IEnumerable<LookDetail> g, int b) { var l = g.ToList(); return new(key, l.Sum(x => x.Looks), l.Where(x => x.Action is "Search" or "Api").Sum(x => x.Looks), l.Where(x => x.Action == "View").Sum(x => x.Looks), l.Where(x => x.Action == "Quote").Sum(x => x.Looks), b, R(l.Sum(x => x.Looks), b)); }

@@ -69,7 +69,7 @@ public class PaymentAssistant(KnowledgeService kb, ChatProductService chatProduc
         {
             try
             {
-                var found = await chatProducts.FindAsync(new FlightViewer.Agent(me, true), q, i => $"/app/marketplace/{i}", showSeller: true);
+                var found = await chatProducts.FindAsync(new CatalogViewer.Agent(me, true), q, i => $"/app/marketplace/{i}", showSeller: true);
                 var a = await kb.AnswerAsync(q, "agency", "payhelp", me, null, found);
                 List<AssistantLink> links = found.Count > 0 ? [.. found.Select(p => new AssistantLink($"{p.Title}{(p.Price is { } pr && pr > 0 ? $" · {p.Currency} {pr:N0}" : "")}", p.Link))] : rule.Reply.Links;
                 if (a.Confident) return new AssistantReply(a.Answer + (a.Sources.Count > 0 ? $"\n\nFrom our help: {string.Join(" · ", a.Sources.Select(x => x.Title))}" : ""), rule.Reply.Quick, links, a.Ai);

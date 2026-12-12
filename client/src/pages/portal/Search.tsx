@@ -6,7 +6,6 @@ import { InvHero } from '../../components/InventoryChrome'
 import { Search as SearchIcon } from 'lucide-react'
 import { BookForBanner } from '../../components/CrmInsight'
 import TransferSearch, { transferParam, type TransferOptions, type TransferResults } from '../../components/TransferSearch'
-import Flights from './Flights'
 import BusSearch, { type BusResults } from '../../components/BusSearch'
 import VisaSearch from '../../components/VisaSearch'
 import CruiseSearch, { type CruiseResults } from '../../components/CruiseSearch'
@@ -43,7 +42,7 @@ function scrollToResults(e: FormEvent) {
 export default function Search() {
   const nav = useNavigate()
   const [params, setParams] = useSearchParams()
-  const cat = params.get('cat') ? tabFromParams(params) : params.get('legs') && SEARCH_TABS.some((t) => t.key === 'Airline') ? 'Airline' : lastTab()
+  const cat = params.get('cat') ? tabFromParams(params) : lastTab()
   const { look, choose } = useSearchLook()
   const area = useRef<HTMLDivElement>(null)
   const pick = (c: SearchTab) => { try { localStorage.setItem(LAST_TAB, c) } catch { /* private mode */ } setParams({ cat: c }) }
@@ -56,7 +55,7 @@ export default function Search() {
       </InvHero>
       <BookForBanner />
       <div ref={area} onSubmitCapture={scrollToResults} className={cx(look === '2' && 'sr-showcase')} data-search-look={look === '2' ? 'showcase' : 'classic'}>
-      {cat === 'Airline' ? <Flights embedded /> : cat === 'Transfer' ? (
+      {cat === 'Transfer' ? (
         <TransferSearch cacheKey="agent"
           loadOptions={() => api.get<TransferOptions>('/search/transfers/options')}
           search={(q) => api.post<TransferResults>('/search/transfers', q)}

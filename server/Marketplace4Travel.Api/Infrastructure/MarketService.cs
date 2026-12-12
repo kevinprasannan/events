@@ -386,7 +386,7 @@ public class MarketService(AppDbContext db, NotificationService notify, IService
     }
 
     /// <summary>A whole-number listing detail (e.g. a car's seats / bags).</summary>
-    private static int? IntAttr(Inventory i, string key) => int.TryParse(FlightService.Attr(i, key), out var n) && n > 0 ? n : null;
+    private static int? IntAttr(Inventory i, string key) => int.TryParse(CatalogService.Attr(i, key), out var n) && n > 0 ? n : null;
 
     private static string? Truncate(string? s, int n) => s == null || s.Length <= n ? s : s[..n].TrimEnd() + "…";
 
@@ -521,10 +521,6 @@ public class MarketService(AppDbContext db, NotificationService notify, IService
         // Sports Events 365 (26 Nov 2026): a live ticket category (sealed at booking time after the live re-check), price per ticket.
         if (services.GetRequiredService<Sports365Service>().Fare(rate?.OptionId, stock, quantity) is { } sportsFare)
             return new Quote(sportsFare.UnitNet, UnitPrice(inv, tier, conn, sportsFare.UnitNet) - sportsFare.UnitNet, [], 1, stock, sportsFare.Summary, sportsFare.Date);
-
-        // Supplier API: the live fare (sealed when the flight was chosen, re-checked before booking) is the seller's own cost per seat.
-        if (services.GetRequiredService<SupplierApiService>().Fare(rate?.OptionId, stock, quantity) is { } apiFare)
-            return new Quote(apiFare.UnitNet, UnitPrice(inv, tier, conn, apiFare.UnitNet) - apiFare.UnitNet, [], 1, stock, apiFare.Summary, apiFare.Date);
 
         // Event: the show and the seats / standing tickets set the price (section price, early-bird and group offers); seats are held per show.
         if (Events.Parse(stock.EventJson) is { } ev)
@@ -966,7 +962,6 @@ public class MarketService(AppDbContext db, NotificationService notify, IService
                 if (!(inv.IssuedForId == buyerId && req.Rate?.OptionId == IssuedBookingService.Option)
                     && !await CanSeeAsync(buyerId, inv.Id) && await TransferRequestService.AcceptedQuoteAsync(db, req.Rate?.OptionId, inv.Id, buyerId) == null
                     && await ProductRequestService.AgreedAsync(db, req.Rate?.OptionId, inv.Id, buyerId) == null
-                    && !await services.GetRequiredService<SupplierApiService>().CanBookAsync(req.Rate?.OptionId, inv, buyerId)
                     && !await services.GetRequiredService<AirportService>().CanBookAsync(req.Rate?.OptionId, inv, buyerId)
                     && !await services.GetRequiredService<AirportzoService>().CanBookAsync(req.Rate?.OptionId, inv, buyerId)
                     && !await services.GetRequiredService<Sports365Service>().CanBookAsync(req.Rate?.OptionId, inv, buyerId))
@@ -982,7 +977,7 @@ public class MarketService(AppDbContext db, NotificationService notify, IService
         // Transfer limits (2 Dec 2026): a trip in another country or over the block distance is refused (warnings were shown in search).
         if (!isChainLeg && inv.Category == InventoryCategory.Car && req.Rate?.Trip is { From: { Length: > 0 } tf, To: { Length: > 0 } tt } trip)
         {
-            var vtype = (RateCards.Parse((inv.SourceInventory ?? inv).RateCardJson)?.Vehicles?.FirstOrDefault(v => v.Id == req.Rate.VehicleId)?.Name) ?? FlightService.Attr(inv, "vehicleType");
+            var vtype = (RateCards.Parse((inv.SourceInventory ?? inv).RateCardJson)?.Vehicles?.FirstOrDefault(v => v.Id == req.Rate.VehicleId)?.Name) ?? CatalogService.Attr(inv, "vehicleType");
             var lim = await services.GetRequiredService<TransferLimitService>().CheckAsync(tf, tt, trip.Km, vtype);
             if (lim.Blocked) throw new AppException(lim.Reasons.First());
         }

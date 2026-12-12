@@ -1056,34 +1056,6 @@ public class TicketSale
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }
 
-/// <summary>A request to book a fare that came from the live airline API (handled by the platform team, not a seller).</summary>
-public class FlightEnquiry
-{
-    public int Id { get; set; }
-    public string Reference { get; set; } = "";
-    public int? UserId { get; set; }
-    public User? User { get; set; }
-    public string Source { get; set; } = "";
-    public string OfferJson { get; set; } = "{}";
-    public string FlightLabel { get; set; } = "";
-    public string From { get; set; } = "";
-    public string To { get; set; } = "";
-    public DateTime TravelDate { get; set; }
-    public int Adults { get; set; }
-    public int Children { get; set; }
-    public int Infants { get; set; }
-    public string TravellersJson { get; set; } = "[]";
-    public string? CustomerName { get; set; }
-    public string? CustomerPhone { get; set; }
-    public string? Notes { get; set; }
-    public string Currency { get; set; } = "INR";
-    public decimal QuotedTotal { get; set; }
-    public FlightEnquiryStatus Status { get; set; } = FlightEnquiryStatus.New;
-    public string? AdminNote { get; set; }
-    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-    public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
-}
-
 /// <summary>A seller's own Razorpay or Paytm account. Keys are encrypted (Data Protection).</summary>
 public class SellerGateway
 {

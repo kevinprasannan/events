@@ -207,7 +207,7 @@ public class SitesController(AppDbContext db, ChannelService channels, PaymentGa
         if (mode == "enquiry") return StatusCode(402, new { message = "Please send us an enquiry and we'll get back to you shortly.", mode });
         var ctx = await ContextAsync(p);
         var q = r.Question.Length > 1000 ? r.Question[..1000] : r.Question;
-        var found = await products.FindAsync(new FlightViewer.Portal(ctx, ctx.Customer == null && !p.B2CEnabled), q, id => $"item/{id}", showSeller: false);
+        var found = await products.FindAsync(new CatalogViewer.Portal(ctx, ctx.Customer == null && !p.B2CEnabled), q, id => $"item/{id}", showSeller: false);
         var invs = await db.Inventories.AsNoTracking().Where(i => found.Select(f => f.Id).Contains(i.Id)).ToDictionaryAsync(i => i.Id);
         var details = ChatProductService.Details(found.Where(f => invs.ContainsKey(f.Id)).Select(f => (invs[f.Id], f)));
         var about = string.Join("\n", new[] { p.Tagline, p.About, p.ContactPhone != null ? $"Phone / WhatsApp: {p.ContactPhone}" : null, p.ContactEmail != null ? $"Email: {p.ContactEmail}" : null }.Where(x => !string.IsNullOrWhiteSpace(x)));
@@ -258,81 +258,55 @@ public class SitesController(AppDbContext db, ChannelService channels, PaymentGa
     }
 
     [HttpGet("{slug}/search/options")]
-    public async Task<SearchOptionsDto> SearchOptions(string slug, [FromQuery] InventoryCategory category, [FromServices] ProductSearch search, [FromServices] FlightService flights)
+    public async Task<SearchOptionsDto> SearchOptions(string slug, [FromQuery] InventoryCategory category, [FromServices] ProductSearch search)
     {
         var p = await LivePortalAsync(slug);
-        if (!(await flights.OptionsAsync()).PortalSearch) throw new AppException("Search is not available on this site.", 404);
         var ctx = await ContextAsync(p);
-        return await search.OptionsAsync(new FlightViewer.Portal(ctx, ctx.Customer == null && !p.B2CEnabled), category);
+        return await search.OptionsAsync(new CatalogViewer.Portal(ctx, ctx.Customer == null && !p.B2CEnabled), category);
     }
 
     [HttpPost("{slug}/search")]
-    public async Task<ProductSearchResultDto> ProductSearch(string slug, ProductSearchRequest req, [FromServices] ProductSearch search, [FromServices] FlightService flights, [FromServices] LookToBook l2b)
+    public async Task<ProductSearchResultDto> ProductSearch(string slug, ProductSearchRequest req, [FromServices] ProductSearch search, [FromServices] LookToBook l2b)
     {
         var p = await LivePortalAsync(slug);
-        if (!(await flights.OptionsAsync()).PortalSearch) throw new AppException("Search is not available on this site.", 404);
         var ctx = await ContextAsync(p);
         Response.LookWarning(await l2b.PortalAsync(p, ctx.Customer, HttpContext));
-        return await search.SearchAsync(new FlightViewer.Portal(ctx, ctx.Customer == null && !p.B2CEnabled), req);
+        return await search.SearchAsync(new CatalogViewer.Portal(ctx, ctx.Customer == null && !p.B2CEnabled), req);
     }
 
     [HttpPost("{slug}/search/buses")]
-    public async Task<BusSearchResultDto> Buses(string slug, BusSearchRequest req, [FromServices] ProductSearch search, [FromServices] FlightService flights, [FromServices] LookToBook l2b)
+    public async Task<BusSearchResultDto> Buses(string slug, BusSearchRequest req, [FromServices] ProductSearch search, [FromServices] LookToBook l2b)
     {
         var p = await LivePortalAsync(slug);
-        if (!(await flights.OptionsAsync()).PortalSearch) throw new AppException("Search is not available on this site.", 404);
         var ctx = await ContextAsync(p);
         Response.LookWarning(await l2b.PortalAsync(p, ctx.Customer, HttpContext));
-        return await search.BusesAsync(new FlightViewer.Portal(ctx, ctx.Customer == null && !p.B2CEnabled), req);
+        return await search.BusesAsync(new CatalogViewer.Portal(ctx, ctx.Customer == null && !p.B2CEnabled), req);
     }
 
     [HttpPost("{slug}/search/cruises")]
-    public async Task<CruiseSearchResultDto> Cruises(string slug, CruiseSearchRequest req, [FromServices] ProductSearch search, [FromServices] FlightService flights, [FromServices] LookToBook l2b)
+    public async Task<CruiseSearchResultDto> Cruises(string slug, CruiseSearchRequest req, [FromServices] ProductSearch search, [FromServices] LookToBook l2b)
     {
         var p = await LivePortalAsync(slug);
-        if (!(await flights.OptionsAsync()).PortalSearch) throw new AppException("Search is not available on this site.", 404);
         var ctx = await ContextAsync(p);
         Response.LookWarning(await l2b.PortalAsync(p, ctx.Customer, HttpContext));
-        return await search.CruisesAsync(new FlightViewer.Portal(ctx, ctx.Customer == null && !p.B2CEnabled), req);
+        return await search.CruisesAsync(new CatalogViewer.Portal(ctx, ctx.Customer == null && !p.B2CEnabled), req);
     }
 
     [HttpGet("{slug}/search/transfers/options")]
-    public async Task<TransferOptionsDto> TransferOptions(string slug, [FromServices] ProductSearch search, [FromServices] FlightService flights)
+    public async Task<TransferOptionsDto> TransferOptions(string slug, [FromServices] ProductSearch search)
     {
         var p = await LivePortalAsync(slug);
-        if (!(await flights.OptionsAsync()).PortalSearch) throw new AppException("Search is not available on this site.", 404);
         var ctx = await ContextAsync(p);
-        return await search.TransferOptionsAsync(new FlightViewer.Portal(ctx, ctx.Customer == null && !p.B2CEnabled));
+        return await search.TransferOptionsAsync(new CatalogViewer.Portal(ctx, ctx.Customer == null && !p.B2CEnabled));
     }
 
     [HttpPost("{slug}/search/transfers")]
-    public async Task<TransferSearchResultDto> Transfers(string slug, TransferSearchRequest req, [FromServices] ProductSearch search, [FromServices] FlightService flights, [FromServices] LookToBook l2b)
+    public async Task<TransferSearchResultDto> Transfers(string slug, TransferSearchRequest req, [FromServices] ProductSearch search, [FromServices] LookToBook l2b)
     {
         var p = await LivePortalAsync(slug);
-        if (!(await flights.OptionsAsync()).PortalSearch) throw new AppException("Search is not available on this site.", 404);
         var ctx = await ContextAsync(p);
         Response.LookWarning(await l2b.PortalAsync(p, ctx.Customer, HttpContext));
-        return await search.TransfersAsync(new FlightViewer.Portal(ctx, ctx.Customer == null && !p.B2CEnabled), req);
-    }
-
-    [HttpGet("{slug}/flights/routes")]
-    public async Task<List<FlightRouteDto>> FlightRoutes(string slug, [FromServices] FlightService flights)
-    {
-        var p = await LivePortalAsync(slug);
-        if (!(await flights.OptionsAsync()).PortalSearch) throw new AppException("Flight search is not available on this site.", 404);
-        var ctx = await ContextAsync(p);
-        return await flights.RoutesAsync(new FlightViewer.Portal(ctx, ctx.Customer == null && !p.B2CEnabled));
-    }
-
-    /// <summary>Flight search on the portal: the owner's own and suppliers' airline fares at the portal's price (supplier names hidden).</summary>
-    [HttpPost("{slug}/flights/search")]
-    public async Task<FlightSearchResultDto> FlightSearch(string slug, FlightSearchRequest req, [FromServices] FlightService flights, [FromServices] LookToBook l2b)
-    {
-        var p = await LivePortalAsync(slug);
-        if (!(await flights.OptionsAsync()).PortalSearch) throw new AppException("Flight search is not available on this site.", 404);
-        var ctx = await ContextAsync(p);
-        Response.LookWarning(await l2b.PortalAsync(p, ctx.Customer, HttpContext));
-        return await flights.SearchAsync(new FlightViewer.Portal(ctx, ctx.Customer == null && !p.B2CEnabled), req);
+        return await search.TransfersAsync(new CatalogViewer.Portal(ctx, ctx.Customer == null && !p.B2CEnabled), req);
     }
 
     [HttpGet("{slug}/catalog/{id:int}")]
@@ -363,13 +337,12 @@ public class SitesController(AppDbContext db, ChannelService channels, PaymentGa
     }
 
     [HttpPost("{slug}/search/events")]
-    public async Task<EventSearchResultDto> EventSearch(string slug, [FromServices] ProductSearch search, [FromServices] FlightService flights, [FromServices] LookToBook l2b)
+    public async Task<EventSearchResultDto> EventSearch(string slug, [FromServices] ProductSearch search, [FromServices] LookToBook l2b)
     {
         var p = await LivePortalAsync(slug);
-        if (!(await flights.OptionsAsync()).PortalSearch) throw new AppException("Search is not available on this site.", 404);
         var ctx = await ContextAsync(p);
         Response.LookWarning(await l2b.PortalAsync(p, ctx.Customer, HttpContext));
-        return await search.EventsAsync(new FlightViewer.Portal(ctx, ctx.Customer == null && !p.B2CEnabled));
+        return await search.EventsAsync(new CatalogViewer.Portal(ctx, ctx.Customer == null && !p.B2CEnabled));
     }
 
     /// <summary>E-tickets of a portal order (paid online orders, once the booking is confirmed).</summary>

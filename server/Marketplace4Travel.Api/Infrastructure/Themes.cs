@@ -20,7 +20,7 @@ public record ThemeSettings(bool Enabled = true, List<ThemeDef>? Themes = null, 
 public record ThemeCountDto(string Name, string? Emoji, int Count, Dictionary<string, int> ByCategory);
 public record ThemesDto(bool Enabled, bool OnHome, bool OnSearch, List<string> Categories, List<ThemeCountDto> Themes);
 
-public class ThemeService(AppDbContext db, FlightService flights, PublicViewService view, IMemoryCache cache)
+public class ThemeService(AppDbContext db, CatalogService flights, PublicViewService view, IMemoryCache cache)
 {
     public const string Key = "themes.settings";
     public static readonly string[] DefaultCategories = ["Holidays", "Sightseeing", "Activity"];
@@ -65,7 +65,7 @@ public class ThemeService(AppDbContext db, FlightService flights, PublicViewServ
 
     /// <summary>The themes written on a listing (its "themes" attribute).</summary>
     public static List<string> Of(Inventory i) =>
-        (FlightService.Attr(i, "themes") ?? "").Split([',', ';', '|', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
+        (CatalogService.Attr(i, "themes") ?? "").Split([',', ';', '|', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
 
     public static bool Has(Inventory i, string theme)
     {
@@ -82,13 +82,13 @@ public class ThemeService(AppDbContext db, FlightService flights, PublicViewServ
         return (await cache.GetOrCreateAsync($"themes:{_version}:{agentId?.ToString() ?? "public"}:{own}", async e =>
         {
             e.AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(5);
-            FlightViewer viewer;
-            if (agentId is { } id) viewer = new FlightViewer.Agent(id, own);
+            CatalogViewer viewer;
+            if (agentId is { } id) viewer = new CatalogViewer.Agent(id, own);
             else
             {
                 var o = await flights.OptionsAsync();
-                if (o.PublicMode == FlightPublicMode.Off) return new ThemesDto(true, s.OnHome, s.OnSearch, s.Categories!, on.Select(t => new ThemeCountDto(t.Name, t.Emoji, 0, [])).ToList());
-                viewer = new FlightViewer.Public(o.PublicMode == FlightPublicMode.LoginToSee);
+                if (o.PublicMode == PublicSearchMode.Off) return new ThemesDto(true, s.OnHome, s.OnSearch, s.Categories!, on.Select(t => new ThemeCountDto(t.Name, t.Emoji, 0, [])).ToList());
+                viewer = new CatalogViewer.Public(o.PublicMode == PublicSearchMode.LoginToSee);
             }
             var today = DateTime.UtcNow.Date;
             var counts = on.ToDictionary(t => t.Name, _ => new Dictionary<string, int>());

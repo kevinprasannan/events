@@ -543,7 +543,7 @@ public class AirportService(AppDbContext db, MarketService market, SupplierApiSe
 
     private async Task<SupplierTestDto> TestAsync(string? url, string key, string currency, string? airport, string? serviceType, DateTime? date)
     {
-        var code = FlightService.Code(airport) ?? (airport?.Trim().Length == 3 ? airport.Trim().ToUpperInvariant() : "DXB");
+        var code = CatalogService.Code(airport) ?? (airport?.Trim().Length == 3 ? airport.Trim().ToUpperInvariant() : "DXB");
         var type = ServiceTypes.FirstOrDefault(t => t.Equals(serviceType, StringComparison.OrdinalIgnoreCase)) ?? "Arrival";
         var when = (date ?? DateTime.UtcNow.Date.AddDays(14)).Date.AddHours(10);
         try
@@ -664,7 +664,7 @@ public class AirportService(AppDbContext db, MarketService market, SupplierApiSe
     public static string? AirportCode(string? s)
     {
         if (string.IsNullOrWhiteSpace(s)) return null;
-        if (FlightService.Code(s) is { } c) return c;
+        if (CatalogService.Code(s) is { } c) return c;
         var t = s.Trim().ToUpperInvariant();
         return t.Length == 3 && t.All(char.IsLetter) ? t : null;
     }
@@ -684,10 +684,10 @@ public class AirportService(AppDbContext db, MarketService market, SupplierApiSe
         {
             // Listings name the airport "Dubai (DXB)"; a bare code ("DXB") is matched through a listing at that airport.
             var place = r.Airport;
-            if (FlightService.Place(place)?.Equals(code, StringComparison.OrdinalIgnoreCase) == true
+            if (CatalogService.Place(place)?.Equals(code, StringComparison.OrdinalIgnoreCase) == true
                 && await db.Inventories.AsNoTracking().Where(i => i.Category == InventoryCategory.AirportService && i.Origin != null && i.Origin.Contains("(" + code + ")"))
                     .Select(i => i.Origin).FirstOrDefaultAsync() is { } named) place = named;
-            var found = await services.GetRequiredService<ProductSearch>().SearchAsync(new FlightViewer.Agent(viewerId, includeOwn),
+            var found = await services.GetRequiredService<ProductSearch>().SearchAsync(new CatalogViewer.Agent(viewerId, includeOwn),
                 new ProductSearchRequest(InventoryCategory.AirportService, place, null, null, r.Date.Date, null, Math.Max(1, r.Adults + r.Children)));
             bool Fits(ProductResultDto x) => !x.Facets.TryGetValue("serviceType", out var st) || st == type || (st == "Arrival & Departure" && type != "Transit");
             listings = found with { Results = found.Results.Where(Fits).ToList() };

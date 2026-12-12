@@ -318,14 +318,6 @@ public class TrustService(AppDbContext db, NotificationService notify, MarketSer
         return r with { Offers = r.Offers.Select(o => o.SellerId is int id ? o with { Trust = map.GetValueOrDefault(id) } : o).ToList() };
     }
 
-    public async Task<FlightSearchResultDto> WithTrustAsync(FlightSearchResultDto r)
-    {
-        var all = r.Legs.SelectMany(l => l.Flights).Concat(r.RoundTrips).SelectMany(f => f.Offers).Where(o => o.SellerId != null && o.SellerName != null).Select(o => o.SellerId!.Value);
-        var map = await BadgesAsync(all);
-        FlightDto F(FlightDto f) => f with { Offers = f.Offers.Select(o => o.SellerId is int id && o.SellerName != null ? o with { Trust = map.GetValueOrDefault(id) } : o).ToList() };
-        return r with { Legs = r.Legs.Select(l => l with { Flights = l.Flights.Select(F).ToList() }).ToList(), RoundTrips = r.RoundTrips.Select(F).ToList() };
-    }
-
     // ---------------- Seller scorecard ----------------
 
     public async Task<TrustCardDto> CardAsync(int sellerId)

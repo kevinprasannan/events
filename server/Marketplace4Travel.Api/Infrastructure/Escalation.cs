@@ -509,7 +509,7 @@ public class EscalationService(AppDbContext db, NotificationService notify, Trus
                 try
                 {
                     // Product questions: matching listings at the agency's own level and price, each with an Open link.
-                    var found = await services.GetRequiredService<ChatProductService>().FindAsync(new FlightViewer.Agent(userId, true), body, i => $"/app/marketplace/{i}", showSeller: true);
+                    var found = await services.GetRequiredService<ChatProductService>().FindAsync(new CatalogViewer.Agent(userId, true), body, i => $"/app/marketplace/{i}", showSeller: true);
                     var a = await kb.AnswerAsync(body, "agency", kind == ChatThreadKind.Support ? "chat" : "complaint", userId, null, found);
                     var list = found.Count > 0 ? "\n\n" + string.Join("\n", found.Select(p => $"• {p.Title} ({p.Category}{(p.Place != null ? ", " + p.Place : "")}{(p.Seller != null ? ", " + p.Seller : "")}{(p.Price is { } pr && pr > 0 ? $", {p.Currency} {pr:N0} per {p.Unit}" : "")}) {p.Link}")) : "";
                     var from = list + (a.Sources.Count > 0 ? "\n\nFrom our help: " + string.Join(" · ", a.Sources.Select(x => x.Title)) : "");

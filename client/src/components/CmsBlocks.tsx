@@ -1,22 +1,18 @@
 import { Fragment, useState, type CSSProperties, type ReactNode } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { ArrowRight, CarFront, Check, ChevronDown, Mail, MapPin, MessageCircle, Phone } from 'lucide-react'
 import { api } from '../lib/api'
 import { CATEGORIES, categoryIcon } from '../lib/categories'
-import { productOn } from '../lib/products'
 import { Reveal, SectionHead } from './Motion'
 import { PageHero } from './PageHero'
 import { Icon, Rich, SmartLink, safeLink, siteOf, type Block, type SiteContent } from '../lib/cms'
 import { useAuth } from '../auth/AuthContext'
 import { AdBanner } from './Ads'
 import { GarudaWings } from './GarudaWings'
-import { FlightSearchBox, queryToParams, type FlightOptions, type FlightRoute } from './FlightSearch'
 import { SEARCH_TABS } from './ProductSearch'
-import { publicMode, usePublicView } from './PublicView'
-import { HomeDeals, HomeNetworkMap, HomePackages, HomeThemes, HomeTicker } from './HomeShowcase'
+import { HomeDeals, HomeNetworkMap, HomePackages, HomeThemes } from './HomeShowcase'
 import { Notice, cx } from './ui'
-import { goToAgentFlights } from '../pages/public/PublicFlights'
 import { AgentSignupForm } from '../pages/public/BecomeAgent'
 import { ContactForm } from '../pages/public/StaticPages'
 import { useT } from '../lib/i18n'
@@ -61,7 +57,7 @@ function render(b: Block, { t, ts }: Tr): ReactNode {
   switch (b.type) {
     case 'hero': return <Hero b={b} />
     case 'flightSearch': return <FlightBlock b={b} />
-    case 'fareStrip': return <HomeTicker />
+    case 'fareStrip': return null
     case 'ad': return <div className="mx-auto max-w-7xl px-4 pt-10"><AdBanner placement="Public" /></div>
     case 'deals': return <HomeDeals eyebrow={ts(b.eyebrow)} title={ts(b.title) || t("Today's best deals from our suppliers")} text={ts(b.text)} />
     case 'packages': return <><HomeThemes /><HomePackages eyebrow={ts(b.eyebrow)} title={ts(b.title) || t('Holiday packages and experiences')} text={ts(b.text)} /></>
@@ -185,42 +181,29 @@ function WingArcs() {
 }
 
 /**
- * Products + flight search (TripGaruda design): a white card overlapping the hero with all products as square tiles on top (Flights
- * selected, the others open their search) and the flight search under them. The tiles show even when public flight search is off.
+ * Product tiles (TripGaruda design): a white card overlapping the hero with the products as square tiles, each opening its search.
+ * (Was the flight search box; flights were removed in the events-only phase 2. The CMS block type stays "flightSearch".)
  */
 function FlightBlock({ b }: { b: Block }) {
-  const { user, openLogin } = useAuth()
-  const nav = useNavigate()
-  const flightOptions = useQuery({ queryKey: ['flight-options'], queryFn: () => api.get<FlightOptions>('/flights/options'), staleTime: 300_000 })
-  const fo = flightOptions.data
-  const view = usePublicView()
+  const { user } = useAuth()
   const { tc, ts } = useTs()
-  const flights = productOn('Airline') && !!fo?.enabled && !!(user || (fo.publicMode !== 'Off' && publicMode(view.data, 'Airline') !== 'Off'))
   const base = user ? '/app/search' : '/search'
   return (
     <section className="relative z-10 mx-auto -mt-24 max-w-7xl px-4">
       <div className="m4t-in overflow-hidden rounded-[1.75rem] bg-white shadow-float ring-1 ring-line-soft" style={dl('450ms')}>
-        <div className="border-b border-line-soft bg-paper/60 px-3 pt-3 pb-2 sm:px-5">
+        <div className="bg-paper/60 px-3 pt-3 pb-2 sm:px-5">
           {s(b.chipsTitle) && <p className="mb-2 px-1 text-[11px] font-bold tracking-[0.18em] text-muted uppercase">{ts(b.chipsTitle)}</p>}
           <div className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
             {SEARCH_TABS.map((t) => {
               const I = t.key === 'Transfer' ? CarFront : categoryIcon(t.key)
-              const on = t.key === 'Airline' && flights
-              const cls = cx('group flex w-[5.4rem] shrink-0 flex-col items-center gap-1.5 rounded-2xl px-1 py-2.5 text-center text-[11px] leading-tight font-semibold transition',
-                on ? 'bg-brand text-on-brand shadow-lift' : 'text-ink hover:bg-white hover:shadow-card')
-              const icon = <span className={cx('grid size-9 place-items-center rounded-xl transition', on ? 'bg-white/15 text-accent' : 'bg-brand-light text-brand group-hover:bg-accent group-hover:text-deep')}><I className="size-[1.1rem]" /></span>
-              return on
-                ? <span key={t.key} className={cls} aria-current="true">{icon}{tc(t.label)}</span>
-                : <Link key={t.key} to={`${base}?cat=${t.key}`} className={cls}>{icon}{tc(t.label)}</Link>
+              return (
+                <Link key={t.key} to={`${base}?cat=${t.key}`} className="group flex w-[5.4rem] shrink-0 flex-col items-center gap-1.5 rounded-2xl px-1 py-2.5 text-center text-[11px] leading-tight font-semibold text-ink transition hover:bg-white hover:shadow-card">
+                  <span className="grid size-9 place-items-center rounded-xl bg-brand-light text-brand transition group-hover:bg-accent group-hover:text-deep"><I className="size-[1.1rem]" /></span>{tc(t.label)}
+                </Link>
+              )
             })}
           </div>
         </div>
-        {flights && fo && (
-          <div className="p-3 sm:p-5">
-            <FlightSearchBox options={fo} routes={user ? () => api.get<FlightRoute[]>('/flights/routes') : () => api.get<FlightRoute[]>('/public/flights/routes')}
-              onSearch={(q) => (user ? goToAgentFlights(q, true, nav, openLogin) : nav(`/flights?${queryToParams(q)}`))} />
-          </div>
-        )}
       </div>
     </section>
   )

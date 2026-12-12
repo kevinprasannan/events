@@ -144,8 +144,7 @@ public class LookToBook(AppDbContext db, NotificationService notify, IMemoryCach
             var id = int.TryParse(key, out var x) ? x : 0;
             return kind switch
             {
-                LookActor.Agent => await db.Bookings.CountAsync(b => b.BuyerId == id && b.CreatedAt >= today)
-                                   + await db.FlightEnquiries.CountAsync(f => f.UserId == id && f.CreatedAt >= today),
+                LookActor.Agent => await db.Bookings.CountAsync(b => b.BuyerId == id && b.CreatedAt >= today),
                 LookActor.Channel => await db.ChannelOrders.CountAsync(o => o.OwnerId == id && o.CreatedAt >= today),
                 LookActor.SubAgent => await db.ChannelOrders.CountAsync(o => o.PortalCustomerId == id && o.CreatedAt >= today),
                 LookActor.Partner => await db.ChannelOrders.CountAsync(o => o.ApiPartnerId == id && o.CreatedAt >= today),

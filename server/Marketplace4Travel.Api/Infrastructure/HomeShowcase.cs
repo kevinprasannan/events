@@ -21,14 +21,13 @@ public class HomeSnapshot
     public DateTime GeneratedAt { get; set; } = DateTime.UtcNow;
 }
 
-public record HomeSettingsDto(bool Enabled, int RefreshHours, int TickerCount, int DealsCount, bool PackagesEnabled, int PackagesCount, List<string> PremiumPlans, bool MapEnabled);
-public record HomeTickerDto(string From, string To, string Label, decimal Price, string Currency);
+public record HomeSettingsDto(bool Enabled, int RefreshHours, int DealsCount, bool PackagesEnabled, int PackagesCount, List<string> PremiumPlans, bool MapEnabled);
 public record HomePackageDto(int Id, InventoryCategory Category, string Title, string? Destination, string? Duration, decimal Price, string Currency, string Unit,
     string? Image, string SellerMarket, bool Featured);
 public record HomeMapRowDto(string? Place, string? Country, string Market, InventoryCategory Category, int Count);
-public record HomeSnapshotData(List<HomeTickerDto> Ticker, List<PublicDealDto> Deals, List<HomePackageDto> Packages, List<HomeMapRowDto> Map, int Suppliers, int OptedIn);
-public record PublicHomeDto(DateTime? UpdatedAt, string DealsMode, List<HomeTickerDto> Ticker, List<PublicDealDto> Deals, List<HomePackageDto> Packages, List<HomeMapRowDto> Map, bool MapOn);
-public record HomeStatusDto(HomeSettingsDto Settings, DateTime? UpdatedAt, DateTime? NextAt, int Ticker, int Deals, int Packages, int MapListings, int OptedIn);
+public record HomeSnapshotData(List<PublicDealDto> Deals, List<HomePackageDto> Packages, List<HomeMapRowDto> Map, int Suppliers, int OptedIn);
+public record PublicHomeDto(DateTime? UpdatedAt, string DealsMode, List<PublicDealDto> Deals, List<HomePackageDto> Packages, List<HomeMapRowDto> Map, bool MapOn);
+public record HomeStatusDto(HomeSettingsDto Settings, DateTime? UpdatedAt, DateTime? NextAt, int Deals, int Packages, int MapListings, int OptedIn);
 public record ShowOnHomeDto(bool ShowOnHome, bool Premium, List<string> PremiumPlans);
 
 public class HomeShowcaseService(AppDbContext db, DealService deals, DealSettings dealSettings, PublicViewService publicView, ILogger<HomeShowcaseService> log)
@@ -41,14 +40,14 @@ public class HomeShowcaseService(AppDbContext db, DealService deals, DealSetting
     public async Task<HomeSettingsDto> SettingsAsync()
     {
         var raw = await db.SiteSettings.AsNoTracking().Where(s => s.Key == SettingsKey).Select(s => s.Value).FirstOrDefaultAsync();
-        var d = new HomeSettingsDto(true, 6, 8, 8, true, 6, [nameof(PlanTier.PremiumPlus), nameof(PlanTier.PremiumPlusApi)], true);
+        var d = new HomeSettingsDto(true, 6, 8, true, 6, [nameof(PlanTier.PremiumPlus), nameof(PlanTier.PremiumPlusApi)], true);
         return raw == null ? d : Json.Deserialize<HomeSettingsDto>(raw) ?? d;
     }
 
     public async Task<HomeSettingsDto> SaveSettingsAsync(HomeSettingsDto s)
     {
         if (s.RefreshHours is < 1 or > 168) throw new AppException("Refresh every 1 to 168 hours.");
-        if (s.TickerCount is < 0 or > 20 || s.DealsCount is < 0 or > 24 || s.PackagesCount is < 0 or > 24) throw new AppException("Show up to 20 fares in the strip and 24 deals or packages.");
+        if (s.DealsCount is < 0 or > 24 || s.PackagesCount is < 0 or > 24) throw new AppException("Show up to 24 deals or packages.");
         var plans = (s.PremiumPlans ?? []).Where(p => Enum.TryParse<PlanTier>(p, out _)).Distinct().ToList();
         var clean = s with { PremiumPlans = plans };
         var row = await db.SiteSettings.FirstOrDefaultAsync(x => x.Key == SettingsKey);
@@ -81,14 +80,6 @@ public class HomeShowcaseService(AppDbContext db, DealService deals, DealSetting
             .OrderByDescending(i => i.Id).Take(2000).ToListAsync();
         decimal Open(Inventory i) => i.TierPrice(CustomerTier.Open, i.NetPrice);
 
-        // Fare strip: the lowest open fare per flight route, lowest first.
-        var ticker = pool.Where(i => i.Category == InventoryCategory.Airline && FlightService.Code(i.Origin) != null && FlightService.Code(i.Destination) != null && Open(i) > 0)
-            .GroupBy(i => (FlightService.Code(i.Origin), FlightService.Code(i.Destination), i.Currency))
-            .Select(g => g.OrderBy(Open).First())
-            .OrderBy(i => i.Currency == "INR" ? 0 : 1).ThenBy(Open)
-            .Take(s.TickerCount)
-            .Select(i => new HomeTickerDto(FlightService.Code(i.Origin)!, FlightService.Code(i.Destination)!, FareLabel(i), Open(i), i.Currency)).ToList();
-
         // Best deals: the lowest offer per route (not packages, which have their own section), lowest fare first.
         var dealList = await deals.SnapshotDealsAsync(pool.Where(i => !PackageCats.Contains(i.Category)).ToList(), 24);
 
@@ -115,23 +106,16 @@ public class HomeShowcaseService(AppDbContext db, DealService deals, DealSetting
             return (place, country, r.Market, r.Category);
         }).GroupBy(x => x).Select(g => new HomeMapRowDto(g.Key.place, g.Key.country, g.Key.Market, g.Key.Category, g.Count())).OrderByDescending(x => x.Count).ToList();
 
-        var data = new HomeSnapshotData(ticker, dealList, packages, map, pool.Select(i => i.SellerId).Distinct().Count(), await db.Users.CountAsync(u => u.ShowOnHome));
+        var data = new HomeSnapshotData(dealList, packages, map, pool.Select(i => i.SellerId).Distinct().Count(), await db.Users.CountAsync(u => u.ShowOnHome));
         var row = await db.HomeSnapshots.OrderByDescending(x => x.Id).FirstOrDefaultAsync();
         if (row == null) db.HomeSnapshots.Add(row = new HomeSnapshot());
         row.Json = Json.Serialize(data); row.GeneratedAt = DateTime.UtcNow;
         await db.SaveChangesAsync();
-        log.LogInformation("Home showcase refreshed: {Ticker} fares, {Deals} deals, {Packages} packages, {Map} map rows", ticker.Count, dealList.Count, packages.Count, map.Count);
+        log.LogInformation("Home showcase refreshed: {Deals} deals, {Packages} packages, {Map} map rows", dealList.Count, packages.Count, map.Count);
         return data;
     }
 
     private static string? Clean(string? s) => string.IsNullOrWhiteSpace(s) ? null : System.Text.RegularExpressions.Regex.Replace(s, @"\s*\([^)]*\)", "").Split('→', '|', ',')[0].Trim();
-
-    private static string FareLabel(Inventory i)
-    {
-        var a = Json.ParseObject(i.AttributesJson) as System.Text.Json.Nodes.JsonObject;
-        var fare = a?["fareType"]?.ToString();
-        return string.IsNullOrWhiteSpace(fare) ? "Special fare" : fare.Contains("series", StringComparison.OrdinalIgnoreCase) ? "Series fare" : fare;
-    }
 
     private static string? Duration(Inventory i)
     {
@@ -154,16 +138,15 @@ public class HomeShowcaseService(AppDbContext db, DealService deals, DealSetting
         var s = await SettingsAsync();
         var (at, data) = await SnapshotAsync();
         var mode = (await dealSettings.GetAsync()).PublicMode;
-        if (!s.Enabled || data == null) return new PublicHomeDto(at, mode.ToString(), [], [], [], [], false);
+        if (!s.Enabled || data == null) return new PublicHomeDto(at, mode.ToString(), [], [], [], false);
         var view = await publicView.GetAsync();
         var closed = view.Categories.Where(c => c.Mode == PublicViewMode.Off).Select(c => c.Category).ToHashSet();
         var prices = mode == PublicDealsMode.Prices;
-        var ticker = prices && !closed.Contains(InventoryCategory.Airline) ? data.Ticker.Take(s.TickerCount).ToList() : [];
         var dealsOut = mode == PublicDealsMode.Off ? [] : data.Deals.Where(d => !closed.Contains(d.Category)).Take(Math.Min(s.DealsCount, view.DealsOnHome))
             .Select(d => prices ? d : d with { Price = null, MarketPrice = null, Savings = null }).ToList();
         var packages = s.PackagesEnabled ? data.Packages.Where(p => !closed.Contains(p.Category)).Take(s.PackagesCount)
             .Select(p => prices ? p : p with { Price = 0 }).ToList() : [];
-        return new PublicHomeDto(at, mode.ToString(), ticker, dealsOut, packages, s.MapEnabled ? data.Map : [], s.MapEnabled);
+        return new PublicHomeDto(at, mode.ToString(), dealsOut, packages, s.MapEnabled ? data.Map : [], s.MapEnabled);
     }
 
     // ---------------- Admin ----------------
@@ -171,7 +154,7 @@ public class HomeShowcaseService(AppDbContext db, DealService deals, DealSetting
     {
         var s = await SettingsAsync();
         var (at, data) = await SnapshotAsync();
-        return new HomeStatusDto(s, at, at?.AddHours(s.RefreshHours), data?.Ticker.Count ?? 0, data?.Deals.Count ?? 0, data?.Packages.Count ?? 0,
+        return new HomeStatusDto(s, at, at?.AddHours(s.RefreshHours), data?.Deals.Count ?? 0, data?.Packages.Count ?? 0,
             data?.Map.Sum(m => m.Count) ?? 0, await db.Users.CountAsync(u => u.ShowOnHome));
     }
 

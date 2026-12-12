@@ -14,7 +14,7 @@ import { Badge, Button, Empty, ErrorNote, Input, Modal, Notice, Spinner, Textare
 import { LookWarningBanner, reportLookWarning } from '../../components/LookWarning'
 import { STATUS_LABEL, STATUS_TONE } from '../portal/MyPortal'
 import { SiteTicketList, SiteTicketPurchase } from './SiteTickets'
-import { SiteFlights, SiteSearch } from './SiteFlights'
+import { SiteSearch } from './SiteSearch'
 import { VisaPage, VisaPicker, type VisaPick } from '../../components/Visa'
 import { TourBooker, TourView, isTour, tourPeople, type TourPick, type TourSlotLeft } from '../../components/TourView'
 import { BusFacts, BusSeatPicker, type BusPick, type BusTaken } from '../../components/Bus'
@@ -127,7 +127,6 @@ export default function PortalSite({ slug, base }: { slug: string; base: string 
             <Route path="planner/*" element={box(<SitePlanner slug={slug} base={base} />)} />
             <Route path="booking/:reference" element={box(<BookingPage />)} />
             <Route path="search" element={box(<SiteSearch slug={slug} base={base} req={req} token={token} loggedIn={!!me.data} pricesHidden={!me.data && !site.data.b2CEnabled} />)} />
-            <Route path="flights" element={box(<SiteFlights slug={slug} base={base} req={req} token={token} loggedIn={!!me.data} pricesHidden={!me.data && !site.data.b2CEnabled} />)} />
             <Route path="tickets" element={box(<SiteTicketList slug={slug} base={base} req={req} site={site.data} />)} />
             <Route path="tickets/:reference" element={box(<SiteTicketPurchase slug={slug} req={req} />)} />
             <Route path="*" element={box(<Empty title={t('Page not found')} />)} />
@@ -150,7 +149,7 @@ const brandBtn = 'inline-flex items-center justify-center gap-1.5 rounded-lg px-
 
 function Header() {
   const { site, base, customer, signOut, slug, req } = useSite()
-  const flightsOn = useQuery({ queryKey: ['flight-options'], queryFn: async () => (await fetch('/api/flights/options')).json() as Promise<{ enabled: boolean; portalSearch: boolean }>, staleTime: 300_000 })
+  const searchOn = useQuery({ queryKey: ['search-settings'], queryFn: async () => (await fetch('/api/search/settings')).json() as Promise<{ enabled: boolean; portalSearch: boolean }>, staleTime: 300_000 })
   const tickets = useQuery({ queryKey: ['site', slug, 'tickets-on'], queryFn: () => req<unknown[]>('GET', '/tickets'), retry: false })
   const { t, tc } = useT()
   return (
@@ -161,7 +160,7 @@ function Header() {
           <span><span className="block text-lg leading-tight font-bold">{site.brandName}</span>{site.tagline && <span className="block text-xs opacity-80">{tc(site.tagline)}</span>}</span>
         </Link>
         <nav className="flex flex-wrap items-center gap-4 text-sm font-semibold">
-          {flightsOn.data?.enabled && flightsOn.data.portalSearch && <Link to={`${base}/search`} className="hover:underline">{t('Search')}</Link>}
+          {searchOn.data?.enabled && searchOn.data.portalSearch && <Link to={`${base}/search`} className="hover:underline">{t('Search')}</Link>}
           {tickets.isSuccess && <Link to={`${base}/tickets`} className="hover:underline">{t('Movie & event tickets')}</Link>}
           <Link to={`${base}/planner`} className="hover:underline">{t('Plan a trip')}</Link>
           <Link to={`${base}/enquiry`} className="hover:underline">{t('Enquire')}</Link>

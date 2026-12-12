@@ -79,7 +79,7 @@ public record ProductSearchResultDto(InventoryCategory Category, List<ProductRes
 /// sightseeing, helicopter and cruise. Same rules as flight search: only what the viewer may book, at their own price,
 /// the same product from several sellers grouped to compare, and the pickers offer only places / routes / dates on sale.
 /// </summary>
-public class ProductSearch(FlightService flights, MarketService market, IServiceProvider services)
+public class ProductSearch(CatalogService flights, MarketService market, IServiceProvider services)
 {
     private static readonly HashSet<InventoryCategory> RouteBased = [InventoryCategory.Bus, InventoryCategory.Helicopter];
 
@@ -111,30 +111,30 @@ public class ProductSearch(FlightService flights, MarketService market, IService
         [InventoryCategory.AirportService] = ["serviceType", "serviceLevel"],
     };
 
-    private static string Norm(string? s) => Regex.Replace((FlightService.Place(s) ?? s ?? "").Trim().ToLowerInvariant(), @"\s+", " ");
-    private static string Show(string? s) => FlightService.Place(s) ?? s?.Trim() ?? "";
+    private static string Norm(string? s) => Regex.Replace((CatalogService.Place(s) ?? s ?? "").Trim().ToLowerInvariant(), @"\s+", " ");
+    private static string Show(string? s) => CatalogService.Place(s) ?? s?.Trim() ?? "";
 
     /// <summary>The "where" of a listing for place-based products (city, destination, country, departure port).</summary>
     private static IEnumerable<string> PlacesOf(Inventory i) => i.Category switch
     {
-        InventoryCategory.Visa => new[] { FlightService.Attr(i, "country"), i.Origin }.Where(x => !string.IsNullOrWhiteSpace(x))!,
+        InventoryCategory.Visa => new[] { CatalogService.Attr(i, "country"), i.Origin }.Where(x => !string.IsNullOrWhiteSpace(x))!,
         InventoryCategory.Holidays => new[] { i.Destination, i.Origin }.Where(x => !string.IsNullOrWhiteSpace(x))!,
         // Insurance plans name where they cover (Destination: "Schengen", "Worldwide excl. USA / Canada"), usually with no "from" place.
         InventoryCategory.Insurance => new[] { i.Destination, i.Origin }.Where(x => !string.IsNullOrWhiteSpace(x))!,
         _ => new[] { i.Origin }.Where(x => !string.IsNullOrWhiteSpace(x))!,
     };
 
-    private static bool SingleDate(FlightService.Candidate c) => !c.Calendar && c.Start != null && (c.End == null || c.End.Value.Date == c.Start.Value.Date);
+    private static bool SingleDate(CatalogService.Candidate c) => !c.Calendar && c.Start != null && (c.End == null || c.End.Value.Date == c.Start.Value.Date);
 
     /// <summary>Future dates with stock (calendar dates, or the one date of a fixed departure). Null = any date in the listing's range.</summary>
-    private static List<DateTime>? DatesOf(FlightService.Candidate c, DateTime today)
+    private static List<DateTime>? DatesOf(CatalogService.Candidate c, DateTime today)
     {
         if (c.Calendar) return c.Stock.Rates.Where(r => !r.IsClosed && r.Date >= today && r.AvailableQuantity > 0).Select(r => r.Date.Date).ToList();
         if (SingleDate(c)) return c.Start!.Value.Date >= today && c.Stock.AvailableQuantity > 0 ? [c.Start.Value.Date] : [];
         return (c.End == null || c.End.Value.Date >= today) && c.Stock.AvailableQuantity > 0 ? null : [];
     }
 
-    public async Task<SearchOptionsDto> OptionsAsync(FlightViewer viewer, InventoryCategory category)
+    public async Task<SearchOptionsDto> OptionsAsync(CatalogViewer viewer, InventoryCategory category)
     {
         if (category == InventoryCategory.Airline) throw new AppException("Use the flight search for flights.");
         var today = DateTime.UtcNow.Date;
@@ -156,11 +156,11 @@ public class ProductSearch(FlightService flights, MarketService market, IService
     }
 
     /// <summary>Units on sale now: today's stock, or for date-wise listings the next date that has stock.</summary>
-    private static int UnitsOf(FlightService.Candidate c, DateTime today) => c.Calendar
+    private static int UnitsOf(CatalogService.Candidate c, DateTime today) => c.Calendar
         ? c.Stock.Rates.Where(r => !r.IsClosed && r.Date >= today && r.AvailableQuantity > 0).OrderBy(r => r.Date).Select(r => r.AvailableQuantity).FirstOrDefault()
         : Math.Max(0, c.Stock.AvailableQuantity);
 
-    public async Task<ProductSearchResultDto> SearchAsync(FlightViewer viewer, ProductSearchRequest r)
+    public async Task<ProductSearchResultDto> SearchAsync(CatalogViewer viewer, ProductSearchRequest r)
     {
         if (r.Category == InventoryCategory.Airline) throw new AppException("Use the flight search for flights.");
         var opts = await flights.OptionsAsync();
@@ -176,8 +176,8 @@ public class ProductSearch(FlightService flights, MarketService market, IService
         var theme = string.IsNullOrWhiteSpace(r.Theme) ? null : r.Theme.Trim();
         // A theme alone (Travel by theme tiles) searches every place.
         if (!route && string.IsNullOrWhiteSpace(r.Place) && theme == null) throw new AppException(r.Category == InventoryCategory.Visa ? "Choose a country." : "Choose a place.");
-        var hidden = viewer is FlightViewer.Portal { PricesHidden: true } or FlightViewer.Public { PricesHidden: true };
-        var canBook = viewer is FlightViewer.Agent || viewer is FlightViewer.Portal { PricesHidden: false };
+        var hidden = viewer is CatalogViewer.Portal { PricesHidden: true } or CatalogViewer.Public { PricesHidden: true };
+        var canBook = viewer is CatalogViewer.Agent || viewer is CatalogViewer.Portal { PricesHidden: false };
 
         var results = new List<(string Key, Inventory Inv, ProductOfferDto Offer)>();
         foreach (var c in await flights.CandidatesAsync(viewer, r.Category))
@@ -211,11 +211,11 @@ public class ProductSearch(FlightService flights, MarketService market, IService
         {
             var offers = g.Select(x => x.Offer).OrderBy(o => o.Price ?? decimal.MaxValue).ThenByDescending(o => o.Instant).ToList();
             var inv = g.First(x => x.Offer.InventoryId == offers[0].InventoryId).Inv;
-            var facts = Facts.GetValueOrDefault(inv.Category, []).Select(f => (f.Label, V: FlightService.Attr(inv, f.Key))).Where(f => f.V != null)
+            var facts = Facts.GetValueOrDefault(inv.Category, []).Select(f => (f.Label, V: CatalogService.Attr(inv, f.Key))).Where(f => f.V != null)
                 .Select(f => new ProductFactDto(f.Label, f.Label == "Stars" ? $"{f.V}★" : f.V!)).ToList();
-            var facets = FacetKeys.GetValueOrDefault(inv.Category, []).Select(k => (k, v: FlightService.Attr(inv, k))).Where(x => x.v != null).ToDictionary(x => x.k, x => x.v!);
+            var facets = FacetKeys.GetValueOrDefault(inv.Category, []).Select(k => (k, v: CatalogService.Attr(inv, k))).Where(x => x.v != null).ToDictionary(x => x.k, x => x.v!);
             var images = Json.ParseList(inv.ImagesJson);
-            var title = inv.Category == InventoryCategory.Hotel ? FlightService.Attr(inv, "hotelName") ?? inv.Title : inv.Title;
+            var title = inv.Category == InventoryCategory.Hotel ? CatalogService.Attr(inv, "hotelName") ?? inv.Title : inv.Title;
             var subtitle = route ? $"{Show(inv.Origin)} → {Show(inv.Destination)}" : string.Join(" · ", PlacesOf(inv).Select(Show).Distinct());
             TourCardDto? tour = null;
             if (inv.Category is InventoryCategory.Sightseeing or InventoryCategory.Activity && Packages.Parse(inv.PackageJson) is { } pk)
@@ -241,7 +241,7 @@ public class ProductSearch(FlightService flights, MarketService market, IService
     }
 
     /// <summary>Rate-card cars: the price shown is the cheapest service, per vehicle.</summary>
-    private static async Task<decimal?> PriceFromRateCard(FlightService.Candidate c, DateTime date, int qty)
+    private static async Task<decimal?> PriceFromRateCard(CatalogService.Candidate c, DateTime date, int qty)
     {
         var card = RateCards.Parse(c.Stock.RateCardJson)!;
         if (card.Options.Count > 0) return await c.Price(date, qty, null, new RateSelection(card.Options.OrderBy(o => o.Price).First().Id));
@@ -257,7 +257,7 @@ public class ProductSearch(FlightService flights, MarketService market, IService
     /// <summary>The same product from different sellers gets the same key, so buyers can compare them.</summary>
     private static string KeyOf(Inventory i)
     {
-        string A(string k) => Norm(FlightService.Attr(i, k));
+        string A(string k) => Norm(CatalogService.Attr(i, k));
         var title = Norm(Regex.Replace(i.Title, @"^test\s*-\s*", "", RegexOptions.IgnoreCase));
         return i.Category switch
         {
@@ -274,7 +274,7 @@ public class ProductSearch(FlightService flights, MarketService market, IService
     // ---------------- Transfers (car rate cards) ----------------
 
     /// <summary>Pickup points on sale (airports, stations and the zones served), both ways: airport → zone and zone → airport.</summary>
-    public async Task<TransferOptionsDto> TransferOptionsAsync(FlightViewer viewer)
+    public async Task<TransferOptionsDto> TransferOptionsAsync(CatalogViewer viewer)
     {
         var today = DateTime.UtcNow.Date;
         var pairs = new List<(string From, string To, string Kind, bool Reverse)>();
@@ -299,7 +299,7 @@ public class ProductSearch(FlightService flights, MarketService market, IService
     /// Every vehicle that serves the route on the date, with the price for the whole journey (return, night surcharge, shared per person,
     /// several vehicles when the party does not fit one) at the viewer's own price.
     /// </summary>
-    public async Task<TransferSearchResultDto> TransfersAsync(FlightViewer viewer, TransferSearchRequest r)
+    public async Task<TransferSearchResultDto> TransfersAsync(CatalogViewer viewer, TransferSearchRequest r)
     {
         var opts = await flights.OptionsAsync();
         if (!opts.Enabled) throw new AppException("Search is switched off.", 404);
@@ -307,8 +307,8 @@ public class ProductSearch(FlightService flights, MarketService market, IService
         if (r.Adults < 1 || r.Adults > 60 || r.Children is < 0 or > 60 || r.Infants is < 0 or > 20 || r.Bags is < 0 or > 100) throw new AppException("Check the number of passengers and bags.");
         if (r.PickupAt.Date < AgencyTime.EarliestToday) throw new AppException("The pickup date can't be in the past.");
         if (r.Return && (r.ReturnAt == null || r.ReturnAt <= r.PickupAt)) throw new AppException("Enter a return date and time after the pickup.");
-        var hidden = viewer is FlightViewer.Portal { PricesHidden: true } or FlightViewer.Public { PricesHidden: true };
-        var canBook = viewer is FlightViewer.Agent || viewer is FlightViewer.Portal { PricesHidden: false };
+        var hidden = viewer is CatalogViewer.Portal { PricesHidden: true } or CatalogViewer.Public { PricesHidden: true };
+        var canBook = viewer is CatalogViewer.Agent || viewer is CatalogViewer.Portal { PricesHidden: false };
         var date = r.PickupAt.Date;
         var pax = r.Adults + r.Children;
         var offers = new List<TransferOfferDto>();
@@ -326,8 +326,8 @@ public class ProductSearch(FlightService flights, MarketService market, IService
             if (RateCards.Parse(c.Stock.RateCardJson) is not { } card || c.Stock.UseRateCalendar) continue;
             if (c.Start?.Date > date || (c.End != null && c.End.Value.Date < (r.ReturnAt?.Date ?? date))) continue;
             var i = c.Inv;
-            int? baseSeats = int.TryParse(FlightService.Attr(c.Stock, "seats"), out var s0) && s0 > 0 ? s0 : null;
-            int? baseBags = int.TryParse(FlightService.Attr(c.Stock, "bags"), out var b0) && b0 > 0 ? b0 : null;
+            int? baseSeats = int.TryParse(CatalogService.Attr(c.Stock, "seats"), out var s0) && s0 > 0 ? s0 : null;
+            int? baseBags = int.TryParse(CatalogService.Attr(c.Stock, "bags"), out var b0) && b0 > 0 ? b0 : null;
             var baseCard = card;
             // The listing's own vehicle, then each other vehicle on the card (own seats, bags and prices).
             foreach (var vid in new string?[] { null }.Concat(baseCard.Vehicles?.Select(v => (string?)v.Id) ?? []))
@@ -347,7 +347,7 @@ public class ProductSearch(FlightService flights, MarketService market, IService
                 if (unit == null) continue;
                 var label = c.Access == "own" ? "Your stock" : c.Instant ? "Online" : i.BookingMode == BookingMode.Offline ? "Seller confirms" : i.BookingMode == BookingMode.RequestOnly ? "Request only" : "Request";
                 var night = card.Transfer is { NightPercent: > 0 } tr && (InWindow(tr, r.PickupAt) || (r.Return && InWindow(tr, r.ReturnAt!.Value)));
-                offers.Add(new TransferOfferDto(i.Id, o.Id, i.Title, vname ?? FlightService.Attr(i, "vehicleType"), vname == null ? FlightService.Attr(i, "vehicleClass") : null, vname ?? FlightService.Attr(i, "model"),
+                offers.Add(new TransferOfferDto(i.Id, o.Id, i.Title, vname ?? CatalogService.Attr(i, "vehicleType"), vname == null ? CatalogService.Attr(i, "vehicleClass") : null, vname ?? CatalogService.Attr(i, "model"),
                     Json.ParseList(i.ImagesJson).FirstOrDefault(), seats, bags, o.Shared, o.Minutes, o.FreeWaitMinutes, o.MeetGreet, vehicles,
                     hidden ? null : unit, hidden ? null : unit * vehicles, i.Currency, c.How, c.Instant, label, c.SellerName, c.SellerName != null ? c.SellerId : null, null,
                     card.Transfer?.FreeCancelHours, reverse ? o.Title : o.Place!, reverse ? o.Place! : o.Title, reverse, night,
@@ -366,7 +366,7 @@ public class ProductSearch(FlightService flights, MarketService market, IService
                 if (unit == null) continue;
                 var label = c.Access == "own" ? "Your stock" : c.Instant ? "Online" : i.BookingMode == BookingMode.Offline ? "Seller confirms" : i.BookingMode == BookingMode.RequestOnly ? "Request only" : "Request";
                 var night = card.Transfer is { NightPercent: > 0 } tr2 && (InWindow(tr2, r.PickupAt) || (r.Return && InWindow(tr2, r.ReturnAt!.Value)));
-                offers.Add(new TransferOfferDto(i.Id, RateCards.KmOption, i.Title, vname ?? FlightService.Attr(i, "vehicleType"), vname == null ? FlightService.Attr(i, "vehicleClass") : null, vname ?? FlightService.Attr(i, "model"),
+                offers.Add(new TransferOfferDto(i.Id, RateCards.KmOption, i.Title, vname ?? CatalogService.Attr(i, "vehicleType"), vname == null ? CatalogService.Attr(i, "vehicleClass") : null, vname ?? CatalogService.Attr(i, "model"),
                     Json.ParseList(i.ImagesJson).FirstOrDefault(), seats, bags, false, dist.Minutes, km.FreeWaitMinutes, km.MeetGreet, vehicles,
                     hidden ? null : unit, hidden ? null : unit * vehicles, i.Currency, c.How, c.Instant, label, c.SellerName, c.SellerName != null ? c.SellerId : null, null,
                     card.Transfer?.FreeCancelHours, r.From, r.To, false, night, card.Extras.Select(e => e.Label).Take(8).ToList(), vid) with { CreditAvailable = c.Credit });
@@ -378,11 +378,11 @@ public class ProductSearch(FlightService flights, MarketService market, IService
         if (lset.Enabled && dist?.Km is { } tripKm)
             offers = offers.Where(o => TransferLimitService.KmLimits(lset, limit.FromCountry, o.VehicleType) is var (_, blk) && (blk <= 0 || tripKm <= blk)).ToList();
         var sorted = offers.OrderBy(o => o.Total ?? decimal.MaxValue).ThenByDescending(o => o.Instant).ToList();
-        var canRequest = tset.Requests && (viewer is FlightViewer.Agent || (viewer is FlightViewer.Public && tset.PublicRequests));
+        var canRequest = tset.Requests && (viewer is CatalogViewer.Agent || (viewer is CatalogViewer.Public && tset.PublicRequests));
         return new TransferSearchResultDto(sorted, hidden, canBook, sorted.Count == 0
             ? (tset.Requests ? "No supplier has a price for this route yet. Send a transfer request: suppliers in the city answer with their price." : "No vehicle serves this route on that date for your group. Try another time, or fewer passengers or bags.")
             : null, dist, canRequest)
-        { Approx = hidden || viewer is FlightViewer.Portal || !tset.ShowApprox ? null : TransferRequestService.Approx(tset, dist?.Km, r.Return, pax), Limit = limit };
+        { Approx = hidden || viewer is CatalogViewer.Portal || !tset.ShowApprox ? null : TransferRequestService.Approx(tset, dist?.Km, r.Return, pax), Limit = limit };
     }
 
     private static bool InWindow(TransferRules r, DateTime at)
@@ -398,7 +398,7 @@ public class ProductSearch(FlightService flights, MarketService market, IService
     /// Every bus on the route and date the viewer may book: operator, type, times, boarding / dropping points, amenities, seats left on that date
     /// (from the seat map), the cheapest seat and each seat type's price at the viewer's level.
     /// </summary>
-    public async Task<BusSearchResultDto> BusesAsync(FlightViewer viewer, BusSearchRequest r)
+    public async Task<BusSearchResultDto> BusesAsync(CatalogViewer viewer, BusSearchRequest r)
     {
         var opts = await flights.OptionsAsync();
         if (!opts.Enabled) throw new AppException("Search is switched off.", 404);
@@ -406,8 +406,8 @@ public class ProductSearch(FlightService flights, MarketService market, IService
         var date = r.Date.Date;
         if (date < AgencyTime.EarliestToday) throw new AppException("The date can't be in the past.");
         var seats = Math.Clamp(r.Seats, 1, 10);
-        var hidden = viewer is FlightViewer.Portal { PricesHidden: true } or FlightViewer.Public { PricesHidden: true };
-        var canBook = viewer is FlightViewer.Agent || viewer is FlightViewer.Portal { PricesHidden: false };
+        var hidden = viewer is CatalogViewer.Portal { PricesHidden: true } or CatalogViewer.Public { PricesHidden: true };
+        var canBook = viewer is CatalogViewer.Agent || viewer is CatalogViewer.Portal { PricesHidden: false };
         var list = new List<BusOfferDto>();
         foreach (var c in await flights.CandidatesAsync(viewer, InventoryCategory.Bus))
         {
@@ -432,13 +432,13 @@ public class ProductSearch(FlightService flights, MarketService market, IService
                     types.Add(new BusSeatTypeDto(g.Key, g.Count(s => !taken!.Taken.Contains(s.Id)), price ?? 0));
                 }
             var label = c.Access == "own" ? "Your stock" : c.Instant ? "Online" : i.BookingMode == BookingMode.Offline ? "Seller confirms" : i.BookingMode == BookingMode.RequestOnly ? "Request only" : "Request";
-            var busType = FlightService.Attr(i, "busType") ?? "";
-            list.Add(new BusOfferDto(i.Id, i.Title, FlightService.Attr(i, "operator"), busType, !busType.Contains("Non-AC", StringComparison.OrdinalIgnoreCase) && Regex.IsMatch(busType, @"AC|Volvo|Scania|Multi-Axle|Mercedes", RegexOptions.IgnoreCase),
+            var busType = CatalogService.Attr(i, "busType") ?? "";
+            list.Add(new BusOfferDto(i.Id, i.Title, CatalogService.Attr(i, "operator"), busType, !busType.Contains("Non-AC", StringComparison.OrdinalIgnoreCase) && Regex.IsMatch(busType, @"AC|Volvo|Scania|Multi-Axle|Mercedes", RegexOptions.IgnoreCase),
                 busType.Contains("Sleeper", StringComparison.OrdinalIgnoreCase) || bus?.Seats.Any(s => s.Kind == "Sleeper") == true,
                 busType.Contains("Seater", StringComparison.OrdinalIgnoreCase) || bus?.Seats.Any(s => s.Kind == "Seater") == true,
-                FlightService.Attr(i, "departureTime"), FlightService.Attr(i, "arrivalTime"), bus?.Duration,
-                bus?.Boarding ?? (FlightService.Attr(i, "boardingPoint") is { } bp ? [new BusStop("b1", bp, FlightService.Attr(i, "departureTime") ?? "", 0, null, null)] : []),
-                bus?.Dropping ?? (FlightService.Attr(i, "droppingPoint") is { } dp ? [new BusStop("d1", dp, FlightService.Attr(i, "arrivalTime") ?? "", 0, null, null)] : []),
+                CatalogService.Attr(i, "departureTime"), CatalogService.Attr(i, "arrivalTime"), bus?.Duration,
+                bus?.Boarding ?? (CatalogService.Attr(i, "boardingPoint") is { } bp ? [new BusStop("b1", bp, CatalogService.Attr(i, "departureTime") ?? "", 0, null, null)] : []),
+                bus?.Dropping ?? (CatalogService.Attr(i, "droppingPoint") is { } dp ? [new BusStop("d1", dp, CatalogService.Attr(i, "arrivalTime") ?? "", 0, null, null)] : []),
                 bus?.Amenities ?? [], bus?.Cancellation ?? [], left, bus != null ? Buses.SellableSeats(bus) : (c.Calendar ? rate?.TotalQuantity : c.Stock.TotalQuantity),
                 hidden ? null : from, types, i.Currency, c.How, c.Instant, label, c.SellerName, c.SellerName != null ? c.SellerId : null, null, bus != null,
                 Json.ParseList(i.ImagesJson).FirstOrDefault()) with { CreditAvailable = c.Credit });
@@ -453,12 +453,12 @@ public class ProductSearch(FlightService flights, MarketService market, IService
     /// Every cruise the viewer may book with its sail dates that match: route (ports, sea days), cabins left per date and the cheapest
     /// per-person fare of each cabin type (2 sharing) at the viewer's level, priced by the same quote as the booking.
     /// </summary>
-    public async Task<CruiseSearchResultDto> CruisesAsync(FlightViewer viewer, CruiseSearchRequest r)
+    public async Task<CruiseSearchResultDto> CruisesAsync(CatalogViewer viewer, CruiseSearchRequest r)
     {
         var opts = await flights.OptionsAsync();
         if (!opts.Enabled) throw new AppException("Search is switched off.", 404);
-        var hidden = viewer is FlightViewer.Portal { PricesHidden: true } or FlightViewer.Public { PricesHidden: true };
-        var canBook = viewer is FlightViewer.Agent || viewer is FlightViewer.Portal { PricesHidden: false };
+        var hidden = viewer is CatalogViewer.Portal { PricesHidden: true } or CatalogViewer.Public { PricesHidden: true };
+        var canBook = viewer is CatalogViewer.Agent || viewer is CatalogViewer.Portal { PricesHidden: false };
         var guests = Math.Clamp(r.Guests, 1, 8);
         var today = DateTime.UtcNow.Date;
         DateTime? month = DateTime.TryParseExact(r.Month ?? "", "yyyy-MM", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var m) ? m : null;
@@ -468,11 +468,11 @@ public class ProductSearch(FlightService flights, MarketService market, IService
         {
             var i = c.Inv;
             var cruise = Cruises.Parse(c.Stock.CruiseJson);
-            var line = cruise?.Line ?? FlightService.Attr(i, "cruiseLine");
-            var ship = cruise?.Ship ?? FlightService.Attr(i, "shipName") ?? i.Title;
-            var nights = cruise?.Nights ?? (int.TryParse(FlightService.Attr(i, "nights"), out var n) ? n : 0);
+            var line = cruise?.Line ?? CatalogService.Attr(i, "cruiseLine");
+            var ship = cruise?.Ship ?? CatalogService.Attr(i, "shipName") ?? i.Title;
+            var nights = cruise?.Nights ?? (int.TryParse(CatalogService.Attr(i, "nights"), out var n) ? n : 0);
             var ports = cruise != null ? cruise.Days.Where(d => !d.AtSea).Select(d => d.Port).ToList()
-                : (FlightService.Attr(i, "ports") ?? "").Split(new[] { ',', '-', '→' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Where(x => !x.Equals("At sea", StringComparison.OrdinalIgnoreCase)).ToList();
+                : (CatalogService.Attr(i, "ports") ?? "").Split(new[] { ',', '-', '→' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Where(x => !x.Equals("At sea", StringComparison.OrdinalIgnoreCase)).ToList();
             var region = cruise?.Region ?? i.Destination;
             var embark = cruise?.EmbarkPort ?? i.Origin;
             if (!Has($"{region} {string.Join(" ", ports)} {i.Title} {i.Destination}", r.Destination)) continue;
@@ -507,7 +507,7 @@ public class ProductSearch(FlightService flights, MarketService market, IService
                 // A simple cruise listing (no sail dates): one departure, priced per cabin.
                 var price = hidden ? null : await c.Price(start.Date, 1, null, null);
                 if (!hidden && price == null) continue;
-                var kind = FlightService.Attr(i, "cabinType") ?? "Cabin";
+                var kind = CatalogService.Attr(i, "cabinType") ?? "Cabin";
                 dates.Add(new CruiseDateDto("", start.Date, price == null ? null : Math.Round(price.Value / 2, 2), c.Stock.AvailableQuantity, [new CruiseKindPriceDto(kind, price == null ? null : Math.Round(price.Value / 2, 2), c.Stock.AvailableQuantity)]));
             }
             if (dates.Count == 0) continue;
@@ -526,12 +526,12 @@ public class ProductSearch(FlightService flights, MarketService market, IService
         : Places.Tree.FirstOrDefault(c => c.Cities.Contains(city.Trim(), StringComparer.OrdinalIgnoreCase) || c.States.Any(s => s.Cities.Contains(city.Trim(), StringComparer.OrdinalIgnoreCase)))?.Name;
 
     /// <summary>Every event the viewer may book with its upcoming shows, tickets left per show and the cheapest ticket at the viewer's level.</summary>
-    public async Task<EventSearchResultDto> EventsAsync(FlightViewer viewer)
+    public async Task<EventSearchResultDto> EventsAsync(CatalogViewer viewer)
     {
         var opts = await flights.OptionsAsync();
         if (!opts.Enabled) throw new AppException("Search is switched off.", 404);
-        var hidden = viewer is FlightViewer.Portal { PricesHidden: true } or FlightViewer.Public { PricesHidden: true };
-        var canBook = viewer is FlightViewer.Agent || viewer is FlightViewer.Portal { PricesHidden: false };
+        var hidden = viewer is CatalogViewer.Portal { PricesHidden: true } or CatalogViewer.Public { PricesHidden: true };
+        var canBook = viewer is CatalogViewer.Agent || viewer is CatalogViewer.Portal { PricesHidden: false };
         var list = new List<EventOfferDto>();
         foreach (var c in await flights.CandidatesAsync(viewer, InventoryCategory.Event))
         {
@@ -551,8 +551,8 @@ public class ProductSearch(FlightService flights, MarketService market, IService
                 ev.Highlights ?? [], (ev.LineUp ?? []).Select(a => a.Name).Take(4).ToList(), shows, shows.Where(x => x.From != null).Select(x => x.From).Min(),
                 shows.Sum(x => x.Left), Events.EarlyBird(ev), i.Currency, c.How, c.Instant, label, c.SellerName, c.SellerName != null ? c.SellerId : null, null,
                 // Sports events (26 Nov 2026): the same filters as live Sports Events 365 events (sport, tournament, team, country).
-                FlightService.Attr(i, "sport"), FlightService.Attr(i, "tournament"), FlightService.Attr(i, "homeTeam"), FlightService.Attr(i, "awayTeam"),
-                FlightService.Attr(i, "country") ?? CountryOf(ev.City)) with { CreditAvailable = c.Credit });
+                CatalogService.Attr(i, "sport"), CatalogService.Attr(i, "tournament"), CatalogService.Attr(i, "homeTeam"), CatalogService.Attr(i, "awayTeam"),
+                CatalogService.Attr(i, "country") ?? CountryOf(ev.City)) with { CreditAvailable = c.Credit });
         }
         var sorted = list.OrderBy(o => o.Shows.Min(s => s.Start)).ToList();
         return new EventSearchResultDto(sorted, hidden, canBook, sorted.Count == 0 ? "No events on sale right now." : null);

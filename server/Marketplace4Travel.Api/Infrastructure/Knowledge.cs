@@ -515,7 +515,7 @@ public class KnowledgeJob(IServiceScopeFactory scopes, ILogger<KnowledgeJob> log
 
 [ApiController]
 [Route("api")]
-public class KnowledgeController(KnowledgeService kb, AppDbContext db, ChatProductService products, PublicViewService publicView, FlightService flights) : ControllerBase
+public class KnowledgeController(KnowledgeService kb, AppDbContext db, ChatProductService products, PublicViewService publicView, CatalogService flights) : ControllerBase
 {
     /// <summary>An agency (or its staff) asks: Payment help / the help panel.</summary>
     [Authorize, HttpPost("support-ai/ask")]
@@ -528,7 +528,7 @@ public class KnowledgeController(KnowledgeService kb, AppDbContext db, ChatProdu
         var me = User.UserId();
         if (!admin && s.AgencyDaily > 0 && await kb.AskedTodayAsync(me, null, channel) >= s.AgencyDaily) return StatusCode(429, new { message = "You've asked a lot of questions today. Please try again tomorrow or open a support ticket." });
         // Product questions also get matching listings at the agency's own level and price (its own stock included).
-        var found = admin ? [] : await products.FindAsync(new FlightViewer.Agent(me, true), r.Question, id => $"/app/marketplace/{id}", showSeller: true);
+        var found = admin ? [] : await products.FindAsync(new CatalogViewer.Agent(me, true), r.Question, id => $"/app/marketplace/{id}", showSeller: true);
         return Ok(await kb.AnswerAsync(r.Question, admin ? "admin" : "agency", admin ? "try" : channel, me, null, found));
     }
 
@@ -542,8 +542,8 @@ public class KnowledgeController(KnowledgeService kb, AppDbContext db, ChatProdu
         var ip = HttpContext.Connection.RemoteIpAddress?.ToString();
         if (s.PublicPerIpDaily > 0 && await kb.AskedTodayAsync(null, ip, "public") >= s.PublicPerIpDaily) return StatusCode(429, new { message = "You've asked a lot of questions today. Please use the contact form and our team will answer." });
         // Visitors: the public view of listings (no supplier names; prices as the public flight setting allows), never a category admin switched off.
-        var fs = await flights.GetSettingsAsync();
-        var found = (await products.FindAsync(new FlightViewer.Public(fs.PublicMode == FlightPublicMode.LoginToSee), r.Question, id => $"/app/marketplace/{id}", showSeller: false, max: 3));
+        var fs = await flights.OptionsAsync();
+        var found = (await products.FindAsync(new CatalogViewer.Public(fs.PublicMode == PublicSearchMode.LoginToSee), r.Question, id => $"/app/marketplace/{id}", showSeller: false, max: 3));
         var shown = new List<ChatProduct>();
         foreach (var p in found) if (await publicView.ModeAsync(p.Cat) != PublicViewMode.Off) shown.Add(p);
         return Ok(await kb.AnswerAsync(r.Question, "public", "public", null, ip, shown));

@@ -1,0 +1,46 @@
+# .NET
+bin/
+obj/
+*.user
+.vs/
+
+# Local databases
+*.db
+*.db-shm
+*.db-wal
+
+# Uploaded files and built frontend (generated)
+server/Marketplace4Travel.Api/wwwroot/
+
+# Node
+node_modules/
+client/dist/
+*.log
+
+# Secrets
+appsettings.Production.json
+.env*
+
+# Uploaded images
+server/Marketplace4Travel.Api/uploads/
+
+# Data-protection keys (encrypt API keys stored in the database)
+server/Marketplace4Travel.Api/keys/
+
+# Test tooling
+tests/e2e/node_modules/
+tests/e2e/shots*/
+
+# Private files (resale tickets) - never served publicly
+server/Marketplace4Travel.Api/private-files/
+
+__pycache__/
+publish/
+m4t-release.tgz
+
+# Screenshots written by the browser tests
+tests/e2e/*.png
+tests/e2e/mob/
+
+# test screenshots saved in the repo root by e2e runs
+/*.png

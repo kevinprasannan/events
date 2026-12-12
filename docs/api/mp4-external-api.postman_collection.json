@@ -1,0 +1,2627 @@
+{
+  "info": {
+    "name": "Marketplace4Travel External API",
+    "_postman_id": "6f1c2b7e-3d4a-4e8b-9a51-0c2d3e4f5a60",
+    "description": "Partner API v2 and Distribution API v1: the same booking calls on both keys (since 26 Nov 2026). Set the collection variables baseUrl, apiKey (partner key m4tp_...) and distributionKey (the agency's own key m4t_...). Callbacks (webhooks) are set on the agency's page Network > API & partners; see the 'Callbacks' folder and MP4-External-API.md section 15.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Partner API v2",
+      "item": [
+        {
+          "name": "Catalog",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Api-Key",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v2/partner/catalog",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v2",
+                "partner",
+                "catalog"
+              ]
+            },
+            "description": "All products with your prices. Counts as a look."
+          }
+        },
+        {
+          "name": "Catalog (one category)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Api-Key",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v2/partner/catalog?category=Bus",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v2",
+                "partner",
+                "catalog"
+              ],
+              "query": [
+                {
+                  "key": "category",
+                  "value": "Bus"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Product",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Api-Key",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v2/partner/catalog/{{inventoryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v2",
+                "partner",
+                "catalog",
+                "{{inventoryId}}"
+              ]
+            },
+            "description": "One product with full details. Counts as a look."
+          }
+        },
+        {
+          "name": "Rates by date",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Api-Key",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v2/partner/catalog/{{inventoryId}}/rates",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v2",
+                "partner",
+                "catalog",
+                "{{inventoryId}}",
+                "rates"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Bus seats taken",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Api-Key",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v2/partner/catalog/{{inventoryId}}/bus-seats?date=2026-12-05",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v2",
+                "partner",
+                "catalog",
+                "{{inventoryId}}",
+                "bus-seats"
+              ],
+              "query": [
+                {
+                  "key": "date",
+                  "value": "2026-12-05"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Event seats taken",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Api-Key",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v2/partner/catalog/{{inventoryId}}/event-seats?show=p1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v2",
+                "partner",
+                "catalog",
+                "{{inventoryId}}",
+                "event-seats"
+              ],
+              "query": [
+                {
+                  "key": "show",
+                  "value": "p1"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Cruise cabins left",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Api-Key",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v2/partner/catalog/{{inventoryId}}/cruise-cabins",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v2",
+                "partner",
+                "catalog",
+                "{{inventoryId}}",
+                "cruise-cabins"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Tour slots",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Api-Key",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v2/partner/catalog/{{inventoryId}}/tour-slots?date=2026-12-15",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v2",
+                "partner",
+                "catalog",
+                "{{inventoryId}}",
+                "tour-slots"
+              ],
+              "query": [
+                {
+                  "key": "date",
+                  "value": "2026-12-15"
+                }
+              ]
+            },
+            "description": "Sightseeing / activities: places left per time slot on a date."
+          }
+        },
+        {
+          "name": "Quote examples",
+          "item": [
+            {
+              "name": "Quote: Flight (no options)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-Api-Key",
+                    "value": "{{apiKey}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v2/partner/quote",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v2",
+                    "partner",
+                    "quote"
+                  ]
+                },
+                "description": "Counts as a look. Ids are from the test agency's sample listings; use ids from your own catalog.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"inventoryId\": 105,\n  \"quantity\": 2\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Quote: Date-wise flight with fare buckets",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-Api-Key",
+                    "value": "{{apiKey}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v2/partner/quote",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v2",
+                    "partner",
+                    "quote"
+                  ]
+                },
+                "description": "Counts as a look. Ids are from the test agency's sample listings; use ids from your own catalog.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"inventoryId\": 152,\n  \"quantity\": 2,\n  \"travelDate\": \"2026-12-16\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Quote: Hotel, 3 nights",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-Api-Key",
+                    "value": "{{apiKey}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v2/partner/quote",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v2",
+                    "partner",
+                    "quote"
+                  ]
+                },
+                "description": "Counts as a look. Ids are from the test agency's sample listings; use ids from your own catalog.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"inventoryId\": 107,\n  \"quantity\": 1,\n  \"travelDate\": \"2026-12-20\",\n  \"nights\": 3\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Quote: Hotel rooms by occupancy",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-Api-Key",
+                    "value": "{{apiKey}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v2/partner/quote",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v2",
+                    "partner",
+                    "quote"
+                  ]
+                },
+                "description": "Counts as a look. Ids are from the test agency's sample listings; use ids from your own catalog.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"inventoryId\": 107,\n  \"quantity\": 2,\n  \"travelDate\": \"2026-12-20\",\n  \"nights\": 2,\n  \"rate\": {\n    \"optionId\": \"\",\n    \"hotel\": {\n      \"rooms\": [\n        {\n          \"adults\": 1,\n          \"childBed\": 0,\n          \"childNoBed\": 0\n        },\n        {\n          \"adults\": 3,\n          \"childBed\": 1,\n          \"childNoBed\": 0\n        }\n      ]\n    }\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Quote: Car transfer with vehicle, extra and return",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-Api-Key",
+                    "value": "{{apiKey}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v2/partner/quote",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v2",
+                    "partner",
+                    "quote"
+                  ]
+                },
+                "description": "Counts as a look. Ids are from the test agency's sample listings; use ids from your own catalog.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"inventoryId\": 112,\n  \"quantity\": 1,\n  \"rate\": {\n    \"optionId\": \"maa-city\",\n    \"extras\": [\n      \"seat\"\n    ],\n    \"vehicleId\": \"suv\",\n    \"trip\": {\n      \"return\": true,\n      \"pickupAt\": \"2026-12-20T23:30:00\",\n      \"flightNumber\": \"6E 123\",\n      \"adults\": 3,\n      \"children\": 1,\n      \"bags\": 3,\n      \"pickupAddress\": \"Terminal 1\",\n      \"dropAddress\": \"Hotel X, Egmore\",\n      \"returnAt\": \"2026-12-23T10:00:00\",\n      \"returnFlightNumber\": \"6E 456\"\n    }\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Quote: Car hourly hire",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-Api-Key",
+                    "value": "{{apiKey}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v2/partner/quote",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v2",
+                    "partner",
+                    "quote"
+                  ]
+                },
+                "description": "Counts as a look. Ids are from the test agency's sample listings; use ids from your own catalog.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"inventoryId\": 112,\n  \"quantity\": 1,\n  \"travelDate\": \"2026-12-21\",\n  \"rate\": {\n    \"optionId\": \"full\",\n    \"guided\": false\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Quote: Car price by km",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-Api-Key",
+                    "value": "{{apiKey}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v2/partner/quote",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v2",
+                    "partner",
+                    "quote"
+                  ]
+                },
+                "description": "Counts as a look. Ids are from the test agency's sample listings; use ids from your own catalog.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"inventoryId\": 112,\n  \"quantity\": 1,\n  \"rate\": {\n    \"optionId\": \"km\",\n    \"trip\": {\n      \"return\": false,\n      \"pickupAt\": \"2026-12-20T10:00:00\",\n      \"adults\": 2,\n      \"children\": 0,\n      \"bags\": 2,\n      \"from\": \"Chennai Airport (MAA)\",\n      \"to\": \"Mahabalipuram\"\n    }\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Quote: Bus seats with boarding and dropping",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-Api-Key",
+                    "value": "{{apiKey}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v2/partner/quote",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v2",
+                    "partner",
+                    "quote"
+                  ]
+                },
+                "description": "Counts as a look. Ids are from the test agency's sample listings; use ids from your own catalog.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"inventoryId\": 111,\n  \"quantity\": 2,\n  \"travelDate\": \"2026-12-05\",\n  \"rate\": {\n    \"optionId\": \"\",\n    \"bus\": {\n      \"seats\": [\n        \"2\",\n        \"3\"\n      ],\n      \"boardingId\": \"b1\",\n      \"droppingId\": \"d2\"\n    }\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Quote: Tour slot, tickets and add-on",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-Api-Key",
+                    "value": "{{apiKey}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v2/partner/quote",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v2",
+                    "partner",
+                    "quote"
+                  ]
+                },
+                "description": "Counts as a look. Ids are from the test agency's sample listings; use ids from your own catalog.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"inventoryId\": 116,\n  \"quantity\": 3,\n  \"travelDate\": \"2026-12-10\",\n  \"rate\": {\n    \"optionId\": \"\",\n    \"tour\": {\n      \"slotId\": \"s1\",\n      \"tickets\": {\n        \"t1\": 2,\n        \"t2\": 1\n      }\n    },\n    \"extras\": [\n      \"t1\"\n    ]\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Quote: Holiday by occupancy with choices and add-on",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-Api-Key",
+                    "value": "{{apiKey}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v2/partner/quote",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v2",
+                    "partner",
+                    "quote"
+                  ]
+                },
+                "description": "Counts as a look. Ids are from the test agency's sample listings; use ids from your own catalog.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"inventoryId\": 109,\n  \"quantity\": 3,\n  \"travelDate\": \"2026-12-15\",\n  \"rate\": {\n    \"optionId\": \"\",\n    \"package\": {\n      \"twin\": 2,\n      \"single\": 0,\n      \"triple\": 0,\n      \"childBed\": 1,\n      \"childNoBed\": 0,\n      \"infant\": 1\n    },\n    \"choices\": {\n      \"hotel\": \"h4\",\n      \"flight\": \"f1\"\n    },\n    \"extras\": [\n      \"a1\"\n    ]\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Quote: Cruise sail date and cabin",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-Api-Key",
+                    "value": "{{apiKey}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v2/partner/quote",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v2",
+                    "partner",
+                    "quote"
+                  ]
+                },
+                "description": "Counts as a look. Ids are from the test agency's sample listings; use ids from your own catalog.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"inventoryId\": 119,\n  \"quantity\": 1,\n  \"rate\": {\n    \"optionId\": \"\",\n    \"cruise\": {\n      \"sailingId\": \"s1\",\n      \"rooms\": [\n        {\n          \"cabinId\": \"B1\",\n          \"adults\": 2,\n          \"children\": 1\n        }\n      ]\n    }\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Quote: Event seats + standing",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-Api-Key",
+                    "value": "{{apiKey}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v2/partner/quote",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v2",
+                    "partner",
+                    "quote"
+                  ]
+                },
+                "description": "Counts as a look. Ids are from the test agency's sample listings; use ids from your own catalog.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"inventoryId\": 120,\n  \"quantity\": 3,\n  \"rate\": {\n    \"optionId\": \"\",\n    \"event\": {\n      \"showId\": \"p1\",\n      \"seats\": [\n        \"PS-A5\",\n        \"PS-A6\"\n      ],\n      \"standing\": {\n        \"GA\": 1\n      }\n    }\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Quote: Event standing only",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-Api-Key",
+                    "value": "{{apiKey}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v2/partner/quote",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v2",
+                    "partner",
+                    "quote"
+                  ]
+                },
+                "description": "Counts as a look. Ids are from the test agency's sample listings; use ids from your own catalog.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"inventoryId\": 126,\n  \"quantity\": 2,\n  \"rate\": {\n    \"optionId\": \"\",\n    \"event\": {\n      \"showId\": \"p1\",\n      \"standing\": {\n        \"GA\": 2\n      }\n    }\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Quote: Visa with express",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-Api-Key",
+                    "value": "{{apiKey}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v2/partner/quote",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v2",
+                    "partner",
+                    "quote"
+                  ]
+                },
+                "description": "Counts as a look. Ids are from the test agency's sample listings; use ids from your own catalog.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"inventoryId\": 114,\n  \"quantity\": 3,\n  \"rate\": {\n    \"optionId\": \"\",\n    \"visa\": {\n      \"adults\": 2,\n      \"children\": 1,\n      \"express\": true\n    }\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Quote: Helicopter private flight",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-Api-Key",
+                    "value": "{{apiKey}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v2/partner/quote",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v2",
+                    "partner",
+                    "quote"
+                  ]
+                },
+                "description": "Counts as a look. Ids are from the test agency's sample listings; use ids from your own catalog.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"inventoryId\": 117,\n  \"quantity\": 5,\n  \"travelDate\": \"2026-12-12\",\n  \"rate\": {\n    \"optionId\": \"private\"\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Quote: Insurance by trip days and ages",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-Api-Key",
+                    "value": "{{apiKey}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v2/partner/quote",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v2",
+                    "partner",
+                    "quote"
+                  ]
+                },
+                "description": "Counts as a look. Ids are from the test agency's sample listings; use ids from your own catalog.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"inventoryId\": 127,\n  \"quantity\": 2,\n  \"travelDate\": \"2026-12-20\",\n  \"rate\": {\n    \"optionId\": \"\",\n    \"insurance\": {\n      \"days\": 10,\n      \"ages\": [\n        35,\n        65\n      ]\n    }\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Quote: Rail pass option and travellers",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-Api-Key",
+                    "value": "{{apiKey}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v2/partner/quote",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v2",
+                    "partner",
+                    "quote"
+                  ]
+                },
+                "description": "Counts as a look. Ids are from the test agency's sample listings; use ids from your own catalog.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"inventoryId\": 129,\n  \"quantity\": 3,\n  \"rate\": {\n    \"optionId\": \"\",\n    \"rail\": {\n      \"optionId\": \"g4-2\",\n      \"adults\": 2,\n      \"youths\": 0,\n      \"seniors\": 0,\n      \"children\": 1\n    }\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Quote: Charter hours, guests and extras",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-Api-Key",
+                    "value": "{{apiKey}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v2/partner/quote",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v2",
+                    "partner",
+                    "quote"
+                  ]
+                },
+                "description": "Counts as a look. Ids are from the test agency's sample listings; use ids from your own catalog.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"inventoryId\": 131,\n  \"quantity\": 1,\n  \"travelDate\": \"2026-12-18\",\n  \"rate\": {\n    \"optionId\": \"\",\n    \"charter\": {\n      \"units\": 3,\n      \"guests\": 6,\n      \"time\": \"10:00\",\n      \"route\": \"BOM-GOI-BOM\",\n      \"extras\": [\n        \"cat\",\n        \"lounge\"\n      ]\n    }\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Quote: MICE package for a group",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-Api-Key",
+                    "value": "{{apiKey}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v2/partner/quote",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v2",
+                    "partner",
+                    "quote"
+                  ]
+                },
+                "description": "Counts as a look. Ids are from the test agency's sample listings; use ids from your own catalog.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"inventoryId\": 135,\n  \"quantity\": 60\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Book",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Api-Key",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v2/partner/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v2",
+                "partner",
+                "bookings"
+              ]
+            },
+            "description": "Copy the reference from the answer into the 'reference' variable.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"inventoryId\": 111,\n  \"quantity\": 2,\n  \"travelDate\": \"2026-12-05\",\n  \"customerName\": \"Asha Kumar\",\n  \"customerEmail\": \"asha@example.com\",\n  \"customerPhone\": \"+919800000000\",\n  \"travellers\": [\n    {\n      \"name\": \"Asha Kumar\",\n      \"age\": 34,\n      \"gender\": \"Female\",\n      \"documentNumber\": null\n    },\n    {\n      \"name\": \"Ravi Kumar\",\n      \"age\": 36,\n      \"gender\": \"Male\",\n      \"documentNumber\": null\n    }\n  ],\n  \"notes\": \"Window seats if possible\",\n  \"externalReference\": \"PARTNER-REF-1001\",\n  \"rate\": {\n    \"optionId\": \"\",\n    \"bus\": {\n      \"seats\": [\n        \"2\",\n        \"3\"\n      ],\n      \"boardingId\": \"b1\",\n      \"droppingId\": \"d2\"\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "My bookings",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Api-Key",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v2/partner/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v2",
+                "partner",
+                "bookings"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "One booking",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Api-Key",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v2/partner/bookings/{{reference}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v2",
+                "partner",
+                "bookings",
+                "{{reference}}"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Cancel booking",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Api-Key",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v2/partner/bookings/{{reference}}/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v2",
+                "partner",
+                "bookings",
+                "{{reference}}",
+                "cancel"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Customer changed plans\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Distribution API v1",
+      "item": [
+        {
+          "name": "Catalog",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Api-Key",
+                "value": "{{distributionKey}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/distribution/catalog",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "distribution",
+                "catalog"
+              ]
+            },
+            "description": "All products with your prices. Counts as a look."
+          },
+          "description": " (Agency own key: own API-distribution listings at the own net price.)"
+        },
+        {
+          "name": "Catalog (one category)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Api-Key",
+                "value": "{{distributionKey}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/distribution/catalog?category=Bus",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "distribution",
+                "catalog"
+              ],
+              "query": [
+                {
+                  "key": "category",
+                  "value": "Bus"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "description": " (Agency own key: own API-distribution listings at the own net price.)"
+        },
+        {
+          "name": "Product",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Api-Key",
+                "value": "{{distributionKey}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/distribution/catalog/{{inventoryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "distribution",
+                "catalog",
+                "{{inventoryId}}"
+              ]
+            },
+            "description": "One product with full details. Counts as a look."
+          },
+          "description": " (Agency own key: own API-distribution listings at the own net price.)"
+        },
+        {
+          "name": "Rates by date",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Api-Key",
+                "value": "{{distributionKey}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/distribution/catalog/{{inventoryId}}/rates",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "distribution",
+                "catalog",
+                "{{inventoryId}}",
+                "rates"
+              ]
+            },
+            "description": ""
+          },
+          "description": " (Agency own key: own API-distribution listings at the own net price.)"
+        },
+        {
+          "name": "Bus seats taken",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Api-Key",
+                "value": "{{distributionKey}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/distribution/catalog/{{inventoryId}}/bus-seats?date=2026-12-05",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "distribution",
+                "catalog",
+                "{{inventoryId}}",
+                "bus-seats"
+              ],
+              "query": [
+                {
+                  "key": "date",
+                  "value": "2026-12-05"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "description": " (Agency own key: own API-distribution listings at the own net price.)"
+        },
+        {
+          "name": "Event seats taken",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Api-Key",
+                "value": "{{distributionKey}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/distribution/catalog/{{inventoryId}}/event-seats?show=p1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "distribution",
+                "catalog",
+                "{{inventoryId}}",
+                "event-seats"
+              ],
+              "query": [
+                {
+                  "key": "show",
+                  "value": "p1"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "description": " (Agency own key: own API-distribution listings at the own net price.)"
+        },
+        {
+          "name": "Cruise cabins left",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Api-Key",
+                "value": "{{distributionKey}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/distribution/catalog/{{inventoryId}}/cruise-cabins",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "distribution",
+                "catalog",
+                "{{inventoryId}}",
+                "cruise-cabins"
+              ]
+            },
+            "description": ""
+          },
+          "description": " (Agency own key: own API-distribution listings at the own net price.)"
+        },
+        {
+          "name": "Tour slots",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Api-Key",
+                "value": "{{distributionKey}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/distribution/catalog/{{inventoryId}}/tour-slots?date=2026-12-15",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "distribution",
+                "catalog",
+                "{{inventoryId}}",
+                "tour-slots"
+              ],
+              "query": [
+                {
+                  "key": "date",
+                  "value": "2026-12-15"
+                }
+              ]
+            },
+            "description": "Sightseeing / activities: places left per time slot on a date."
+          },
+          "description": " (Agency own key: own API-distribution listings at the own net price.)"
+        },
+        {
+          "name": "Quote examples",
+          "item": [
+            {
+              "name": "Quote: Flight (no options)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-Api-Key",
+                    "value": "{{distributionKey}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/distribution/quote",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "distribution",
+                    "quote"
+                  ]
+                },
+                "description": "Counts as a look. Ids are from the test agency's sample listings; use ids from your own catalog.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"inventoryId\": 105,\n  \"quantity\": 2\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "description": " (Agency own key: own API-distribution listings at the own net price.)"
+            },
+            {
+              "name": "Quote: Date-wise flight with fare buckets",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-Api-Key",
+                    "value": "{{distributionKey}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/distribution/quote",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "distribution",
+                    "quote"
+                  ]
+                },
+                "description": "Counts as a look. Ids are from the test agency's sample listings; use ids from your own catalog.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"inventoryId\": 152,\n  \"quantity\": 2,\n  \"travelDate\": \"2026-12-16\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "description": " (Agency own key: own API-distribution listings at the own net price.)"
+            },
+            {
+              "name": "Quote: Hotel, 3 nights",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-Api-Key",
+                    "value": "{{distributionKey}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/distribution/quote",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "distribution",
+                    "quote"
+                  ]
+                },
+                "description": "Counts as a look. Ids are from the test agency's sample listings; use ids from your own catalog.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"inventoryId\": 107,\n  \"quantity\": 1,\n  \"travelDate\": \"2026-12-20\",\n  \"nights\": 3\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "description": " (Agency own key: own API-distribution listings at the own net price.)"
+            },
+            {
+              "name": "Quote: Hotel rooms by occupancy",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-Api-Key",
+                    "value": "{{distributionKey}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/distribution/quote",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "distribution",
+                    "quote"
+                  ]
+                },
+                "description": "Counts as a look. Ids are from the test agency's sample listings; use ids from your own catalog.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"inventoryId\": 107,\n  \"quantity\": 2,\n  \"travelDate\": \"2026-12-20\",\n  \"nights\": 2,\n  \"rate\": {\n    \"optionId\": \"\",\n    \"hotel\": {\n      \"rooms\": [\n        {\n          \"adults\": 1,\n          \"childBed\": 0,\n          \"childNoBed\": 0\n        },\n        {\n          \"adults\": 3,\n          \"childBed\": 1,\n          \"childNoBed\": 0\n        }\n      ]\n    }\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "description": " (Agency own key: own API-distribution listings at the own net price.)"
+            },
+            {
+              "name": "Quote: Car transfer with vehicle, extra and return",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-Api-Key",
+                    "value": "{{distributionKey}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/distribution/quote",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "distribution",
+                    "quote"
+                  ]
+                },
+                "description": "Counts as a look. Ids are from the test agency's sample listings; use ids from your own catalog.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"inventoryId\": 112,\n  \"quantity\": 1,\n  \"rate\": {\n    \"optionId\": \"maa-city\",\n    \"extras\": [\n      \"seat\"\n    ],\n    \"vehicleId\": \"suv\",\n    \"trip\": {\n      \"return\": true,\n      \"pickupAt\": \"2026-12-20T23:30:00\",\n      \"flightNumber\": \"6E 123\",\n      \"adults\": 3,\n      \"children\": 1,\n      \"bags\": 3,\n      \"pickupAddress\": \"Terminal 1\",\n      \"dropAddress\": \"Hotel X, Egmore\",\n      \"returnAt\": \"2026-12-23T10:00:00\",\n      \"returnFlightNumber\": \"6E 456\"\n    }\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "description": " (Agency own key: own API-distribution listings at the own net price.)"
+            },
+            {
+              "name": "Quote: Car hourly hire",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-Api-Key",
+                    "value": "{{distributionKey}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/distribution/quote",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "distribution",
+                    "quote"
+                  ]
+                },
+                "description": "Counts as a look. Ids are from the test agency's sample listings; use ids from your own catalog.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"inventoryId\": 112,\n  \"quantity\": 1,\n  \"travelDate\": \"2026-12-21\",\n  \"rate\": {\n    \"optionId\": \"full\",\n    \"guided\": false\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "description": " (Agency own key: own API-distribution listings at the own net price.)"
+            },
+            {
+              "name": "Quote: Car price by km",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-Api-Key",
+                    "value": "{{distributionKey}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/distribution/quote",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "distribution",
+                    "quote"
+                  ]
+                },
+                "description": "Counts as a look. Ids are from the test agency's sample listings; use ids from your own catalog.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"inventoryId\": 112,\n  \"quantity\": 1,\n  \"rate\": {\n    \"optionId\": \"km\",\n    \"trip\": {\n      \"return\": false,\n      \"pickupAt\": \"2026-12-20T10:00:00\",\n      \"adults\": 2,\n      \"children\": 0,\n      \"bags\": 2,\n      \"from\": \"Chennai Airport (MAA)\",\n      \"to\": \"Mahabalipuram\"\n    }\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "description": " (Agency own key: own API-distribution listings at the own net price.)"
+            },
+            {
+              "name": "Quote: Bus seats with boarding and dropping",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-Api-Key",
+                    "value": "{{distributionKey}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/distribution/quote",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "distribution",
+                    "quote"
+                  ]
+                },
+                "description": "Counts as a look. Ids are from the test agency's sample listings; use ids from your own catalog.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"inventoryId\": 111,\n  \"quantity\": 2,\n  \"travelDate\": \"2026-12-05\",\n  \"rate\": {\n    \"optionId\": \"\",\n    \"bus\": {\n      \"seats\": [\n        \"2\",\n        \"3\"\n      ],\n      \"boardingId\": \"b1\",\n      \"droppingId\": \"d2\"\n    }\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "description": " (Agency own key: own API-distribution listings at the own net price.)"
+            },
+            {
+              "name": "Quote: Tour slot, tickets and add-on",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-Api-Key",
+                    "value": "{{distributionKey}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/distribution/quote",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "distribution",
+                    "quote"
+                  ]
+                },
+                "description": "Counts as a look. Ids are from the test agency's sample listings; use ids from your own catalog.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"inventoryId\": 116,\n  \"quantity\": 3,\n  \"travelDate\": \"2026-12-10\",\n  \"rate\": {\n    \"optionId\": \"\",\n    \"tour\": {\n      \"slotId\": \"s1\",\n      \"tickets\": {\n        \"t1\": 2,\n        \"t2\": 1\n      }\n    },\n    \"extras\": [\n      \"t1\"\n    ]\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "description": " (Agency own key: own API-distribution listings at the own net price.)"
+            },
+            {
+              "name": "Quote: Holiday by occupancy with choices and add-on",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-Api-Key",
+                    "value": "{{distributionKey}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/distribution/quote",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "distribution",
+                    "quote"
+                  ]
+                },
+                "description": "Counts as a look. Ids are from the test agency's sample listings; use ids from your own catalog.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"inventoryId\": 109,\n  \"quantity\": 3,\n  \"travelDate\": \"2026-12-15\",\n  \"rate\": {\n    \"optionId\": \"\",\n    \"package\": {\n      \"twin\": 2,\n      \"single\": 0,\n      \"triple\": 0,\n      \"childBed\": 1,\n      \"childNoBed\": 0,\n      \"infant\": 1\n    },\n    \"choices\": {\n      \"hotel\": \"h4\",\n      \"flight\": \"f1\"\n    },\n    \"extras\": [\n      \"a1\"\n    ]\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "description": " (Agency own key: own API-distribution listings at the own net price.)"
+            },
+            {
+              "name": "Quote: Cruise sail date and cabin",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-Api-Key",
+                    "value": "{{distributionKey}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/distribution/quote",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "distribution",
+                    "quote"
+                  ]
+                },
+                "description": "Counts as a look. Ids are from the test agency's sample listings; use ids from your own catalog.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"inventoryId\": 119,\n  \"quantity\": 1,\n  \"rate\": {\n    \"optionId\": \"\",\n    \"cruise\": {\n      \"sailingId\": \"s1\",\n      \"rooms\": [\n        {\n          \"cabinId\": \"B1\",\n          \"adults\": 2,\n          \"children\": 1\n        }\n      ]\n    }\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "description": " (Agency own key: own API-distribution listings at the own net price.)"
+            },
+            {
+              "name": "Quote: Event seats + standing",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-Api-Key",
+                    "value": "{{distributionKey}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/distribution/quote",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "distribution",
+                    "quote"
+                  ]
+                },
+                "description": "Counts as a look. Ids are from the test agency's sample listings; use ids from your own catalog.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"inventoryId\": 120,\n  \"quantity\": 3,\n  \"rate\": {\n    \"optionId\": \"\",\n    \"event\": {\n      \"showId\": \"p1\",\n      \"seats\": [\n        \"PS-A5\",\n        \"PS-A6\"\n      ],\n      \"standing\": {\n        \"GA\": 1\n      }\n    }\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "description": " (Agency own key: own API-distribution listings at the own net price.)"
+            },
+            {
+              "name": "Quote: Event standing only",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-Api-Key",
+                    "value": "{{distributionKey}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/distribution/quote",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "distribution",
+                    "quote"
+                  ]
+                },
+                "description": "Counts as a look. Ids are from the test agency's sample listings; use ids from your own catalog.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"inventoryId\": 126,\n  \"quantity\": 2,\n  \"rate\": {\n    \"optionId\": \"\",\n    \"event\": {\n      \"showId\": \"p1\",\n      \"standing\": {\n        \"GA\": 2\n      }\n    }\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "description": " (Agency own key: own API-distribution listings at the own net price.)"
+            },
+            {
+              "name": "Quote: Visa with express",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-Api-Key",
+                    "value": "{{distributionKey}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/distribution/quote",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "distribution",
+                    "quote"
+                  ]
+                },
+                "description": "Counts as a look. Ids are from the test agency's sample listings; use ids from your own catalog.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"inventoryId\": 114,\n  \"quantity\": 3,\n  \"rate\": {\n    \"optionId\": \"\",\n    \"visa\": {\n      \"adults\": 2,\n      \"children\": 1,\n      \"express\": true\n    }\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "description": " (Agency own key: own API-distribution listings at the own net price.)"
+            },
+            {
+              "name": "Quote: Helicopter private flight",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-Api-Key",
+                    "value": "{{distributionKey}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/distribution/quote",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "distribution",
+                    "quote"
+                  ]
+                },
+                "description": "Counts as a look. Ids are from the test agency's sample listings; use ids from your own catalog.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"inventoryId\": 117,\n  \"quantity\": 5,\n  \"travelDate\": \"2026-12-12\",\n  \"rate\": {\n    \"optionId\": \"private\"\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "description": " (Agency own key: own API-distribution listings at the own net price.)"
+            },
+            {
+              "name": "Quote: Insurance by trip days and ages",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-Api-Key",
+                    "value": "{{distributionKey}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/distribution/quote",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "distribution",
+                    "quote"
+                  ]
+                },
+                "description": "Counts as a look. Ids are from the test agency's sample listings; use ids from your own catalog.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"inventoryId\": 127,\n  \"quantity\": 2,\n  \"travelDate\": \"2026-12-20\",\n  \"rate\": {\n    \"optionId\": \"\",\n    \"insurance\": {\n      \"days\": 10,\n      \"ages\": [\n        35,\n        65\n      ]\n    }\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "description": " (Agency own key: own API-distribution listings at the own net price.)"
+            },
+            {
+              "name": "Quote: Rail pass option and travellers",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-Api-Key",
+                    "value": "{{distributionKey}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/distribution/quote",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "distribution",
+                    "quote"
+                  ]
+                },
+                "description": "Counts as a look. Ids are from the test agency's sample listings; use ids from your own catalog.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"inventoryId\": 129,\n  \"quantity\": 3,\n  \"rate\": {\n    \"optionId\": \"\",\n    \"rail\": {\n      \"optionId\": \"g4-2\",\n      \"adults\": 2,\n      \"youths\": 0,\n      \"seniors\": 0,\n      \"children\": 1\n    }\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "description": " (Agency own key: own API-distribution listings at the own net price.)"
+            },
+            {
+              "name": "Quote: Charter hours, guests and extras",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-Api-Key",
+                    "value": "{{distributionKey}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/distribution/quote",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "distribution",
+                    "quote"
+                  ]
+                },
+                "description": "Counts as a look. Ids are from the test agency's sample listings; use ids from your own catalog.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"inventoryId\": 131,\n  \"quantity\": 1,\n  \"travelDate\": \"2026-12-18\",\n  \"rate\": {\n    \"optionId\": \"\",\n    \"charter\": {\n      \"units\": 3,\n      \"guests\": 6,\n      \"time\": \"10:00\",\n      \"route\": \"BOM-GOI-BOM\",\n      \"extras\": [\n        \"cat\",\n        \"lounge\"\n      ]\n    }\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "description": " (Agency own key: own API-distribution listings at the own net price.)"
+            },
+            {
+              "name": "Quote: MICE package for a group",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-Api-Key",
+                    "value": "{{distributionKey}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/distribution/quote",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "distribution",
+                    "quote"
+                  ]
+                },
+                "description": "Counts as a look. Ids are from the test agency's sample listings; use ids from your own catalog.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"inventoryId\": 135,\n  \"quantity\": 60\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "description": " (Agency own key: own API-distribution listings at the own net price.)"
+            }
+          ]
+        },
+        {
+          "name": "Book",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Api-Key",
+                "value": "{{distributionKey}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/distribution/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "distribution",
+                "bookings"
+              ]
+            },
+            "description": "Copy the reference from the answer into the 'reference' variable.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"inventoryId\": 111,\n  \"quantity\": 2,\n  \"travelDate\": \"2026-12-05\",\n  \"customerName\": \"Asha Kumar\",\n  \"customerEmail\": \"asha@example.com\",\n  \"customerPhone\": \"+919800000000\",\n  \"travellers\": [\n    {\n      \"name\": \"Asha Kumar\",\n      \"age\": 34,\n      \"gender\": \"Female\",\n      \"documentNumber\": null\n    },\n    {\n      \"name\": \"Ravi Kumar\",\n      \"age\": 36,\n      \"gender\": \"Male\",\n      \"documentNumber\": null\n    }\n  ],\n  \"notes\": \"Window seats if possible\",\n  \"externalReference\": \"PARTNER-REF-1001\",\n  \"rate\": {\n    \"optionId\": \"\",\n    \"bus\": {\n      \"seats\": [\n        \"2\",\n        \"3\"\n      ],\n      \"boardingId\": \"b1\",\n      \"droppingId\": \"d2\"\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "description": " (Agency own key: own API-distribution listings at the own net price.)"
+        },
+        {
+          "name": "My bookings",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Api-Key",
+                "value": "{{distributionKey}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/distribution/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "distribution",
+                "bookings"
+              ]
+            },
+            "description": ""
+          },
+          "description": " (Agency own key: own API-distribution listings at the own net price.)"
+        },
+        {
+          "name": "One booking",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Api-Key",
+                "value": "{{distributionKey}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/distribution/bookings/{{reference}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "distribution",
+                "bookings",
+                "{{reference}}"
+              ]
+            },
+            "description": ""
+          },
+          "description": " (Agency own key: own API-distribution listings at the own net price.)"
+        },
+        {
+          "name": "Cancel booking",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Api-Key",
+                "value": "{{distributionKey}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/distribution/bookings/{{reference}}/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "distribution",
+                "bookings",
+                "{{reference}}",
+                "cancel"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Customer changed plans\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "description": " (Agency own key: own API-distribution listings at the own net price.)"
+        },
+        {
+          "name": "Inventory",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Api-Key",
+                "value": "{{distributionKey}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/distribution/inventory?category=Airline&updatedSince=2026-11-01",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "distribution",
+                "inventory"
+              ],
+              "query": [
+                {
+                  "key": "category",
+                  "value": "Airline"
+                },
+                {
+                  "key": "updatedSince",
+                  "value": "2026-11-01"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "One listing",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Api-Key",
+                "value": "{{distributionKey}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/distribution/inventory/{{inventoryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "distribution",
+                "inventory",
+                "{{inventoryId}}"
+              ]
+            },
+            "description": ""
+          }
+        }
+      ],
+      "description": "The agency's own key (m4t_...): the same booking calls as Partner API v2, plus the original read-only /inventory feed."
+    },
+    {
+      "name": "Callbacks",
+      "description": "MP4 POSTs JSON {id, type, createdAt, apiVersion, data} to the callback address set per key on Network > API & partners. Headers: X-M4T-Event, X-M4T-Delivery (event id, same on retries), X-M4T-Timestamp, X-M4T-Signature: sha256=hex(HMAC-SHA256(secret, timestamp + '.' + body)). Answer 2xx within 10 s; retries after 1 min, 5 min, 30 min, 2 h, 6 h. Events: booking.created, booking.confirmed, booking.rejected, booking.cancelled, booking.cancellation_requested, booking.cancellation_declined, booking.ticketed, booking.changed, booking.payment (+ ping from the test button). The request below is an example of what your server receives (send it to your own endpoint to test your handler).",
+      "item": [
+        {
+          "name": "Example callback to your server",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-M4T-Event",
+                "value": "booking.confirmed"
+              },
+              {
+                "key": "X-M4T-Delivery",
+                "value": "evt_00000000000000000000000000000000"
+              },
+              {
+                "key": "X-M4T-Timestamp",
+                "value": "1795700000"
+              },
+              {
+                "key": "X-M4T-Signature",
+                "value": "sha256=<hex>"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"evt_00000000000000000000000000000000\",\n  \"type\": \"booking.confirmed\",\n  \"createdAt\": \"2026-11-26T13:22:55.120Z\",\n  \"apiVersion\": \"v2\",\n  \"data\": {\n    \"reference\": \"API261126Y5W23\",\n    \"status\": \"Confirmed\",\n    \"externalReference\": \"PARTNER-REF-1001\",\n    \"inventoryId\": 111\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{callbackUrl}}",
+              "host": [
+                "{{callbackUrl}}"
+              ]
+            },
+            "description": "What MP4 sends to your callback address."
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://your-domain.com"
+    },
+    {
+      "key": "apiKey",
+      "value": ""
+    },
+    {
+      "key": "distributionKey",
+      "value": ""
+    },
+    {
+      "key": "inventoryId",
+      "value": "111"
+    },
+    {
+      "key": "reference",
+      "value": ""
+    },
+    {
+      "key": "callbackUrl",
+      "value": "https://example.com/mp4/callback"
+    }
+  ]
+}

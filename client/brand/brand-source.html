@@ -1,0 +1,40 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&display=swap">
+<style>
+  html,body{margin:0;background:transparent}
+  #logo{display:flex;align-items:center;gap:22px;width:720px;height:128px;padding:0 6px;box-sizing:border-box;font-family:'Outfit',sans-serif}
+  #logo .name{font-size:58px;font-weight:800;letter-spacing:-1.5px;line-height:1;color:#124e78}
+  #logo .name b{color:#d98a00;font-weight:800}
+  #logo .tag{margin-top:8px;font-size:15px;font-weight:700;letter-spacing:4.2px;color:#566576;text-transform:uppercase}
+  .icon{display:block}
+</style></head>
+<body>
+<!-- The mark: a gold Garuda (stylised eagle, wings spread) rising through a travel orbit, on a deep ocean-blue disc. -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="disc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b6a9c"/><stop offset=".55" stop-color="#124e78"/><stop offset="1" stop-color="#071d2e"/></linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd36b"/><stop offset=".55" stop-color="#f29f05"/><stop offset="1" stop-color="#c9780a"/></linearGradient>
+    <symbol id="bird" viewBox="0 0 100 100">
+      <ellipse cx="50" cy="58" rx="40" ry="12" fill="none" stroke="#ffffff" stroke-opacity=".28" stroke-width="2" transform="rotate(-12 50 58)"/>
+      <path d="M47 57 C41 45 29 31 9 18 C13 29 17 35 23 41 C17 40.5 12.5 41.5 8.5 43.5 C16 47 23 49.5 30 51.5 C25 53.5 21 56.5 19 60.5 C28 58.5 37 58.5 46 62 Z" fill="url(#gold)"/>
+      <path d="M53 57 C59 45 71 31 91 18 C87 29 83 35 77 41 C83 40.5 87.5 41.5 91.5 43.5 C84 47 77 49.5 70 51.5 C75 53.5 79 56.5 81 60.5 C72 58.5 63 58.5 54 62 Z" fill="url(#gold)"/>
+      <path d="M50 33 C53.2 33 55.3 35.4 55.3 38.6 C55.3 41 54.2 42.6 53.2 43.6 L54.6 63 L59 75 L50 70.5 L41 75 L45.4 63 L46.8 43.6 C45.8 42.6 44.7 41 44.7 38.6 C44.7 35.4 46.8 33 50 33 Z" fill="url(#gold)"/>
+      <path d="M54.6 37.4 C58 37.4 60.6 39 61 41.8 C59.4 40.8 57.4 40.5 55 41.2 Z" fill="#ffe29a"/>
+      <path d="M51.2 36.9 L54 37.6 L51.6 38.6 Z" fill="#071d2e"/>
+      <path d="M12.3 66.7 A40 12 -12 0 0 87.7 49.3" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
+      <circle cx="87.7" cy="49.3" r="2.5" fill="#ffffff"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div id="logo">
+  <svg width="112" height="112" viewBox="0 0 100 100" class="icon"><circle cx="50" cy="50" r="48" fill="url(#disc)"/><circle cx="50" cy="50" r="46.5" fill="none" stroke="#f29f05" stroke-opacity=".55" stroke-width="1.2"/><use href="#bird" x="4" y="2" width="92" height="92"/></svg>
+  <div><div class="name">Trip<b>Garuda</b></div><div class="tag">Book · Explore · Experience</div></div>
+</div>
+
+<!-- Round app icon (any purpose) -->
+<svg id="icon" width="512" height="512" viewBox="0 0 100 100" class="icon"><circle cx="50" cy="50" r="50" fill="url(#disc)"/><circle cx="50" cy="50" r="47.5" fill="none" stroke="#f29f05" stroke-opacity=".55" stroke-width="1"/><use href="#bird" x="5" y="3" width="90" height="90"/></svg>
+<!-- Maskable icon: full square, the mark inside the safe zone -->
+<svg id="mask" width="512" height="512" viewBox="0 0 100 100" class="icon"><rect width="100" height="100" fill="url(#disc)"/><use href="#bird" x="17" y="16" width="66" height="66"/></svg>
+</body></html>

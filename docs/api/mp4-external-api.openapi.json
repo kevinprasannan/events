@@ -1,0 +1,5917 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Marketplace4Travel External API",
+    "version": "2026-11-26",
+    "description": "Partner API v2 (a partner books an MP4 agency's products at its own price) and Distribution API v1 (the agency's own key). Since 26 Nov 2026 both keys have the same booking calls (catalog, rates, seats / cabins / slots, quote, bookings, cancel) with the same shapes, and both can receive signed callbacks (see x-webhooks and the guide MP4-External-API.md section 15). Keys are issued by the MP4 agency you work with. Every error is JSON {message}."
+  },
+  "servers": [
+    {
+      "url": "https://your-domain.com",
+      "description": "Production (your live server). Test keys from test agencies work here too."
+    },
+    {
+      "url": "http://localhost:5082",
+      "description": "Local development"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Partner API v2",
+      "description": "Header X-Api-Key: m4tp_... ; 120 requests a minute per key; look-to-book counted on catalog, item and quote"
+    },
+    {
+      "name": "Distribution API v1",
+      "description": "Header X-Api-Key: m4t_... (the agency's own key); the same booking calls as v2 on the agency's own API-distribution listings at its own net price, plus the original /inventory feed; 120 requests a minute per key"
+    }
+  ],
+  "paths": {
+    "/api/v2/partner/catalog": {
+      "get": {
+        "tags": [
+          "Partner API v2"
+        ],
+        "operationId": "partnerCatalog",
+        "summary": "List products with your prices (counts as a look)",
+        "security": [
+          {
+            "partnerKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Category"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Catalog"
+                },
+                "example": {
+                  "supplier": "Example Air Consolidators",
+                  "count": 1,
+                  "items": [
+                    {
+                      "id": 3,
+                      "category": "Airline",
+                      "title": "DEL → GOI Group Block | IndiGo",
+                      "description": "DEL → GOI Group Block | IndiGo. Contact the seller for group requirements.",
+                      "origin": "New Delhi (DEL)",
+                      "destination": "Goa (GOI)",
+                      "startDate": "2026-12-08T00:00:00",
+                      "endDate": "2026-12-08T00:00:00",
+                      "available": 40,
+                      "unit": "seat",
+                      "currency": "INR",
+                      "price": 4264.0,
+                      "isPerNight": false,
+                      "useRateCalendar": false,
+                      "attributes": {
+                        "airline": "IndiGo",
+                        "flightNumber": "6E 2134",
+                        "departureTime": "06:00",
+                        "arrivalTime": "08:35",
+                        "duration": "2h 35m",
+                        "aircraft": "Airbus A320neo",
+                        "stops": "Non-stop",
+                        "cabinClass": "Economy",
+                        "baggage": "15 kg",
+                        "fareType": "Group block",
+                        "tripType": "One way",
+                        "refundable": "Partially refundable"
+                      },
+                      "images": [],
+                      "inclusions": "15 kg check-in",
+                      "exclusions": "Seat selection, meals",
+                      "cancellationPolicy": "Cancellation up to 7 days before: 50% refund.",
+                      "instant": true,
+                      "rateCard": null,
+                      "package": null,
+                      "bus": null,
+                      "visa": null,
+                      "cruise": null,
+                      "event": null
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Business rule or malformed request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "title": "One or more validation errors occurred.",
+                  "status": 400,
+                  "errors": {
+                    "category": [
+                      "The value 'Nope' is not valid."
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "Invalid API key."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "This seller's partner API is not active. Ask them to renew it."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests (120 a minute per key) or look-to-book limit",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait (rate limit)"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/partner/catalog/{id}": {
+      "get": {
+        "tags": [
+          "Partner API v2"
+        ],
+        "operationId": "partnerItem",
+        "summary": "One product with full details (counts as a look)",
+        "security": [
+          {
+            "partnerKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Listing id",
+            "example": 111
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Product"
+                },
+                "example": {
+                  "id": 111,
+                  "category": "Bus",
+                  "title": "Chennai → Bengaluru | AC Seater + Sleeper (Online)",
+                  "description": "Pick exact seats: ladies' seats, a blocked seat, seater below and sleepers above. (Test listing for checking every scenario. Not a real offer.)",
+                  "origin": "Chennai",
+                  "destination": "Bengaluru",
+                  "startDate": "2026-11-27T00:00:00",
+                  "endDate": "2026-12-26T00:00:00",
+                  "available": 1410,
+                  "unit": "seat",
+                  "currency": "INR",
+                  "price": 945.0,
+                  "isPerNight": false,
+                  "useRateCalendar": true,
+                  "attributes": {
+                    "operator": "Example Bus Co",
+                    "busType": "AC Seater / Sleeper",
+                    "departureTime": "21:00",
+                    "arrivalTime": "05:15",
+                    "boardingPoint": "Chennai Koyambedu",
+                    "droppingPoint": "Bengaluru Majestic"
+                  },
+                  "images": [
+                    "/demo/showcase/bus.svg"
+                  ],
+                  "inclusions": "Seat, water, blanket",
+                  "exclusions": "Meals",
+                  "cancellationPolicy": "90% refund 48 h before, 75% 24 h, 50% 12 h, none after.",
+                  "instant": true,
+                  "rateCard": null,
+                  "package": null,
+                  "bus": {
+                    "layout": "Seater + Sleeper",
+                    "decks": 2,
+                    "rows": 10,
+                    "cols": 4,
+                    "seats": [
+                      {
+                        "id": "1",
+                        "deck": 0,
+                        "row": 0,
+                        "col": 0,
+                        "kind": "Seater",
+                        "ladies": true,
+                        "blocked": false,
+                        "price": 945.0
+                      },
+                      {
+                        "id": "2",
+                        "deck": 0,
+                        "row": 0,
+                        "col": 2,
+                        "kind": "Seater",
+                        "ladies": false,
+                        "blocked": false,
+                        "price": 945.0
+                      }
+                    ],
+                    "boarding": [
+                      {
+                        "id": "b1",
+                        "name": "Chennai Koyambedu",
+                        "time": "21:00",
+                        "dayOffset": 0,
+                        "landmark": "Platform 4",
+                        "phone": "044 2479 0000"
+                      },
+                      {
+                        "id": "b2",
+                        "name": "Guindy",
+                        "time": "21:30",
+                        "dayOffset": 0,
+                        "landmark": "Near the flyover",
+                        "phone": null
+                      }
+                    ],
+                    "dropping": [
+                      {
+                        "id": "d1",
+                        "name": "Bengaluru Hebbal",
+                        "time": "04:30",
+                        "dayOffset": 1,
+                        "landmark": null,
+                        "phone": null
+                      },
+                      {
+                        "id": "d2",
+                        "name": "Bengaluru Majestic",
+                        "time": "05:15",
+                        "dayOffset": 1,
+                        "landmark": "Platform 12",
+                        "phone": null
+                      }
+                    ],
+                    "amenities": [
+                      "Water bottle",
+                      "Blanket",
+                      "Charging point",
+                      "CCTV",
+                      "GPS live tracking"
+                    ],
+                    "cancellation": [
+                      {
+                        "hoursBefore": 48,
+                        "refundPercent": 90
+                      },
+                      {
+                        "hoursBefore": 24,
+                        "refundPercent": 75
+                      },
+                      {
+                        "hoursBefore": 12,
+                        "refundPercent": 50
+                      },
+                      {
+                        "hoursBefore": 0,
+                        "refundPercent": 0
+                      }
+                    ],
+                    "duration": "8h 15m",
+                    "fromPrice": 945.0
+                  },
+                  "visa": null,
+                  "cruise": null,
+                  "event": null
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "Invalid API key."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "This seller's partner API is not active. Ask them to renew it."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found / not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "This product is not available."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests (120 a minute per key) or look-to-book limit",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait (rate limit)"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not possible as sent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/partner/catalog/{id}/rates": {
+      "get": {
+        "tags": [
+          "Partner API v2"
+        ],
+        "operationId": "partnerRates",
+        "summary": "Prices and stock per date (date-wise products; up to 120 dates)",
+        "security": [
+          {
+            "partnerKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Listing id",
+            "example": 111
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DateRate"
+                  }
+                },
+                "example": [
+                  {
+                    "date": "2026-11-27T00:00:00",
+                    "price": 945.0,
+                    "available": 47
+                  },
+                  {
+                    "date": "2026-11-28T00:00:00",
+                    "price": 945.0,
+                    "available": 47
+                  }
+                ]
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "Invalid API key."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "This seller's partner API is not active. Ask them to renew it."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found / not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "This product is not available."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests (120 a minute per key) or look-to-book limit",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait (rate limit)"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not possible as sent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/partner/catalog/{id}/bus-seats": {
+      "get": {
+        "tags": [
+          "Partner API v2"
+        ],
+        "operationId": "partnerBusSeats",
+        "summary": "Bus seats taken on a date",
+        "security": [
+          {
+            "partnerKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Listing id",
+            "example": 111
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "example": "2026-12-05",
+            "description": "Travel date (required; missing = 400)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusTaken"
+                },
+                "example": {
+                  "date": "2026-12-05T00:00:00",
+                  "taken": [
+                    "2",
+                    "3"
+                  ],
+                  "female": [
+                    "3"
+                  ],
+                  "free": 45
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "Invalid API key."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "This seller's partner API is not active. Ask them to renew it."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found / not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "This product is not available."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests (120 a minute per key) or look-to-book limit",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait (rate limit)"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not possible as sent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/partner/catalog/{id}/event-seats": {
+      "get": {
+        "tags": [
+          "Partner API v2"
+        ],
+        "operationId": "partnerEventSeats",
+        "summary": "Seats taken and standing tickets left for one show",
+        "security": [
+          {
+            "partnerKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Listing id",
+            "example": 120
+          },
+          {
+            "name": "show",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "p1"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventTaken"
+                },
+                "example": {
+                  "showId": "p1",
+                  "taken": [],
+                  "standingLeft": {
+                    "GA": 300
+                  },
+                  "left": 423
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Business rule or malformed request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "title": "One or more validation errors occurred.",
+                  "status": 400,
+                  "errors": {
+                    "show": [
+                      "The show field is required."
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "Invalid API key."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "This seller's partner API is not active. Ask them to renew it."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found / not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "This product is not available."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests (120 a minute per key) or look-to-book limit",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait (rate limit)"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/partner/catalog/{id}/cruise-cabins": {
+      "get": {
+        "tags": [
+          "Partner API v2"
+        ],
+        "operationId": "partnerCruiseCabins",
+        "summary": "Cabins left per sail date and cabin category",
+        "security": [
+          {
+            "partnerKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Listing id",
+            "example": 119
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CruiseLeft"
+                  }
+                },
+                "example": [
+                  {
+                    "sailingId": "s1",
+                    "date": "2026-12-10T00:00:00Z",
+                    "left": {
+                      "I1": 10,
+                      "O1": 8,
+                      "B1": 6,
+                      "S1": 2
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "Invalid API key."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "This seller's partner API is not active. Ask them to renew it."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found / not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "This product is not available."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests (120 a minute per key) or look-to-book limit",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait (rate limit)"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not possible as sent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/partner/quote": {
+      "post": {
+        "tags": [
+          "Partner API v2"
+        ],
+        "operationId": "partnerQuote",
+        "summary": "Exact price for a booking (counts as a look)",
+        "security": [
+          {
+            "partnerKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuoteRequest"
+              },
+              "examples": {
+                "simple": {
+                  "summary": "Flight (no options)",
+                  "value": {
+                    "inventoryId": 105,
+                    "quantity": 2
+                  }
+                },
+                "bucketDate": {
+                  "summary": "Date-wise flight with fare buckets",
+                  "value": {
+                    "inventoryId": 152,
+                    "quantity": 2,
+                    "travelDate": "2026-12-16"
+                  }
+                },
+                "hotelPlain": {
+                  "summary": "Hotel, 3 nights",
+                  "value": {
+                    "inventoryId": 107,
+                    "quantity": 1,
+                    "travelDate": "2026-12-20",
+                    "nights": 3
+                  }
+                },
+                "hotelRooms": {
+                  "summary": "Hotel rooms by occupancy",
+                  "value": {
+                    "inventoryId": 107,
+                    "quantity": 2,
+                    "travelDate": "2026-12-20",
+                    "nights": 2,
+                    "rate": {
+                      "optionId": "",
+                      "hotel": {
+                        "rooms": [
+                          {
+                            "adults": 1,
+                            "childBed": 0,
+                            "childNoBed": 0
+                          },
+                          {
+                            "adults": 3,
+                            "childBed": 1,
+                            "childNoBed": 0
+                          }
+                        ]
+                      }
+                    }
+                  }
+                },
+                "carTransfer": {
+                  "summary": "Car transfer with vehicle, extra and return",
+                  "value": {
+                    "inventoryId": 112,
+                    "quantity": 1,
+                    "rate": {
+                      "optionId": "maa-city",
+                      "extras": [
+                        "seat"
+                      ],
+                      "vehicleId": "suv",
+                      "trip": {
+                        "return": true,
+                        "pickupAt": "2026-12-20T23:30:00",
+                        "flightNumber": "6E 123",
+                        "adults": 3,
+                        "children": 1,
+                        "bags": 3,
+                        "pickupAddress": "Terminal 1",
+                        "dropAddress": "Hotel X, Egmore",
+                        "returnAt": "2026-12-23T10:00:00",
+                        "returnFlightNumber": "6E 456"
+                      }
+                    }
+                  }
+                },
+                "carHourly": {
+                  "summary": "Car hourly hire",
+                  "value": {
+                    "inventoryId": 112,
+                    "quantity": 1,
+                    "travelDate": "2026-12-21",
+                    "rate": {
+                      "optionId": "full",
+                      "guided": false
+                    }
+                  }
+                },
+                "carKm": {
+                  "summary": "Car price by km",
+                  "value": {
+                    "inventoryId": 112,
+                    "quantity": 1,
+                    "rate": {
+                      "optionId": "km",
+                      "trip": {
+                        "return": false,
+                        "pickupAt": "2026-12-20T10:00:00",
+                        "adults": 2,
+                        "children": 0,
+                        "bags": 2,
+                        "from": "Chennai Airport (MAA)",
+                        "to": "Mahabalipuram"
+                      }
+                    }
+                  }
+                },
+                "bus": {
+                  "summary": "Bus seats with boarding and dropping",
+                  "value": {
+                    "inventoryId": 111,
+                    "quantity": 2,
+                    "travelDate": "2026-12-05",
+                    "rate": {
+                      "optionId": "",
+                      "bus": {
+                        "seats": [
+                          "2",
+                          "3"
+                        ],
+                        "boardingId": "b1",
+                        "droppingId": "d2"
+                      }
+                    }
+                  }
+                },
+                "tour": {
+                  "summary": "Tour slot, tickets and add-on",
+                  "value": {
+                    "inventoryId": 116,
+                    "quantity": 3,
+                    "travelDate": "2026-12-10",
+                    "rate": {
+                      "optionId": "",
+                      "tour": {
+                        "slotId": "s1",
+                        "tickets": {
+                          "t1": 2,
+                          "t2": 1
+                        }
+                      },
+                      "extras": [
+                        "t1"
+                      ]
+                    }
+                  }
+                },
+                "holiday": {
+                  "summary": "Holiday by occupancy with choices and add-on",
+                  "value": {
+                    "inventoryId": 109,
+                    "quantity": 3,
+                    "travelDate": "2026-12-15",
+                    "rate": {
+                      "optionId": "",
+                      "package": {
+                        "twin": 2,
+                        "single": 0,
+                        "triple": 0,
+                        "childBed": 1,
+                        "childNoBed": 0,
+                        "infant": 1
+                      },
+                      "choices": {
+                        "hotel": "h4",
+                        "flight": "f1"
+                      },
+                      "extras": [
+                        "a1"
+                      ]
+                    }
+                  }
+                },
+                "cruise": {
+                  "summary": "Cruise sail date and cabin",
+                  "value": {
+                    "inventoryId": 119,
+                    "quantity": 1,
+                    "rate": {
+                      "optionId": "",
+                      "cruise": {
+                        "sailingId": "s1",
+                        "rooms": [
+                          {
+                            "cabinId": "B1",
+                            "adults": 2,
+                            "children": 1
+                          }
+                        ]
+                      }
+                    }
+                  }
+                },
+                "eventSeats": {
+                  "summary": "Event seats + standing",
+                  "value": {
+                    "inventoryId": 120,
+                    "quantity": 3,
+                    "rate": {
+                      "optionId": "",
+                      "event": {
+                        "showId": "p1",
+                        "seats": [
+                          "PS-A5",
+                          "PS-A6"
+                        ],
+                        "standing": {
+                          "GA": 1
+                        }
+                      }
+                    }
+                  }
+                },
+                "eventStanding": {
+                  "summary": "Event standing only",
+                  "value": {
+                    "inventoryId": 126,
+                    "quantity": 2,
+                    "rate": {
+                      "optionId": "",
+                      "event": {
+                        "showId": "p1",
+                        "standing": {
+                          "GA": 2
+                        }
+                      }
+                    }
+                  }
+                },
+                "visa": {
+                  "summary": "Visa with express",
+                  "value": {
+                    "inventoryId": 114,
+                    "quantity": 3,
+                    "rate": {
+                      "optionId": "",
+                      "visa": {
+                        "adults": 2,
+                        "children": 1,
+                        "express": true
+                      }
+                    }
+                  }
+                },
+                "heliPrivate": {
+                  "summary": "Helicopter private flight",
+                  "value": {
+                    "inventoryId": 117,
+                    "quantity": 5,
+                    "travelDate": "2026-12-12",
+                    "rate": {
+                      "optionId": "private"
+                    }
+                  }
+                },
+                "insurance": {
+                  "summary": "Insurance by trip days and ages",
+                  "value": {
+                    "inventoryId": 127,
+                    "quantity": 2,
+                    "travelDate": "2026-12-20",
+                    "rate": {
+                      "optionId": "",
+                      "insurance": {
+                        "days": 10,
+                        "ages": [
+                          35,
+                          65
+                        ]
+                      }
+                    }
+                  }
+                },
+                "rail": {
+                  "summary": "Rail pass option and travellers",
+                  "value": {
+                    "inventoryId": 129,
+                    "quantity": 3,
+                    "rate": {
+                      "optionId": "",
+                      "rail": {
+                        "optionId": "g4-2",
+                        "adults": 2,
+                        "youths": 0,
+                        "seniors": 0,
+                        "children": 1
+                      }
+                    }
+                  }
+                },
+                "charter": {
+                  "summary": "Charter hours, guests and extras",
+                  "value": {
+                    "inventoryId": 131,
+                    "quantity": 1,
+                    "travelDate": "2026-12-18",
+                    "rate": {
+                      "optionId": "",
+                      "charter": {
+                        "units": 3,
+                        "guests": 6,
+                        "time": "10:00",
+                        "route": "BOM-GOI-BOM",
+                        "extras": [
+                          "cat",
+                          "lounge"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "mice": {
+                  "summary": "MICE package for a group",
+                  "value": {
+                    "inventoryId": 135,
+                    "quantity": 60
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Quote"
+                },
+                "example": {
+                  "unitPrice": 945.0,
+                  "total": 1890.0,
+                  "nights": 1,
+                  "currency": "INR",
+                  "details": "Seats 2 (seater), 3 (seater) · Boarding: Chennai Koyambedu 21:00 (Platform 4) · Dropping: Bengaluru Majestic 05:15 (+1 day)"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Business rule or malformed request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "You chose 1 seat(s) for 2 traveller(s)."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "Invalid API key."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "This seller's partner API is not active. Ask them to renew it."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found / not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "This product is not available."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests (120 a minute per key) or look-to-book limit",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait (rate limit)"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/partner/bookings": {
+      "post": {
+        "tags": [
+          "Partner API v2"
+        ],
+        "operationId": "partnerBook",
+        "summary": "Book",
+        "security": [
+          {
+            "partnerKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookingRequest"
+              },
+              "example": {
+                "inventoryId": 111,
+                "quantity": 2,
+                "travelDate": "2026-12-05",
+                "customerName": "Asha Kumar",
+                "customerEmail": "asha@example.com",
+                "customerPhone": "+919800000000",
+                "travellers": [
+                  {
+                    "name": "Asha Kumar",
+                    "age": 34,
+                    "gender": "Female",
+                    "documentNumber": null
+                  },
+                  {
+                    "name": "Ravi Kumar",
+                    "age": 36,
+                    "gender": "Male",
+                    "documentNumber": null
+                  }
+                ],
+                "notes": "Window seats if possible",
+                "externalReference": "PARTNER-REF-1001",
+                "rate": {
+                  "optionId": "",
+                  "bus": {
+                    "seats": [
+                      "2",
+                      "3"
+                    ],
+                    "boardingId": "b1",
+                    "droppingId": "d2"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Booking"
+                },
+                "example": {
+                  "id": 2,
+                  "reference": "API261126Y5W23",
+                  "channel": "Api",
+                  "status": "Confirmed",
+                  "externalReference": "PARTNER-REF-1001",
+                  "inventoryId": 111,
+                  "title": "Chennai → Bengaluru | AC Seater + Sleeper (Online)",
+                  "category": "Bus",
+                  "origin": "Chennai",
+                  "destination": "Bengaluru",
+                  "travelDate": "2026-12-05T00:00:00",
+                  "nights": 1,
+                  "quantity": 2,
+                  "travellers": [
+                    {
+                      "name": "Asha Kumar",
+                      "age": 34,
+                      "gender": "Female",
+                      "documentNumber": null
+                    },
+                    {
+                      "name": "Ravi Kumar",
+                      "age": 36,
+                      "gender": "Male",
+                      "documentNumber": null
+                    }
+                  ],
+                  "customerName": "Asha Kumar",
+                  "customerEmail": "asha@example.com",
+                  "customerPhone": "+919800000000",
+                  "currency": "INR",
+                  "unitPrice": 945.0,
+                  "totalAmount": 1890.0,
+                  "payment": "Credit",
+                  "paid": false,
+                  "supplierReference": null,
+                  "ticketDetails": null,
+                  "attachmentUrl": null,
+                  "cancelRequested": false,
+                  "createdAt": "2026-11-26T13:22:54.5732355Z",
+                  "costAmount": null,
+                  "bookingReference": null,
+                  "customerLabel": null,
+                  "fromSupplier": false,
+                  "serviceDetails": "Seats 2 (seater), 3 (seater) · Boarding: Chennai Koyambedu 21:00 (Platform 4) · Dropping: Bengaluru Majestic 05:15 (+1 day)"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Business rule or malformed request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "This order (INR 5,460.00) is more than your available credit (1,000.00). Please contact the agency."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "Invalid API key."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Read-only key or API not active",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "This API key can read content but not book."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found / not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "This product is not available."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests (120 a minute per key) or look-to-book limit",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait (rate limit)"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Partner API v2"
+        ],
+        "operationId": "partnerBookings",
+        "summary": "Your latest 200 bookings, newest first",
+        "security": [
+          {
+            "partnerKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Booking"
+                  }
+                },
+                "example": [
+                  {
+                    "id": 2,
+                    "reference": "API261126Y5W23",
+                    "channel": "Api",
+                    "status": "Confirmed",
+                    "externalReference": "PARTNER-REF-1001",
+                    "inventoryId": 111,
+                    "title": "Chennai → Bengaluru | AC Seater + Sleeper (Online)",
+                    "category": "Bus",
+                    "origin": "Chennai",
+                    "destination": "Bengaluru",
+                    "travelDate": "2026-12-05T00:00:00",
+                    "nights": 1,
+                    "quantity": 2,
+                    "travellers": [
+                      {
+                        "name": "Asha Kumar",
+                        "age": 34,
+                        "gender": "Female",
+                        "documentNumber": null
+                      },
+                      {
+                        "name": "Ravi Kumar",
+                        "age": 36,
+                        "gender": "Male",
+                        "documentNumber": null
+                      }
+                    ],
+                    "customerName": "Asha Kumar",
+                    "customerEmail": "asha@example.com",
+                    "customerPhone": "+919800000000",
+                    "currency": "INR",
+                    "unitPrice": 945.0,
+                    "totalAmount": 1890.0,
+                    "payment": "Credit",
+                    "paid": false,
+                    "supplierReference": null,
+                    "ticketDetails": null,
+                    "attachmentUrl": null,
+                    "cancelRequested": false,
+                    "createdAt": "2026-11-26T13:22:54.5732355Z",
+                    "costAmount": null,
+                    "bookingReference": null,
+                    "customerLabel": null,
+                    "fromSupplier": false,
+                    "serviceDetails": "Seats 2 (seater), 3 (seater) · Boarding: Chennai Koyambedu 21:00 (Platform 4) · Dropping: Bengaluru Majestic 05:15 (+1 day)"
+                  }
+                ]
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "Invalid API key."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "This seller's partner API is not active. Ask them to renew it."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests (120 a minute per key) or look-to-book limit",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait (rate limit)"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not possible as sent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/partner/bookings/{reference}": {
+      "get": {
+        "tags": [
+          "Partner API v2"
+        ],
+        "operationId": "partnerBooking",
+        "summary": "One booking",
+        "security": [
+          {
+            "partnerKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "reference",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Booking reference",
+            "example": "API261126Y5W23"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Booking"
+                },
+                "example": {
+                  "id": 2,
+                  "reference": "API261126Y5W23",
+                  "channel": "Api",
+                  "status": "Confirmed",
+                  "externalReference": "PARTNER-REF-1001",
+                  "inventoryId": 111,
+                  "title": "Chennai → Bengaluru | AC Seater + Sleeper (Online)",
+                  "category": "Bus",
+                  "origin": "Chennai",
+                  "destination": "Bengaluru",
+                  "travelDate": "2026-12-05T00:00:00",
+                  "nights": 1,
+                  "quantity": 2,
+                  "travellers": [
+                    {
+                      "name": "Asha Kumar",
+                      "age": 34,
+                      "gender": "Female",
+                      "documentNumber": null
+                    },
+                    {
+                      "name": "Ravi Kumar",
+                      "age": 36,
+                      "gender": "Male",
+                      "documentNumber": null
+                    }
+                  ],
+                  "customerName": "Asha Kumar",
+                  "customerEmail": "asha@example.com",
+                  "customerPhone": "+919800000000",
+                  "currency": "INR",
+                  "unitPrice": 945.0,
+                  "totalAmount": 1890.0,
+                  "payment": "Credit",
+                  "paid": false,
+                  "supplierReference": null,
+                  "ticketDetails": null,
+                  "attachmentUrl": null,
+                  "cancelRequested": false,
+                  "createdAt": "2026-11-26T13:22:54.5732355Z",
+                  "costAmount": null,
+                  "bookingReference": null,
+                  "customerLabel": null,
+                  "fromSupplier": false,
+                  "serviceDetails": "Seats 2 (seater), 3 (seater) · Boarding: Chennai Koyambedu 21:00 (Platform 4) · Dropping: Bengaluru Majestic 05:15 (+1 day)"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "Invalid API key."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "This seller's partner API is not active. Ask them to renew it."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "Not found"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests (120 a minute per key) or look-to-book limit",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait (rate limit)"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not possible as sent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/partner/bookings/{reference}/cancel": {
+      "post": {
+        "tags": [
+          "Partner API v2"
+        ],
+        "operationId": "partnerCancel",
+        "summary": "Cancel a pending booking, or ask to cancel a confirmed one",
+        "security": [
+          {
+            "partnerKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "reference",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Booking reference",
+            "example": "API261126Y5W23"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelRequest"
+              },
+              "example": {
+                "reason": "Customer changed plans"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Booking"
+                },
+                "example": {
+                  "id": 2,
+                  "reference": "API261126Y5W23",
+                  "channel": "Api",
+                  "status": "CancellationRequested",
+                  "externalReference": "PARTNER-REF-1001",
+                  "inventoryId": 111,
+                  "title": "Chennai → Bengaluru | AC Seater + Sleeper (Online)",
+                  "category": "Bus",
+                  "origin": "Chennai",
+                  "destination": "Bengaluru",
+                  "travelDate": "2026-12-05T00:00:00",
+                  "nights": 1,
+                  "quantity": 2,
+                  "travellers": [
+                    {
+                      "name": "Asha Kumar",
+                      "age": 34,
+                      "gender": "Female",
+                      "documentNumber": null
+                    },
+                    {
+                      "name": "Ravi Kumar",
+                      "age": 36,
+                      "gender": "Male",
+                      "documentNumber": null
+                    }
+                  ],
+                  "customerName": "Asha Kumar",
+                  "customerEmail": "asha@example.com",
+                  "customerPhone": "+919800000000",
+                  "currency": "INR",
+                  "unitPrice": 945.0,
+                  "totalAmount": 1890.0,
+                  "payment": "Credit",
+                  "paid": false,
+                  "supplierReference": null,
+                  "ticketDetails": null,
+                  "attachmentUrl": null,
+                  "cancelRequested": true,
+                  "createdAt": "2026-11-26T13:22:54.5732355",
+                  "costAmount": null,
+                  "bookingReference": null,
+                  "customerLabel": null,
+                  "fromSupplier": false,
+                  "serviceDetails": "Seats 2 (seater), 3 (seater) · Boarding: Chennai Koyambedu 21:00 (Platform 4) · Dropping: Bengaluru Majestic 05:15 (+1 day)"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Business rule or malformed request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "Cancellation already requested."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "Invalid API key."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "This seller's partner API is not active. Ask them to renew it."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "Not found"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests (120 a minute per key) or look-to-book limit",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait (rate limit)"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/partner/catalog/{id}/tour-slots": {
+      "get": {
+        "tags": [
+          "Partner API v2"
+        ],
+        "operationId": "partnerTourSlots",
+        "summary": "Sightseeing / activities: places left per time slot on a date",
+        "security": [
+          {
+            "partnerKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Slots",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TourSlot"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests (120 a minute per key) or look-to-book limit",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait (rate limit)"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not possible as sent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/distribution/inventory": {
+      "get": {
+        "tags": [
+          "Distribution API v1"
+        ],
+        "operationId": "distInventory",
+        "summary": "Active listings the agency publishes through its API",
+        "security": [
+          {
+            "distributionKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Category"
+            }
+          },
+          {
+            "name": "updatedSince",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "description": "UTC; a date or a date-time",
+            "example": "2026-11-01"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DistInventory"
+                },
+                "example": {
+                  "seller": "Example Air Consolidators",
+                  "count": 1,
+                  "items": [
+                    {
+                      "id": 1,
+                      "category": "Airline",
+                      "title": "DEL → DXB Series Fare | Emirates",
+                      "description": "DEL → DXB Series Fare | Emirates. Contact the seller for group requirements.",
+                      "origin": "New Delhi (DEL)",
+                      "destination": "Dubai (DXB)",
+                      "startDate": "2026-12-16T00:00:00",
+                      "endDate": "2026-12-16T00:00:00",
+                      "available": 2,
+                      "unit": "seat",
+                      "currency": "INR",
+                      "price": 20223.0,
+                      "attributes": {
+                        "airline": "Emirates",
+                        "flightNumber": "EK 511",
+                        "departureTime": "04:15",
+                        "arrivalTime": "06:35",
+                        "duration": "3h 50m",
+                        "aircraft": "Boeing 777-300ER",
+                        "stops": "Non-stop",
+                        "cabinClass": "Economy",
+                        "baggage": "30 kg + 7 kg cabin",
+                        "fareType": "Series fare",
+                        "tripType": "One way",
+                        "refundable": "Non-refundable"
+                      },
+                      "images": [],
+                      "inclusions": "Taxes included\nCheck-in baggage 30 kg",
+                      "exclusions": "Seat selection\nExtra baggage",
+                      "cancellationPolicy": "Non-refundable. Name change allowed up to 72 hours before departure at INR 2,500.",
+                      "updatedAt": "2026-11-26T13:04:06.5220788"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Business rule or malformed request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "title": "One or more validation errors occurred.",
+                  "status": 400,
+                  "errors": {
+                    "category": [
+                      "The value 'Foo' is not valid."
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "Invalid API key."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Plan does not include the API",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "API access needs the Premium Plus API plan."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests (120 a minute per key) or look-to-book limit",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait (rate limit)"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/distribution/inventory/{id}": {
+      "get": {
+        "tags": [
+          "Distribution API v1"
+        ],
+        "operationId": "distOne",
+        "summary": "Current price, stock and status of one listing",
+        "security": [
+          {
+            "distributionKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Listing id",
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DistOne"
+                },
+                "example": {
+                  "id": 1,
+                  "available": 2,
+                  "price": 20223.0,
+                  "currency": "INR",
+                  "status": "Active"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "Invalid API key."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Plan does not include the API",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "API access needs the Premium Plus API plan."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "Not found"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests (120 a minute per key) or look-to-book limit",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait (rate limit)"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not possible as sent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/distribution/catalog": {
+      "get": {
+        "tags": [
+          "Distribution API v1"
+        ],
+        "operationId": "ownCatalog",
+        "summary": "List products with your prices (agency own key)",
+        "security": [
+          {
+            "distributionKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Category"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Catalog"
+                },
+                "example": {
+                  "supplier": "Example Air Consolidators",
+                  "count": 1,
+                  "items": [
+                    {
+                      "id": 3,
+                      "category": "Airline",
+                      "title": "DEL → GOI Group Block | IndiGo",
+                      "description": "DEL → GOI Group Block | IndiGo. Contact the seller for group requirements.",
+                      "origin": "New Delhi (DEL)",
+                      "destination": "Goa (GOI)",
+                      "startDate": "2026-12-08T00:00:00",
+                      "endDate": "2026-12-08T00:00:00",
+                      "available": 40,
+                      "unit": "seat",
+                      "currency": "INR",
+                      "price": 4264.0,
+                      "isPerNight": false,
+                      "useRateCalendar": false,
+                      "attributes": {
+                        "airline": "IndiGo",
+                        "flightNumber": "6E 2134",
+                        "departureTime": "06:00",
+                        "arrivalTime": "08:35",
+                        "duration": "2h 35m",
+                        "aircraft": "Airbus A320neo",
+                        "stops": "Non-stop",
+                        "cabinClass": "Economy",
+                        "baggage": "15 kg",
+                        "fareType": "Group block",
+                        "tripType": "One way",
+                        "refundable": "Partially refundable"
+                      },
+                      "images": [],
+                      "inclusions": "15 kg check-in",
+                      "exclusions": "Seat selection, meals",
+                      "cancellationPolicy": "Cancellation up to 7 days before: 50% refund.",
+                      "instant": true,
+                      "rateCard": null,
+                      "package": null,
+                      "bus": null,
+                      "visa": null,
+                      "cruise": null,
+                      "event": null
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Business rule or malformed request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "title": "One or more validation errors occurred.",
+                  "status": 400,
+                  "errors": {
+                    "category": [
+                      "The value 'Nope' is not valid."
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "Invalid API key."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "This seller's partner API is not active. Ask them to renew it."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests (120 a minute per key) or look-to-book limit",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait (rate limit)"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/distribution/catalog/{id}": {
+      "get": {
+        "tags": [
+          "Distribution API v1"
+        ],
+        "operationId": "ownItem",
+        "summary": "One product with full details (agency own key)",
+        "security": [
+          {
+            "distributionKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Listing id",
+            "example": 111
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Product"
+                },
+                "example": {
+                  "id": 111,
+                  "category": "Bus",
+                  "title": "Chennai → Bengaluru | AC Seater + Sleeper (Online)",
+                  "description": "Pick exact seats: ladies' seats, a blocked seat, seater below and sleepers above. (Test listing for checking every scenario. Not a real offer.)",
+                  "origin": "Chennai",
+                  "destination": "Bengaluru",
+                  "startDate": "2026-11-27T00:00:00",
+                  "endDate": "2026-12-26T00:00:00",
+                  "available": 1410,
+                  "unit": "seat",
+                  "currency": "INR",
+                  "price": 945.0,
+                  "isPerNight": false,
+                  "useRateCalendar": true,
+                  "attributes": {
+                    "operator": "Example Bus Co",
+                    "busType": "AC Seater / Sleeper",
+                    "departureTime": "21:00",
+                    "arrivalTime": "05:15",
+                    "boardingPoint": "Chennai Koyambedu",
+                    "droppingPoint": "Bengaluru Majestic"
+                  },
+                  "images": [
+                    "/demo/showcase/bus.svg"
+                  ],
+                  "inclusions": "Seat, water, blanket",
+                  "exclusions": "Meals",
+                  "cancellationPolicy": "90% refund 48 h before, 75% 24 h, 50% 12 h, none after.",
+                  "instant": true,
+                  "rateCard": null,
+                  "package": null,
+                  "bus": {
+                    "layout": "Seater + Sleeper",
+                    "decks": 2,
+                    "rows": 10,
+                    "cols": 4,
+                    "seats": [
+                      {
+                        "id": "1",
+                        "deck": 0,
+                        "row": 0,
+                        "col": 0,
+                        "kind": "Seater",
+                        "ladies": true,
+                        "blocked": false,
+                        "price": 945.0
+                      },
+                      {
+                        "id": "2",
+                        "deck": 0,
+                        "row": 0,
+                        "col": 2,
+                        "kind": "Seater",
+                        "ladies": false,
+                        "blocked": false,
+                        "price": 945.0
+                      }
+                    ],
+                    "boarding": [
+                      {
+                        "id": "b1",
+                        "name": "Chennai Koyambedu",
+                        "time": "21:00",
+                        "dayOffset": 0,
+                        "landmark": "Platform 4",
+                        "phone": "044 2479 0000"
+                      },
+                      {
+                        "id": "b2",
+                        "name": "Guindy",
+                        "time": "21:30",
+                        "dayOffset": 0,
+                        "landmark": "Near the flyover",
+                        "phone": null
+                      }
+                    ],
+                    "dropping": [
+                      {
+                        "id": "d1",
+                        "name": "Bengaluru Hebbal",
+                        "time": "04:30",
+                        "dayOffset": 1,
+                        "landmark": null,
+                        "phone": null
+                      },
+                      {
+                        "id": "d2",
+                        "name": "Bengaluru Majestic",
+                        "time": "05:15",
+                        "dayOffset": 1,
+                        "landmark": "Platform 12",
+                        "phone": null
+                      }
+                    ],
+                    "amenities": [
+                      "Water bottle",
+                      "Blanket",
+                      "Charging point",
+                      "CCTV",
+                      "GPS live tracking"
+                    ],
+                    "cancellation": [
+                      {
+                        "hoursBefore": 48,
+                        "refundPercent": 90
+                      },
+                      {
+                        "hoursBefore": 24,
+                        "refundPercent": 75
+                      },
+                      {
+                        "hoursBefore": 12,
+                        "refundPercent": 50
+                      },
+                      {
+                        "hoursBefore": 0,
+                        "refundPercent": 0
+                      }
+                    ],
+                    "duration": "8h 15m",
+                    "fromPrice": 945.0
+                  },
+                  "visa": null,
+                  "cruise": null,
+                  "event": null
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "Invalid API key."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "This seller's partner API is not active. Ask them to renew it."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found / not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "This product is not available."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests (120 a minute per key) or look-to-book limit",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait (rate limit)"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not possible as sent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/distribution/catalog/{id}/rates": {
+      "get": {
+        "tags": [
+          "Distribution API v1"
+        ],
+        "operationId": "ownRates",
+        "summary": "Prices and stock per date (date-wise products; up to 120 dates) (agency own key)",
+        "security": [
+          {
+            "distributionKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Listing id",
+            "example": 111
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DateRate"
+                  }
+                },
+                "example": [
+                  {
+                    "date": "2026-11-27T00:00:00",
+                    "price": 945.0,
+                    "available": 47
+                  },
+                  {
+                    "date": "2026-11-28T00:00:00",
+                    "price": 945.0,
+                    "available": 47
+                  }
+                ]
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "Invalid API key."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "This seller's partner API is not active. Ask them to renew it."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found / not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "This product is not available."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests (120 a minute per key) or look-to-book limit",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait (rate limit)"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not possible as sent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/distribution/catalog/{id}/bus-seats": {
+      "get": {
+        "tags": [
+          "Distribution API v1"
+        ],
+        "operationId": "ownBusSeats",
+        "summary": "Bus seats taken on a date (agency own key)",
+        "security": [
+          {
+            "distributionKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Listing id",
+            "example": 111
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "example": "2026-12-05",
+            "description": "Travel date (required; missing = 400)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusTaken"
+                },
+                "example": {
+                  "date": "2026-12-05T00:00:00",
+                  "taken": [
+                    "2",
+                    "3"
+                  ],
+                  "female": [
+                    "3"
+                  ],
+                  "free": 45
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "Invalid API key."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "This seller's partner API is not active. Ask them to renew it."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found / not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "This product is not available."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests (120 a minute per key) or look-to-book limit",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait (rate limit)"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not possible as sent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/distribution/catalog/{id}/event-seats": {
+      "get": {
+        "tags": [
+          "Distribution API v1"
+        ],
+        "operationId": "ownEventSeats",
+        "summary": "Seats taken and standing tickets left for one show (agency own key)",
+        "security": [
+          {
+            "distributionKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Listing id",
+            "example": 120
+          },
+          {
+            "name": "show",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "p1"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventTaken"
+                },
+                "example": {
+                  "showId": "p1",
+                  "taken": [],
+                  "standingLeft": {
+                    "GA": 300
+                  },
+                  "left": 423
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Business rule or malformed request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "title": "One or more validation errors occurred.",
+                  "status": 400,
+                  "errors": {
+                    "show": [
+                      "The show field is required."
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "Invalid API key."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "This seller's partner API is not active. Ask them to renew it."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found / not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "This product is not available."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests (120 a minute per key) or look-to-book limit",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait (rate limit)"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/distribution/catalog/{id}/cruise-cabins": {
+      "get": {
+        "tags": [
+          "Distribution API v1"
+        ],
+        "operationId": "ownCruiseCabins",
+        "summary": "Cabins left per sail date and cabin category (agency own key)",
+        "security": [
+          {
+            "distributionKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Listing id",
+            "example": 119
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CruiseLeft"
+                  }
+                },
+                "example": [
+                  {
+                    "sailingId": "s1",
+                    "date": "2026-12-10T00:00:00Z",
+                    "left": {
+                      "I1": 10,
+                      "O1": 8,
+                      "B1": 6,
+                      "S1": 2
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "Invalid API key."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "This seller's partner API is not active. Ask them to renew it."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found / not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "This product is not available."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests (120 a minute per key) or look-to-book limit",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait (rate limit)"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not possible as sent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/distribution/quote": {
+      "post": {
+        "tags": [
+          "Distribution API v1"
+        ],
+        "operationId": "ownQuote",
+        "summary": "Exact price for a booking (agency own key)",
+        "security": [
+          {
+            "distributionKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuoteRequest"
+              },
+              "examples": {
+                "simple": {
+                  "summary": "Flight (no options)",
+                  "value": {
+                    "inventoryId": 105,
+                    "quantity": 2
+                  }
+                },
+                "bucketDate": {
+                  "summary": "Date-wise flight with fare buckets",
+                  "value": {
+                    "inventoryId": 152,
+                    "quantity": 2,
+                    "travelDate": "2026-12-16"
+                  }
+                },
+                "hotelPlain": {
+                  "summary": "Hotel, 3 nights",
+                  "value": {
+                    "inventoryId": 107,
+                    "quantity": 1,
+                    "travelDate": "2026-12-20",
+                    "nights": 3
+                  }
+                },
+                "hotelRooms": {
+                  "summary": "Hotel rooms by occupancy",
+                  "value": {
+                    "inventoryId": 107,
+                    "quantity": 2,
+                    "travelDate": "2026-12-20",
+                    "nights": 2,
+                    "rate": {
+                      "optionId": "",
+                      "hotel": {
+                        "rooms": [
+                          {
+                            "adults": 1,
+                            "childBed": 0,
+                            "childNoBed": 0
+                          },
+                          {
+                            "adults": 3,
+                            "childBed": 1,
+                            "childNoBed": 0
+                          }
+                        ]
+                      }
+                    }
+                  }
+                },
+                "carTransfer": {
+                  "summary": "Car transfer with vehicle, extra and return",
+                  "value": {
+                    "inventoryId": 112,
+                    "quantity": 1,
+                    "rate": {
+                      "optionId": "maa-city",
+                      "extras": [
+                        "seat"
+                      ],
+                      "vehicleId": "suv",
+                      "trip": {
+                        "return": true,
+                        "pickupAt": "2026-12-20T23:30:00",
+                        "flightNumber": "6E 123",
+                        "adults": 3,
+                        "children": 1,
+                        "bags": 3,
+                        "pickupAddress": "Terminal 1",
+                        "dropAddress": "Hotel X, Egmore",
+                        "returnAt": "2026-12-23T10:00:00",
+                        "returnFlightNumber": "6E 456"
+                      }
+                    }
+                  }
+                },
+                "carHourly": {
+                  "summary": "Car hourly hire",
+                  "value": {
+                    "inventoryId": 112,
+                    "quantity": 1,
+                    "travelDate": "2026-12-21",
+                    "rate": {
+                      "optionId": "full",
+                      "guided": false
+                    }
+                  }
+                },
+                "carKm": {
+                  "summary": "Car price by km",
+                  "value": {
+                    "inventoryId": 112,
+                    "quantity": 1,
+                    "rate": {
+                      "optionId": "km",
+                      "trip": {
+                        "return": false,
+                        "pickupAt": "2026-12-20T10:00:00",
+                        "adults": 2,
+                        "children": 0,
+                        "bags": 2,
+                        "from": "Chennai Airport (MAA)",
+                        "to": "Mahabalipuram"
+                      }
+                    }
+                  }
+                },
+                "bus": {
+                  "summary": "Bus seats with boarding and dropping",
+                  "value": {
+                    "inventoryId": 111,
+                    "quantity": 2,
+                    "travelDate": "2026-12-05",
+                    "rate": {
+                      "optionId": "",
+                      "bus": {
+                        "seats": [
+                          "2",
+                          "3"
+                        ],
+                        "boardingId": "b1",
+                        "droppingId": "d2"
+                      }
+                    }
+                  }
+                },
+                "tour": {
+                  "summary": "Tour slot, tickets and add-on",
+                  "value": {
+                    "inventoryId": 116,
+                    "quantity": 3,
+                    "travelDate": "2026-12-10",
+                    "rate": {
+                      "optionId": "",
+                      "tour": {
+                        "slotId": "s1",
+                        "tickets": {
+                          "t1": 2,
+                          "t2": 1
+                        }
+                      },
+                      "extras": [
+                        "t1"
+                      ]
+                    }
+                  }
+                },
+                "holiday": {
+                  "summary": "Holiday by occupancy with choices and add-on",
+                  "value": {
+                    "inventoryId": 109,
+                    "quantity": 3,
+                    "travelDate": "2026-12-15",
+                    "rate": {
+                      "optionId": "",
+                      "package": {
+                        "twin": 2,
+                        "single": 0,
+                        "triple": 0,
+                        "childBed": 1,
+                        "childNoBed": 0,
+                        "infant": 1
+                      },
+                      "choices": {
+                        "hotel": "h4",
+                        "flight": "f1"
+                      },
+                      "extras": [
+                        "a1"
+                      ]
+                    }
+                  }
+                },
+                "cruise": {
+                  "summary": "Cruise sail date and cabin",
+                  "value": {
+                    "inventoryId": 119,
+                    "quantity": 1,
+                    "rate": {
+                      "optionId": "",
+                      "cruise": {
+                        "sailingId": "s1",
+                        "rooms": [
+                          {
+                            "cabinId": "B1",
+                            "adults": 2,
+                            "children": 1
+                          }
+                        ]
+                      }
+                    }
+                  }
+                },
+                "eventSeats": {
+                  "summary": "Event seats + standing",
+                  "value": {
+                    "inventoryId": 120,
+                    "quantity": 3,
+                    "rate": {
+                      "optionId": "",
+                      "event": {
+                        "showId": "p1",
+                        "seats": [
+                          "PS-A5",
+                          "PS-A6"
+                        ],
+                        "standing": {
+                          "GA": 1
+                        }
+                      }
+                    }
+                  }
+                },
+                "eventStanding": {
+                  "summary": "Event standing only",
+                  "value": {
+                    "inventoryId": 126,
+                    "quantity": 2,
+                    "rate": {
+                      "optionId": "",
+                      "event": {
+                        "showId": "p1",
+                        "standing": {
+                          "GA": 2
+                        }
+                      }
+                    }
+                  }
+                },
+                "visa": {
+                  "summary": "Visa with express",
+                  "value": {
+                    "inventoryId": 114,
+                    "quantity": 3,
+                    "rate": {
+                      "optionId": "",
+                      "visa": {
+                        "adults": 2,
+                        "children": 1,
+                        "express": true
+                      }
+                    }
+                  }
+                },
+                "heliPrivate": {
+                  "summary": "Helicopter private flight",
+                  "value": {
+                    "inventoryId": 117,
+                    "quantity": 5,
+                    "travelDate": "2026-12-12",
+                    "rate": {
+                      "optionId": "private"
+                    }
+                  }
+                },
+                "insurance": {
+                  "summary": "Insurance by trip days and ages",
+                  "value": {
+                    "inventoryId": 127,
+                    "quantity": 2,
+                    "travelDate": "2026-12-20",
+                    "rate": {
+                      "optionId": "",
+                      "insurance": {
+                        "days": 10,
+                        "ages": [
+                          35,
+                          65
+                        ]
+                      }
+                    }
+                  }
+                },
+                "rail": {
+                  "summary": "Rail pass option and travellers",
+                  "value": {
+                    "inventoryId": 129,
+                    "quantity": 3,
+                    "rate": {
+                      "optionId": "",
+                      "rail": {
+                        "optionId": "g4-2",
+                        "adults": 2,
+                        "youths": 0,
+                        "seniors": 0,
+                        "children": 1
+                      }
+                    }
+                  }
+                },
+                "charter": {
+                  "summary": "Charter hours, guests and extras",
+                  "value": {
+                    "inventoryId": 131,
+                    "quantity": 1,
+                    "travelDate": "2026-12-18",
+                    "rate": {
+                      "optionId": "",
+                      "charter": {
+                        "units": 3,
+                        "guests": 6,
+                        "time": "10:00",
+                        "route": "BOM-GOI-BOM",
+                        "extras": [
+                          "cat",
+                          "lounge"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "mice": {
+                  "summary": "MICE package for a group",
+                  "value": {
+                    "inventoryId": 135,
+                    "quantity": 60
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Quote"
+                },
+                "example": {
+                  "unitPrice": 945.0,
+                  "total": 1890.0,
+                  "nights": 1,
+                  "currency": "INR",
+                  "details": "Seats 2 (seater), 3 (seater) · Boarding: Chennai Koyambedu 21:00 (Platform 4) · Dropping: Bengaluru Majestic 05:15 (+1 day)"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Business rule or malformed request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "You chose 1 seat(s) for 2 traveller(s)."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "Invalid API key."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "This seller's partner API is not active. Ask them to renew it."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found / not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "This product is not available."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests (120 a minute per key) or look-to-book limit",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait (rate limit)"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/distribution/bookings": {
+      "post": {
+        "tags": [
+          "Distribution API v1"
+        ],
+        "operationId": "ownBook",
+        "summary": "Book (agency own key)",
+        "security": [
+          {
+            "distributionKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookingRequest"
+              },
+              "example": {
+                "inventoryId": 111,
+                "quantity": 2,
+                "travelDate": "2026-12-05",
+                "customerName": "Asha Kumar",
+                "customerEmail": "asha@example.com",
+                "customerPhone": "+919800000000",
+                "travellers": [
+                  {
+                    "name": "Asha Kumar",
+                    "age": 34,
+                    "gender": "Female",
+                    "documentNumber": null
+                  },
+                  {
+                    "name": "Ravi Kumar",
+                    "age": 36,
+                    "gender": "Male",
+                    "documentNumber": null
+                  }
+                ],
+                "notes": "Window seats if possible",
+                "externalReference": "PARTNER-REF-1001",
+                "rate": {
+                  "optionId": "",
+                  "bus": {
+                    "seats": [
+                      "2",
+                      "3"
+                    ],
+                    "boardingId": "b1",
+                    "droppingId": "d2"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Booking"
+                },
+                "example": {
+                  "id": 2,
+                  "reference": "API261126Y5W23",
+                  "channel": "Api",
+                  "status": "Confirmed",
+                  "externalReference": "PARTNER-REF-1001",
+                  "inventoryId": 111,
+                  "title": "Chennai → Bengaluru | AC Seater + Sleeper (Online)",
+                  "category": "Bus",
+                  "origin": "Chennai",
+                  "destination": "Bengaluru",
+                  "travelDate": "2026-12-05T00:00:00",
+                  "nights": 1,
+                  "quantity": 2,
+                  "travellers": [
+                    {
+                      "name": "Asha Kumar",
+                      "age": 34,
+                      "gender": "Female",
+                      "documentNumber": null
+                    },
+                    {
+                      "name": "Ravi Kumar",
+                      "age": 36,
+                      "gender": "Male",
+                      "documentNumber": null
+                    }
+                  ],
+                  "customerName": "Asha Kumar",
+                  "customerEmail": "asha@example.com",
+                  "customerPhone": "+919800000000",
+                  "currency": "INR",
+                  "unitPrice": 945.0,
+                  "totalAmount": 1890.0,
+                  "payment": "Credit",
+                  "paid": false,
+                  "supplierReference": null,
+                  "ticketDetails": null,
+                  "attachmentUrl": null,
+                  "cancelRequested": false,
+                  "createdAt": "2026-11-26T13:22:54.5732355Z",
+                  "costAmount": null,
+                  "bookingReference": null,
+                  "customerLabel": null,
+                  "fromSupplier": false,
+                  "serviceDetails": "Seats 2 (seater), 3 (seater) · Boarding: Chennai Koyambedu 21:00 (Platform 4) · Dropping: Bengaluru Majestic 05:15 (+1 day)"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Business rule or malformed request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "This order (INR 5,460.00) is more than your available credit (1,000.00). Please contact the agency."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "Invalid API key."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Read-only key or API not active",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "This API key can read content but not book."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found / not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "This product is not available."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests (120 a minute per key) or look-to-book limit",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait (rate limit)"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Distribution API v1"
+        ],
+        "operationId": "ownBookings",
+        "summary": "Your latest 200 bookings, newest first (agency own key)",
+        "security": [
+          {
+            "distributionKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Booking"
+                  }
+                },
+                "example": [
+                  {
+                    "id": 2,
+                    "reference": "API261126Y5W23",
+                    "channel": "Api",
+                    "status": "Confirmed",
+                    "externalReference": "PARTNER-REF-1001",
+                    "inventoryId": 111,
+                    "title": "Chennai → Bengaluru | AC Seater + Sleeper (Online)",
+                    "category": "Bus",
+                    "origin": "Chennai",
+                    "destination": "Bengaluru",
+                    "travelDate": "2026-12-05T00:00:00",
+                    "nights": 1,
+                    "quantity": 2,
+                    "travellers": [
+                      {
+                        "name": "Asha Kumar",
+                        "age": 34,
+                        "gender": "Female",
+                        "documentNumber": null
+                      },
+                      {
+                        "name": "Ravi Kumar",
+                        "age": 36,
+                        "gender": "Male",
+                        "documentNumber": null
+                      }
+                    ],
+                    "customerName": "Asha Kumar",
+                    "customerEmail": "asha@example.com",
+                    "customerPhone": "+919800000000",
+                    "currency": "INR",
+                    "unitPrice": 945.0,
+                    "totalAmount": 1890.0,
+                    "payment": "Credit",
+                    "paid": false,
+                    "supplierReference": null,
+                    "ticketDetails": null,
+                    "attachmentUrl": null,
+                    "cancelRequested": false,
+                    "createdAt": "2026-11-26T13:22:54.5732355Z",
+                    "costAmount": null,
+                    "bookingReference": null,
+                    "customerLabel": null,
+                    "fromSupplier": false,
+                    "serviceDetails": "Seats 2 (seater), 3 (seater) · Boarding: Chennai Koyambedu 21:00 (Platform 4) · Dropping: Bengaluru Majestic 05:15 (+1 day)"
+                  }
+                ]
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "Invalid API key."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "This seller's partner API is not active. Ask them to renew it."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests (120 a minute per key) or look-to-book limit",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait (rate limit)"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not possible as sent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/distribution/bookings/{reference}": {
+      "get": {
+        "tags": [
+          "Distribution API v1"
+        ],
+        "operationId": "ownBooking",
+        "summary": "One booking (agency own key)",
+        "security": [
+          {
+            "distributionKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "reference",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Booking reference",
+            "example": "API261126Y5W23"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Booking"
+                },
+                "example": {
+                  "id": 2,
+                  "reference": "API261126Y5W23",
+                  "channel": "Api",
+                  "status": "Confirmed",
+                  "externalReference": "PARTNER-REF-1001",
+                  "inventoryId": 111,
+                  "title": "Chennai → Bengaluru | AC Seater + Sleeper (Online)",
+                  "category": "Bus",
+                  "origin": "Chennai",
+                  "destination": "Bengaluru",
+                  "travelDate": "2026-12-05T00:00:00",
+                  "nights": 1,
+                  "quantity": 2,
+                  "travellers": [
+                    {
+                      "name": "Asha Kumar",
+                      "age": 34,
+                      "gender": "Female",
+                      "documentNumber": null
+                    },
+                    {
+                      "name": "Ravi Kumar",
+                      "age": 36,
+                      "gender": "Male",
+                      "documentNumber": null
+                    }
+                  ],
+                  "customerName": "Asha Kumar",
+                  "customerEmail": "asha@example.com",
+                  "customerPhone": "+919800000000",
+                  "currency": "INR",
+                  "unitPrice": 945.0,
+                  "totalAmount": 1890.0,
+                  "payment": "Credit",
+                  "paid": false,
+                  "supplierReference": null,
+                  "ticketDetails": null,
+                  "attachmentUrl": null,
+                  "cancelRequested": false,
+                  "createdAt": "2026-11-26T13:22:54.5732355Z",
+                  "costAmount": null,
+                  "bookingReference": null,
+                  "customerLabel": null,
+                  "fromSupplier": false,
+                  "serviceDetails": "Seats 2 (seater), 3 (seater) · Boarding: Chennai Koyambedu 21:00 (Platform 4) · Dropping: Bengaluru Majestic 05:15 (+1 day)"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "Invalid API key."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "This seller's partner API is not active. Ask them to renew it."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "Not found"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests (120 a minute per key) or look-to-book limit",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait (rate limit)"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not possible as sent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/distribution/bookings/{reference}/cancel": {
+      "post": {
+        "tags": [
+          "Distribution API v1"
+        ],
+        "operationId": "ownCancel",
+        "summary": "Cancel a pending booking, or ask to cancel a confirmed one (agency own key)",
+        "security": [
+          {
+            "distributionKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "reference",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Booking reference",
+            "example": "API261126Y5W23"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelRequest"
+              },
+              "example": {
+                "reason": "Customer changed plans"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Booking"
+                },
+                "example": {
+                  "id": 2,
+                  "reference": "API261126Y5W23",
+                  "channel": "Api",
+                  "status": "CancellationRequested",
+                  "externalReference": "PARTNER-REF-1001",
+                  "inventoryId": 111,
+                  "title": "Chennai → Bengaluru | AC Seater + Sleeper (Online)",
+                  "category": "Bus",
+                  "origin": "Chennai",
+                  "destination": "Bengaluru",
+                  "travelDate": "2026-12-05T00:00:00",
+                  "nights": 1,
+                  "quantity": 2,
+                  "travellers": [
+                    {
+                      "name": "Asha Kumar",
+                      "age": 34,
+                      "gender": "Female",
+                      "documentNumber": null
+                    },
+                    {
+                      "name": "Ravi Kumar",
+                      "age": 36,
+                      "gender": "Male",
+                      "documentNumber": null
+                    }
+                  ],
+                  "customerName": "Asha Kumar",
+                  "customerEmail": "asha@example.com",
+                  "customerPhone": "+919800000000",
+                  "currency": "INR",
+                  "unitPrice": 945.0,
+                  "totalAmount": 1890.0,
+                  "payment": "Credit",
+                  "paid": false,
+                  "supplierReference": null,
+                  "ticketDetails": null,
+                  "attachmentUrl": null,
+                  "cancelRequested": true,
+                  "createdAt": "2026-11-26T13:22:54.5732355",
+                  "costAmount": null,
+                  "bookingReference": null,
+                  "customerLabel": null,
+                  "fromSupplier": false,
+                  "serviceDetails": "Seats 2 (seater), 3 (seater) · Boarding: Chennai Koyambedu 21:00 (Platform 4) · Dropping: Bengaluru Majestic 05:15 (+1 day)"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Business rule or malformed request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "Cancellation already requested."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "Invalid API key."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "This seller's partner API is not active. Ask them to renew it."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "Not found"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests (120 a minute per key) or look-to-book limit",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait (rate limit)"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/distribution/catalog/{id}/tour-slots": {
+      "get": {
+        "tags": [
+          "Distribution API v1"
+        ],
+        "operationId": "ownTourSlots",
+        "summary": "Sightseeing / activities: places left per time slot on a date (agency own key)",
+        "security": [
+          {
+            "distributionKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Slots",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TourSlot"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests (120 a minute per key) or look-to-book limit",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait (rate limit)"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not possible as sent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "partnerKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Api-Key",
+        "description": "Partner key m4tp_... issued by the agency (Network > API & partners > Partner keys)"
+      },
+      "distributionKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Api-Key",
+        "description": "The agency's own key m4t_... (Network > API & partners > Your API key)"
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "errors": {
+            "type": "object",
+            "nullable": true,
+            "description": "Request-format errors only: field -> messages",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "required": [
+          "message"
+        ]
+      },
+      "Category": {
+        "type": "string",
+        "enum": [
+          "Airline",
+          "Hotel",
+          "Holidays",
+          "Bus",
+          "Car",
+          "Visa",
+          "Activity",
+          "Sightseeing",
+          "Helicopter",
+          "Cruise",
+          "Event",
+          "Insurance",
+          "Rail",
+          "Charter",
+          "Mice",
+          "AirportService"
+        ]
+      },
+      "Traveller": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Full name as on the ID"
+          },
+          "age": {
+            "type": "integer",
+            "description": "Age in years",
+            "nullable": true
+          },
+          "gender": {
+            "type": "string",
+            "description": "Male, Female or Other",
+            "nullable": true
+          },
+          "documentNumber": {
+            "type": "string",
+            "description": "Passport / ID number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "RateOptionView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "group": {
+            "type": "string",
+            "description": "Airport transfer, Train station, Bus station, Hourly hire, Tour, Day trip, Other"
+          },
+          "place": {
+            "type": "string",
+            "nullable": true
+          },
+          "title": {
+            "type": "string"
+          },
+          "price": {
+            "type": "number",
+            "nullable": true
+          },
+          "guidedPrice": {
+            "type": "number",
+            "nullable": true
+          },
+          "hours": {
+            "type": "integer",
+            "nullable": true
+          },
+          "km": {
+            "type": "integer",
+            "nullable": true
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "inclusions": {
+            "type": "string",
+            "nullable": true
+          },
+          "exclusions": {
+            "type": "string",
+            "nullable": true
+          },
+          "returnPrice": {
+            "type": "number",
+            "nullable": true
+          },
+          "shared": {
+            "type": "boolean",
+            "description": "Priced per person"
+          },
+          "minutes": {
+            "type": "integer",
+            "nullable": true
+          },
+          "freeWaitMinutes": {
+            "type": "integer",
+            "nullable": true
+          },
+          "meetGreet": {
+            "type": "boolean"
+          }
+        }
+      },
+      "RateCard": {
+        "type": "object",
+        "properties": {
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RateOptionView"
+            }
+          },
+          "extras": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "price": {
+                  "type": "number",
+                  "nullable": true
+                }
+              }
+            }
+          },
+          "transfer": {
+            "type": "object",
+            "properties": {
+              "nightPercent": {
+                "type": "number"
+              },
+              "nightFrom": {
+                "type": "string",
+                "nullable": true
+              },
+              "nightTo": {
+                "type": "string",
+                "nullable": true
+              },
+              "freeCancelHours": {
+                "type": "integer",
+                "nullable": true
+              },
+              "minNoticeHours": {
+                "type": "integer",
+                "nullable": true
+              }
+            },
+            "nullable": true
+          },
+          "km": {
+            "type": "object",
+            "properties": {
+              "cities": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "maxKm": {
+                "type": "integer"
+              },
+              "freeWaitMinutes": {
+                "type": "integer",
+                "nullable": true
+              },
+              "meetGreet": {
+                "type": "boolean"
+              }
+            },
+            "nullable": true
+          },
+          "vehicles": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "seats": {
+                  "type": "integer"
+                },
+                "bags": {
+                  "type": "integer"
+                },
+                "prices": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "number",
+                    "nullable": true
+                  }
+                },
+                "km": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "nullable": true
+          }
+        },
+        "description": "Car rate card at the partner's prices."
+      },
+      "BusPoint": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "time": {
+            "type": "string",
+            "description": "Local time HH:mm"
+          },
+          "dayOffset": {
+            "type": "integer",
+            "description": "Days after departure"
+          },
+          "landmark": {
+            "type": "string",
+            "nullable": true
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "BusView": {
+        "type": "object",
+        "properties": {
+          "layout": {
+            "type": "string"
+          },
+          "decks": {
+            "type": "integer"
+          },
+          "rows": {
+            "type": "integer"
+          },
+          "cols": {
+            "type": "integer"
+          },
+          "seats": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "deck": {
+                  "type": "integer"
+                },
+                "row": {
+                  "type": "integer"
+                },
+                "col": {
+                  "type": "integer"
+                },
+                "kind": {
+                  "type": "string",
+                  "description": "Seater, Sleeper, ..."
+                },
+                "ladies": {
+                  "type": "boolean"
+                },
+                "blocked": {
+                  "type": "boolean"
+                },
+                "price": {
+                  "type": "number",
+                  "nullable": true
+                }
+              }
+            }
+          },
+          "boarding": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BusPoint"
+            }
+          },
+          "dropping": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BusPoint"
+            }
+          },
+          "amenities": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "cancellation": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "hoursBefore": {
+                  "type": "integer"
+                },
+                "refundPercent": {
+                  "type": "number"
+                }
+              }
+            }
+          },
+          "duration": {
+            "type": "string",
+            "nullable": true
+          },
+          "fromPrice": {
+            "type": "number",
+            "nullable": true
+          }
+        }
+      },
+      "Product": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Listing id (use as inventoryId)"
+          },
+          "category": {
+            "$ref": "#/components/schemas/Category"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "origin": {
+            "type": "string",
+            "nullable": true
+          },
+          "destination": {
+            "type": "string",
+            "nullable": true
+          },
+          "startDate": {
+            "type": "string",
+            "description": "Calendar date (midnight, no zone)",
+            "format": "date-time",
+            "nullable": true
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "available": {
+            "type": "integer",
+            "description": "Units left (listing level)"
+          },
+          "unit": {
+            "type": "string",
+            "description": "seat, room, person, vehicle, pass, traveller, charter, delegate, ..."
+          },
+          "currency": {
+            "type": "string",
+            "description": "3-letter currency"
+          },
+          "price": {
+            "type": "number",
+            "description": "Partner's 'from' price per unit (hotels: per room per night)"
+          },
+          "isPerNight": {
+            "type": "boolean"
+          },
+          "useRateCalendar": {
+            "type": "boolean",
+            "description": "Date-wise prices: call /rates"
+          },
+          "attributes": {
+            "type": "object",
+            "additionalProperties": true,
+            "nullable": true
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Path on the MP4 server"
+            }
+          },
+          "inclusions": {
+            "type": "string",
+            "nullable": true
+          },
+          "exclusions": {
+            "type": "string",
+            "nullable": true
+          },
+          "cancellationPolicy": {
+            "type": "string",
+            "nullable": true
+          },
+          "instant": {
+            "type": "boolean",
+            "description": "Normally confirmed at once"
+          },
+          "rateCard": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RateCard"
+              }
+            ],
+            "nullable": true
+          },
+          "package": {
+            "type": "object",
+            "additionalProperties": true,
+            "nullable": true,
+            "description": "Package / tour / MICE details: itinerary, addons, fares (occupancy), options (choices), slots, tickets, payments, cancellation"
+          },
+          "bus": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BusView"
+              }
+            ],
+            "nullable": true
+          },
+          "visa": {
+            "type": "object",
+            "additionalProperties": true,
+            "nullable": true,
+            "description": "Visa facts, documents, prices {adult, child, expressExtra}"
+          },
+          "cruise": {
+            "type": "object",
+            "additionalProperties": true,
+            "nullable": true,
+            "description": "Ship, days, cabins, sailings[{id, date, fares[{cabinId, perPerson, single, third, child, cabins}]}], portCharges, gratuities"
+          },
+          "event": {
+            "type": "object",
+            "additionalProperties": true,
+            "nullable": true,
+            "description": "Venue, sections[{id, name, kind, price, ...}], shows[{id, start, gatesOpen, ends, prices}], earlyBird, groupMin, groupPercent, maxPerOrder"
+          }
+        }
+      },
+      "Catalog": {
+        "type": "object",
+        "properties": {
+          "supplier": {
+            "type": "string",
+            "description": "The agency's name"
+          },
+          "count": {
+            "type": "integer"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Product"
+            }
+          }
+        }
+      },
+      "DateRate": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "price": {
+            "type": "number",
+            "description": "Partner price per unit on the date"
+          },
+          "available": {
+            "type": "integer"
+          }
+        }
+      },
+      "BusTaken": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "taken": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "female": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "free": {
+            "type": "integer"
+          }
+        }
+      },
+      "EventTaken": {
+        "type": "object",
+        "properties": {
+          "showId": {
+            "type": "string"
+          },
+          "taken": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "standingLeft": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer"
+            }
+          },
+          "left": {
+            "type": "integer"
+          }
+        }
+      },
+      "CruiseLeft": {
+        "type": "object",
+        "properties": {
+          "sailingId": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "left": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "Cabin category id -> cabins left"
+          }
+        }
+      },
+      "TransferTrip": {
+        "type": "object",
+        "properties": {
+          "return": {
+            "type": "boolean"
+          },
+          "pickupAt": {
+            "type": "string",
+            "description": "Local pickup date-time",
+            "format": "date-time"
+          },
+          "flightNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "adults": {
+            "type": "integer"
+          },
+          "children": {
+            "type": "integer"
+          },
+          "infants": {
+            "type": "integer"
+          },
+          "bags": {
+            "type": "integer"
+          },
+          "pickupAddress": {
+            "type": "string",
+            "nullable": true
+          },
+          "dropAddress": {
+            "type": "string",
+            "nullable": true
+          },
+          "returnAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "returnFlightNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "reverse": {
+            "type": "boolean",
+            "description": "From the zone to the airport / station"
+          },
+          "from": {
+            "type": "string",
+            "description": "Price by km: pickup place",
+            "nullable": true
+          },
+          "to": {
+            "type": "string",
+            "description": "Price by km: drop place",
+            "nullable": true
+          }
+        },
+        "required": [
+          "return",
+          "pickupAt",
+          "adults",
+          "children",
+          "bags"
+        ]
+      },
+      "BusPick": {
+        "type": "object",
+        "properties": {
+          "seats": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "boardingId": {
+            "type": "string",
+            "nullable": true
+          },
+          "droppingId": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "seats"
+        ]
+      },
+      "TourPick": {
+        "type": "object",
+        "properties": {
+          "slotId": {
+            "type": "string",
+            "nullable": true
+          },
+          "tickets": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "nullable": true,
+            "description": "Ticket type id -> count"
+          }
+        }
+      },
+      "VisaPick": {
+        "type": "object",
+        "properties": {
+          "adults": {
+            "type": "integer"
+          },
+          "children": {
+            "type": "integer"
+          },
+          "express": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "adults",
+          "children",
+          "express"
+        ]
+      },
+      "CruisePick": {
+        "type": "object",
+        "properties": {
+          "sailingId": {
+            "type": "string",
+            "nullable": true
+          },
+          "rooms": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "cabinId": {
+                  "type": "string"
+                },
+                "adults": {
+                  "type": "integer"
+                },
+                "children": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "cabinId",
+                "adults",
+                "children"
+              ]
+            }
+          }
+        },
+        "required": [
+          "rooms"
+        ]
+      },
+      "EventPick": {
+        "type": "object",
+        "properties": {
+          "showId": {
+            "type": "string",
+            "nullable": true
+          },
+          "seats": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "standing": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "nullable": true,
+            "description": "Standing section id -> tickets"
+          }
+        }
+      },
+      "PackagePick": {
+        "type": "object",
+        "properties": {
+          "twin": {
+            "type": "integer"
+          },
+          "single": {
+            "type": "integer"
+          },
+          "triple": {
+            "type": "integer"
+          },
+          "childBed": {
+            "type": "integer"
+          },
+          "childNoBed": {
+            "type": "integer"
+          },
+          "infant": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "twin",
+          "single",
+          "triple",
+          "childBed",
+          "childNoBed",
+          "infant"
+        ]
+      },
+      "HotelPick": {
+        "type": "object",
+        "properties": {
+          "rooms": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "adults": {
+                  "type": "integer"
+                },
+                "childBed": {
+                  "type": "integer"
+                },
+                "childNoBed": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "adults",
+                "childBed",
+                "childNoBed"
+              ]
+            }
+          }
+        },
+        "required": [
+          "rooms"
+        ]
+      },
+      "InsurancePick": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "integer",
+            "description": "Trip length in days"
+          },
+          "ages": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "One age per traveller"
+          }
+        },
+        "required": [
+          "days",
+          "ages"
+        ]
+      },
+      "RailPick": {
+        "type": "object",
+        "properties": {
+          "optionId": {
+            "type": "string",
+            "description": "Pass option id"
+          },
+          "adults": {
+            "type": "integer"
+          },
+          "youths": {
+            "type": "integer"
+          },
+          "seniors": {
+            "type": "integer"
+          },
+          "children": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "optionId",
+          "adults"
+        ]
+      },
+      "CharterPick": {
+        "type": "object",
+        "properties": {
+          "units": {
+            "type": "integer",
+            "description": "Hours or days (1 for per trip)"
+          },
+          "guests": {
+            "type": "integer"
+          },
+          "time": {
+            "type": "string",
+            "description": "Start time HH:mm",
+            "nullable": true
+          },
+          "route": {
+            "type": "string",
+            "nullable": true
+          },
+          "extras": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          }
+        },
+        "required": [
+          "units",
+          "guests"
+        ]
+      },
+      "RateSelection": {
+        "type": "object",
+        "properties": {
+          "optionId": {
+            "type": "string",
+            "description": "Car service id, \"km\" or \"private\" (helicopter). Optional: leave out when no option applies"
+          },
+          "guided": {
+            "type": "boolean"
+          },
+          "extras": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Rate-card extra id or package add-on id"
+            },
+            "nullable": true
+          },
+          "vehicleId": {
+            "type": "string",
+            "nullable": true
+          },
+          "trip": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TransferTrip"
+              }
+            ],
+            "nullable": true
+          },
+          "bus": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BusPick"
+              }
+            ],
+            "nullable": true
+          },
+          "tour": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TourPick"
+              }
+            ],
+            "nullable": true
+          },
+          "visa": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VisaPick"
+              }
+            ],
+            "nullable": true
+          },
+          "cruise": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CruisePick"
+              }
+            ],
+            "nullable": true
+          },
+          "event": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EventPick"
+              }
+            ],
+            "nullable": true
+          },
+          "package": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PackagePick"
+              }
+            ],
+            "nullable": true
+          },
+          "hotel": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HotelPick"
+              }
+            ],
+            "nullable": true
+          },
+          "insurance": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/InsurancePick"
+              }
+            ],
+            "nullable": true
+          },
+          "rail": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RailPick"
+              }
+            ],
+            "nullable": true
+          },
+          "charter": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CharterPick"
+              }
+            ],
+            "nullable": true
+          },
+          "choices": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "nullable": true,
+            "description": "Holiday choices: group key (hotel, flight, transport, meal) -> choice id"
+          }
+        },
+        "description": "Product-specific choices. See section 10 of MP4-External-API.md."
+      },
+      "QuoteRequest": {
+        "type": "object",
+        "properties": {
+          "inventoryId": {
+            "type": "integer"
+          },
+          "quantity": {
+            "type": "integer",
+            "description": "Units; at least 1 (0 or less = 400)",
+            "minimum": 1
+          },
+          "travelDate": {
+            "type": "string",
+            "description": "yyyy-MM-dd",
+            "format": "date",
+            "nullable": true
+          },
+          "nights": {
+            "type": "integer",
+            "description": "1-60, per-night products",
+            "nullable": true
+          },
+          "rate": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RateSelection"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "required": [
+          "inventoryId",
+          "quantity"
+        ]
+      },
+      "Quote": {
+        "type": "object",
+        "properties": {
+          "unitPrice": {
+            "type": "number",
+            "description": "Per unit for the whole stay"
+          },
+          "total": {
+            "type": "number",
+            "description": "unitPrice x quantity"
+          },
+          "nights": {
+            "type": "integer"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "details": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "BookingRequest": {
+        "type": "object",
+        "properties": {
+          "inventoryId": {
+            "type": "integer"
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Units; at least 1 (0 or less = 400)"
+          },
+          "travelDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "nights": {
+            "type": "integer",
+            "nullable": true
+          },
+          "travellers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Traveller"
+            },
+            "nullable": true
+          },
+          "customerName": {
+            "type": "string",
+            "description": "Lead traveller"
+          },
+          "customerEmail": {
+            "type": "string",
+            "nullable": true
+          },
+          "customerPhone": {
+            "type": "string",
+            "description": "With country code",
+            "nullable": true
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true
+          },
+          "externalReference": {
+            "type": "string",
+            "description": "Your own reference",
+            "nullable": true
+          },
+          "rate": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RateSelection"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "required": [
+          "inventoryId",
+          "quantity",
+          "customerName"
+        ]
+      },
+      "Booking": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "reference": {
+            "type": "string"
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "Api",
+              "PortalB2B",
+              "PortalB2C"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "Pending",
+              "Confirmed",
+              "CancellationRequested",
+              "Cancelled",
+              "Rejected",
+              "Failed"
+            ]
+          },
+          "externalReference": {
+            "type": "string",
+            "nullable": true
+          },
+          "inventoryId": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          },
+          "category": {
+            "$ref": "#/components/schemas/Category"
+          },
+          "origin": {
+            "type": "string",
+            "nullable": true
+          },
+          "destination": {
+            "type": "string",
+            "nullable": true
+          },
+          "travelDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "nights": {
+            "type": "integer"
+          },
+          "quantity": {
+            "type": "integer"
+          },
+          "travellers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Traveller"
+            }
+          },
+          "customerName": {
+            "type": "string"
+          },
+          "customerEmail": {
+            "type": "string",
+            "nullable": true
+          },
+          "customerPhone": {
+            "type": "string",
+            "nullable": true
+          },
+          "currency": {
+            "type": "string"
+          },
+          "unitPrice": {
+            "type": "number"
+          },
+          "totalAmount": {
+            "type": "number"
+          },
+          "payment": {
+            "type": "string",
+            "description": "Credit or Offline for API partners",
+            "enum": [
+              "Credit",
+              "Online",
+              "Offline",
+              "Prepaid"
+            ]
+          },
+          "paid": {
+            "type": "boolean"
+          },
+          "supplierReference": {
+            "type": "string",
+            "description": "PNR / confirmation no., only when Confirmed",
+            "nullable": true
+          },
+          "ticketDetails": {
+            "type": "string",
+            "nullable": true
+          },
+          "attachmentUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "cancelRequested": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "UTC",
+            "format": "date-time"
+          },
+          "costAmount": {
+            "type": "number",
+            "description": "Always null for partners",
+            "nullable": true
+          },
+          "bookingReference": {
+            "type": "string",
+            "description": "Always null for partners",
+            "nullable": true
+          },
+          "customerLabel": {
+            "type": "string",
+            "description": "Always null for partners",
+            "nullable": true
+          },
+          "fromSupplier": {
+            "type": "boolean",
+            "description": "Always false for partners"
+          },
+          "serviceDetails": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "CancelRequest": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "nullable": true
+          },
+          "email": {
+            "type": "string",
+            "description": "Not used by the Partner API",
+            "nullable": true
+          }
+        }
+      },
+      "DistItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "category": {
+            "$ref": "#/components/schemas/Category"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "origin": {
+            "type": "string",
+            "nullable": true
+          },
+          "destination": {
+            "type": "string",
+            "nullable": true
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "available": {
+            "type": "integer"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "price": {
+            "type": "number",
+            "description": "The agency's Open price"
+          },
+          "attributes": {
+            "type": "object",
+            "additionalProperties": true,
+            "nullable": true
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "inclusions": {
+            "type": "string",
+            "nullable": true
+          },
+          "exclusions": {
+            "type": "string",
+            "nullable": true
+          },
+          "cancellationPolicy": {
+            "type": "string",
+            "nullable": true
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "UTC",
+            "format": "date-time"
+          }
+        }
+      },
+      "DistInventory": {
+        "type": "object",
+        "properties": {
+          "seller": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DistItem"
+            }
+          }
+        }
+      },
+      "DistOne": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "available": {
+            "type": "integer"
+          },
+          "price": {
+            "type": "number"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "Draft",
+              "Active",
+              "Paused",
+              "SoldOut",
+              "Expired"
+            ]
+          }
+        }
+      },
+      "TourSlot": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "time": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string",
+            "nullable": true
+          },
+          "left": {
+            "type": "integer"
+          }
+        }
+      },
+      "CallbackEvent": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "createdAt",
+          "apiVersion",
+          "data"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique event id (also X-M4T-Delivery); the same on retries"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "booking.created",
+              "booking.confirmed",
+              "booking.rejected",
+              "booking.cancelled",
+              "booking.cancellation_requested",
+              "booking.cancellation_declined",
+              "booking.ticketed",
+              "booking.changed",
+              "booking.payment",
+              "ping"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "UTC with Z"
+          },
+          "apiVersion": {
+            "type": "string",
+            "enum": [
+              "v1",
+              "v2"
+            ]
+          },
+          "data": {
+            "description": "The Booking object as GET /bookings/{reference} returns it; booking.changed adds changes[]; ping has {message}",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Booking"
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "x-webhooks": {
+    "bookingCallback": {
+      "post": {
+        "summary": "Callback sent to your address when a booking made with your key changes",
+        "description": "Headers X-M4T-Event, X-M4T-Delivery (event id), X-M4T-Timestamp (unix seconds), X-M4T-Signature: sha256=hex(HMAC-SHA256(secret, timestamp + \".\" + body)). Answer 2xx within 10 s; retried after 1 min, 5 min, 30 min, 2 h, 6 h.",
+        "parameters": [
+          {
+            "name": "X-M4T-Event",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-M4T-Delivery",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-M4T-Timestamp",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-M4T-Signature",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CallbackEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Any 2xx = delivered"
+          }
+        }
+      }
+    }
+  }
+}

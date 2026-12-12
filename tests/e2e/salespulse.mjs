@@ -1,0 +1,71 @@
+// Sales pulse (owner, 26 Nov 2026): the admin Overview tab + /admin/sales-pulse, the agent Dashboard tab + /app/sales-pulse (my sales / my
+// purchases), drill into a seller, phone width. Run on a normally started API with sample data. Usage: node tests/e2e/salespulse.mjs [outDir]
+import puppeteer from 'puppeteer-core'
+const B = process.env.BASE || 'http://127.0.0.1:5082'
+const out = process.argv[2] || '.'
+const fails = []
+const check = (n, ok, info) => { console.log((ok ? 'OK   ' : 'FAIL ') + n + (ok ? '' : `  -> ${JSON.stringify(info)}`)); if (!ok) fails.push(n) }
+const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+const login = async (id, pw = 'Demo@1234') => (await (await fetch(B + '/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identifier: id, password: pw }) })).json()).token
+const seller = await login('test.premiumplusapi@test.m4t'), buyer = await login('test.basic@test.m4t'), admin = await login('admin@marketplace4travel.com', 'Admin@1234')
+const br = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true })
+const p = await br.newPage(); const errors = []
+p.on('pageerror', (e) => errors.push(e.message))
+const as = async (tok, url, w = 1366) => {
+  await p.setViewport({ width: w, height: 900, isMobile: w < 500 })
+  await p.goto(B + '/about', { waitUntil: 'networkidle2' })
+  await p.evaluate((t) => { localStorage.setItem('m4t.token', t); localStorage.setItem('m4t.menuLayout', 'side') }, tok)
+  await p.goto(B + url, { waitUntil: 'networkidle2' }); await wait(1500)
+}
+await as(admin, '/admin?tab=pulse')
+check('admin Overview → Sales pulse tab', (await p.$('[data-sales-pulse="admin"]')) && (await p.$('[data-pulse-today]')) && (await p.$('[data-pulse-yesterday]')))
+check('charts: hour curve and 60 days', !!(await p.$('[data-pulse-hours]')) && !!(await p.$('[data-pulse-days]')))
+await p.screenshot({ path: `${out}/pulse-admin.png`, fullPage: true })
+check('admin: Requests & fulfilment by booking mode + product requests', !!(await p.$('[data-pulse-fulfilment="7d"]')) && (await p.$$('[data-pulse-mode]')).length === 4 && !!(await p.$('[data-pulse-preq]')))
+await p.evaluate(() => document.querySelector('[data-pulse-period="30d"]')?.click()); await wait(400)
+check('fulfilment: switch to 30 days', !!(await p.$('[data-pulse-fulfilment="30d"]')))
+await p.evaluate(() => document.querySelector('[data-pulse-fulfilment]')?.scrollIntoView()); await p.screenshot({ path: `${out}/pulse-fulfil.png` })
+check('admin: listing views table', !!(await p.$('[data-pulse-views]')))
+await p.evaluate(() => document.querySelector('[data-pulse-table="seller"] tbody tr')?.click()); await wait(1500)
+check('admin: click a seller → its own pulse', !!(await p.$('[data-pulse-filter]')))
+await as(admin, '/admin/sales-pulse')
+check('admin: Sudden changes box closed by default (summary only)', !!(await p.$('[data-pulse-changes="closed"]')) && !(await p.$('[data-pulse-change]')))
+await p.evaluate(() => document.querySelector('[data-pulse-changes-toggle]')?.click()); await wait(300)
+check('admin: Deep analysis opens the list (sample data: yesterday a sudden peak)', !!(await p.$('[data-pulse-changes="open"]')) && !!(await p.$('[data-pulse-change]')))
+await as(admin, '/admin/sales-pulse?settings=1')
+check('admin: sudden-change settings open from All settings', await p.evaluate(() => /Sudden peak: at least/.test(document.querySelector('[data-pulse-settings]')?.textContent ?? '')))
+await p.screenshot({ path: `${out}/pulse-settings.png`, fullPage: false })
+await as(admin, '/admin/settings')
+check('All settings: Sales pulse alerts card', !!(await p.$('a[href="/admin/sales-pulse?settings=1"]')))
+await as(admin, '/admin/sales-pulse')
+await p.goto(B + '/admin/sales-pulse', { waitUntil: 'networkidle0' }); await wait(800)
+check('admin: Leaderboard (this week, sellers ranked)', !!(await p.$('[data-leaderboard="week"]')) && !!(await p.$('[data-lb-rows="sellers"] [data-lb-row="1"]')))
+await p.evaluate(() => document.querySelector('[data-lb-period="month"]')?.click()); await wait(600)
+await p.evaluate(() => document.querySelector('[data-lb-board="buyers"]')?.click()); await wait(300)
+check('leaderboard: this month, buyers', !!(await p.$('[data-leaderboard="month"]')) && !!(await p.$('[data-lb-rows="buyers"]')))
+await p.evaluate(() => document.querySelector('[data-lb-board="listings"]')?.click()); await wait(300)
+check('leaderboard: listings with movement marks', !!(await p.$('[data-lb-rows="listings"] [data-lb-move]')))
+await p.evaluate(() => document.querySelector('[data-leaderboard]')?.scrollIntoView()); await p.screenshot({ path: `${out}/pulse-leaderboard.png` })
+await p.evaluate(() => document.querySelector('[data-lb-board="sellers"]')?.click()); await wait(300)
+await p.evaluate(() => document.querySelector('[data-lb-rows="sellers"] button')?.click()); await wait(800)
+check('leaderboard: click a seller -> its own pulse', !!(await p.$('[data-pulse-filter]')))
+check('admin: own page + menu item', !!(await p.$('[data-sales-pulse="admin"]')) && !!(await p.$('aside a[href="/admin/sales-pulse"]')))
+await as(seller, '/app?tab=pulse')
+check('seller Dashboard → Sales pulse tab (my sales)', !!(await p.$('[data-sales-pulse="sell"]')) && !!(await p.$('[data-pulse-table="listing"]')))
+await p.screenshot({ path: `${out}/pulse-seller.png`, fullPage: true })
+await p.evaluate(() => [...document.querySelectorAll('[role=tab]')].find((b) => b.textContent.trim() === 'My purchases')?.click()); await wait(1500)
+check('seller: switch to My purchases', !!(await p.$('[data-sales-pulse="buy"]')))
+await as(seller, '/app/sales-pulse')
+check('agency: own page + menu item', !!(await p.$('[data-sales-pulse]')) && !!(await p.$('aside a[href="/app/sales-pulse"]')))
+await as(buyer, '/app/sales-pulse')
+check('Basic buyer: purchases only (no sales switch)', !!(await p.$('[data-sales-pulse="buy"]')) && !(await p.evaluate(() => [...document.querySelectorAll('[role=tab]')].some((b) => b.textContent.trim() === 'My sales'))))
+for (const [tok, url, n] of [[seller, '/app/sales-pulse', 'agency'], [admin, '/admin/sales-pulse', 'admin']]) {
+  await as(tok, url, 390)
+  const w = await p.evaluate(() => document.documentElement.scrollWidth)
+  check(`phone: ${n} pulse fits 390 px`, w <= 390, w)
+  if (n === 'agency') await p.screenshot({ path: `${out}/pulse-phone.png`, fullPage: true })
+}
+check('no page errors', errors.length === 0, errors)
+await br.close()
+console.log('\n' + (fails.length ? `${fails.length} FAILED: ${fails.join(', ')}` : 'ALL OK'))
+process.exit(fails.length ? 1 : 0)

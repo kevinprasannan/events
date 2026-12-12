@@ -192,7 +192,7 @@ public class ChannelService(AppDbContext db, MarketService market, NotificationS
         var description = e.Conn != null && i.Seller != null ? HideSupplier(i.Description, i.Seller.AgencyName) : i.Description;
         var terms = e.Conn != null && i.Seller != null ? HideSupplier(i.CancellationPolicy, i.Seller.AgencyName) : i.CancellationPolicy;
         return new ChannelItemDto(i.Id, i.Category, i.Title, details ? description : Trim(description, 200), i.Origin, i.Destination, i.StartDate, i.EndDate,
-            i.AvailableQuantity, i.Unit, i.Currency, ApplyMarkup(e.Cost, markup.Type, markup.Value), i.IsPerNight, i.UseRateCalendar,
+            i.AvailableQuantity, i.Unit, i.Currency, ApplyMarkup(e.Cost, markup.Type, markup.Value), i.UseRateCalendar,
             attrs, Json.ParseList(i.ImagesJson), details ? i.Inclusions : null, details ? i.Exclusions : null, details ? terms : null, instant,
             details && Events.Parse(i.EventJson) is { } ev ? Events.View(ev, b => ApplyMarkup(e.Conn == null ? b : MarketService.UnitPrice(i, MarketService.TierFor(e.Conn, false), e.Conn, b), markup.Type, markup.Value)) : null);
     }

@@ -448,7 +448,7 @@ export function BookingDetail({ booking: b, onClose, onChange }: { booking: Book
 
         <dl className="grid grid-cols-2 gap-4 text-sm sm:grid-cols-4">
           <div><dt className="label">Travel date</dt><dd>{date(b.travelDate)}</dd></div>
-          <div><dt className="label">Quantity</dt><dd>{b.quantity}{b.nights > 1 && ` × ${b.nights} nights`}</dd></div>
+          <div><dt className="label">Quantity</dt><dd>{b.quantity}</dd></div>
           <div><dt className="label">Unit price</dt><dd>{money(b.unitPrice, b.currency)}</dd></div>
           <div><dt className="label">Total</dt><dd className="font-bold">{money(b.totalAmount, b.currency)}</dd>
             {!!b.platformFee && <dd className="text-xs text-muted">incl. platform fee {money(b.platformFee, b.currency)}</dd>}

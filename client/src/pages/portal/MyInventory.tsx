@@ -134,7 +134,7 @@ export default function MyInventory() {
                     </div>
                   </div>
                   <div className="flex items-baseline gap-2 pl-13 md:block md:pl-0 md:text-right" title={`My agent ${money(i.prices.myAgent, i.currency)} · Handshake ${money(i.prices.handshake, i.currency)} · Open ${money(i.prices.open, i.currency)}`}>
-                    <p className="font-bold whitespace-nowrap text-deep tabular-nums">{(i.useRateCalendar || i.resale) && <span className="text-xs font-normal text-muted">{i.resale ? 'cost ' : 'from '}</span>}{money(i.netPrice, i.currency)}<span className="text-xs font-normal text-muted"> /{i.unit}{i.isPerNight ? (i.category === 'Car' ? '/day' : '/night') : ''}</span></p>
+                    <p className="font-bold whitespace-nowrap text-deep tabular-nums">{(i.useRateCalendar || i.resale) && <span className="text-xs font-normal text-muted">{i.resale ? 'cost ' : 'from '}</span>}{money(i.netPrice, i.currency)}<span className="text-xs font-normal text-muted"> /{i.unit}</span></p>
                     <p className="text-[11px] text-muted">{i.bookingMode === 'Online' ? 'Instant confirm' : 'Seller confirms'}</p>
                   </div>
                   <div className="pl-13 md:pl-0">

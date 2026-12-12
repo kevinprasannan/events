@@ -64,7 +64,7 @@ public class ChatProductService(CatalogService flights, ILogger<ChatProductServi
                     {
                         var date = c.Start is { } s && s > today ? s : today.AddDays(7);
                         if (c.End is { } e && date > e) date = e;
-                        try { price = await c.Price(date, 1, i.IsPerNight ? 1 : null, null); } catch { }
+                        try { price = await c.Price(date, 1, null, null); } catch { }
                     }
                     var image = Json.ParseList(i.ImagesJson).FirstOrDefault();
                     found.Add((score, price, new ChatProduct(i.Id, i.Title, CategoryName(i.Category), i.Destination ?? i.Origin, price, i.Currency, i.Unit, image, showSeller ? c.SellerName : null, link(i.Id), c.Instant, i.Category)));

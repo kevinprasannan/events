@@ -184,7 +184,6 @@ public class Inventory
     public List<InventoryRate> Rates { get; set; } = new();
 
     /// <summary>Hotels and cars are priced per night or day. A booking covers a range of dates.</summary>
-    public bool IsPerNight => Category is InventoryCategory.Hotel or InventoryCategory.Car;
 
     // ----- Markets -----
     /// <summary>Visible to agents in every market.</summary>
@@ -454,7 +453,7 @@ public class Booking
     public string Currency { get; set; } = "INR";
 
     public DateTime? TravelDate { get; set; }
-    /// <summary>Nights or days for per-night products (hotel, car). 1 for everything else.</summary>
+    /// <summary>Always 1 now (per-night hotels / cars were removed); kept for old records and the API request format.</summary>
     public int Nights { get; set; } = 1;
     /// <summary>Traveller details as a JSON array of { name, age, gender, passport }.</summary>
     public string TravellersJson { get; set; } = "[]";

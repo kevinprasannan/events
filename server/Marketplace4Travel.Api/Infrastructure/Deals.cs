@@ -186,7 +186,7 @@ public class DealService(AppDbContext db, DealSettings settings, MarketService m
             var info = Info(i, price, g.Count, g.Min, mps.GetValueOrDefault(i.Id));
             var attrs = Json.ParseObject(i.AttributesJson) as System.Text.Json.Nodes.JsonObject;
             var brand = attrs?["airline"]?.ToString() ?? attrs?["hotelName"]?.ToString() ?? attrs?["cruiseLine"]?.ToString();
-            return new PublicDealDto(i.Id, i.Category, i.Title, i.Origin, i.Destination, i.StartDate, i.EndDate, i.Currency, price, i.Unit, i.IsPerNight,
+            return new PublicDealDto(i.Id, i.Category, i.Title, i.Origin, i.Destination, i.StartDate, i.EndDate, i.Currency, price, i.Unit,
                 info.IsLowest ? g.Count : 1, i.Seller.MarketCode, brand, info.MarketPrice, info.MarketLabel, info.PriceLevel, info.Savings, info.SavingsPercent,
                 info.IsFeatured, info.Savings);
         }).ToList();
@@ -233,7 +233,7 @@ public class DealService(AppDbContext db, DealSettings settings, MarketService m
             var attrs = Json.ParseObject(i.AttributesJson) as System.Text.Json.Nodes.JsonObject;
             var brand = attrs?["airline"]?.ToString() ?? attrs?["hotelName"]?.ToString() ?? attrs?["cruiseLine"]?.ToString();
             return new PublicDealDto(i.Id, i.Category, i.Title, i.Origin, i.Destination, i.StartDate, i.EndDate,
-                i.Currency, showPrices ? price : null, i.Unit, i.IsPerNight, info.IsLowest && !teaser.Contains(i.Category) ? g.Count : 1, i.Seller.MarketCode, brand,
+                i.Currency, showPrices ? price : null, i.Unit, info.IsLowest && !teaser.Contains(i.Category) ? g.Count : 1, i.Seller.MarketCode, brand,
                 showPrices ? info.MarketPrice : null, info.MarketLabel, info.PriceLevel, showPrices ? info.Savings : null, info.SavingsPercent,
                 info.IsFeatured, info.Savings);
         })

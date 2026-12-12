@@ -113,7 +113,6 @@ export interface Inventory {
   updatedAt: string
   gstPercent: number
   useRateCalendar: boolean
-  isPerNight: boolean
   agentMarkupType: MarkupType
   agentMarkup: number
   handshakeMarkupType: MarkupType
@@ -168,7 +167,6 @@ export interface MarketItem {
   creditAvailable?: number | null
   visibility: Visibility
   useRateCalendar: boolean
-  isPerNight: boolean
   canRequest: boolean
   priceTier?: CustomerTier | null
   sellerMarket: string
@@ -457,7 +455,6 @@ export interface BookingDocument {
   inclusions?: string | null
   cancellationPolicy?: string | null
   unit: string
-  isPerNight: boolean
 }
 
 export type PaymentPurpose = 'PlanUpgrade' | 'CreditSettlement' | 'BookingPayment' | 'WalletTopUp' | 'ServiceBill' | 'PortalOrder' | 'TicketResale' | 'PlatformBill'
@@ -584,7 +581,6 @@ export interface PublicDeal {
   currency: string
   price?: number | null
   unit: string
-  isPerNight: boolean
   offersOnRoute: number
   sellerMarket: string
   brand?: string | null
@@ -736,7 +732,6 @@ export interface ChannelItem {
   unit: string
   currency: string
   price: number
-  isPerNight: boolean
   useRateCalendar: boolean
   attributes?: Record<string, string> | null
   images: string[]

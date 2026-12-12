@@ -263,7 +263,6 @@ function ItemPage() {
   const rates = useQuery({ queryKey: ['site', slug, 'rates', id, token], queryFn: () => req<Rate[]>('GET', `/catalog/${id}/rates`), enabled: !!item.data?.useRateCalendar && canBook })
   const [qty, setQty] = useState(() => Math.max(1, Number(sp.get('qty')) || 1))
   const [day, setDay] = useState(sp.get('date') ?? '')
-  const [nights, setNights] = useState(() => Math.max(1, Number(sp.get('nights')) || 1))
   const [travellers, setTravellers] = useState<Traveller[]>([{ name: '' }])
   const [lead, setLead] = useState({ name: '', email: '', phone: '', notes: '' })
   const [pay, setPay] = useState<{ order: ChannelOrder } | null>(null)
@@ -283,17 +282,16 @@ function ItemPage() {
   const eventShow = eventInfo?.shows.find((s) => s.id === evPick.showId) ?? null
   const evCount = pickCount(evPick)
   const rate: RateSelection | null = eventInfo ? (evCount ? { optionId: 'event', guided: false, extras: [], event: evPick } : null) : null
-  const perNight = !!i?.isPerNight
   const qtyUsed = eventInfo ? evCount : qty
   const travelDate = eventShow ? eventShow.start.slice(0, 10) : i?.useRateCalendar ? day || undefined : undefined
   const quote = useQuery({
-    queryKey: ['site', slug, 'quote', id, qtyUsed, travelDate, nights, token, rate],
-    queryFn: () => req<{ unitPrice: number; total: number; nights: number; currency: string; details?: string | null }>('POST', '/quote', { inventoryId: Number(id), quantity: qtyUsed, travelDate, nights: perNight ? nights : undefined, rate }),
+    queryKey: ['site', slug, 'quote', id, qtyUsed, travelDate, token, rate],
+    queryFn: () => req<{ unitPrice: number; total: number; nights: number; currency: string; details?: string | null }>('POST', '/quote', { inventoryId: Number(id), quantity: qtyUsed, travelDate, rate }),
     enabled: !!i && canBook && (!eventInfo || (!!eventShow && evCount > 0)) && (!i.useRateCalendar || !!day),
   })
   const order = useMutation({
     mutationFn: () => req<ChannelOrder>('POST', '/orders', {
-      inventoryId: Number(id), quantity: qtyUsed, travelDate, nights: perNight ? nights : undefined, rate,
+      inventoryId: Number(id), quantity: qtyUsed, travelDate, rate,
       travellers: travellers.filter((t) => t.name.trim()), customerName: lead.name || travellers[0]?.name, customerEmail: lead.email || customer?.email,
       customerPhone: lead.phone || customer?.phone, notes: lead.notes,
     }),
@@ -318,7 +316,7 @@ function ItemPage() {
               <Link to={`${base}/login`} className={cx(brandBtn, 'w-full')} style={{ background: 'var(--ac)' }}>{t('Agent login')}</Link>
             </div>
           ) : <>
-            <p className="text-xs text-muted">{i.useRateCalendar ? t('From per {unit}', { unit: tx(i.unit) }) : t('Price per {unit}', { unit: tx(i.unit) })}{i.isPerNight ? (i.category === 'Car' ? ` / ${t('day')}` : ` / ${t('night')}`) : ''}</p>
+            <p className="text-xs text-muted">{i.useRateCalendar ? t('From per {unit}', { unit: tx(i.unit) }) : t('Price per {unit}', { unit: tx(i.unit) })}</p>
             {eventInfo && <EventBooker ev={eventInfo} currency={i.currency} value={evPick} onChange={setEvPick} loadTaken={(s) => req<EventTaken>('GET', `/catalog/${id}/event-seats?show=${s}`)} />}
             {eventInfo ? (eventInfo.from != null && <p className="text-sm text-muted">{t('from')} <b className="text-xl" style={{ color: 'var(--pc)' }}>{money(eventInfo.from, i.currency)}</b> {t('per ticket')}</p>) : <p className="text-3xl font-bold" style={{ color: 'var(--pc)' }}>{money(i.price, i.currency)}</p>}
             {i.useRateCalendar && (
@@ -330,7 +328,6 @@ function ItemPage() {
             )}
             <div className="grid grid-cols-2 gap-3">
               {!eventInfo && <Input label={tx(`${i.unit}s`)} type="number" min={1} max={Math.max(1, i.available)} value={qty} onChange={(e) => setQty(Math.max(1, Number(e.target.value)))} />}
-              {perNight && <Input label={i.category === 'Car' ? t('Days') : t('Nights')} type="number" min={1} max={30} value={nights} onChange={(e) => setNights(Math.max(1, Number(e.target.value)))} />}
             </div>
             <div>
               <p className="label">{t('Travellers')}</p>
@@ -355,7 +352,7 @@ function ItemPage() {
             {eventInfo && quote.data?.details && <p className="text-xs text-muted">{tc(quote.data.details)}</p>}
             <Link to={`${base}/enquiry?item=${id}`} className="block text-center text-xs font-semibold underline" style={{ color: 'var(--pc)' }}>{t('Have a question? Ask the agency')}</Link>
             <AdBanner placement="Website" slug={slug} inventory={Number(id)} />
-            {quote.data && <div className="flex items-center justify-between rounded-lg bg-paper p-3"><span className="text-sm">{t('Total')}{quote.data.nights > 1 ? ` · ${t('{n} nights', { n: quote.data.nights })}` : ''}</span><b className="text-lg">{money(quote.data.total, quote.data.currency)}</b></div>}
+            {quote.data && <div className="flex items-center justify-between rounded-lg bg-paper p-3"><span className="text-sm">{t('Total')}</span><b className="text-lg">{money(quote.data.total, quote.data.currency)}</b></div>}
             <ErrorNote error={quote.error || order.error} />
             <button type="submit" disabled={order.isPending || !quote.data} className={cx(brandBtn, 'w-full py-3 text-base')} style={{ background: 'var(--ac)' }}>
               {order.isPending ? t('Booking…') : customer ? (customer.creditLimit > 0 ? t('Book on credit') : t('Book now')) : site.onlinePayment ? t('Book & pay') : t('Request booking')}
@@ -461,7 +458,7 @@ function BookingPage() {
         {b.status === 'Pending' && <p className="mt-3 text-sm text-amber-800">{t("We've received your booking and are confirming it with the supplier. You'll see the confirmation here.")}</p>}
         <div className="mt-4 grid gap-2 text-sm sm:grid-cols-2">
           <p><span className="text-xs text-muted">{t('Product')}</span><br /><b>{tc(b.title)}</b>{b.serviceDetails && <><br /><span className="text-xs">{b.serviceDetails}</span></>}</p>
-          <p><span className="text-xs text-muted">{t('Date')}</span><br />{b.travelDate ? date(b.travelDate) : '—'}{b.nights > 1 ? ` · ${t('{n} nights', { n: b.nights })}` : ''}</p>
+          <p><span className="text-xs text-muted">{t('Date')}</span><br />{b.travelDate ? date(b.travelDate) : '—'}</p>
           <p><span className="text-xs text-muted">{t('Travellers')}</span><br />{b.travellers.map((x) => x.name).join(', ') || b.customerName}</p>
           <p><span className="text-xs text-muted">{t('Total')}</span><br /><b>{money(b.totalAmount, b.currency)}</b> · {b.paid ? <span className="text-emerald-700">{t('paid')}</span> : b.payment === 'Credit' ? t('on credit') : <span className="text-amber-700">{t('payment due')}</span>}</p>
         </div>

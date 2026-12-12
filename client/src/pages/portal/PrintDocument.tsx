@@ -63,7 +63,7 @@ export default function PrintDocument() {
   const attrs = def.fields.filter((f) => data.attributes?.[f.key] && f.type !== 'textarea')
   const isInvoice = kind === 'invoice'
   const svc = b.serviceDetails
-  const qtyLabel = `${b.quantity} ${data.unit}${b.quantity > 1 ? 's' : ''}${svc ? ` · ${svc}` : ''}${data.isPerNight && !b.serviceDetails ? ` × ${b.nights} ${b.category === 'Car' ? 'day' : 'night'}${b.nights > 1 ? 's' : ''}` : ''}`
+  const qtyLabel = `${b.quantity} ${data.unit}${b.quantity > 1 ? 's' : ''}${svc ? ` · ${svc}` : ''}`
 
   if (isInvoice && !b.invoiceNumber) {
     return <div className="p-10 text-center text-sm text-gray-600">The invoice is generated once the seller confirms the booking.</div>

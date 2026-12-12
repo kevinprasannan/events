@@ -2,7 +2,7 @@ import { LocationMap } from '../../components/BubbleMap'
 import { useEffect, useId, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Gift, ArrowLeft, Building2, CalendarDays, CheckCircle2, Clock, Handshake, Lock, MapPin, MessageSquarePlus, Moon, Plus, Trash2, Zap } from 'lucide-react'
+import { Gift, ArrowLeft, Building2, CalendarDays, CheckCircle2, Clock, Handshake, Lock, MapPin, MessageSquarePlus, Plus, Trash2, Zap } from 'lucide-react'
 import type { GiftCardRow } from '../../components/GiftCards'
 import { ListingRewards } from '../../components/Rewards'
 import { api } from '../../lib/api'
@@ -72,7 +72,7 @@ export default function MarketItemPage() {
               </>
             ) : item.price != null ? (
               <>
-                <p className="text-xs text-muted">{item.useRateCalendar ? 'From' : item.access === 'own' ? 'Your own price' : 'Your price'} per {item.unit}{item.isPerNight ? (item.category === 'Car' ? ' / day' : ' / night') : ''}</p>
+                <p className="text-xs text-muted">{item.useRateCalendar ? 'From' : item.access === 'own' ? 'Your own price' : 'Your price'} per {item.unit}</p>
                 <p className="text-3xl font-bold text-brand">{money(item.price, item.currency)}</p>
                 <Fx amount={item.price} currency={item.currency} className="block text-sm text-muted" />
                 {item.priceTier && item.priceTier !== 'Own' && <Badge tone={item.priceTier === 'Open' ? 'gray' : 'green'} className="mt-1">{TIER_LABELS[item.priceTier]} price</Badge>}
@@ -181,7 +181,7 @@ export default function MarketItemPage() {
       })()}
       <RequestModal open={requestOpen} onClose={() => setRequestOpen(false)} item={item} />
       {resellOpen && <ResellModal item={item} onClose={() => setResellOpen(false)} />}
-      {bookOpen && <BookModal item={item} initialDate={pickedDate} initialQty={Number(sp.get('qty')) || 1} initialNights={Number(sp.get('nights')) || 1} initialShow={pickedShow} rates={rates.data} onClose={() => { setBookOpen(false); setPickedDate(null); setPickedShow(null) }} />}
+      {bookOpen && <BookModal item={item} initialDate={pickedDate} initialQty={Number(sp.get('qty')) || 1} initialShow={pickedShow} rates={rates.data} onClose={() => { setBookOpen(false); setPickedDate(null); setPickedShow(null) }} />}
     </>
   )
 
@@ -252,7 +252,7 @@ export default function MarketItemPage() {
           dates={item.startDate ? `${date(item.startDate)}${item.endDate && item.endDate !== item.startDate ? ` – ${date(item.endDate)}` : ''}` : null}
           badges={<SupplierTag onDark sellerId={item.seller.id} tier={item.priceTier} name={item.seller.agencyName} credit={item.access === 'connected' ? item.creditAvailable : null} currency={item.currency} price={item.price} own={item.access === 'own'} instant={item.access === 'connected' && item.bookingMode === 'Online'} label={item.bookingMode === 'RequestOnly' ? 'Request only' : null} />}
           price={from != null ? <>{item.useRateCalendar || item.event ? <span className="mr-1 text-sm font-medium text-white/80">from</span> : null}{money(from, item.currency)}</> : <span className="text-lg">Price on request</span>}
-          priceNote={from != null ? `${item.access === 'own' ? 'Your own price' : 'Your price'} per ${fromUnit}${item.isPerNight ? ' / night' : ''}` : null}
+          priceNote={from != null ? `${item.access === 'own' ? 'Your own price' : 'Your price'} per ${fromUnit}` : null}
           cta={bookLabel ? <button type="button" onClick={() => setBookOpen(true)} disabled={item.availableQuantity < 1} className="tt-cta rounded-full bg-accent-dark px-6 py-2.5 text-sm font-bold text-white shadow-cta transition hover:scale-[1.03] hover:bg-accent-ink disabled:opacity-60" data-tt-book>{item.availableQuantity < 1 ? 'Sold out' : bookLabel}</button> : null}
           facts={[...genericFacts, { icon: Ticket, label: 'Available', value: plural(item.availableQuantity, item.unit) }]}
           sections={sections}
@@ -403,13 +403,12 @@ function RequestModal({ open, onClose, item }: { open: boolean; onClose: () => v
   )
 }
 
-function BookModal({ item, initialDate, initialQty = 1, initialNights = 1, rates, onClose, initialShow = null }: { item: MarketItem; initialDate?: string | null; initialQty?: number; initialNights?: number; rates?: MarketRate[]; onClose: () => void; initialShow?: string | null }) {
+function BookModal({ item, initialDate, initialQty = 1, rates, onClose, initialShow = null }: { item: MarketItem; initialDate?: string | null; initialQty?: number; rates?: MarketRate[]; onClose: () => void; initialShow?: string | null }) {
   const qc = useQueryClient()
   const nav = useNavigate()
   const [quantity, setQuantity] = useState(Math.max(1, initialQty))
   const firstOpen = rates?.find((r) => r.available > 0)?.date.slice(0, 10)
   const [travelDate, setTravelDate] = useState(initialDate ?? (item.useRateCalendar ? firstOpen ?? '' : toDateInput(item.startDate)))
-  const [nights, setNights] = useState(Math.max(1, initialNights))
   const connected = item.access === 'connected'
   // Credit-aware default (27 Nov 2026, design review): no credit left = "Request & pay separately" from the start.
   const creditLeft = item.creditAvailable
@@ -434,7 +433,6 @@ function BookModal({ item, initialDate, initialQty = 1, initialNights = 1, rates
   const eventShow = eventInfo?.shows.find((s) => s.id === evPick.showId) ?? null
   const evCount = pickCount(evPick)
   const rate: RateSelection | null = eventInfo ? (evCount ? { optionId: 'event', guided: false, extras: [], event: evPick } : null) : null
-  const perNight = item.isPerNight
   const qtyUsed = eventInfo ? evCount : quantity
   const dateUsed = eventShow ? eventShow.start.slice(0, 10) : travelDate
 
@@ -445,8 +443,8 @@ function BookModal({ item, initialDate, initialQty = 1, initialNights = 1, rates
   const [giftCardId, setGiftCardId] = useState<number | null>(null)
   const giftCards = useQuery({ queryKey: ['gift', 'usable', item.seller.id, item.currency], queryFn: () => api.get<GiftCardRow[]>(`/gift-cards/usable?sellerId=${item.seller.id}&currency=${item.currency}`), enabled: item.access !== 'own', staleTime: 60_000 })
   const quote = useQuery({
-    queryKey: ['quote', item.id, qtyUsed, dateUsed, nights, rate, promoCode],
-    queryFn: () => api.post<Quote>('/marketplace/quote', { inventoryId: item.id, quantity: qtyUsed, travelDate: dateUsed || null, nights, rate, promoCode }),
+    queryKey: ['quote', item.id, qtyUsed, dateUsed, rate, promoCode],
+    queryFn: () => api.post<Quote>('/marketplace/quote', { inventoryId: item.id, quantity: qtyUsed, travelDate: dateUsed || null, rate, promoCode }),
     enabled: qtyUsed > 0 && (!eventInfo || (!!eventShow && evCount > 0)) && (!item.useRateCalendar || !!travelDate),
     retry: false,
   })
@@ -492,7 +490,6 @@ function BookModal({ item, initialDate, initialQty = 1, initialNights = 1, rates
       customerPhone: customerPhone || null,
       customerEmail: customerEmail || null,
       notes: notes || null,
-      nights: perNight ? nights : null,
       rate,
       payDirect: item.access === 'own' ? false : payDirect,
       travellers: travellers.filter((t) => t.name.trim()).map((t) => ({ ...t, age: t.age ? Number(t.age) : null })),
@@ -586,7 +583,7 @@ function BookModal({ item, initialDate, initialQty = 1, initialNights = 1, rates
 
         <BookStep title="Your booking" />
 
-        <div className={cx('grid gap-4', perNight ? 'sm:grid-cols-[110px_1.6fr_90px_1fr]' : 'sm:grid-cols-[120px_1.6fr_1fr]')}>
+        <div className={'grid gap-4 sm:grid-cols-[120px_1.6fr_1fr]'}>
           {eventInfo ? <div><span className="label">Tickets</span><p className="py-2 text-sm">{plural(evCount, 'ticket')}</p></div> : (
             <Input label={`Quantity (${item.unit}s)`} type="number" min={1} max={item.useRateCalendar ? undefined : item.availableQuantity} value={quantity} onChange={(e) => setQuantity(Math.max(1, Number(e.target.value)))} required />
           )}
@@ -602,9 +599,6 @@ function BookModal({ item, initialDate, initialQty = 1, initialNights = 1, rates
               min={bookableRange(item.startDate, item.endDate).min} max={bookableRange(item.startDate, item.endDate).max} hint={item.endDate ? `Bookable ${date(bookableRange(item.startDate, item.endDate).min)} – ${date(item.endDate)}` : undefined} />
           )}
           <StopSaleNote inventoryId={item.id} />
-          {perNight && (
-            <Input label={item.category === 'Car' ? 'Days' : 'Nights'} type="number" min={1} max={60} value={nights} onChange={(e) => setNights(Math.max(1, Number(e.target.value)))} required />
-          )}
           <div>
             <span className="label">Total</span>
             <p className="py-2 text-xl font-bold text-brand">{quote.isFetching ? '…' : quote.data ? money(total, item.currency) : '—'}</p>
@@ -631,8 +625,8 @@ function BookModal({ item, initialDate, initialQty = 1, initialNights = 1, rates
                   return c && quote.data ? <p className="mt-1 text-xs text-emerald-700">{money(use, item.currency)} from the card{total > use ? `; ${money(total - use, item.currency)} left to pay` : ': nothing left to pay'}. The booking is paid separately.</p> : null })()}
               </div>
             )}
-            {quote.data && (quantity > 1 || quote.data.nights > 1) && (
-              <p className="-mt-1 flex items-center gap-1 text-xs text-muted"><Moon className="size-3" />{money(quote.data.unitPrice, item.currency)} per {item.unit}{quote.data.nights > 1 ? ` for ${quote.data.nights} ${item.category === 'Car' ? 'days' : 'nights'}` : ''}</p>
+            {quote.data && quantity > 1 && (
+              <p className="-mt-1 flex items-center gap-1 text-xs text-muted">{money(quote.data.unitPrice, item.currency)} per {item.unit}</p>
             )}
           </div>
         </div>

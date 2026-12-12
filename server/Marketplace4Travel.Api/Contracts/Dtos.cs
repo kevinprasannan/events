@@ -98,7 +98,7 @@ public record InventoryDto(
     JsonNode? Attributes, List<string> Images,
     string? Inclusions, string? Exclusions, string? CancellationPolicy, string? Terms,
     List<AgentSummary> SelectedAgents, int BookingsCount, DateTime CreatedAt, DateTime UpdatedAt,
-    decimal GstPercent, bool UseRateCalendar, bool IsPerNight,
+    decimal GstPercent, bool UseRateCalendar,
     MarkupType AgentMarkupType, decimal AgentMarkup, MarkupType HandshakeMarkupType, decimal HandshakeMarkup,
     MarkupType OpenMarkupType, decimal OpenMarkup, TierPricesDto Prices,
     bool AllMarkets, List<string> Markets, bool AllowResale, ResaleInfoDto? Resale,
@@ -114,7 +114,7 @@ public record InventoryDto(
         Json.ParseObject(i.AttributesJson), Json.ParseList(i.ImagesJson),
         i.Inclusions, i.Exclusions, i.CancellationPolicy, i.Terms,
         i.SelectedAgents.Where(s => s.Agent != null).Select(s => AgentSummary.From(s.Agent)).ToList(),
-        bookingsCount, i.CreatedAt, i.UpdatedAt, i.GstPercent, i.UseRateCalendar, i.IsPerNight,
+        bookingsCount, i.CreatedAt, i.UpdatedAt, i.GstPercent, i.UseRateCalendar,
         i.AgentMarkupType, i.AgentMarkup, i.HandshakeMarkupType, i.HandshakeMarkup, i.OpenMarkupType, i.OpenMarkup,
         TierPricesDto.For(i, costOverride ?? i.NetPrice),
         i.AllMarkets, i.Markets.Split(',', StringSplitOptions.RemoveEmptyEntries).ToList(), i.AllowResale, resale,
@@ -159,7 +159,7 @@ public record MarketItemDto(
     BookingMode BookingMode, JsonNode? Attributes, List<string> Images,
     string? Inclusions, string? Exclusions, string? CancellationPolicy, string? Terms,
     AgentSummary Seller, bool IsOwn, string Access, decimal? Price, decimal? CreditAvailable,
-    Visibility Visibility, bool UseRateCalendar, bool IsPerNight, bool CanRequest, CustomerTier? PriceTier,
+    Visibility Visibility, bool UseRateCalendar, bool CanRequest, CustomerTier? PriceTier,
     string SellerMarket, bool CanResell, int? MyResaleId, DealInfoDto? Deal = null,
     /// <summary>How a buyer without credit pays on an Online listing: "gateway" (pay the seller now, instant), "link" (seller's payment link) or null.</summary>
     string? SellerPays = null,
@@ -179,7 +179,7 @@ public record DealInfoDto(bool IsLowest, int OffersOnRoute, decimal? LowestOnRou
     decimal? Savings, int? SavingsPercent, DateTime? CheckedAt, string? Link, bool IsManual, bool IsFeatured = false);
 
 public record PublicDealDto(int Id, InventoryCategory Category, string Title, string? Origin, string? Destination,
-    DateTime? StartDate, DateTime? EndDate, string Currency, decimal? Price, string Unit, bool IsPerNight, int OffersOnRoute,
+    DateTime? StartDate, DateTime? EndDate, string Currency, decimal? Price, string Unit, int OffersOnRoute,
     string SellerMarket, string? Brand, decimal? MarketPrice, string? MarketLabel, string? PriceLevel, decimal? Savings, int? SavingsPercent,
     bool IsFeatured, [property: System.Text.Json.Serialization.JsonIgnore] decimal? RawSavings);
 public record PublicDealsDto(Infrastructure.PublicDealsMode Mode, List<PublicDealDto> Deals);
@@ -414,7 +414,7 @@ public record PartyDto(string AgencyName, string ContactName, string Email, stri
 }
 
 public record BookingDocumentDto(BookingDto Booking, PartyDto Buyer, PartyDto Seller, JsonNode? Attributes,
-    string? Inclusions, string? CancellationPolicy, string Unit, bool IsPerNight);
+    string? Inclusions, string? CancellationPolicy, string Unit);
 
 // ---------- Notifications ----------
 public record NotificationDto(int Id, string Type, string Title, string Message, string? Link, bool IsRead, DateTime CreatedAt)
@@ -449,7 +449,7 @@ public record PayoutRequest(string Reference);
 // ---------- Own portals & partner API ----------
 /// <summary>A product as a portal customer or API partner sees it: their price only, no supplier details.</summary>
 public record ChannelItemDto(int Id, InventoryCategory Category, string Title, string? Description, string? Origin, string? Destination,
-    DateTime? StartDate, DateTime? EndDate, int Available, string Unit, string Currency, decimal Price, bool IsPerNight, bool UseRateCalendar,
+    DateTime? StartDate, DateTime? EndDate, int Available, string Unit, string Currency, decimal Price, bool UseRateCalendar,
     JsonNode? Attributes, List<string> Images, string? Inclusions, string? Exclusions, string? CancellationPolicy, bool Instant, object? Event = null);
 public record ChannelRateDto(DateTime Date, decimal Price, int Available);
 public record ChannelQuoteRequest(int InventoryId, int Quantity, DateTime? TravelDate, int? Nights, RateSelection? Rate = null);

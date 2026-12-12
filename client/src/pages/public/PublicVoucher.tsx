@@ -14,7 +14,6 @@ type Voucher = {
 }
 
 const day = (d: string) => new Date(d.slice(0, 10) + 'T00:00:00').toLocaleDateString(undefined, { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' })
-const PER_NIGHT = ['Hotel', 'Car']
 
 export default function PublicVoucher() {
   const { token = '' } = useParams()
@@ -39,8 +38,8 @@ export default function PublicVoucher() {
             {ok ? <CheckCircle2 className="size-4" /> : <Clock className="size-4" />} {tc(v.status).toUpperCase()}
           </p>
           <div className="grid gap-3 sm:grid-cols-2">
-            {v.travelDate && <Fact icon={<CalendarDays className="size-4" />} label={v.category === 'Hotel' ? t('Check-in') : t('Travel date')} value={day(v.travelDate) + (v.timeSlot ? `, ${v.timeSlot}` : '')} />}
-            <Fact icon={<Users className="size-4" />} label={t('Booked')} value={`${v.quantity} ${tc(v.quantity === 1 ? v.unit : `${v.unit}s`)}${PER_NIGHT.includes(v.category) && v.nights > 1 ? ` · ${v.category === 'Car' ? t('{n} days', { n: v.nights }) : t('{n} nights', { n: v.nights })}` : ''}`} />
+            {v.travelDate && <Fact icon={<CalendarDays className="size-4" />} label={t('Travel date')} value={day(v.travelDate) + (v.timeSlot ? `, ${v.timeSlot}` : '')} />}
+            <Fact icon={<Users className="size-4" />} label={t('Booked')} value={`${v.quantity} ${tc(v.quantity === 1 ? v.unit : `${v.unit}s`)}`} />
             {v.pnr && <Fact icon={<Ticket className="size-4" />} label={t('PNR / confirmation no.')} value={v.pnr} mono />}
             {v.leadName && <Fact icon={<Users className="size-4" />} label={t('Lead traveller')} value={v.leadName} />}
           </div>

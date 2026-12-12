@@ -92,7 +92,7 @@ public class IssuedBookingService(AppDbContext db, MarketService market, ManualP
         {
             SellerId = sellerId, IssuedForId = buyer.Id, Category = r.Category, Title = title, Description = C($"Manual booking for {buyer.AgencyName}.{(details != null ? " " + details : "")}", 2000),
             Origin = C(r.Origin, 150), Destination = C(r.Destination, 150), StartDate = day, EndDate = end, TotalQuantity = r.Quantity, AvailableQuantity = r.Quantity,
-            Unit = r.Category == InventoryCategory.Hotel ? "room" : "unit", Currency = cur, NetPrice = Math.Round(total / r.Quantity, 2),
+            Unit = CategoryFields.UnitFor(r.Category), Currency = cur, NetPrice = Math.Round(total / r.Quantity, 2),
             PurchaseCost = r.Cost is > 0 ? Math.Round(r.Cost.Value / r.Quantity, 2) : null,
             Visibility = Visibility.Private, BookingMode = BookingMode.Offline, Status = InventoryStatus.Active, AdvertiseDeal = false, AllowResale = false,
             AttributesJson = Json.Serialize(new Dictionary<string, string> { ["manualBooking"] = "1" }),

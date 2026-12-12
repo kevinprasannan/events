@@ -218,7 +218,7 @@ public class MarketService(AppDbContext db, NotificationService notify, IService
             includeDetails ? i.CancellationPolicy : null, includeDetails ? i.Terms : null,
             AgentSummary.From(i.Seller), access == AccessState.Own, access, price,
             access == AccessState.Connected ? c!.CreditAvailable : null, i.Visibility,
-            rv?.UseRateCalendar ?? i.UseRateCalendar, i.IsPerNight, CanRequest(i, access), price == null ? null : TierFor(access, c),
+            rv?.UseRateCalendar ?? i.UseRateCalendar, CanRequest(i, access), price == null ? null : TierFor(access, c),
             i.Seller.MarketCode, false, null);
     }
 
@@ -305,7 +305,7 @@ public class MarketService(AppDbContext db, NotificationService notify, IService
     /// <summary>Works out the per-unit price for a booking, checking stock at the original listing. Throws when not bookable.</summary>
     public async Task<Quote> QuoteAsync(Inventory inv, CustomerTier tier, Connection? conn, DateTime? travelDate, int? nightsRequested, int quantity, RateSelection? rate = null, bool booking = false)
     {
-        var nights = inv.IsPerNight ? Math.Clamp(nightsRequested ?? 1, 1, 60) : 1;
+        const int nights = 1; // per-night pricing (hotels, cars) went with those products
 
         Chain? chain = null;
         var stock = inv;
@@ -322,8 +322,7 @@ public class MarketService(AppDbContext db, NotificationService notify, IService
         {
             if (rate?.OptionId != IssuedBookingService.Option) throw new AppException("This product is not available.");
             if (stock.AvailableQuantity < quantity) throw new AppException($"Only {stock.AvailableQuantity} {inv.Unit}(s) available.");
-            var issuedNights = stock.EndDate is { } e && stock.StartDate is { } st && inv.IsPerNight ? Math.Max(1, (e.Date - st.Date).Days) : 1;
-            return new Quote(stock.NetPrice, 0, [], issuedNights, stock, null, stock.StartDate?.Date);
+            return new Quote(stock.NetPrice, 0, [], 1, stock, null, stock.StartDate?.Date);
         }
 
         // Event: the show and the seats / standing tickets set the price (section price, early-bird and group offers); seats are held per show.
@@ -410,7 +409,7 @@ public class MarketService(AppDbContext db, NotificationService notify, IService
     public static List<EmailFact> BookingFacts(Booking b, Inventory inv, string? supplier)
     {
         var f = new List<EmailFact> { new("Booking", b.Reference), new("Product", inv.Title) };
-        if (b.TravelDate is { } t) f.Add(new(inv.Category == InventoryCategory.Hotel ? "Check-in" : "Travel date", t.ToString("ddd, dd MMM yyyy") + (b.TimeSlot is { Length: > 0 and < 12 } ts && ts.Contains(':') ? $", {ts}" : "")));
+        if (b.TravelDate is { } t) f.Add(new("Travel date", t.ToString("ddd, dd MMM yyyy") + (b.TimeSlot is { Length: > 0 and < 12 } ts && ts.Contains(':') ? $", {ts}" : "")));
         f.Add(new("Quantity", $"{b.Quantity} {inv.Unit}{(b.Quantity == 1 ? "" : "s")}"));
         if (!string.IsNullOrWhiteSpace(b.CustomerName)) f.Add(new("Customer", b.CustomerName!));
         if (!string.IsNullOrWhiteSpace(b.SupplierReference)) f.Add(new("PNR / confirmation no.", b.SupplierReference!));

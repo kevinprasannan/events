@@ -82,7 +82,7 @@ export default function RateCalendar() {
 
   return (
     <>
-      <InvHero eyebrow={`${def.label} · price per ${item.unit}${item.isPerNight ? ' per night' : ''}`} title="Rate calendar" subtitle={item.title} Icon={def.icon}
+      <InvHero eyebrow={`${def.label} · price per ${item.unit}`} title="Rate calendar" subtitle={item.title} Icon={def.icon}
         right={<button type="button" className={heroBtn} onClick={() => setSeats(true)} data-seats-open-cal>Seats: add / reduce / block</button>} />
       <InvTabs listingId={Number(id)} rates />
       {seats && <SeatsModal inventoryId={Number(id)} from={form.from} to={form.to} onClose={() => { setSeats(false); void qc.invalidateQueries() }} />}

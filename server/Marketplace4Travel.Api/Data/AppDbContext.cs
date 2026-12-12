@@ -202,7 +202,6 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         b.Entity<ContactMessage>(e => e.Property(x => x.Message).HasMaxLength(4000));
 
         b.Entity<User>().Property(x => x.Address).HasMaxLength(1000);
-        b.Entity<Inventory>().Ignore(x => x.IsPerNight);
         b.Entity<Booking>(e =>
         {
             e.Property(x => x.TicketDetails).HasMaxLength(4000);

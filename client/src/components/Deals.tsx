@@ -136,7 +136,7 @@ export function PublicDealCard({ d, withPrices }: { d: PublicDeal; withPrices: b
           {withPrices && d.price != null ? (
             <>
               <p className="text-xs text-muted">From</p>
-              <p className="text-2xl font-bold text-brand">{money(d.price, d.currency)}<span className="text-xs font-normal text-muted"> /{d.unit}{d.isPerNight ? (d.category === 'Car' ? '/day' : '/night') : ''}</span></p>
+              <p className="text-2xl font-bold text-brand">{money(d.price, d.currency)}<span className="text-xs font-normal text-muted"> /{d.unit}</span></p>
               {cheaper && d.marketPrice != null && <p className="text-xs text-muted"><s>{money(d.marketPrice, d.currency)}</s> on {d.marketLabel}</p>}
             </>
           ) : (

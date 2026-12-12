@@ -151,7 +151,7 @@ public class BookingsController(AppDbContext db, MarketService market, Notificat
         var attrs = Json.ParseObject(b.Inventory.AttributesJson);
         if (b.SellerId != me && !isAdmin && attrs is System.Text.Json.Nodes.JsonObject o) foreach (var k in MarketService.PrivateAttributes) o.Remove(k);
         return new BookingDocumentDto(dto, PartyDto.From(b.Buyer), PartyDto.From(b.Seller), attrs,
-            b.Inventory.Inclusions, b.Inventory.CancellationPolicy, b.Inventory.Unit, b.Inventory.IsPerNight);
+            b.Inventory.Inclusions, b.Inventory.CancellationPolicy, b.Inventory.Unit);
     }
 
     /// <summary>Seller confirms an offline booking request. The PNR or confirmation number can be added at the same time.</summary>

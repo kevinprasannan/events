@@ -12,7 +12,7 @@ namespace Marketplace4Travel.Api.Infrastructure;
 
 /// <summary>
 /// Admin "Eagle view" (owner, 20 Nov 2026: "all the requests on one screen and the looks at the same time, to monitor"): every open
-/// request (booking requests, visa applications, transfer requests, website enquiries, complaints) with its age and SLA, next to the looks
+/// request (booking requests, visa applications, website enquiries, complaints) with its age and SLA, next to the looks
 /// (searches, listing views, quotes, partner API calls) by product, city and agency against the bookings they turned into.
 /// Looks are recorded here always (also when look-to-book limits are off), per hour, by a global action filter (<see cref="LookWatch"/>).
 /// </summary>
@@ -233,11 +233,6 @@ public class EagleService(AppDbContext db, EscalationService escalation)
             var status = b.CounterUnitPrice != null ? "Counter offer sent" : b.AcknowledgedAt != null ? "Acknowledged, not answered" : "Waiting for the supplier";
             list.Add(new("Booking request", b.Reference, b.Inventory.Title, b.Buyer.AgencyName, b.Seller.AgencyName, b.Inventory.Origin, b.CreatedAt, b.AcknowledgedAt == null ? due : null, overdue, status, $"/admin/bookings?q={b.Reference}"));
         }
-        var transfers = await db.TransferRequests.AsNoTracking().Include(r => r.Buyer).Include(r => r.Quotes)
-            .Where(r => r.Status == TransferRequestStatus.Open).OrderBy(r => r.ExpiresAt).Take(200).ToListAsync();
-        foreach (var r in transfers)
-            list.Add(new("Transfer request", $"TR{r.Id:D5}", $"{r.FromPlace} → {r.ToPlace}", r.Buyer.AgencyName, r.Quotes.Count == 0 ? $"{r.SuppliersAlerted} alerted, no price yet" : $"{r.Quotes.Count} price(s)", r.City,
-                r.CreatedAt, r.ExpiresAt, r.ExpiresAt < now || (r.Quotes.Count == 0 && r.SuppliersAlerted == 0), r.Mode == TransferRequestMode.FirstAccept ? "First to accept" : "Collecting quotes", "/admin/transfers"));
         var enquiries = await db.CrmLeads.AsNoTracking().Where(l => l.Kind == CrmKind.Website && l.SpamAt == null && l.Stage == CrmStage.New && l.FirstResponseAt == null)
             .OrderBy(l => l.CreatedAt).Take(200).ToListAsync();
         var owners = await db.Users.AsNoTracking().Where(u => enquiries.Select(e => e.OwnerId).Contains(u.Id)).ToDictionaryAsync(u => u.Id, u => u.AgencyName);

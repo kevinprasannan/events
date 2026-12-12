@@ -65,7 +65,7 @@ public class MarketplaceController(AppDbContext db, MarketService market, DealSe
             var rv = await market.ResaleViewAsync(i);
             if (i.IsResale && rv == null) { total--; continue; } // chain broken: hide
             var dto = MarketService.ToMarketItem(i, me, conns.GetValueOrDefault(i.SellerId), false, rv);
-            dtos.Add(dto with { RateCard = MarketService.RateCardFor(i, me, conns.GetValueOrDefault(i.SellerId), rv) });
+            dtos.Add(dto);
         }
         var badges = await trust!.BadgesAsync(dtos.Select(d => d.Seller.Id));
         dtos = dtos.Select(d => d with { Trust = badges.GetValueOrDefault(d.Seller.Id) }).ToList();
@@ -117,7 +117,7 @@ public class MarketplaceController(AppDbContext db, MarketService market, DealSe
             else if (!string.IsNullOrWhiteSpace(inv.Seller.PaymentLink)) sellerPays = "link";
         }
         var badges = await trust.BadgesAsync([inv.SellerId]);
-        return dto with { CanResell = canResell, MyResaleId = myResale, RateCard = MarketService.RateCardFor(inv, me, conn, rv), SellerPays = sellerPays, Trust = badges.GetValueOrDefault(inv.SellerId),
+        return dto with { CanResell = canResell, MyResaleId = myResale, SellerPays = sellerPays, Trust = badges.GetValueOrDefault(inv.SellerId),
             Event = MarketService.EventFor(inv, me, conn, rv),
             Docs = DocRules.For(rv?.Chain.Root ?? inv, viewer?.MarketCode, viewer?.Country, await docsDue.AadhaarAllowedAsync()) };
     }

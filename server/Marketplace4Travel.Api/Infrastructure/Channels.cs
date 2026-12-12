@@ -194,9 +194,6 @@ public class ChannelService(AppDbContext db, MarketService market, NotificationS
         return new ChannelItemDto(i.Id, i.Category, i.Title, details ? description : Trim(description, 200), i.Origin, i.Destination, i.StartDate, i.EndDate,
             i.AvailableQuantity, i.Unit, i.Currency, ApplyMarkup(e.Cost, markup.Type, markup.Value), i.IsPerNight, i.UseRateCalendar,
             attrs, Json.ParseList(i.ImagesJson), details ? i.Inclusions : null, details ? i.Exclusions : null, details ? terms : null, instant,
-            RateCards.Parse(i.RateCardJson) is { } card && !i.UseRateCalendar
-                ? RateCards.View(card, b => ApplyMarkup(e.Conn == null ? b : MarketService.UnitPrice(i, MarketService.TierFor(e.Conn, false), e.Conn, b), markup.Type, markup.Value))
-                : null,
             details && Events.Parse(i.EventJson) is { } ev ? Events.View(ev, b => ApplyMarkup(e.Conn == null ? b : MarketService.UnitPrice(i, MarketService.TierFor(e.Conn, false), e.Conn, b), markup.Type, markup.Value)) : null);
     }
 
@@ -250,10 +247,10 @@ public class ChannelService(AppDbContext db, MarketService market, NotificationS
         var strict = ctx.Channel == ChannelKind.Api;
         if (strict)
         {
-            MarketService.CheckChosenDate(e.Inv, req.TravelDate ?? req.Rate?.Trip?.PickupAt.Date);
-            await expiry.CheckAsync(e.Inv, req.TravelDate ?? req.Rate?.Trip?.PickupAt.Date);
+            MarketService.CheckChosenDate(e.Inv, req.TravelDate);
+            await expiry.CheckAsync(e.Inv, req.TravelDate);
         }
-        var q = await market.QuoteAsync(e.Inv, MarketService.TierFor(e.Conn, e.Conn == null), e.Conn, req.TravelDate ?? req.Rate?.Trip?.PickupAt.Date ?? e.Inv.StartDate, req.Nights, qty, req.Rate, booking: strict);
+        var q = await market.QuoteAsync(e.Inv, MarketService.TierFor(e.Conn, e.Conn == null), e.Conn, req.TravelDate ?? e.Inv.StartDate, req.Nights, qty, req.Rate, booking: strict);
         var m = ctx.Markup;
         var unit = ApplyMarkup(q.UnitNet + q.UnitMarkup, m.Type, m.Value);
         return new ChannelQuoteDto(unit, unit * qty, q.Nights, e.Inv.Currency, q.ServiceDetails);

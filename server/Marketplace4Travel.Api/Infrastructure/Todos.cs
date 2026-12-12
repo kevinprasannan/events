@@ -47,7 +47,7 @@ public record TodoTaskRequest(string Title, string? Notes, DateTime? DueAt, int?
 public record TodoPersonDto(int Id, string Name, string Role);
 
 public class TodoService(AppDbContext db, EscalationService escalation, TrustService trust, PaymentFollowUpService pay, SlaReviewService sla,
-    BookingChangeService changes, TransferRequestService transfers, ProductRequestService productRequests, NotificationService notify, IMemoryCache cache, DocsDueService docsDue, ListingExpiryService expiry, CustomerBadgeService badges, TripCheckService tripChecks, SignupInterestService interest)
+    BookingChangeService changes, ProductRequestService productRequests, NotificationService notify, IMemoryCache cache, DocsDueService docsDue, ListingExpiryService expiry, CustomerBadgeService badges, TripCheckService tripChecks, SignupInterestService interest)
 {
 
     // ---------------- The list ----------------
@@ -215,10 +215,6 @@ public class TodoService(AppDbContext db, EscalationService escalation, TrustSer
 
         // ---- Visa applications ----
 
-        // ---- Transfers: requests in my cities to price (supplier) and prices to choose (buyer) ----
-        foreach (var r in (await transfers.IncomingAsync(me)).Where(r => r.Status == "Open" && r.MyQuote == null))
-            list.Add(new($"treq:{r.Id}", "Transfer request", "Selling", r.Mode == "FirstAccept" ? "Accept the transfer" : "Send a price", $"{r.From} → {r.To}",
-                $"Pickup {r.PickupAt:dd MMM yyyy HH:mm} · {r.Adults + r.Children} pax", r.Reference, r.Buyer, r.ExpiresAt, false, true, r.CreatedAt, "/app/transfer-requests"));
         // ---- Product requests: requests to answer (supplier) and offers to choose (buyer) ----
         foreach (var r in (await productRequests.IncomingAsync(me)).Where(r => r.Status == ProductRequestStatus.Open && r.MyOffer == null))
             list.Add(new($"preq:{r.Id}", "Product request", "Selling", "Send a price or decline", r.Title,
@@ -227,9 +223,6 @@ public class TodoService(AppDbContext db, EscalationService escalation, TrustSer
         foreach (var r in (await productRequests.MineAsync(me)).Where(r => r.Status == ProductRequestStatus.Open && r.Offers.Any(o => o.Valid)))
             list.Add(new($"ppick:{r.Id}", "Product request offers", "Buying", "Choose an offer", r.Title, $"{r.Offers.Count(o => o.Valid)} offer(s) received",
                 r.Reference, null, r.ExpiresAt, false, true, r.CreatedAt, "/app/product-requests"));
-        foreach (var r in (await transfers.MineAsync(me)).Where(r => r.Status == "Open" && r.Quotes.Count > 0))
-            list.Add(new($"tpick:{r.Id}", "Transfer prices", "Buying", "Choose a price", $"{r.From} → {r.To}", $"{r.Quotes.Count} price(s) received",
-                r.Reference, null, r.ExpiresAt, false, true, r.CreatedAt, "/app/transfer-requests"));
 
         // ---- Buying: rate suppliers after travel (one line) ----
         var toRate = await sla.ToRateAsync(me);

@@ -21,21 +21,6 @@ public record ProductOfferDto(int InventoryId, string? SellerName, decimal? Pric
 }
 public record ProductResultDto(string Key, InventoryCategory Category, string Title, string? Subtitle, string? Place, DateTime? Start, DateTime? End,
     List<ProductFactDto> Facts, Dictionary<string, string> Facets, string? Image, List<ProductOfferDto> Offers, int TotalLeft = 0, string Unit = "");
-/// <summary>Transfers: a pickup point and the drops it serves. Kind = Airport transfer / Train station / Bus station, or Zone (going to the airport).</summary>
-public record TransferPlaceDto(string From, string Kind, List<string> To);
-public record TransferOptionsDto(List<TransferPlaceDto> Pickups);
-/// <summary>Pickup / return times are local at the pickup.</summary>
-public record TransferSearchRequest(string From, string To, DateTime PickupAt, int Adults, int Children, int Bags, bool Return, DateTime? ReturnAt, int Infants = 0);
-/// <summary>One vehicle for the route. Price = per vehicle (shared: the whole party); Total = for all vehicles needed.</summary>
-public record TransferOfferDto(int InventoryId, string OptionId, string Title, string? VehicleType, string? VehicleClass, string? Model, string? Image, int? Seats, int? Bags,
-    bool Shared, int? Minutes, int? FreeWaitMinutes, bool MeetGreet, int Vehicles, decimal? Price, decimal? Total, string Currency, string How, bool Instant, string Label,
-    string? SellerName, int? SellerId, TrustBadgesDto? Trust, int? FreeCancelHours, string From, string To, bool Reverse, bool NightSurcharge, List<string> Extras, string? VehicleId = null) { public decimal? CreditAvailable { get; init; } }
-public record TransferSearchResultDto(List<TransferOfferDto> Offers, bool PricesHidden, bool CanBook, string? Message, DistanceDto? Distance = null, bool CanRequest = false, int More = 0, bool Teaser = false,
-    List<ApproxFareDto>? Approx = null)
-{
-    /// <summary>Transfer limits (2 Dec 2026): different country / too far; Level ok / warn / block with the reasons.</summary>
-    public TransferLimitCheck? Limit { get; init; }
-}
 public record EventShowOfferDto(string ShowId, DateTime Start, string? GatesOpen, int Left, decimal? From);
 /// <summary>An event with its upcoming shows: tickets left and the cheapest ticket at the viewer's level.</summary>
 public record EventOfferDto(int InventoryId, string Title, string? EventType, string? Organiser, string Venue, string? City, string VenueKind, string? Image,
@@ -161,19 +146,17 @@ public class ProductSearch(CatalogService flights, MarketService market, IServic
             {
                 if (SingleDate(c) ? c.Start!.Value.Date != date : (c.Start?.Date > date || (c.End != null && date.AddDays(perNight ? nights - 1 : 0) > c.End.Value.Date))) continue;
             }
-            var card = RateCards.Parse(c.Stock.RateCardJson) != null;
-            var unit = await c.Price(date, qty, i.IsPerNight && !card ? nights : null, null);
-            if (unit == null && card) unit = await PriceFromRateCard(c, date, qty);
+            var unit = await c.Price(date, qty, i.IsPerNight ? nights : null, null);
             if (unit == null) continue;
             var rate = c.Calendar ? c.Stock.Rates.FirstOrDefault(x => x.Date == date) : null;
             var left = c.Calendar ? rate?.AvailableQuantity : c.Stock.AvailableQuantity;
             var capacity = c.Calendar ? rate?.TotalQuantity : c.Stock.TotalQuantity;
             var low = left != null && capacity != null && StockRules.IsLow(left.Value, capacity.Value, c.Stock.LowStockAlert);
             var unitName = i.Unit;
-            var note = card ? $"from, per {unitName}" : perNight ? $"per {unitName}, {nights} night{(nights > 1 ? "s" : "")}" : i.IsPerNight ? $"per {unitName}, {nights} day{(nights > 1 ? "s" : "")}" : $"per {unitName}";
+            var note = perNight ? $"per {unitName}, {nights} night{(nights > 1 ? "s" : "")}" : i.IsPerNight ? $"per {unitName}, {nights} day{(nights > 1 ? "s" : "")}" : $"per {unitName}";
             var label = c.Access == "own" ? "Your stock" : c.Instant ? "Online" : c.How == "Offline" || i.BookingMode == BookingMode.Offline ? "Seller confirms" : i.BookingMode == BookingMode.RequestOnly ? "Request only" : "Request";
             results.Add((KeyOf(i), i, new ProductOfferDto(i.Id, c.SellerName, hidden ? null : unit, hidden ? null : unit * qty, i.Currency, c.How, c.Instant, label,
-                left, c.Credit, card, note, capacity, low, unitName, c.SellerName != null ? c.SellerId : null, null) with { Tier = c.Tier?.ToString() }));
+                left, c.Credit, false, note, capacity, low, unitName, c.SellerName != null ? c.SellerId : null, null) with { Tier = c.Tier?.ToString() }));
         }
         var grouped = results.GroupBy(x => x.Key).Select(g =>
         {
@@ -193,19 +176,6 @@ public class ProductSearch(CatalogService flights, MarketService market, IServic
     }
 
     /// <summary>Rate-card cars: the price shown is the cheapest service, per vehicle.</summary>
-    private static async Task<decimal?> PriceFromRateCard(CatalogService.Candidate c, DateTime date, int qty)
-    {
-        var card = RateCards.Parse(c.Stock.RateCardJson)!;
-        if (card.Options.Count > 0) return await c.Price(date, qty, null, new RateSelection(card.Options.OrderBy(o => o.Price).First().Id));
-        // A car priced only by km (no fixed services): the "from" price is its minimum fare, a short trip inside its own city.
-        // (Before, the empty service list crashed the whole search, so every car in that city disappeared.)
-        if (card.Km == null && card.Vehicles?.Any(v => v.Km != null) != true) return null;
-        var place = c.Inv.Origin ?? "";
-        var trip = new TransferTrip(false, date.AddHours(10), null, 1, 0, 0, null, null, null, null, 0, false, place, place, 0);
-        try { return await c.Price(date, qty, null, new RateSelection(RateCards.KmOption, false, null, trip)); }
-        catch (AppException) { return null; }
-    }
-
     /// <summary>The same product from different sellers gets the same key, so buyers can compare them.</summary>
     private static string KeyOf(Inventory i)
     {
@@ -221,127 +191,6 @@ public class ProductSearch(CatalogService flights, MarketService market, IServic
             InventoryCategory.Visa => $"v|{A("country")}|{A("visaType")}|{A("entry")}|{A("stayDuration")}",
             _ => $"{(int)i.Category}|{title}|{Norm(i.Origin)}",
         };
-    }
-
-    // ---------------- Transfers (car rate cards) ----------------
-
-    /// <summary>Pickup points on sale (airports, stations and the zones served), both ways: airport → zone and zone → airport.</summary>
-    public async Task<TransferOptionsDto> TransferOptionsAsync(CatalogViewer viewer)
-    {
-        var today = DateTime.UtcNow.Date;
-        var pairs = new List<(string From, string To, string Kind, bool Reverse)>();
-        foreach (var c in await flights.CandidatesAsync(viewer, InventoryCategory.Car))
-        {
-            if (c.Stock.AvailableQuantity <= 0 || (c.End != null && c.End.Value.Date < today)) continue;
-            if (RateCards.Parse(c.Stock.RateCardJson) is not { } card) continue;
-            foreach (var o in card.Options.Where(o => RateCards.IsTransfer(o.Group) && o.Place != null))
-            {
-                pairs.Add((o.Place!, o.Title, o.Group, false));
-                pairs.Add((o.Title, o.Place!, o.Group, true));
-            }
-        }
-        var pickups = pairs.GroupBy(p => Norm(p.From))
-            .Select(g => new TransferPlaceDto(g.First().From, g.First().Reverse ? "Zone" : g.First().Kind,
-                g.GroupBy(x => Norm(x.To)).Select(x => x.First().To).OrderBy(x => x).ToList()))
-            .OrderBy(p => p.Kind == "Zone").ThenBy(p => p.From).ToList();
-        return new TransferOptionsDto(pickups);
-    }
-
-    /// <summary>
-    /// Every vehicle that serves the route on the date, with the price for the whole journey (return, night surcharge, shared per person,
-    /// several vehicles when the party does not fit one) at the viewer's own price.
-    /// </summary>
-    public async Task<TransferSearchResultDto> TransfersAsync(CatalogViewer viewer, TransferSearchRequest r)
-    {
-        var opts = await flights.OptionsAsync();
-        if (!opts.Enabled) throw new AppException("Search is switched off.", 404);
-        if (string.IsNullOrWhiteSpace(r.From) || string.IsNullOrWhiteSpace(r.To)) throw new AppException("Choose the pickup and the drop.");
-        if (r.Adults < 1 || r.Adults > 60 || r.Children is < 0 or > 60 || r.Infants is < 0 or > 20 || r.Bags is < 0 or > 100) throw new AppException("Check the number of passengers and bags.");
-        if (r.PickupAt.Date < AgencyTime.EarliestToday) throw new AppException("The pickup date can't be in the past.");
-        if (r.Return && (r.ReturnAt == null || r.ReturnAt <= r.PickupAt)) throw new AppException("Enter a return date and time after the pickup.");
-        var hidden = viewer is CatalogViewer.Portal { PricesHidden: true } or CatalogViewer.Public { PricesHidden: true };
-        var canBook = viewer is CatalogViewer.Agent || viewer is CatalogViewer.Portal { PricesHidden: false };
-        var date = r.PickupAt.Date;
-        var pax = r.Adults + r.Children;
-        var offers = new List<TransferOfferDto>();
-        var tset = await services.GetRequiredService<TransferRequestService>().SettingsAsync();
-        var dist = await services.GetRequiredService<TransferDistance>().KmAsync(r.From, r.To);
-        // Transfer limits (2 Dec 2026): a blocked trip shows only the reason; a warning goes with the results.
-        var limitSvc = services.GetRequiredService<TransferLimitService>();
-        var lset = await limitSvc.SettingsAsync();
-        var limit = await limitSvc.CheckAsync(r.From, r.To, dist?.Km, null, lset);
-        if (limit.Blocked) return new TransferSearchResultDto([], hidden, canBook, limit.Reasons.First(), dist) { Limit = limit };
-        var fromCity = dist?.FromCity ?? Places.Find(r.From)?.City;
-        var toCity = dist?.ToCity ?? Places.Find(r.To)?.City;
-        foreach (var c in await flights.CandidatesAsync(viewer, InventoryCategory.Car))
-        {
-            if (RateCards.Parse(c.Stock.RateCardJson) is not { } card || c.Stock.UseRateCalendar) continue;
-            if (c.Start?.Date > date || (c.End != null && c.End.Value.Date < (r.ReturnAt?.Date ?? date))) continue;
-            var i = c.Inv;
-            int? baseSeats = int.TryParse(CatalogService.Attr(c.Stock, "seats"), out var s0) && s0 > 0 ? s0 : null;
-            int? baseBags = int.TryParse(CatalogService.Attr(c.Stock, "bags"), out var b0) && b0 > 0 ? b0 : null;
-            var baseCard = card;
-            // The listing's own vehicle, then each other vehicle on the card (own seats, bags and prices).
-            foreach (var vid in new string?[] { null }.Concat(baseCard.Vehicles?.Select(v => (string?)v.Id) ?? []))
-            {
-            var (vc, seats, bags, vname) = RateCards.ForVehicle(baseCard, vid, baseSeats, baseBags);
-            card = vc;
-            foreach (var o in card.Options.Where(o => RateCards.IsTransfer(o.Group) && o.Place != null))
-            {
-                bool reverse;
-                if (Norm(o.Place) == Norm(r.From) && Norm(o.Title) == Norm(r.To)) reverse = false;
-                else if (Norm(o.Title) == Norm(r.From) && Norm(o.Place) == Norm(r.To)) reverse = true;
-                else continue;
-                var vehicles = o.Shared ? 1 : RateCards.VehiclesNeeded(pax + r.Infants, r.Bags, seats, bags);
-                if (vehicles > 5 || vehicles > c.Stock.AvailableQuantity) continue;
-                var trip = new TransferTrip(r.Return, r.PickupAt, null, r.Adults, r.Children, r.Bags, null, null, r.ReturnAt, null, r.Infants, reverse);
-                var unit = await c.Price(date, vehicles, null, new RateSelection(o.Id, false, null, trip, VehicleId: vid));
-                if (unit == null) continue;
-                var label = c.Access == "own" ? "Your stock" : c.Instant ? "Online" : i.BookingMode == BookingMode.Offline ? "Seller confirms" : i.BookingMode == BookingMode.RequestOnly ? "Request only" : "Request";
-                var night = card.Transfer is { NightPercent: > 0 } tr && (InWindow(tr, r.PickupAt) || (r.Return && InWindow(tr, r.ReturnAt!.Value)));
-                offers.Add(new TransferOfferDto(i.Id, o.Id, i.Title, vname ?? CatalogService.Attr(i, "vehicleType"), vname == null ? CatalogService.Attr(i, "vehicleClass") : null, vname ?? CatalogService.Attr(i, "model"),
-                    Json.ParseList(i.ImagesJson).FirstOrDefault(), seats, bags, o.Shared, o.Minutes, o.FreeWaitMinutes, o.MeetGreet, vehicles,
-                    hidden ? null : unit, hidden ? null : unit * vehicles, i.Currency, c.How, c.Instant, label, c.SellerName, c.SellerName != null ? c.SellerId : null, null,
-                    card.Transfer?.FreeCancelHours, reverse ? o.Title : o.Place!, reverse ? o.Place! : o.Title, reverse, night,
-                    card.Extras.Select(e => e.Label).Take(8).ToList(), vid) with { CreditAvailable = c.Credit });
-            }
-            // Price by km: vehicles serving the pickup or drop city, within their longest trip.
-            if (tset.KmPricing && card.Km is { } km && dist != null && dist.Km <= km.MaxKm)
-            {
-                var served = new HashSet<string>((km.Cities is { Count: > 0 } list ? list : [i.Origin ?? ""]).SelectMany(x => new[] { x, Places.Find(x)?.City ?? x }), StringComparer.OrdinalIgnoreCase);
-                if (!Places.CityKeys(fromCity ?? r.From).Overlaps(served) && !Places.CityKeys(toCity ?? r.To).Overlaps(served)) continue;
-                var vehicles = RateCards.VehiclesNeeded(pax + r.Infants, r.Bags, seats, bags);
-                if (vehicles > 5 || vehicles > c.Stock.AvailableQuantity) continue;
-                var trip = new TransferTrip(r.Return, r.PickupAt, null, r.Adults, r.Children, r.Bags, null, null, r.ReturnAt, null, r.Infants, false, r.From, r.To, dist.Km);
-                decimal? unit;
-                try { unit = await c.Price(date, vehicles, null, new RateSelection(RateCards.KmOption, false, null, trip, VehicleId: vid)); } catch (AppException) { continue; }
-                if (unit == null) continue;
-                var label = c.Access == "own" ? "Your stock" : c.Instant ? "Online" : i.BookingMode == BookingMode.Offline ? "Seller confirms" : i.BookingMode == BookingMode.RequestOnly ? "Request only" : "Request";
-                var night = card.Transfer is { NightPercent: > 0 } tr2 && (InWindow(tr2, r.PickupAt) || (r.Return && InWindow(tr2, r.ReturnAt!.Value)));
-                offers.Add(new TransferOfferDto(i.Id, RateCards.KmOption, i.Title, vname ?? CatalogService.Attr(i, "vehicleType"), vname == null ? CatalogService.Attr(i, "vehicleClass") : null, vname ?? CatalogService.Attr(i, "model"),
-                    Json.ParseList(i.ImagesJson).FirstOrDefault(), seats, bags, false, dist.Minutes, km.FreeWaitMinutes, km.MeetGreet, vehicles,
-                    hidden ? null : unit, hidden ? null : unit * vehicles, i.Currency, c.How, c.Instant, label, c.SellerName, c.SellerName != null ? c.SellerId : null, null,
-                    card.Transfer?.FreeCancelHours, r.From, r.To, false, night, card.Extras.Select(e => e.Label).Take(8).ToList(), vid) with { CreditAvailable = c.Credit });
-            }
-            }
-            card = baseCard;
-        }
-        // A vehicle type with its own block distance (e.g. bus 600 km) drops out of a longer trip.
-        if (lset.Enabled && dist?.Km is { } tripKm)
-            offers = offers.Where(o => TransferLimitService.KmLimits(lset, limit.FromCountry, o.VehicleType) is var (_, blk) && (blk <= 0 || tripKm <= blk)).ToList();
-        var sorted = offers.OrderBy(o => o.Total ?? decimal.MaxValue).ThenByDescending(o => o.Instant).ToList();
-        var canRequest = tset.Requests && (viewer is CatalogViewer.Agent || (viewer is CatalogViewer.Public && tset.PublicRequests));
-        return new TransferSearchResultDto(sorted, hidden, canBook, sorted.Count == 0
-            ? (tset.Requests ? "No supplier has a price for this route yet. Send a transfer request: suppliers in the city answer with their price." : "No vehicle serves this route on that date for your group. Try another time, or fewer passengers or bags.")
-            : null, dist, canRequest)
-        { Approx = hidden || viewer is CatalogViewer.Portal || !tset.ShowApprox ? null : TransferRequestService.Approx(tset, dist?.Km, r.Return, pax), Limit = limit };
-    }
-
-    private static bool InWindow(TransferRules r, DateTime at)
-    {
-        if (!TimeSpan.TryParse(r.NightFrom, out var from) || !TimeSpan.TryParse(r.NightTo, out var to)) return false;
-        var t = at.TimeOfDay;
-        return from > to ? t >= from || t < to : t >= from && t < to;
     }
 
     // ---------------- Events ----------------

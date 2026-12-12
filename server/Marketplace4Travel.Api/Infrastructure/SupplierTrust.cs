@@ -115,7 +115,7 @@ public class TrustService(AppDbContext db, NotificationService notify, MarketSer
         Need(!string.IsNullOrWhiteSpace(i.Inclusions), "Inclusions");
         Need(!string.IsNullOrWhiteSpace(i.Origin), "Place / origin");
         Need(i.Category == InventoryCategory.Visa || i.StartDate != null || i.UseRateCalendar, "Dates");
-        Need(i.UseRateCalendar || i.NetPrice > 0 || i.RateCardJson != null || i.SourceInventoryId != null, "Price");
+        Need(i.UseRateCalendar || i.NetPrice > 0 || i.SourceInventoryId != null, "Price");
         var attrs = Json.ParseObject(i.AttributesJson);
         foreach (var (k, label) in Required.GetValueOrDefault(i.Category, []))
             Need(attrs?[k] is { } v && v.ToString().Trim().Length > 0, label);
@@ -292,12 +292,6 @@ public class TrustService(AppDbContext db, NotificationService notify, MarketSer
     {
         var map = await BadgesAsync(r.Events.Where(o => o.SellerId != null).Select(o => o.SellerId!.Value));
         return r with { Events = r.Events.Select(o => o.SellerId is int id ? o with { Trust = map.GetValueOrDefault(id) } : o).ToList() };
-    }
-
-    public async Task<TransferSearchResultDto> WithTrustAsync(TransferSearchResultDto r)
-    {
-        var map = await BadgesAsync(r.Offers.Where(o => o.SellerId != null).Select(o => o.SellerId!.Value));
-        return r with { Offers = r.Offers.Select(o => o.SellerId is int id ? o with { Trust = map.GetValueOrDefault(id) } : o).ToList() };
     }
 
     // ---------------- Seller scorecard ----------------

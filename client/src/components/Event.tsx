@@ -36,6 +36,8 @@ export interface EventView extends EventBase {
   sections: EventSectionView[]; shows: EventShowView[]; earlyBird: boolean; earlyBirdUntil?: string | null; earlyBirdPercent?: number | null; from: number | null
 }
 export interface EventPick { showId: string | null; seats: string[]; standing: Record<string, number> }
+/** What the buyer picked on a booking: the option ("event", a manual booking's "issued", an agreed request "preq:…") and, for events, the show and tickets. */
+export interface RateSelection { optionId: string; guided: boolean; extras: string[]; event?: EventPick | null }
 export interface EventTaken { showId: string; taken: string[]; standingLeft: Record<string, number>; left: number }
 export interface EventTicket {
   code: string; number: number; seat: string; seatLabel: string; section: string; event: string; show: string; gatesOpen?: string | null

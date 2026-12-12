@@ -48,7 +48,9 @@ public class GoogleMapsService(AppDbContext db, IDataProtectionProvider protecti
             return raw == null ? new GoogleMapsStored(null, null, true, true, true, 1000) : Json.Deserialize<GoogleMapsStored>(raw) ?? new GoogleMapsStored(null, null, true, true, true, 1000);
         }))!;
 
-    private async Task<Dictionary<string, string>> TransfersAsync() => await TransferRequestService.SettingsRawAsync(db);
+    // Older keys saved on the removed Admin → Transfers page (transfers.googleKey, transfers.distance) are still read.
+    private async Task<Dictionary<string, string>> TransfersAsync() =>
+        await db.SiteSettings.AsNoTracking().Where(s => s.Key == "transfers.googleKey" || s.Key == "transfers.distance").ToDictionaryAsync(s => s.Key, s => s.Value);
 
     /// <summary>The server key: saved here, else the one saved in Admin → Transfers.</summary>
     public async Task<string?> ServerKeyAsync()

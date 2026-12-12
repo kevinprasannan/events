@@ -7,7 +7,7 @@ import { pageOn } from '../../lib/products'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import {
-  ArrowLeftRight, BadgePercent, BellRing, CarTaxiFront, ChevronRight, Code2, Compass, CreditCard, Crown, Flame, Gauge, Globe, Handshake, History, IndianRupee, Inbox,
+  ArrowLeftRight, BadgePercent, BellRing, ChevronRight, Code2, Compass, CreditCard, Crown, Flame, Gauge, Globe, Handshake, History, IndianRupee, Inbox,
   KanbanSquare, KeyRound, Mail, MapPinned, Megaphone, MessageCircle, MessageSquarePlus, MessageSquareWarning, Palette, PlaneTakeoff, Plug, Receipt, ScanLine, Search, ShieldCheck,
   Sparkles, Tags, Ticket, Timer, ImageIcon, User as UserIcon, UserCog, UsersRound, Wallet, X, type LucideIcon,
   Coins, FileUp, Crosshair,
@@ -59,7 +59,6 @@ const ADMIN: Group[] = [
     { to: '/admin/before-travel', title: 'Before-travel checklist', text: 'Confirmations before each trip per product (hotel confirmation no. D-3, airline name list D-3, vouchers, web check-in), reminders and late alerts.', icon: ClipboardCheck, words: 'before travel checklist duty of care confirmation number hotel conf name list group upload web check-in voucher d-3 reconfirm' },
     { to: '/admin/listing-expiry', title: 'Listing expiry & stop sale', text: 'How long before travel bookings close per product, alerts before the last sale time, expired listings off sale.', icon: CalendarX, words: 'expiry expire cut-off cutoff stop sale release near expiry alert remove' },
     { to: '/admin/search-settings', title: 'Search', text: 'Who can search: agents, agency websites and the public.', icon: PlaneTakeoff, words: 'search public website agency' },
-    { to: '/admin/transfers', title: 'Transfers', text: 'Distance source, suggested km rates, approximate fares, transfer requests.', icon: CarTaxiFront, words: 'car taxi km' },
     { to: '/admin/offers', title: 'Offers & vouchers', text: 'Seller offer rules, MP4 offers.', icon: BadgePercent, status: 'offers', words: 'voucher discount promo' },
     { to: '/admin/gift-cards', title: 'Coupons & vouchers', text: 'Agencies\' food coupons, service vouchers and gift cards; MP4\'s cards for agencies (Wallet & Services); fee per card (free now).', icon: Gift, words: 'gift card coupon food meal voucher prepaid' },
     { to: '/admin/product-requests', title: 'Product requests', text: 'Fee, expiry, offers, limits per plan.', icon: MessageSquarePlus, status: 'product-requests' },

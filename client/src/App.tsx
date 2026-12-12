@@ -98,8 +98,6 @@ const AdminWaf = lazy(() => import('./pages/admin/AdminWaf'))
 const AdminKnowledge = lazy(() => import('./pages/admin/AdminKnowledge'))
 const AdminAssistant = lazy(() => import('./pages/admin/AdminAssistant'))
 const TripTrackerPage = lazy(() => import('./pages/portal/TripTracker'))
-const TransferRequests = lazy(() => import('./pages/portal/TransferRequests'))
-const AdminTransfers = lazy(() => import('./pages/admin/AdminTransfers'))
 const AdminEagle = lazy(() => import('./pages/admin/AdminEagle'))
 const AdvertiserApp = lazy(() => import('./pages/ads/AdvertiserApp'))
 const AdminAds = lazy(() => import('./pages/admin/AdminAds'))
@@ -254,7 +252,6 @@ function MainApp() {
             <Route path="trip-tracker" element={<TripTrackerPage />} />
             <Route path="sales-pulse" element={<SalesPulsePage />} />
             <Route path="targets" element={<TargetsPage />} />
-            <Route path="transfer-requests" element={<TransferRequests />} />
             <Route path="events/checkin" element={<PlanGate min="BasicPlus"><EventCheckIn /></PlanGate>} />
             <Route path="partner-api" element={<Navigate to="/app/network/api?tab=partners" replace />} />
             <Route path="inventory/:id" element={<PlanGate min="BasicPlus"><InventoryForm /></PlanGate>} />
@@ -296,7 +293,6 @@ function MainApp() {
             <Route path="portals" element={<AdminChannels />} />
             <Route path="mini-sites" element={<AdminMiniSites />} />
             <Route path="tickets" element={<AdminTickets />} />
-            <Route path="transfers" element={<AdminTransfers />} />
             <Route path="live-monitor" element={<AdminEagle />} />
             <Route path="eagle" element={<Navigate to="/admin/live-monitor" replace />} />
             <Route path="seller-gateways" element={<AdminSellerGateways />} />

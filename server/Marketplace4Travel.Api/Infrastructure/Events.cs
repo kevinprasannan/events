@@ -44,6 +44,8 @@ public record EventInfo(
 
 /// <summary>What the buyer picked: the show, exact seats (seated / table sections) and tickets per standing section.</summary>
 public record EventPick(string? ShowId, List<string>? Seats, Dictionary<string, int>? Standing);
+/// <summary>What the buyer picked on a booking: the option (an event's "event", a manual booking's "issued", an agreed product request "preq:…") and, for events, the show and tickets.</summary>
+public record RateSelection(string OptionId = "", bool Guided = false, List<string>? Extras = null, EventPick? Event = null);
 /// <summary>Seats taken on a show and tickets left per standing section.</summary>
 public record EventTakenDto(string ShowId, List<string> Taken, Dictionary<string, int> StandingLeft, int Left);
 

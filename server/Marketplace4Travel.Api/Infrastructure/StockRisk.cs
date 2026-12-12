@@ -90,7 +90,6 @@ public class StockRisk(AppDbContext db, NotificationService notify)
         var soldRecent = recent.Sum(b => Units(inv, b));
         var window = Math.Max(1, Math.Min(s.RecentDays, (int)(today - inv.CreatedAt.Date).TotalDays));
         var pace = (double)soldRecent / window;
-        var card = RateCards.Parse(inv.RateCardJson);
 
         int available, total, projectedSold;
         int? daysLeft; DateTime? expires;
@@ -164,9 +163,9 @@ public class StockRisk(AppDbContext db, NotificationService notify)
             if (p != current) { suggested = p; pct = Math.Round((p - current) / current * 100m, 1); } else pct = 0;
         }
         if (suggested == null) pct = 0;
-        var canApply = suggested != null && card == null && dleft >= 0;
+        var canApply = suggested != null && dleft >= 0;
 
-        return new RiskRowDto(inv.Id, inv.Title, inv.Category, inv.Currency, inv.Unit, inv.UseRateCalendar, card != null, expires, daysLeft, available, total, soldRecent,
+        return new RiskRowDto(inv.Id, inv.Title, inv.Category, inv.Currency, inv.Unit, inv.UseRateCalendar, false, expires, daysLeft, available, total, soldRecent,
             Math.Round(pace, 2), projectedSold, unsold, sellThrough, valueAtRisk, costBasis, level, reason, Math.Round(current, 2), suggested, pct, floor, canApply,
             inv.AutoPricing, inv.FloorPrice, inv.MaxDiscountPercent, inv.AllowRaise, inv.MaxRaisePercent, inv.LastAutoPriceAt, riskyDates);
     }
@@ -176,7 +175,6 @@ public class StockRisk(AppDbContext db, NotificationService notify)
     /// <summary>Applies a % change to the seller's own price (and future open dates for date-wise listings), never below the floor.</summary>
     public async Task<(decimal From, decimal To)> ApplyAsync(Inventory inv, decimal percent, string why)
     {
-        if (RateCards.Parse(inv.RateCardJson) != null) throw new AppException("This listing uses a rate card. Change the prices on the rate card.");
         if (percent is < -90 or > 100) throw new AppException("The change must be between -90% and +100%.");
         var floor = inv.FloorPrice ?? inv.PurchaseCost ?? 0;
         decimal Price(decimal p) => Math.Max(floor, Math.Round(p * (1 + percent / 100m), 0));
@@ -207,7 +205,6 @@ public class StockRisk(AppDbContext db, NotificationService notify)
         if (r.MaxDiscountPercent is < 0 or > 90) throw new AppException("Maximum discount must be between 0% and 90%.");
         if (r.MaxRaisePercent is < 0 or > 50) throw new AppException("Maximum raise must be between 0% and 50%.");
         if (r.FloorPrice is < 0) throw new AppException("The floor price can't be negative.");
-        if (r.Enabled && RateCards.Parse(inv.RateCardJson) != null) throw new AppException("Auto-pricing isn't available for rate-card listings.");
         if (r.Enabled && !(await GetSettingsAsync()).AutoPricingEnabled) throw new AppException("Auto-pricing is switched off by the platform.");
         if (r.Enabled && !inv.AutoPricing) inv.AutoAnchorPrice = inv.NetPrice; // limits are measured from the price when auto-pricing starts
         inv.AutoPricing = r.Enabled; inv.FloorPrice = r.FloorPrice; inv.MaxDiscountPercent = r.MaxDiscountPercent;

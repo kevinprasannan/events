@@ -31,7 +31,7 @@ export function SideChip({ side, className, compact }: { side: Side; className?:
   return <span className={cx('inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold tracking-wide uppercase', s.chip, className)} data-side-chip={side}><s.icon className="size-3" /> {s.label}</span>
 }
 
-const BUY_PAGES = ['/app/marketplace', '/app/search', '/app/transfer-requests', '/app/product-requests', '/app/suppliers', '/app/tickets', '/app/trips', '/app/upcoming', '/app/before-travel']
+const BUY_PAGES = ['/app/marketplace', '/app/search', '/app/product-requests', '/app/suppliers', '/app/tickets', '/app/trips', '/app/upcoming', '/app/before-travel']
 const SELL_PAGES = ['/app/inventory', '/app/sales', '/app/manual-booking', '/app/stock-risk', '/app/offers', '/app/gift-cards', '/app/events/checkin', '/app/announcements', '/app/duty-of-care']
 // Money you pay (plans, platform-fee bills, the services wallet) and money you receive (your own payment gateway).
 const PAY_PAGES = ['/app/platform-fees', '/app/price-service', '/app/plans']

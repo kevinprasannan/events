@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CheckCircle2, MapPinned, Save, XCircle } from 'lucide-react'
 import { api } from '../lib/api'
-import { Badge, Button, Card, ErrorNote, Input, Notice } from './ui'
+import { Button, Card, ErrorNote, Input, Notice } from './ui'
 import { confirmBox } from './Dialogs'
 
 interface Settings {
@@ -61,10 +60,6 @@ export function GoogleMapsCard() {
             <span><b>{l}</b><span className="block text-xs text-muted">{t}</span></span>
           </label>
         ))}
-        <div className="flex items-start gap-2 rounded-lg border border-line p-3 text-sm">
-          <Badge tone={s.distance ? 'green' : 'gray'}>{s.distance ? 'On' : 'Off'}</Badge>
-          <span><b>Road distances for transfers</b><span className="block text-xs text-muted">Switched in <Link to="/admin/transfers" className="font-semibold text-brand underline">Admin → Transfers</Link> (Google Maps or the free estimate).</span></span>
-        </div>
       </div>
 
       <div className="mt-4 grid items-end gap-4 sm:grid-cols-[200px_1fr]">

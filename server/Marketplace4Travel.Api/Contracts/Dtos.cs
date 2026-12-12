@@ -84,7 +84,6 @@ public record InventoryUpsertRequest(
     bool AllMarkets = false, List<string>? Markets = null, bool AllowResale = false,
     decimal? PurchaseCost = null, int? LowStockAlert = null,
     bool AdvertiseDeal = true, decimal? MarketReferencePrice = null, string? MarketReferenceSource = null, bool AllowPartnerChannels = false,
-    RateCard? RateCard = null,
     /// <summary>Platform fee: true = the buyer pays it, false = I pay it, null = my default.</summary>
     bool? FeeFromBuyer = null, EventInfo? Event = null);
 
@@ -104,7 +103,7 @@ public record InventoryDto(
     MarkupType OpenMarkupType, decimal OpenMarkup, TierPricesDto Prices,
     bool AllMarkets, List<string> Markets, bool AllowResale, ResaleInfoDto? Resale,
     decimal? PurchaseCost, int? LowStockAlert, int LowStockLevel, bool LowStock,
-    bool AdvertiseDeal, decimal? MarketReferencePrice, string? MarketReferenceSource, bool AllowPartnerChannels, RateCard? RateCard,
+    bool AdvertiseDeal, decimal? MarketReferencePrice, string? MarketReferenceSource, bool AllowPartnerChannels,
     int ContentScore = 0, List<string>? ContentMissing = null, bool TrustHold = false, string? TrustHoldReason = null,
     bool? FeeFromBuyer = null, EventInfo? Event = null, int BlockedQuantity = 0)
 {
@@ -122,7 +121,7 @@ public record InventoryDto(
         i.PurchaseCost, i.LowStockAlert,
         StockRules.Level(i.LowStockAlert, i.UseRateCalendar ? i.Rates.Select(r => r.TotalQuantity).DefaultIfEmpty(0).Max() : i.TotalQuantity),
         StockRules.NeedsAttention(i),
-        i.AdvertiseDeal, i.MarketReferencePrice, i.MarketReferenceSource, i.AllowPartnerChannels, RateCards.Parse(i.RateCardJson),
+        i.AdvertiseDeal, i.MarketReferencePrice, i.MarketReferenceSource, i.AllowPartnerChannels,
         TrustService.Content(i).Score, TrustService.Content(i).Missing, i.TrustHold, i.TrustHoldReason, i.FeeFromBuyer, Events.Parse(i.EventJson), i.BlockedQuantity);
 }
 
@@ -161,7 +160,7 @@ public record MarketItemDto(
     string? Inclusions, string? Exclusions, string? CancellationPolicy, string? Terms,
     AgentSummary Seller, bool IsOwn, string Access, decimal? Price, decimal? CreditAvailable,
     Visibility Visibility, bool UseRateCalendar, bool IsPerNight, bool CanRequest, CustomerTier? PriceTier,
-    string SellerMarket, bool CanResell, int? MyResaleId, DealInfoDto? Deal = null, RateCardView? RateCard = null,
+    string SellerMarket, bool CanResell, int? MyResaleId, DealInfoDto? Deal = null,
     /// <summary>How a buyer without credit pays on an Online listing: "gateway" (pay the seller now, instant), "link" (seller's payment link) or null.</summary>
     string? SellerPays = null,
     /// <summary>The seller's trust score and badges (Verified, Fast responder, Reliable, Refunds on time, Top rated).</summary>
@@ -451,7 +450,7 @@ public record PayoutRequest(string Reference);
 /// <summary>A product as a portal customer or API partner sees it: their price only, no supplier details.</summary>
 public record ChannelItemDto(int Id, InventoryCategory Category, string Title, string? Description, string? Origin, string? Destination,
     DateTime? StartDate, DateTime? EndDate, int Available, string Unit, string Currency, decimal Price, bool IsPerNight, bool UseRateCalendar,
-    JsonNode? Attributes, List<string> Images, string? Inclusions, string? Exclusions, string? CancellationPolicy, bool Instant, RateCardView? RateCard = null, object? Event = null);
+    JsonNode? Attributes, List<string> Images, string? Inclusions, string? Exclusions, string? CancellationPolicy, bool Instant, object? Event = null);
 public record ChannelRateDto(DateTime Date, decimal Price, int Available);
 public record ChannelQuoteRequest(int InventoryId, int Quantity, DateTime? TravelDate, int? Nights, RateSelection? Rate = null);
 public record ChannelQuoteDto(decimal UnitPrice, decimal Total, int Nights, string Currency, string? Details = null);

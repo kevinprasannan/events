@@ -8,16 +8,14 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CalendarDays, CheckCircle2, Globe, LogIn, LogOut, Mail, MapPin, Phone, Search, Ticket, Trash2, Plus, Zap } from 'lucide-react'
 import { ApiError } from '../../lib/api'
 import { CATEGORIES, CATEGORY_MAP, categoryIcon } from '../../lib/categories'
-import { date, money, bookableRange } from '../../lib/format'
+import { date, money } from '../../lib/format'
 import type { ChannelItem, ChannelOrder, Checkout, InventoryCategory, PortalPublic, Traveller } from '../../lib/types'
 import { Badge, Button, Empty, ErrorNote, Input, Modal, Notice, Spinner, Textarea, cx } from '../../components/ui'
 import { LookWarningBanner, reportLookWarning } from '../../components/LookWarning'
 import { STATUS_LABEL, STATUS_TONE } from '../portal/MyPortal'
 import { SiteTicketList, SiteTicketPurchase } from './SiteTickets'
 import { SiteSearch } from './SiteSearch'
-import { EventBooker, EventPage, TicketList, focusSeatPicker, pickCount, type EventPick, type EventTaken, type EventTicket } from '../../components/Event'
-import { TripMap, transferPlan } from '../../components/TripMap'
-import { RateCardPicker, TransferTripForm, isTransferGroup, selectionFromParam, vehiclesFor, withTrip, type RateSelection } from '../../components/RateCard'
+import { EventBooker, EventPage, TicketList, focusSeatPicker, pickCount, type EventPick, type EventTaken, type EventTicket, type RateSelection } from '../../components/Event'
 import { useSiteModel } from '../../components/TripTemplate'
 import { openGateway } from '../../components/Checkout'
 import { I18nExtra, LangSwitch, useListingTexts, useT } from '../../lib/i18n'
@@ -240,7 +238,7 @@ function Home() {
                   </div>
                   <div className="mt-auto flex items-end justify-between pt-3">
                     {pricesHidden ? <span className="text-sm text-muted">{t('Log in for price')}</span> :
-                      <span><span className="text-[11px] text-muted">{i.useRateCalendar || i.rateCard ? t('From per {unit}', { unit: tc(i.unit) }) : t('per {unit}', { unit: tc(i.unit) })}</span><br /><b className="text-lg" style={{ color: 'var(--pc)' }}>{money(i.price, i.currency)}</b></span>}
+                      <span><span className="text-[11px] text-muted">{i.useRateCalendar ? t('From per {unit}', { unit: tc(i.unit) }) : t('per {unit}', { unit: tc(i.unit) })}</span><br /><b className="text-lg" style={{ color: 'var(--pc)' }}>{money(i.price, i.currency)}</b></span>}
                     <span className={brandBtn} style={{ background: 'var(--ac)' }}>{t('View')}</span>
                   </div>
                 </div>
@@ -269,7 +267,6 @@ function ItemPage() {
   const [travellers, setTravellers] = useState<Traveller[]>([{ name: '' }])
   const [lead, setLead] = useState({ name: '', email: '', phone: '', notes: '' })
   const [pay, setPay] = useState<{ order: ChannelOrder } | null>(null)
-  const [picked, setRate] = useState<RateSelection | null>(null)
   const i = item.data
   const { t, tc } = useT()
   // The listing's own texts in the visitor's language; "Show original" puts the seller's words back.
@@ -280,25 +277,19 @@ function ItemPage() {
   const ltDict = orig ? undefined : lt
   const origToggle = hasLt ? <button type="button" onClick={() => setOrig((o) => !o)} className="text-xs font-semibold underline" style={{ color: 'var(--pc)' }} data-show-original>{orig ? t('Show translation') : t('Show original')}</button> : null
   // From a transfer search: the chosen route and journey arrive in the link.
-  const cardRate = picked ?? (i?.rateCard ? (() => { const s = selectionFromParam(sp.get('transfer')); return s ? withTrip(i.rateCard, s) : null })() : null)
   const eventInfo = i?.event ?? null
   const [evSel, setEvPick] = useState<EventPick | null>(null)
   const evPick: EventPick = evSel ?? { showId: eventInfo?.shows.find((s) => s.id === sp.get('show'))?.id ?? eventInfo?.shows.find((s) => s.start.slice(0, 10) === sp.get('date'))?.id ?? eventInfo?.shows[0]?.id ?? null, seats: [], standing: {} }
   const eventShow = eventInfo?.shows.find((s) => s.id === evPick.showId) ?? null
   const evCount = pickCount(evPick)
-  const rate: RateSelection | null = eventInfo ? (evCount ? { optionId: 'event', guided: false, extras: [], event: evPick } : null)
-    : i?.rateCard ? cardRate : null
-  const perNight = !!i?.isPerNight && !i?.rateCard
-  const tOption = i?.rateCard?.options.find((o) => o.id === cardRate?.optionId)
-  const trip = isTransferGroup(tOption?.group) ? cardRate?.trip ?? null : null
-  const seats = Number(i?.attributes?.seats) || null
-  const bags = Number(i?.attributes?.bags) || null
-  const qtyUsed = eventInfo ? evCount : trip && tOption?.shared ? 1 : qty
-  const travelDate = eventShow ? eventShow.start.slice(0, 10) : trip ? trip.pickupAt.slice(0, 10) : i?.useRateCalendar ? day || undefined : i?.rateCard && day ? day : undefined
+  const rate: RateSelection | null = eventInfo ? (evCount ? { optionId: 'event', guided: false, extras: [], event: evPick } : null) : null
+  const perNight = !!i?.isPerNight
+  const qtyUsed = eventInfo ? evCount : qty
+  const travelDate = eventShow ? eventShow.start.slice(0, 10) : i?.useRateCalendar ? day || undefined : undefined
   const quote = useQuery({
     queryKey: ['site', slug, 'quote', id, qtyUsed, travelDate, nights, token, rate],
     queryFn: () => req<{ unitPrice: number; total: number; nights: number; currency: string; details?: string | null }>('POST', '/quote', { inventoryId: Number(id), quantity: qtyUsed, travelDate, nights: perNight ? nights : undefined, rate }),
-    enabled: !!i && canBook && (!eventInfo || (!!eventShow && evCount > 0)) && (!i.useRateCalendar || !!day) && (!i.rateCard || !!rate),
+    enabled: !!i && canBook && (!eventInfo || (!!eventShow && evCount > 0)) && (!i.useRateCalendar || !!day),
   })
   const order = useMutation({
     mutationFn: () => req<ChannelOrder>('POST', '/orders', {
@@ -327,10 +318,8 @@ function ItemPage() {
               <Link to={`${base}/login`} className={cx(brandBtn, 'w-full')} style={{ background: 'var(--ac)' }}>{t('Agent login')}</Link>
             </div>
           ) : <>
-            <p className="text-xs text-muted">{i.useRateCalendar || i.rateCard ? t('From per {unit}', { unit: tx(i.unit) }) : t('Price per {unit}', { unit: tx(i.unit) })}{!i.rateCard && i.isPerNight ? (i.category === 'Car' ? ` / ${t('day')}` : ` / ${t('night')}`) : ''}</p>
-            {i.rateCard && <div><p className="label">{t('Choose a service')}</p><RateCardPicker card={i.rateCard} currency={i.currency} value={cardRate} onChange={setRate} /><TripMap plan={transferPlan(i.rateCard)} title={t('Transfer routes on the map')} className="mt-3" /></div>}
+            <p className="text-xs text-muted">{i.useRateCalendar ? t('From per {unit}', { unit: tx(i.unit) }) : t('Price per {unit}', { unit: tx(i.unit) })}{i.isPerNight ? (i.category === 'Car' ? ` / ${t('day')}` : ` / ${t('night')}`) : ''}</p>
             {eventInfo && <EventBooker ev={eventInfo} currency={i.currency} value={evPick} onChange={setEvPick} loadTaken={(s) => req<EventTaken>('GET', `/catalog/${id}/event-seats?show=${s}`)} />}
-            {trip && tOption && <TransferTripForm compact option={tOption} value={trip} seats={seats} bags={bags} onChange={(t) => { setRate({ ...cardRate!, trip: t }); if (!tOption.shared) setQty((q) => Math.max(q, vehiclesFor(t, seats, bags))) }} />}
             {eventInfo ? (eventInfo.from != null && <p className="text-sm text-muted">{t('from')} <b className="text-xl" style={{ color: 'var(--pc)' }}>{money(eventInfo.from, i.currency)}</b> {t('per ticket')}</p>) : <p className="text-3xl font-bold" style={{ color: 'var(--pc)' }}>{money(i.price, i.currency)}</p>}
             {i.useRateCalendar && (
               <label className="block text-sm"><span className="label">{t('Date')}</span>
@@ -340,8 +329,7 @@ function ItemPage() {
                 </select></label>
             )}
             <div className="grid grid-cols-2 gap-3">
-              {!(trip && tOption?.shared) && !eventInfo && <Input label={trip ? t('Vehicles') : tx(`${i.unit}s`)} type="number" min={1} max={Math.max(1, i.available)} value={qty} onChange={(e) => setQty(Math.max(1, Number(e.target.value)))} />}
-              {i.rateCard && !trip && <Input label={t('Pickup date')} type="date" value={day} min={bookableRange(i.startDate, i.endDate).min} max={bookableRange(i.startDate, i.endDate).max} onChange={(e) => setDay(e.target.value)} required />}
+              {!eventInfo && <Input label={tx(`${i.unit}s`)} type="number" min={1} max={Math.max(1, i.available)} value={qty} onChange={(e) => setQty(Math.max(1, Number(e.target.value)))} />}
               {perNight && <Input label={i.category === 'Car' ? t('Days') : t('Nights')} type="number" min={1} max={30} value={nights} onChange={(e) => setNights(Math.max(1, Number(e.target.value)))} />}
             </div>
             <div>

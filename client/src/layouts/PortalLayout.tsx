@@ -8,7 +8,7 @@ import { useQuery } from '@tanstack/react-query'
 import {
   BadgePercent, BarChart3, Timer, MapPinned, BookOpen, Globe, Ticket, Wallet, IndianRupee, CalendarClock, Crown, Handshake, Headphones, LayoutDashboard, Lock, LogOut,
   History, Menu, Package, UserCog, Plane, Receipt, ReceiptText, ShieldCheck, MessageSquareReply, PencilLine, MessageSquareWarning, Store, User as UserIcon, Users, X, XCircle, type LucideIcon,
-  Waypoints, Gift, HandCoins, ChevronDown, Search, KanbanSquare, CarTaxiFront, Radar , Palette , Activity, UsersRound, MessageSquarePlus, Compass, FilePlus2, Settings as SettingsIcon, PanelLeftClose, PanelLeftOpen, Calculator, HeartPulse, ShieldAlert, Coins, TrendingUp, UserRoundCheck, Crosshair, Plug, Eye, Megaphone, LayoutGrid, Puzzle , Rocket, ClipboardCheck } from 'lucide-react'
+  Waypoints, Gift, HandCoins, ChevronDown, Search, KanbanSquare, Radar , Palette , Activity, UsersRound, MessageSquarePlus, Compass, FilePlus2, Settings as SettingsIcon, PanelLeftClose, PanelLeftOpen, Calculator, HeartPulse, ShieldAlert, Coins, TrendingUp, UserRoundCheck, Crosshair, Plug, Eye, Megaphone, LayoutGrid, Puzzle , Rocket, ClipboardCheck } from 'lucide-react'
 import { useAuth } from '../auth/AuthContext'
 import { api } from '../lib/api'
 import { PLAN_NAMES } from '../lib/format'
@@ -130,7 +130,6 @@ export default function PortalLayout({ admin = false }: { admin?: boolean }) {
     { section: 'Search & book', items: [
       { to: '/app/marketplace', label: 'Explore', icon: Store },
       { to: '/app/search', label: 'Search', icon: Search },
-      { to: '/app/transfer-requests', label: 'Transfer requests', icon: CarTaxiFront },
       { to: '/app/product-requests', label: 'Product requests', icon: MessageSquarePlus },
       { to: '/app/suppliers', label: 'Suppliers', icon: Users },
       { to: '/app/tickets', label: 'Movie & Event Tickets', icon: Ticket },

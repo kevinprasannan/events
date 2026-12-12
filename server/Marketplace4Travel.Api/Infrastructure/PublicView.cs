@@ -100,13 +100,4 @@ public class PublicViewService(AppDbContext db, IConfiguration config)
         return r with { Events = shown, CanBook = false, More = Math.Max(0, r.Events.Count - shown.Count), Teaser = true };
     }
 
-    public static TransferSearchResultDto Trim(TransferSearchResultDto r, int take)
-    {
-        var shown = r.Offers.OrderBy(o => o.Total ?? decimal.MaxValue).Take(take).Select(o => o with
-        {
-            SellerName = null, SellerId = null, Trust = NoTrust, Extras = [], FreeCancelHours = null,
-        }).ToList();
-        return r with { Offers = shown, CanBook = false, More = Math.Max(0, r.Offers.Count - shown.Count), Teaser = true };
-    }
-
 }

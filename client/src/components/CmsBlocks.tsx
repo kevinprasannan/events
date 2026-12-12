@@ -1,7 +1,7 @@
 import { Fragment, useState, type CSSProperties, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowRight, CarFront, Check, ChevronDown, Mail, MapPin, MessageCircle, Phone } from 'lucide-react'
+import { ArrowRight, Check, ChevronDown, Mail, MapPin, MessageCircle, Phone } from 'lucide-react'
 import { api } from '../lib/api'
 import { CATEGORIES, categoryIcon } from '../lib/categories'
 import { Reveal, SectionHead } from './Motion'
@@ -195,7 +195,7 @@ function FlightBlock({ b }: { b: Block }) {
           {s(b.chipsTitle) && <p className="mb-2 px-1 text-[11px] font-bold tracking-[0.18em] text-muted uppercase">{ts(b.chipsTitle)}</p>}
           <div className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
             {SEARCH_TABS.map((t) => {
-              const I = t.key === 'Transfer' ? CarFront : categoryIcon(t.key)
+              const I = categoryIcon(t.key)
               return (
                 <Link key={t.key} to={`${base}?cat=${t.key}`} className="group flex w-[5.4rem] shrink-0 flex-col items-center gap-1.5 rounded-2xl px-1 py-2.5 text-center text-[11px] leading-tight font-semibold text-ink transition hover:bg-white hover:shadow-card">
                   <span className="grid size-9 place-items-center rounded-xl bg-brand-light text-brand transition group-hover:bg-accent group-hover:text-deep"><I className="size-[1.1rem]" /></span>{tc(t.label)}

@@ -222,17 +222,6 @@ public class MarketService(AppDbContext db, NotificationService notify, IService
             i.Seller.MarketCode, false, null);
     }
 
-    /// <summary>The rate card of a listing (from the original listing for resale) with the viewer's prices.</summary>
-    public static RateCardView? RateCardFor(Inventory leaf, int viewerId, Connection? c, ResaleView? rv)
-    {
-        var stock = rv?.Chain.Root ?? leaf;
-        var card = stock.UseRateCalendar ? null : RateCards.Parse(stock.RateCardJson);
-        if (card == null) return null;
-        var access = AccessFor(viewerId, leaf, c);
-        var visible = PriceFor(leaf, access, c, 1m) != null;
-        return RateCards.View(card, visible ? b => PriceFor(leaf, access, c, rv?.Chain.LeafBase(b) ?? b)!.Value : null);
-    }
-
     /// <summary>Event: seats taken on a show and tickets left per standing section (pending and confirmed bookings at the original listing hold them).</summary>
     public async Task<EventTakenDto> EventTakenAsync(int stockId, string showId)
     {
@@ -264,7 +253,6 @@ public class MarketService(AppDbContext db, NotificationService notify, IService
     }
 
     /// <summary>A whole-number listing detail (e.g. a car's seats / bags).</summary>
-    private static int? IntAttr(Inventory i, string key) => int.TryParse(CatalogService.Attr(i, key), out var n) && n > 0 ? n : null;
 
     private static string? Truncate(string? s, int n) => s == null || s.Length <= n ? s : s[..n].TrimEnd() + "…";
 
@@ -362,33 +350,11 @@ public class MarketService(AppDbContext db, NotificationService notify, IService
             return new Quote(unitNetE, Math.Round(eGross / quantity, 2) - unitNetE, [], 1, stock, eventSummary, show.Start.Date, show.Id);
         }
 
-        // Transfer request: the price the supplier quoted (or the first-to-accept price), as the seller's own price for this buyer.
-        if (await TransferRequestService.AcceptedQuoteAsync(db, rate?.OptionId, stock.Id, null) is { } agreed)
-            return new Quote(agreed.Price, 0, [], 1, stock, agreed.Summary);
         // Product request: the won offer's price (per unit), as the seller's own price for this buyer.
         if (await ProductRequestService.AgreedAsync(db, rate?.OptionId, stock.Id, null) is { } deal)
         {
             if (stock.AvailableQuantity < quantity) throw new AppException($"Only {stock.AvailableQuantity} {inv.Unit}(s) available.");
             return new Quote(deal.UnitPrice, 0, [], 1, stock, deal.Summary);
-        }
-
-        // Rate card (cars): the chosen service and extras set the price, per vehicle. The card lives on the original listing.
-        var card = stock.UseRateCalendar ? null : RateCards.Parse(stock.RateCardJson);
-        // Price by km: the distance always comes from the server (place list or Google Maps), never from the buyer.
-        if ((card?.Km != null || card?.Vehicles?.Any(v => v.Km != null) == true) && rate is { OptionId: RateCards.KmOption, Trip: { } kt })
-        {
-            var d = await services.GetRequiredService<TransferDistance>().KmAsync(kt.From, kt.To);
-            rate = rate with { Trip = kt with { Km = d?.Km } };
-        }
-        if (card != null)
-        {
-            if (stock.AvailableQuantity < quantity) throw new AppException($"Only {stock.AvailableQuantity} {inv.Unit}(s) available.");
-            var (vcard, vseats, vbags, vname) = RateCards.ForVehicle(card, rate?.VehicleId, IntAttr(stock, "seats"), IntAttr(stock, "bags"));
-            var (rootBase, summary) = RateCards.Price(vcard, rate, quantity, vseats, vbags, booking);
-            if (vname != null) summary = $"{vname} · {summary}";
-            var cost = Cost(rootBase);
-            var unit = UnitPrice(inv, tier, conn, cost);
-            return new Quote(cost, unit - cost, [], 1, stock, summary);
         }
 
         if (!stock.UseRateCalendar)
@@ -508,9 +474,8 @@ public class MarketService(AppDbContext db, NotificationService notify, IService
             }
             else
             {
-                // A supplier's quote on the buyer's transfer request opens that car to the buyer.
                 if (!(inv.IssuedForId == buyerId && req.Rate?.OptionId == IssuedBookingService.Option)
-                    && !await CanSeeAsync(buyerId, inv.Id) && await TransferRequestService.AcceptedQuoteAsync(db, req.Rate?.OptionId, inv.Id, buyerId) == null
+                    && !await CanSeeAsync(buyerId, inv.Id)
                     && await ProductRequestService.AgreedAsync(db, req.Rate?.OptionId, inv.Id, buyerId) == null)
                     throw new AppException("You do not have access to this inventory.", 403);
                 conn = await db.Connections.FirstOrDefaultAsync(c => c.BuyerId == buyerId && c.SellerId == inv.SellerId);
@@ -521,20 +486,13 @@ public class MarketService(AppDbContext db, NotificationService notify, IService
             }
         }
 
-        // Transfer limits (2 Dec 2026): a trip in another country or over the block distance is refused (warnings were shown in search).
-        if (!isChainLeg && inv.Category == InventoryCategory.Car && req.Rate?.Trip is { From: { Length: > 0 } tf, To: { Length: > 0 } tt } trip)
-        {
-            var vtype = (RateCards.Parse((inv.SourceInventory ?? inv).RateCardJson)?.Vehicles?.FirstOrDefault(v => v.Id == req.Rate.VehicleId)?.Name) ?? CatalogService.Attr(inv, "vehicleType");
-            var lim = await services.GetRequiredService<TransferLimitService>().CheckAsync(tf, tt, trip.Km, vtype);
-            if (lim.Blocked) throw new AppException(lim.Reasons.First());
-        }
         // A date the buyer chose: not in the past, and inside the listing's dates (date-wise rates check their own dates).
-        if (!isChainLeg) CheckChosenDate(inv, req.TravelDate ?? req.Rate?.Trip?.PickupAt.Date);
+        if (!isChainLeg) CheckChosenDate(inv, req.TravelDate);
         // Stop sale before travel (admin default per product / the seller's own cut-off; date-wise listings close each date on its own).
-        if (!isChainLeg) await services.GetRequiredService<ListingExpiryService>().CheckAsync(inv, req.TravelDate ?? req.Rate?.Trip?.PickupAt.Date ?? (inv.Category == InventoryCategory.Airline && !inv.UseRateCalendar && !inv.IsResale ? inv.StartDate : null));
+        if (!isChainLeg) await services.GetRequiredService<ListingExpiryService>().CheckAsync(inv, req.TravelDate ?? (inv.Category == InventoryCategory.Airline && !inv.UseRateCalendar && !inv.IsResale ? inv.StartDate : null));
 
         var tier = TierFor(conn, inHouse);
-        var quote = await QuoteAsync(inv, tier, conn, req.TravelDate ?? req.Rate?.Trip?.PickupAt.Date ?? (inv.IsResale ? null : inv.StartDate) ?? inv.StartDate, req.Nights, req.Quantity, req.Rate, booking: true);
+        var quote = await QuoteAsync(inv, tier, conn, req.TravelDate ?? (inv.IsResale ? null : inv.StartDate) ?? inv.StartDate, req.Nights, req.Quantity, req.Rate, booking: true);
 
         // Online listing, buyer without credit: pay the seller's own gateway now (confirmed once paid),
         // or, if the seller only has a payment link, the booking goes live at once and the buyer pays on that link.
@@ -557,7 +515,7 @@ public class MarketService(AppDbContext db, NotificationService notify, IService
                     InventoryId = inv.SourceInventoryId!.Value,
                     PayDirect = false,
                     CustomerPhone = null, // the end customer's phone stays with the reseller
-                    TravelDate = quote.Day ?? req.TravelDate ?? req.Rate?.Trip?.PickupAt.Date ?? quote.StockListing.StartDate
+                    TravelDate = quote.Day ?? req.TravelDate ?? quote.StockListing.StartDate
                 }, isChainLeg: true, depth + 1);
             }
             catch (AppException ex) when (!isChainLeg)
@@ -582,7 +540,7 @@ public class MarketService(AppDbContext db, NotificationService notify, IService
             TotalAmount = (quote.UnitNet + quote.UnitMarkup) * req.Quantity,
             Currency = inv.Currency,
             GstPercent = inv.GstPercent,
-            TravelDate = quote.Day ?? req.TravelDate ?? req.Rate?.Trip?.PickupAt.Date ?? quote.StockListing.StartDate,
+            TravelDate = quote.Day ?? req.TravelDate ?? quote.StockListing.StartDate,
             TravellersJson = Json.Serialize(req.Travellers ?? new()),
             CustomerName = req.CustomerName,
             CustomerPhone = req.CustomerPhone,
@@ -609,7 +567,7 @@ public class MarketService(AppDbContext db, NotificationService notify, IService
         if (!inHouse && !issued && (await BuyerFeeAsync(inv, booking.TotalAmount, isChainLeg)) is > 0 and var buyerFee) { booking.BuyerFee = buyerFee; booking.TotalAmount += buyerFee; }
         // Offers & vouchers: one discount on the buyer's own booking (a code, else the best automatic offer); never in-house, on resale-chain legs or agreed request prices.
         AppliedPromo? promo = null;
-        if (!inHouse && !isChainLeg && !issued && req.Rate?.OptionId?.StartsWith("preq:") != true && req.Rate?.OptionId?.StartsWith("treq:") != true)
+        if (!inHouse && !isChainLeg && !issued && req.Rate?.OptionId?.StartsWith("preq:") != true)
             promo = await services.GetRequiredService<PromotionService>().BestAsync(buyerId, inv, booking.TotalAmount - booking.BuyerFee, req.PromoCode);
         if (promo != null)
         {

@@ -21,9 +21,8 @@ import { useAuth } from '../../auth/AuthContext'
 import { DealCompare } from '../../components/Deals'
 import { ScanButton, ScanOffNote, ageFrom, type OcrResult } from '../../components/Ocr'
 import { IdDocPicker, idComplete, uploadTravellerDoc, type DocRule, type IdFiles } from '../../components/TravellerDocs'
-import { EventBooker, EventPage, focusSeatPicker, pickCount, type EventPick, type EventTaken } from '../../components/Event'
-import { TripMap, transferPlan } from '../../components/TripMap'
-import { RateCardPicker, TransferTripForm, isTransferGroup, kmOption, selectionFromParam, vehicleCard, vehiclesFor, withTrip, type RateSelection } from '../../components/RateCard'
+import { EventBooker, EventPage, focusSeatPicker, pickCount, type EventPick, type EventTaken, type RateSelection } from '../../components/Event'
+
 import { useCheckout } from '../../components/Checkout'
 import type { MarkupType, Visibility as Vis } from '../../lib/types'
 import { Repeat } from 'lucide-react'
@@ -73,7 +72,7 @@ export default function MarketItemPage() {
               </>
             ) : item.price != null ? (
               <>
-                <p className="text-xs text-muted">{item.useRateCalendar || item.rateCard ? 'From' : item.access === 'own' ? 'Your own price' : 'Your price'} per {item.unit}{item.rateCard ? '' : item.isPerNight ? (item.category === 'Car' ? ' / day' : ' / night') : ''}</p>
+                <p className="text-xs text-muted">{item.useRateCalendar ? 'From' : item.access === 'own' ? 'Your own price' : 'Your price'} per {item.unit}{item.isPerNight ? (item.category === 'Car' ? ' / day' : ' / night') : ''}</p>
                 <p className="text-3xl font-bold text-brand">{money(item.price, item.currency)}</p>
                 <Fx amount={item.price} currency={item.currency} className="block text-sm text-muted" />
                 {item.priceTier && item.priceTier !== 'Own' && <Badge tone={item.priceTier === 'Open' ? 'gray' : 'green'} className="mt-1">{TIER_LABELS[item.priceTier]} price</Badge>}
@@ -171,7 +170,7 @@ export default function MarketItemPage() {
             <div className="mobile-dock fixed inset-x-0 z-30 flex items-center gap-3 border-t border-line bg-white/95 px-4 py-2.5 backdrop-blur lg:hidden">
               <div className="min-w-0 flex-1">
                 {from != null ? <>
-                  <p className="text-[11px] text-muted">{item.event || item.useRateCalendar || item.rateCard ? 'From' : 'Your price'} per {item.event ? 'ticket' : item.unit}</p>
+                  <p className="text-[11px] text-muted">{item.event || item.useRateCalendar ? 'From' : 'Your price'} per {item.event ? 'ticket' : item.unit}</p>
                   <p className="text-lg leading-tight font-bold text-brand">{money(from, item.currency)}</p>
                 </> : <p className="text-sm font-semibold text-muted">Price on request</p>}
               </div>
@@ -182,7 +181,7 @@ export default function MarketItemPage() {
       })()}
       <RequestModal open={requestOpen} onClose={() => setRequestOpen(false)} item={item} />
       {resellOpen && <ResellModal item={item} onClose={() => setResellOpen(false)} />}
-      {bookOpen && <BookModal item={item} initialRate={selectionFromParam(sp.get('transfer'))} initialDate={pickedDate} initialQty={Number(sp.get('qty')) || 1} initialNights={Number(sp.get('nights')) || 1} initialShow={pickedShow} rates={rates.data} onClose={() => { setBookOpen(false); setPickedDate(null); setPickedShow(null) }} />}
+      {bookOpen && <BookModal item={item} initialDate={pickedDate} initialQty={Number(sp.get('qty')) || 1} initialNights={Number(sp.get('nights')) || 1} initialShow={pickedShow} rates={rates.data} onClose={() => { setBookOpen(false); setPickedDate(null); setPickedShow(null) }} />}
     </>
   )
 
@@ -254,7 +253,7 @@ export default function MarketItemPage() {
           dates={item.startDate ? `${date(item.startDate)}${item.endDate && item.endDate !== item.startDate ? ` – ${date(item.endDate)}` : ''}` : null}
           badges={<SupplierTag onDark sellerId={item.seller.id} tier={item.priceTier} name={item.seller.agencyName} credit={item.access === 'connected' ? item.creditAvailable : null} currency={item.currency} price={item.price} own={item.access === 'own'} instant={item.access === 'connected' && item.bookingMode === 'Online'} label={item.bookingMode === 'RequestOnly' ? 'Request only' : null} />}
           price={from != null ? <>{item.useRateCalendar || item.event ? <span className="mr-1 text-sm font-medium text-white/80">from</span> : null}{money(from, item.currency)}</> : <span className="text-lg">Price on request</span>}
-          priceNote={from != null ? `${item.access === 'own' ? 'Your own price' : 'Your price'} per ${fromUnit}${item.isPerNight && !item.rateCard ? ' / night' : ''}` : null}
+          priceNote={from != null ? `${item.access === 'own' ? 'Your own price' : 'Your price'} per ${fromUnit}${item.isPerNight ? ' / night' : ''}` : null}
           cta={bookLabel ? <button type="button" onClick={() => setBookOpen(true)} disabled={item.availableQuantity < 1} className="tt-cta rounded-full bg-accent-dark px-6 py-2.5 text-sm font-bold text-white shadow-cta transition hover:scale-[1.03] hover:bg-accent-ink disabled:opacity-60" data-tt-book>{item.availableQuantity < 1 ? 'Sold out' : bookLabel}</button> : null}
           facts={[...genericFacts, { icon: Ticket, label: 'Available', value: plural(item.availableQuantity, item.unit) }]}
           sections={sections}
@@ -314,12 +313,6 @@ export default function MarketItemPage() {
 
           {item.event && <Card title="About this event"><EventPage ev={item.event} currency={item.currency} onPick={item.isOwn || item.canRequest ? (sid) => { setPickedShow(sid); setBookOpen(true); focusSeatPicker(400) } : undefined} /></Card>}
 
-          {item.rateCard && (
-            <Card title="Rate card" action={<span className="text-xs text-muted">{item.access === 'own' ? 'Your own prices' : 'Your prices'} per {item.unit}</span>}>
-              <RateCardPicker card={item.rateCard} currency={item.currency} />
-              <TripMap plan={transferPlan(item.rateCard)} title="Transfer routes on the map" className="mt-4" />
-            </Card>
-          )}
 
           {hasMap && (
             <Card title={<span className="flex items-center gap-2"><MapPin className="size-4" /> Map</span>} action={<a className="text-sm font-semibold text-brand" target="_blank" rel="noreferrer" href={`https://www.google.com/maps?q=${lat},${lng}`}>Open in Google Maps</a>}>
@@ -411,7 +404,7 @@ function RequestModal({ open, onClose, item }: { open: boolean; onClose: () => v
   )
 }
 
-function BookModal({ item, initialDate, initialQty = 1, initialNights = 1, rates, onClose, initialRate = null, initialShow = null }: { item: MarketItem; initialDate?: string | null; initialQty?: number; initialNights?: number; rates?: MarketRate[]; onClose: () => void; initialAddons?: string[]; initialRate?: RateSelection | null; initialShow?: string | null }) {
+function BookModal({ item, initialDate, initialQty = 1, initialNights = 1, rates, onClose, initialShow = null }: { item: MarketItem; initialDate?: string | null; initialQty?: number; initialNights?: number; rates?: MarketRate[]; onClose: () => void; initialShow?: string | null }) {
   const qc = useQueryClient()
   const nav = useNavigate()
   const [quantity, setQuantity] = useState(Math.max(1, initialQty))
@@ -436,25 +429,15 @@ function BookModal({ item, initialDate, initialQty = 1, initialNights = 1, rates
   const [travellers, setTravellers] = useState<Traveller[]>([{ name: '', age: null, gender: '', documentNumber: '' }])
   const [done, setDone] = useState<Booking | null>(null)
   const checkout = useCheckout(() => { if (done) void api.get<Booking>(`/bookings/${done.id}`).then(setDone) })
-  const [cardRate, setRate] = useState<RateSelection | null>(initialRate && item.rateCard ? withTrip(item.rateCard, initialRate) : null)
   // Event: a show, exact seats and standing tickets.
   const eventInfo = item.event ?? null
   const [evPick, setEvPick] = useState<EventPick>(() => ({ showId: eventInfo?.shows.find((s) => s.id === initialShow)?.id ?? eventInfo?.shows.find((s) => initialDate && s.start.slice(0, 10) === initialDate)?.id ?? eventInfo?.shows[0]?.id ?? null, seats: [], standing: {} }))
   const eventShow = eventInfo?.shows.find((s) => s.id === evPick.showId) ?? null
   const evCount = pickCount(evPick)
-  const rate: RateSelection | null = eventInfo ? (evCount ? { optionId: 'event', guided: false, extras: [], event: evPick } : null)
-    : item.rateCard ? cardRate : null
-  const perNight = item.isPerNight && !item.rateCard
-  // Transfers: the journey (date and time, passengers, bags) sets the date; seats and bags decide how many vehicles.
-  const tOption = (item.rateCard ? vehicleCard(item.rateCard, cardRate?.vehicleId) : null)?.options.find((o) => o.id === cardRate?.optionId) ?? (cardRate?.optionId === 'km' ? kmOption(item.rateCard, cardRate.trip) : undefined)
-  const isTransfer = isTransferGroup(tOption?.group) && !!cardRate?.trip
-  const chosenVehicle = item.rateCard?.vehicles?.find((v) => v.id === cardRate?.vehicleId)
-  const seats = chosenVehicle?.seats ?? (Number(item.attributes?.seats) || null)
-  const bags = chosenVehicle?.bags ?? (Number(item.attributes?.bags) || null)
-  const baseVehicle = { name: [item.attributes?.vehicleType, item.attributes?.model].filter(Boolean).join(' · ') || 'Standard vehicle', seats: Number(item.attributes?.seats) || null, bags: Number(item.attributes?.bags) || null }
-  const trip = cardRate?.trip ?? null
-  const qtyUsed = eventInfo ? evCount : isTransfer && tOption?.shared ? 1 : quantity
-  const dateUsed = eventShow ? eventShow.start.slice(0, 10) : isTransfer && trip?.pickupAt ? trip.pickupAt.slice(0, 10) : travelDate
+  const rate: RateSelection | null = eventInfo ? (evCount ? { optionId: 'event', guided: false, extras: [], event: evPick } : null) : null
+  const perNight = item.isPerNight
+  const qtyUsed = eventInfo ? evCount : quantity
+  const dateUsed = eventShow ? eventShow.start.slice(0, 10) : travelDate
 
   // Offers & vouchers: a code the buyer applies (else the best automatic offer is in the quote).
   const [voucher, setVoucher] = useState('')
@@ -465,7 +448,7 @@ function BookModal({ item, initialDate, initialQty = 1, initialNights = 1, rates
   const quote = useQuery({
     queryKey: ['quote', item.id, qtyUsed, dateUsed, nights, rate, promoCode],
     queryFn: () => api.post<Quote>('/marketplace/quote', { inventoryId: item.id, quantity: qtyUsed, travelDate: dateUsed || null, nights, rate, promoCode }),
-    enabled: qtyUsed > 0 && (!eventInfo || (!!eventShow && evCount > 0)) && (!item.useRateCalendar || !!travelDate) && (!item.rateCard || (!!rate && !!rate.optionId && (rate.optionId !== 'km' || (!!rate.trip?.from && !!rate.trip?.to)))),
+    enabled: qtyUsed > 0 && (!eventInfo || (!!eventShow && evCount > 0)) && (!item.useRateCalendar || !!travelDate),
     retry: false,
   })
   const total = quote.data?.total ?? 0
@@ -603,18 +586,12 @@ function BookModal({ item, initialDate, initialQty = 1, initialNights = 1, rates
         )}
 
         <BookStep title="Your booking" />
-        {item.rateCard && <div><p className="label">Choose a service</p><RateCardPicker card={item.rateCard} currency={item.currency} value={cardRate} onChange={setRate} baseVehicle={baseVehicle} /></div>}
-        {isTransfer && tOption && trip && (
-          <div><p className="label">Your journey</p>
-            <TransferTripForm option={tOption} value={trip} seats={seats} bags={bags} onChange={(t) => { setRate({ ...cardRate!, trip: t }); if (!tOption.shared) setQuantity((q) => Math.max(q, vehiclesFor(t, seats, bags))) }} />
-          </div>
-        )}
 
-        <div className={cx('grid gap-4', perNight ? 'sm:grid-cols-[110px_1.6fr_90px_1fr]' : isTransfer ? 'sm:grid-cols-[160px_1fr]' : 'sm:grid-cols-[120px_1.6fr_1fr]')}>
-          {eventInfo ? <div><span className="label">Tickets</span><p className="py-2 text-sm">{plural(evCount, 'ticket')}</p></div> : isTransfer && tOption?.shared ? <div><span className="label">Booking</span><p className="py-2 text-sm">1 shared transfer for {plural((trip?.adults ?? 1) + (trip?.children ?? 0), 'passenger')}</p></div> : (
-            <Input label={isTransfer ? 'Vehicles' : `Quantity (${item.unit}s)`} type="number" min={1} max={item.useRateCalendar ? undefined : item.availableQuantity} value={quantity} onChange={(e) => setQuantity(Math.max(1, Number(e.target.value)))} required />
+        <div className={cx('grid gap-4', perNight ? 'sm:grid-cols-[110px_1.6fr_90px_1fr]' : 'sm:grid-cols-[120px_1.6fr_1fr]')}>
+          {eventInfo ? <div><span className="label">Tickets</span><p className="py-2 text-sm">{plural(evCount, 'ticket')}</p></div> : (
+            <Input label={`Quantity (${item.unit}s)`} type="number" min={1} max={item.useRateCalendar ? undefined : item.availableQuantity} value={quantity} onChange={(e) => setQuantity(Math.max(1, Number(e.target.value)))} required />
           )}
-          {eventInfo ? <div><span className="label">Show</span><p className="py-2 text-sm">{eventShow ? new Date(eventShow.start).toLocaleString('en-IN', { weekday: 'short', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Pick below'}</p></div> : isTransfer ? null : item.useRateCalendar && rates?.length ? (
+          {eventInfo ? <div><span className="label">Show</span><p className="py-2 text-sm">{eventShow ? new Date(eventShow.start).toLocaleString('en-IN', { weekday: 'short', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Pick below'}</p></div> : item.useRateCalendar && rates?.length ? (
             <Select label={item.category === 'Hotel' ? 'Check-in' : 'Travel date'} value={travelDate} onChange={(e) => setTravelDate(e.target.value)} required>
               <option value="">Select date</option>
               {rates.filter((r) => r.available > 0).map((r) => (
@@ -622,7 +599,7 @@ function BookModal({ item, initialDate, initialQty = 1, initialNights = 1, rates
               ))}
             </Select>
           ) : (
-            <Input label={item.category === 'Hotel' ? 'Check-in' : item.rateCard ? 'Pickup date' : 'Travel date'} type="date" value={travelDate} onChange={(e) => setTravelDate(e.target.value)}
+            <Input label={item.category === 'Hotel' ? 'Check-in' : 'Travel date'} type="date" value={travelDate} onChange={(e) => setTravelDate(e.target.value)}
               min={bookableRange(item.startDate, item.endDate).min} max={bookableRange(item.startDate, item.endDate).max} hint={item.endDate ? `Bookable ${date(bookableRange(item.startDate, item.endDate).min)} – ${date(item.endDate)}` : undefined} />
           )}
           <StopSaleNote inventoryId={item.id} />

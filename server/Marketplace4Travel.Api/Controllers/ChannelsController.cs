@@ -274,23 +274,6 @@ public class SitesController(AppDbContext db, ChannelService channels, PaymentGa
         return await search.SearchAsync(new CatalogViewer.Portal(ctx, ctx.Customer == null && !p.B2CEnabled), req);
     }
 
-    [HttpGet("{slug}/search/transfers/options")]
-    public async Task<TransferOptionsDto> TransferOptions(string slug, [FromServices] ProductSearch search)
-    {
-        var p = await LivePortalAsync(slug);
-        var ctx = await ContextAsync(p);
-        return await search.TransferOptionsAsync(new CatalogViewer.Portal(ctx, ctx.Customer == null && !p.B2CEnabled));
-    }
-
-    [HttpPost("{slug}/search/transfers")]
-    public async Task<TransferSearchResultDto> Transfers(string slug, TransferSearchRequest req, [FromServices] ProductSearch search, [FromServices] LookToBook l2b)
-    {
-        var p = await LivePortalAsync(slug);
-        var ctx = await ContextAsync(p);
-        Response.LookWarning(await l2b.PortalAsync(p, ctx.Customer, HttpContext));
-        return await search.TransfersAsync(new CatalogViewer.Portal(ctx, ctx.Customer == null && !p.B2CEnabled), req);
-    }
-
     [HttpGet("{slug}/catalog/{id:int}")]
     public async Task<ChannelItemDto> Item(string slug, int id, [FromServices] LookToBook l2b)
     {

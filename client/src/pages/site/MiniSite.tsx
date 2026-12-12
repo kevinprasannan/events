@@ -7,8 +7,6 @@ import { money } from '../../lib/format'
 import { LangSwitch, useT } from '../../lib/i18n'
 import type { ChannelItem, PortalPublic } from '../../lib/types'
 import { cx } from '../../components/ui'
-import { PlaceInput } from '../../components/PlaceInput'
-import { RouteMap } from '../../components/TransferMap'
 
 /**
  * Mini-sites (2 Dec 2026): one seller's small website for an event (closes by itself after the event) or for its own products.
@@ -190,7 +188,6 @@ function Fleet({ items, base, lmap }: { items: ChannelItem[]; base: string; lmap
     <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" data-mini-fleet>
       {items.map((i) => {
         const a = i.attributes ?? {}
-        const more = i.rateCard?.vehicles ?? []
         return (
           <article key={i.id} className="mini-card group overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-line">
             <div className="relative aspect-[16/10] overflow-hidden bg-paper">
@@ -206,7 +203,6 @@ function Fleet({ items, base, lmap }: { items: ChannelItem[]; base: string; lmap
                 {a.vehicleClass && <span className="rounded-full bg-paper px-2.5 py-1">{a.vehicleClass}</span>}
                 {a.rateType && <span className="rounded-full bg-paper px-2.5 py-1">{a.rateType}</span>}
               </div>
-              {more.length > 0 && <p className="mt-2 text-xs text-muted">{t('Also available')}: {more.map((v) => `${v.name} (${v.seats})`).join(', ')}</p>}
               <div className="mt-4 flex items-end justify-between gap-3">{(lmap.get(i.id)?.mode ?? 'site') === 'site' && <Price item={i} />}<CardAction base={base} item={i} listing={lmap.get(i.id)} /></div>
             </div>
           </article>
@@ -319,7 +315,6 @@ export function MiniHome({ site, mini, base, req, slug }: { site: PortalPublic; 
             {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full bg-white/15 px-5 py-3 text-sm font-bold ring-1 ring-white/30 hover:bg-white/25"><MessageCircle className="size-4" /> WhatsApp</a>}
             {site.contactPhone && <a href={`tel:${site.contactPhone}`} className="inline-flex items-center gap-2 rounded-full bg-white/15 px-5 py-3 text-sm font-bold ring-1 ring-white/30 hover:bg-white/25"><Phone className="size-4" /> {t('Call')}</a>}
           </div>
-          {tpl === 'car' && items.length > 0 && <TransferSearchBox items={items} base={base} lmap={lmap} />}
         </div>
       </section>
 
@@ -518,103 +513,3 @@ export function MiniBookAlt({ listing, base, itemId }: { listing: MiniListing; b
   )
 }
 
-/**
- * Transfer search on a car / transfer mini-site (2 Dec 2026, City Guide UAE: "need to show transfer location search"): pickup → drop
- * (our place list: airports, areas, hotels), date / time, passengers and bags. Shows the distance (and any border / long-trip note from
- * the transfer limits) and the seller's car classes that fit the group, each booked the way the seller chose: on this site, on its own
- * website, or as an enquiry with the trip filled in.
- */
-function TransferSearchBox({ items, base, lmap }: { items: ChannelItem[]; base: string; lmap: Map<number, MiniListing> }) {
-  const { t, tc } = useT()
-  const [from, setFrom] = useState('')
-  const [to, setTo] = useState('')
-  const [when, setWhen] = useState('')
-  const [pax, setPax] = useState(2)
-  const [bags, setBags] = useState(2)
-  const [round, setRound] = useState(false)
-  const [back, setBack] = useState('')
-  const [trip, setTrip] = useState<{ from: string; to: string; when: string; pax: number; bags: number; round: boolean; back: string } | null>(null)
-  const check = useQuery({
-    queryKey: ['mini-transfer', trip?.from, trip?.to],
-    queryFn: async () => {
-      const r = await fetch('/api/transfer-limits/route', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ from: trip!.from, to: trip!.to }) })
-      return r.ok ? (await r.json()) as {
-        distance?: { km: number; minutes: number; source: string; fromLat?: number | null; fromLng?: number | null; toLat?: number | null; toLng?: number | null } | null
-        limit: { level: string; reasons: string[]; km?: number | null }
-      } : null
-    },
-    enabled: !!trip, staleTime: 60_000, retry: false,
-  })
-  const seats = (i: ChannelItem) => Number(i.attributes?.seats) || Math.max(0, ...(i.rateCard?.vehicles ?? []).map((v) => v.seats)) || 4
-  const bagRoom = (i: ChannelItem) => Number(i.attributes?.bags) || Math.max(0, ...(i.rateCard?.vehicles ?? []).map((v) => v.bags)) || seats(i)
-  const fit = trip ? items.filter((i) => seats(i) >= trip.pax && bagRoom(i) >= trip.bags).sort((a, b) => seats(a) - seats(b)) : []
-  const label = (s: string) => s.replace(/\s*@-?\d+(\.\d+)?,-?\d+(\.\d+)?$/, '')
-  const enquiry = (i?: ChannelItem) => {
-    if (!trip) return `${base}/enquiry`
-    const msg = `Transfer${trip.round ? ' (round trip)' : ''}: ${label(trip.from)} → ${label(trip.to)}${trip.when ? `, ${trip.when.replace('T', ' ')}` : ''}${trip.round && trip.back ? `; return ${trip.back.replace('T', ' ')}` : ''}, ${trip.pax} passenger(s), ${trip.bags} bag(s)${i ? `. Car: ${i.title}` : ''}`
-    const q = new URLSearchParams({ dest: label(trip.to), pax: String(trip.pax), msg, ...(trip.when ? { date: trip.when.slice(0, 10) } : {}), ...(i ? { item: String(i.id) } : {}) })
-    return `${base}/enquiry?${q}`
-  }
-  const lim = check.data?.limit
-  const dist = check.data?.distance
-  const hrs = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`)
-  return (
-    <div className="mt-8 rounded-2xl bg-white p-5 text-ink shadow-2xl ring-1 ring-black/5 sm:p-6" id="mini-search" data-mini-transfer-search>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-lg font-extrabold">{t('Where are you going?')}</p>
-        <div className="inline-flex rounded-full bg-paper p-1 ring-1 ring-line" role="group" data-mini-trip-type>
-          {([false, true] as const).map((r) => (
-            <button key={String(r)} type="button" onClick={() => setRound(r)} aria-pressed={round === r} className={cx('rounded-full px-4 py-1.5 text-sm font-semibold', round === r ? 'text-white shadow-sm' : 'text-muted')} style={round === r ? { background: 'var(--pc)' } : undefined} data-trip={r ? 'round' : 'oneway'}>{r ? t('Round trip') : t('One way')}</button>
-          ))}
-        </div>
-      </div>
-      <form onSubmit={(e) => { e.preventDefault(); if (from.trim() && to.trim()) setTrip({ from: from.trim(), to: to.trim(), when, pax, bags, round, back }) }} className={cx('mt-4 grid grid-cols-2 gap-3 md:items-end', round ? 'md:grid-cols-[1fr_1fr_11rem_11rem_5rem_5rem_auto]' : 'md:grid-cols-[1fr_1fr_12rem_6rem_6rem_auto]')}>
-        <PlaceInput className="col-span-2 md:col-span-1" mode="point" label={t('Pickup')} required value={from} onChange={setFrom} placeholder={t('Airport, hotel or area')} />
-        <PlaceInput className="col-span-2 md:col-span-1" mode="point" label={t('Drop')} required value={to} onChange={setTo} placeholder={t('Where to')} />
-        <label className="col-span-2 text-sm md:col-span-1"><span className="label">{round ? t('Going') : t('Date & time')}</span><input type="datetime-local" className="input" value={when} onChange={(e) => setWhen(e.target.value)} /></label>
-        {round && <label className="col-span-2 text-sm md:col-span-1"><span className="label">{t('Return')}</span><input type="datetime-local" className="input" value={back} min={when || undefined} onChange={(e) => setBack(e.target.value)} data-mini-return /></label>}
-        <label className="text-sm"><span className="label">{t('Passengers')}</span><input type="number" min={1} max={60} className="input" value={pax} onChange={(e) => setPax(Math.max(1, Number(e.target.value) || 1))} /></label>
-        <label className="text-sm"><span className="label">{t('Bags')}</span><input type="number" min={0} max={60} className="input" value={bags} onChange={(e) => setBags(Math.max(0, Number(e.target.value) || 0))} /></label>
-        <button type="submit" className="col-span-2 inline-flex h-11 items-center md:col-span-1 justify-center gap-2 rounded-full px-6 text-sm font-bold text-white shadow-sm hover:brightness-110" style={{ background: 'var(--ac)' }} data-mini-transfer-go><Search className="size-4" /> {t('Search')}</button>
-      </form>
-      {trip && (
-        <div className="mt-5 border-t border-line pt-4" data-mini-transfer-result>
-          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-            <span className="inline-flex items-center gap-1.5 font-bold"><Route className="size-4" style={{ color: 'var(--pc)' }} /> {label(trip.from)} → {label(trip.to)}</span>
-            {trip.round && <span className="rounded-full bg-paper px-2 py-0.5 text-xs font-semibold">⇄ {t('Round trip')}</span>}
-            {dist?.km ? <span className="text-muted">{t('about {km} km', { km: Math.round(dist.km) })}{dist.minutes ? ` · ${hrs(dist.minutes)} ${t('by road')}` : ''}{trip.round ? ` · ${t('each way')}` : ''}</span> : lim?.km ? <span className="text-muted">{t('about {km} km', { km: Math.round(lim.km) })}</span> : null}
-            {trip.when && <span className="text-muted">{trip.when.replace('T', ' · ')}{trip.round && trip.back ? ` → ${trip.back.replace('T', ' · ')}` : ''}</span>}
-            <span className="text-muted">{t('{n} passengers', { n: trip.pax })} · {t('{n} bags', { n: trip.bags })}</span>
-          </p>
-          {check.isFetched && <div className="mt-3 overflow-hidden rounded-xl ring-1 ring-line" data-mini-route-map><RouteMap from={label(trip.from)} to={label(trip.to)} points={dist ?? null} className="h-56 w-full sm:h-64" /></div>}
-          {lim && lim.level !== 'ok' && lim.reasons.length > 0 && (
-            <p className={cx('mt-2 rounded-lg px-3 py-2 text-sm', lim.level === 'block' ? 'bg-red-50 text-red-900' : 'bg-amber-50 text-amber-900')} data-mini-transfer-limit={lim.level}>{lim.reasons[0]}</p>
-          )}
-          {lim?.level === 'block' ? null : fit.length === 0 ? (
-            <p className="mt-3 text-sm text-muted">{t('No single car fits this group.')} <Link to={enquiry()} className="font-semibold underline">{t('Send us an enquiry')}</Link></p>
-          ) : (
-            <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {fit.map((i) => {
-                const l = lmap.get(i.id)
-                return (
-                  <div key={i.id} className="flex items-center gap-3 rounded-xl border border-line p-3" data-mini-transfer-car>
-                    {i.images[0] ? <img src={i.images[0]} alt="" className="h-14 w-20 shrink-0 rounded-lg object-cover" /> : <Car className="size-10 shrink-0 text-muted" />}
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-bold">{tc(i.title)}</p>
-                      <p className="text-xs text-muted">{t('{n} seats', { n: seats(i) })} · 🧳 {bagRoom(i)}</p>
-                      <div className="mt-1.5 flex flex-wrap gap-2">
-                        {l?.mode === 'redirect' && l.url ? <a href={l.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold text-white" style={{ background: 'var(--ac)' }}>{t('Book on our website')} <ExternalLink className="size-3" /></a>
-                          : l?.mode !== 'enquiry' ? <Link to={`${base}/item/${i.id}`} className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold text-white" style={{ background: 'var(--ac)' }}>{t('View & book')} <ArrowRight className="size-3" /></Link> : null}
-                        <Link to={enquiry(i)} className="inline-flex items-center gap-1 rounded-full border border-line px-3 py-1 text-xs font-semibold">{t('Enquire')}</Link>
-                      </div>
-                    </div>
-                  </div>
-                )
-              })}
-            </div>
-          )}
-        </div>
-      )}
-    </div>
-  )
-}

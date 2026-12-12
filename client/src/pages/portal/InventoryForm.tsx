@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type ComponentType, type FormEvent, type ReactNode } from 'react'
-import { RateCardEditor, type RateCardData } from '../../components/RateCard'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { BadgePercent, CalendarDays, Clock, Code2, Globe2, ImagePlus, Lock, MapPin, Repeat, Users, X, Zap, MessageSquareReply } from 'lucide-react'
@@ -22,7 +21,7 @@ import { TripCheckEditor } from '../../components/TripChecklist'
 import { StopSaleField } from '../../components/ListingExpiry'
 import { listingTour, TIPS } from '../../lib/listingGuide'
 import { runTour, usePageGuide } from '../../components/Tours'
-import { ArrowLeft, ArrowRight, Boxes, Car, CheckCircle2, Circle, Compass, Eye, FileText, LayoutGrid, Lightbulb, ListChecks, ScrollText, Send, Tags, TrendingDown } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Boxes, CheckCircle2, Circle, Compass, Eye, FileText, LayoutGrid, Lightbulb, ListChecks, ScrollText, Send, Tags, TrendingDown } from 'lucide-react'
 
 // Fare buckets, also with date-wise rates (25 Nov 2026: then each bucket's price is a step over the date's fare).
 
@@ -55,8 +54,6 @@ interface FormState {
   isResale: boolean
   gstPercent: string
   useRateCalendar: boolean
-  /** Car rate card (services + extras); null = one price. */
-  rateCard: RateCardData | null
   /** Flights: fare buckets sold cheapest first (empty = one price for all seats). */
   event: EventInfo | null
   purchaseCost: string
@@ -84,7 +81,7 @@ const empty = (category: InventoryCategory = CATEGORIES[0]?.key ?? 'Event'): For
   totalQuantity: '1', unit: CATEGORY_MAP[category].unit, currency: 'INR', netPrice: '',
   visibility: 'Private', bookingMode: 'Offline', apiDistribution: false, status: 'Active',
   attributes: {}, images: [], inclusions: '', exclusions: '', cancellationPolicy: '', terms: '', selectedAgentIds: [],
-  gstPercent: '0', useRateCalendar: false, rateCard: null, event: null, purchaseCost: '', lowStockAlert: '', advertiseDeal: true, allowPartnerChannels: false, feeFromBuyer: 'default', marketReferencePrice: '', marketReferenceSource: '',
+  gstPercent: '0', useRateCalendar: false, event: null, purchaseCost: '', lowStockAlert: '', advertiseDeal: true, allowPartnerChannels: false, feeFromBuyer: 'default', marketReferencePrice: '', marketReferenceSource: '',
   agentPrice: '', handshakePrice: '', openPrice: '',
   agentRule: noRule, handshakeRule: noRule, openRule: noRule,
   allMarkets: false, markets: [], allowResale: false, isResale: false,
@@ -97,7 +94,7 @@ const fromInventory = (i: Inventory): FormState => ({
   apiDistribution: i.apiDistribution, status: i.status, attributes: i.attributes ?? {}, images: i.images,
   inclusions: i.inclusions ?? '', exclusions: i.exclusions ?? '', cancellationPolicy: i.cancellationPolicy ?? '', terms: i.terms ?? '',
   selectedAgentIds: i.selectedAgents.map((a) => a.id),
-  gstPercent: String(i.gstPercent ?? 0), useRateCalendar: i.useRateCalendar, rateCard: i.rateCard ?? null, event: i.event ?? null,
+  gstPercent: String(i.gstPercent ?? 0), useRateCalendar: i.useRateCalendar, event: i.event ?? null,
   advertiseDeal: i.advertiseDeal ?? true, allowPartnerChannels: i.allowPartnerChannels ?? false, feeFromBuyer: i.feeFromBuyer == null ? 'default' : i.feeFromBuyer ? 'buyer' : 'me', marketReferencePrice: i.marketReferencePrice != null ? String(i.marketReferencePrice) : '', marketReferenceSource: i.marketReferenceSource ?? '',
   purchaseCost: i.purchaseCost != null ? String(i.purchaseCost) : '', lowStockAlert: i.lowStockAlert != null ? String(i.lowStockAlert) : '',
   allMarkets: i.allMarkets, markets: i.markets, allowResale: i.allowResale, isResale: !!i.resale,
@@ -110,13 +107,11 @@ const fromInventory = (i: Inventory): FormState => ({
 })
 
 /** Converts the form's customer-type prices into the API's add-on rules. */
-const usesRateCard = (f: FormState) => f.category === 'Car' && !!f.rateCard && !f.isResale
 /** Event with seating and shows: dates, stock, price and the event details come from the section designer. */
 const usesEvent = (f: FormState) => f.category === 'Event' && !!f.event && !f.isResale
-const cardFrom = (c: RateCardData) => Math.min(...c.options.map((o) => Number(o.price) || 0))
 
 function tierPayload(f: FormState) {
-  if (f.useRateCalendar || f.isResale || usesRateCard(f) || usesEvent(f)) {
+  if (f.useRateCalendar || f.isResale || usesEvent(f)) {
     const r = (x: Rule) => ({ type: x.type, value: Number(x.value || 0) })
     const a = r(f.agentRule), h = r(f.handshakeRule), o = r(f.openRule)
     return { agentMarkupType: a.type, agentMarkup: a.value, handshakeMarkupType: h.type, handshakeMarkup: h.value, openMarkupType: o.type, openMarkup: o.value }
@@ -177,8 +172,7 @@ export default function InventoryForm() {
       const body = {
         ...f,
         totalQuantity: f.useRateCalendar ? 0 : usesEvent(f) ? Math.max(1, f.event!.sections.reduce((n, s) => n + sellable(s), 0) * f.event!.shows.length) : Number(f.totalQuantity),
-        netPrice: f.useRateCalendar ? 0 : usesRateCard(f) && f.rateCard!.options.length ? cardFrom(f.rateCard!) : Number(f.netPrice),
-        rateCard: usesRateCard(f) ? f.rateCard : null,
+        netPrice: f.useRateCalendar ? 0 : Number(f.netPrice),
         event: usesEvent(f) ? f.event : null,
         gstPercent: Number(f.gstPercent || 0),
         purchaseCost: f.purchaseCost === '' ? null : Number(f.purchaseCost),
@@ -224,12 +218,10 @@ export default function InventoryForm() {
 
   const submit = (e: FormEvent) => { e.preventDefault(); save.mutate() }
   const checks = checklist(f, def, { isEdit })
-  const extra = usesRateCard(f) ? 'Rate card' : ''
   const steps: WizStep[] = [
     { id: 'product', label: 'Product', hint: def.label, icon: LayoutGrid },
     { id: 'basics', label: 'Basics', hint: 'Title, places, dates', icon: FileText },
     { id: 'details', label: 'Details', hint: `${def.label} facts`, icon: ListChecks },
-    ...(extra ? [{ id: 'extra', label: extra, hint: 'What buyers see on the page', icon: Car }] : []),
     { id: 'stock', label: f.isResale ? 'Supply' : 'Stock & price', hint: 'Quantity and net price', icon: Boxes },
     { id: 'prices', label: 'Prices', hint: 'By customer type', icon: Tags },
     { id: 'photos', label: 'Photos', hint: 'Cover first', icon: ImagePlus },
@@ -363,15 +355,8 @@ export default function InventoryForm() {
           ) : (
           <StepCard Icon={Boxes} title="Stock & net price" hint="How many you sell and your own net price." tour="inv-stock">
             <Tip text={TIPS[f.category]?.stock} />
-            {f.category === 'Car' && !f.isResale && (
-              <label data-tour="inv-ratecard-toggle" className={cx('mb-3 flex cursor-pointer items-start gap-3 rounded-lg border p-3', f.rateCard ? 'border-brand bg-brand-light' : 'border-line')}>
-                <input type="checkbox" className="mt-1 accent-brand" checked={!!f.rateCard} onChange={(e) => setF((x) => ({ ...x, rateCard: e.target.checked ? { options: [], extras: [] } : null, useRateCalendar: e.target.checked ? false : x.useRateCalendar }))} />
-                <span><span className="block text-sm font-semibold">Rate card (transfers, hourly hire, tours, extras)</span>
-                  <span className="text-xs text-muted">Price each service: airport/station transfers by zone, full/half day, tours, day trips, and extras like meet &amp; assist. Buyers pick one and the price is worked out for them.</span></span>
-              </label>
-            )}
             {usesEvent(f) ? <p className="mb-3 text-sm text-muted">Shows, seats and section prices are set in the event details above. The listing price is the cheapest section.</p> : null}
-            <label data-tour="inv-calendar" className={cx('mb-4 flex cursor-pointer items-start gap-3 rounded-lg border p-3', f.useRateCalendar ? 'border-brand bg-brand-light' : 'border-line', (usesRateCard(f) || usesEvent(f)) && 'hidden')}>
+            <label data-tour="inv-calendar" className={cx('mb-4 flex cursor-pointer items-start gap-3 rounded-lg border p-3', f.useRateCalendar ? 'border-brand bg-brand-light' : 'border-line', usesEvent(f) && 'hidden')}>
               <input type="checkbox" className="mt-1 accent-brand" checked={f.useRateCalendar} onChange={(e) => { const on = e.target.checked; setF((x) => ({ ...x, useRateCalendar: on })) }} />
               <span>
                 <span className="flex items-center gap-1.5 text-sm font-semibold"><CalendarDays className="size-4" /> Date-wise rates (rate calendar)</span>
@@ -384,7 +369,7 @@ export default function InventoryForm() {
               <Select label="Currency" value={f.currency} onChange={(e) => set('currency', e.target.value)}>
                 {Array.from(new Set([...(user.tradeCurrencies ?? []), f.currency])).map((c) => <option key={c}>{c}</option>)}
               </Select>
-              {!f.useRateCalendar && !usesRateCard(f) && !usesEvent(f) && <Input label={`Net price / ${f.unit}${def.key === 'Hotel' ? ' / night' : def.key === 'Car' ? ' / day' : ''}`} type="number" min={0} step="0.01" value={f.netPrice} onChange={(e) => set('netPrice', e.target.value)} required
+              {!f.useRateCalendar && !usesEvent(f) && <Input label={`Net price / ${f.unit}${def.key === 'Hotel' ? ' / night' : def.key === 'Car' ? ' / day' : ''}`} type="number" min={0} step="0.01" value={f.netPrice} onChange={(e) => set('netPrice', e.target.value)} required
                 hint={f.netPrice.trim() !== '' && Number(f.netPrice) === 0 ? (f.visibility === 'Private' ? 'Price 0: no price shown (e.g. booked on your own website from a mini-site).' : 'Price 0 can be booked for free: keep it Private (Sharing) or enter a price.') : undefined} />}
               <Input label="GST % (included)" type="number" min={0} max={28} step="0.01" value={f.gstPercent} onChange={(e) => set('gstPercent', e.target.value)} hint="For the invoice" />
             </div>
@@ -404,18 +389,6 @@ export default function InventoryForm() {
             </div>
           </StepCard>
           )}
-
-          </div>
-          <div data-wiz="extra" className={wz('extra')}>
-          {usesRateCard(f) && (
-            <StepCard Icon={Car} title="Rate card" hint="Services, extras, transfers and km prices." tour="inv-ratecard">
-              <p className="mb-4 text-sm text-muted">Your own prices per {f.unit} in {f.currency}. The prices for each customer type below add the same amount or % to every service. The cheapest service is shown as the "from" price.</p>
-              <RateCardEditor value={f.rateCard!} onChange={(v) => set('rateCard', v)} currency={f.currency} />
-            </StepCard>
-          )}
-
-
-
 
           </div>
           <div data-wiz="prices" className={wz('prices')}>
@@ -610,10 +583,10 @@ const TIERS = [
 
 function CustomerPricing({ f, set, unit, currency }: { f: FormState; set: <K extends keyof FormState>(k: K, v: FormState[K]) => void; unit: string; currency: string }) {
   const base = Number(f.netPrice || 0)
-  if (f.useRateCalendar || f.isResale || usesRateCard(f) || usesEvent(f)) {
+  if (f.useRateCalendar || f.isResale || usesEvent(f)) {
     return (
       <div className="space-y-3">
-        <p className="text-sm text-muted">{usesEvent(f) ? 'Each section price is your own (Mine) price per ticket (offers come off it).' : usesRateCard(f) ? 'Each service price on the rate card is your own (Mine) price.' : f.isResale ? 'Your cost from the supplier is your own (Mine) price.' : "Each date's base price on the rate calendar is your own (Mine) price."} Add an amount or % for each customer type. Example: base ₹8,900 + ₹600 = ₹9,500 for Handshake agents.</p>
+        <p className="text-sm text-muted">{usesEvent(f) ? 'Each section price is your own (Mine) price per ticket (offers come off it).' : f.isResale ? 'Your cost from the supplier is your own (Mine) price.' : "Each date's base price on the rate calendar is your own (Mine) price."} Add an amount or % for each customer type. Example: base ₹8,900 + ₹600 = ₹9,500 for Handshake agents.</p>
         {TIERS.map((t) => {
           const rule = f[`${t.key}Rule` as const]
           const setRule = (r: Rule) => set(`${t.key}Rule` as const, r)
@@ -839,12 +812,10 @@ function checklist(f: FormState, def: (typeof CATEGORY_MAP)[InventoryCategory], 
   }
   // Stock and price
   if (usesEvent(f)) add('event', 'Venue sections and shows', !!f.event?.sections.length && !!f.event?.shows.length, true, S('inv-details'))
-  else if (usesRateCard(f)) add('ratecard', 'Rate card: at least one service with a price', !!f.rateCard?.options.length, true, S('inv-ratecard'))
   else if (f.useRateCalendar) add('calendar', o.isEdit ? 'Prices and stock per date (rate calendar)' : 'After saving: prices and stock per date on the rate calendar', o.isEdit, false, S('inv-calendar'))
   // Price 0 = no price shown (e.g. booked on the seller's own website from a mini-site): fine only while the listing is Private.
   else if (!f.isResale) add('price', 'Quantity and net price', Number(f.totalQuantity) >= 1 && (Number(f.netPrice) > 0 || (f.netPrice.trim() !== '' && Number(f.netPrice) === 0 && f.visibility === 'Private')), true, S('inv-stock'))
   // The product's own extras
-  if (f.category === 'Car' && !f.isResale) add('rc', 'Rate card (transfers, tours, per km)', !!f.rateCard, false, S('inv-ratecard-toggle'))
   const hl = def.fields.filter((x) => x.highlight && !x.required)
   if (hl.length) add('key', `Key details (${hl.filter((x) => attr(x.key)).length} of ${hl.length})`, hl.every((x) => attr(x.key)), false, S('inv-details'))
   add('desc', 'Description (2–3 lines)', f.description.trim().length >= 60, false, S('inv-basic'))
@@ -933,7 +904,7 @@ function ListingHero({ title, product, Icon, checks, onGuide }: { title: string;
 interface WizStep { id: string; label: string; hint: string; icon: ComponentType<{ className?: string }> }
 /** Which step a checklist item belongs to (by its data-tour target). */
 const STEP_OF: Record<string, string> = {
-  'inv-category': 'product', 'inv-basic': 'basics', 'inv-details': 'details', 'inv-connections': 'details', 'inv-ratecard': 'extra',
+  'inv-category': 'product', 'inv-basic': 'basics', 'inv-details': 'details', 'inv-connections': 'details',
   'inv-stock': 'stock', 'inv-calendar': 'stock', 'inv-prices': 'prices', 'inv-market': 'prices', 'inv-photos': 'photos', 'inv-policies': 'policies', 'inv-tripchecks': 'policies', 'inv-sharing': 'sharing', 'inv-mode': 'sharing',
 }
 

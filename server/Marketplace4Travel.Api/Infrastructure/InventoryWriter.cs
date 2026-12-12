@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Marketplace4Travel.Api.Infrastructure;
 
 /// <summary>Validates and applies inventory changes. Shared by the form and the bulk import.</summary>
-public class InventoryWriter(AppDbContext db, TrustService trust, ListingExpiryService? expiry = null, TransferLimitService? transferLimits = null)
+public class InventoryWriter(AppDbContext db, TrustService trust, ListingExpiryService? expiry = null)
 {
     public async Task ApplyAsync(Inventory inv, InventoryUpsertRequest req, User me, bool isNew)
     {
@@ -43,7 +43,7 @@ public class InventoryWriter(AppDbContext db, TrustService trust, ListingExpiryS
         if (req.NetPrice < 0) throw new AppException("Net price can't be negative.");
         // Price 0 = "no price" (e.g. booked on the seller's own website from a mini-site, 2 Dec 2026): only on a Private listing, so nobody books it free.
         // Products whose price comes from their own tables (rate card, venue plan, date-wise rates) are not affected.
-        if (req.NetPrice == 0 && req.Visibility != Visibility.Private && !req.UseRateCalendar && req.RateCard == null && req.Event == null)
+        if (req.NetPrice == 0 && req.Visibility != Visibility.Private && !req.UseRateCalendar && req.Event == null)
             throw new AppException("A listing with price 0 can only be Private (Sharing), so it can't be booked for free. Enter a price or make it Private.");
         if (!req.UseRateCalendar && req.TotalQuantity < 1) throw new AppException("Total quantity must be at least 1.");
         if (req.StartDate.HasValue && req.EndDate.HasValue && req.EndDate < req.StartDate)
@@ -161,16 +161,6 @@ public class InventoryWriter(AppDbContext db, TrustService trust, ListingExpiryS
         inv.AttributesJson = attrs.ToJsonString();
         if (!resale)
         {
-            var card = RateCards.Normalize(req.RateCard);
-            if (card != null)
-            {
-                if (req.Category != InventoryCategory.Car) throw new AppException("Rate cards are for car listings.");
-                // Transfer limits (2 Dec 2026): routes in another country / over the block distance and a "longest trip" above it are refused.
-                if (transferLimits != null) await transferLimits.CheckRateCardAsync(card, (string?)attrs["vehicleType"]?.ToString());
-                if (req.UseRateCalendar) throw new AppException("Use either the rate card or date-wise rates, not both.");
-                inv.NetPrice = RateCards.FromPrice(card); // the "from" price shown on cards and in deals
-            }
-            inv.RateCardJson = RateCards.Serialize(card);
             inv.EventJson = Events.Serialize(ev);
         }
         var images = (req.Images ?? new()).Where(s => !string.IsNullOrWhiteSpace(s)).Select(s => s.Trim()).Take(10).ToList();

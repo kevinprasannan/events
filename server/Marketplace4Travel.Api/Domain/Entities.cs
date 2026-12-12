@@ -146,7 +146,6 @@ public class Inventory
     public decimal? AutoAnchorPrice { get; set; }
     public DateTime? LastAutoPriceAt { get; set; }
     /// <summary>Car rate card (services + extras) as JSON. When set, buyers pick a service and the price follows it.</summary>
-    public string? RateCardJson { get; set; }
     /// <summary>Supplier trust: completeness of the listing (0-100), and a hold that keeps it off the open Marketplace (handshake buyers still see it).</summary>
     public int ContentScore { get; set; }
     public bool TrustHold { get; set; }

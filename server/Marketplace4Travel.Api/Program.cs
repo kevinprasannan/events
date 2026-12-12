@@ -180,7 +180,6 @@ builder.Services.AddScoped<MiniSiteCopyService>();
 builder.Services.AddOnceJob<MiniSiteJob>(); // mini-sites: event sites close by themselves, addresses released, monthly renewals
 builder.Services.AddScoped<SignupInterestService>();
 builder.Services.AddScoped<KnowledgeDocService>();
-builder.Services.AddScoped<TransferLimitService>();
 builder.Services.AddOnceJob<KnowledgeJob>(); // support knowledge: built-in help in step, meaning vectors made
 builder.Services.AddOnceJob<TranslationJob>(); // fills missing translations (AI first, free translator as backup)
 builder.Services.AddScoped<SignupEmailService>(); // sign-up emails: confirm your email + approval email (28 Nov 2026)
@@ -240,8 +239,6 @@ builder.Services.AddScoped<CrmAvailability>();
 builder.Services.AddScoped<CelebrationService>();
 builder.Services.AddScoped<EmailEnquiryService>();
 builder.Services.AddScoped<AdService>();
-builder.Services.AddScoped<TransferDistance>();
-builder.Services.AddScoped<TransferRequestService>();
 builder.Services.AddHttpClient("maps", c => c.Timeout = TimeSpan.FromSeconds(10));
 builder.Services.AddOnceJob<CrmReminderJob>(); // once-only job (one server in cluster mode)
 builder.Services.AddOnceJob<MailInJob>(); // once-only job (one server in cluster mode)

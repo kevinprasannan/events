@@ -3,7 +3,6 @@ import { AdBanner } from '../../components/Ads'
 import { useQuery } from '@tanstack/react-query'
 import { useAuth } from '../../auth/AuthContext'
 import { api } from '../../lib/api'
-import TransferSearch, { transferParam, type TransferOptions, type TransferResults } from '../../components/TransferSearch'
 import EventSearch, { type EventResults } from '../../components/EventSearch'
 import ProductSearch, { SEARCH_TABS, SearchTabs, productQueryFromParams, productQueryToParams, tabFromParams, type ProductResults, type SearchOptions } from '../../components/ProductSearch'
 import type { SearchSettings } from '../../lib/types'
@@ -24,7 +23,7 @@ export default function PublicSearch() {
   const o = options.data
   // Only the categories admin opened to visitors (Off / Teaser / Full); a closed one falls back to the first open tab.
   const view = usePublicView()
-  const open = (t: SearchTab) => publicMode(view.data, t === 'Transfer' ? 'Car' : t) !== 'Off'
+  const open = (t: SearchTab) => publicMode(view.data, t) !== 'Off'
   const asked = tabFromParams(params)
   const cat: SearchTab = open(asked) ? asked : (SEARCH_TABS.find((t) => open(t.key))?.key ?? asked)
   const noneOpen = !!view.data && !SEARCH_TABS.some((t) => open(t.key))
@@ -46,13 +45,7 @@ export default function PublicSearch() {
       ) : <>
         <SearchTabs value={cat} onChange={(c) => setParams({ cat: c })} allowed={open} />
         <AdBanner placement="Public" className="mb-4" />
-        {cat === 'Transfer' ? (
-          <TransferSearch cacheKey="public"
-            loadOptions={() => api.get<TransferOptions>('/public/search/transfers/options')}
-            search={post<TransferResults>('/public/search/transfers')}
-            onBook={(o, q) => book(`/app/marketplace/${o.inventoryId}?book=1&qty=${o.vehicles}&transfer=${transferParam(q, o)}`)}
-            bookLabel={user ? t('Book') : t('Log in to book')} request={user ? 'agent' : 'login'} />
-        ) : cat === 'Event' ? (
+        {cat === 'Event' ? (
           <EventSearch cacheKey="public" search={() => post<EventResults>('/public/search/events')({})}
             onBook={(o, s) => book(`/app/marketplace/${o.inventoryId}?book=1&show=${s.showId}&date=${s.start.slice(0, 10)}`)} bookLabel={user ? t('Choose seats') : t('Log in to book')} />
         ) : (

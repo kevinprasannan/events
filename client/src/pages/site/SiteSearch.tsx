@@ -1,6 +1,5 @@
 import { type CSSProperties } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import TransferSearch, { transferParam, type TransferOptions, type TransferResults } from '../../components/TransferSearch'
 import EventSearch, { type EventResults } from '../../components/EventSearch'
 import { useT } from '../../lib/i18n'
 import ProductSearch, { SearchTabs, productQueryFromParams, productQueryToParams, tabFromParams, type ProductResults, type SearchOptions } from '../../components/ProductSearch'
@@ -26,13 +25,7 @@ export function SiteSearch({ slug, base, req, token, loggedIn, pricesHidden }: {
         <p className="text-sm text-muted">{pricesHidden ? t('Log in with your agent account to see prices and book.') : loggedIn ? t('Your agent prices are shown.') : t('Prices include taxes.')}</p>
       </div>
       <SearchTabs value={cat} onChange={(c) => setParams({ cat: c })} />
-      {cat === 'Transfer' ? (
-        <TransferSearch cacheKey={`site-${slug}-${token ?? ''}`}
-          loadOptions={() => req<TransferOptions>('GET', '/search/transfers/options')}
-          search={(q) => req<TransferResults>('POST', '/search/transfers', q)}
-          onBook={(o, q) => (pricesHidden ? nav(`${base}/login`) : nav(`${base}/item/${o.inventoryId}?qty=${o.vehicles}&transfer=${transferParam(q, o)}`))}
-          bookLabel={pricesHidden ? t('Log in to book') : t('Book')} hiddenPriceText={t('Log in for price')} />
-      ) : cat === 'Event' ? (
+      {cat === 'Event' ? (
         <EventSearch cacheKey={`site-${slug}-${token ?? ''}`} search={() => req<EventResults>('POST', '/search/events', {})}
           onBook={(o, s) => (pricesHidden ? nav(`${base}/login`) : nav(`${base}/item/${o.inventoryId}?show=${s.showId}&date=${s.start.slice(0, 10)}`))}
           bookLabel={pricesHidden ? t('Log in to book') : t('Choose seats')} hiddenPriceText={t('Log in for price')} />

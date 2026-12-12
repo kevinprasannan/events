@@ -29,17 +29,6 @@ public class SearchController(ProductSearch search) : ControllerBase
         Response.LookWarning(await l2b.AgentAsync(User.UserId(), User.IsSwitched()));
         return await trust.WithTrustAsync(await search.EventsAsync(new CatalogViewer.Agent(User.UserId(), Request.Headers["X-M4T-Own"] == "1")));
     }
-
-    /// <summary>Transfers: pickup points (airports, stations, zones) and where each goes.</summary>
-    [HttpGet("transfers/options")]
-    public Task<TransferOptionsDto> TransferOptions() => search.TransferOptionsAsync(new CatalogViewer.Agent(User.UserId(), Request.Headers["X-M4T-Own"] == "1"));
-
-    [HttpPost("transfers")]
-    public async Task<TransferSearchResultDto> Transfers(TransferSearchRequest req, [FromServices] LookToBook l2b, [FromServices] TrustService trust)
-    {
-        Response.LookWarning(await l2b.AgentAsync(User.UserId(), User.IsSwitched()));
-        return await trust.WithTrustAsync(await search.TransfersAsync(new CatalogViewer.Agent(User.UserId(), Request.Headers["X-M4T-Own"] == "1"), req));
-    }
 }
 
 /// <summary>The same searches for visitors (Open price or none, as admin chooses in Flight Search settings); booking needs a login.</summary>
@@ -77,13 +66,6 @@ public class PublicSearchController(ProductSearch search, CatalogService flights
         return mode == PublicViewMode.Teaser ? PublicViewService.Trim(r, take) : r;
     }
 
-    [HttpGet("transfers/options")]
-    public async Task<TransferOptionsDto> TransferOptions()
-    {
-        await view.RequireAsync(InventoryCategory.Car);
-        return await search.TransferOptionsAsync(await Viewer());
-    }
-
     [HttpPost("events")]
     [EnableRateLimiting("auth")]
     public async Task<EventSearchResultDto> Events([FromServices] LookToBook l2b)
@@ -91,16 +73,6 @@ public class PublicSearchController(ProductSearch search, CatalogService flights
         var (mode, take) = await view.RequireAsync(InventoryCategory.Event);
         Response.LookWarning(await l2b.PublicAsync(HttpContext));
         var r = await search.EventsAsync(await Viewer());
-        return mode == PublicViewMode.Teaser ? PublicViewService.Trim(r, take) : r;
-    }
-
-    [HttpPost("transfers")]
-    [EnableRateLimiting("auth")]
-    public async Task<TransferSearchResultDto> Transfers(TransferSearchRequest req, [FromServices] LookToBook l2b)
-    {
-        var (mode, take) = await view.RequireAsync(InventoryCategory.Car);
-        Response.LookWarning(await l2b.PublicAsync(HttpContext));
-        var r = await search.TransfersAsync(await Viewer(), req);
         return mode == PublicViewMode.Teaser ? PublicViewService.Trim(r, take) : r;
     }
 }

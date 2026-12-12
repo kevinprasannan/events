@@ -3,7 +3,7 @@ import { Eye } from 'lucide-react'
 import { isViewFirst } from './TripTemplate'
 import { useEffect, useMemo, useState, type CSSProperties, type FormEvent } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { CarFront, Check, ChevronDown, ChevronUp, Clock, Globe2, Lock, Zap } from 'lucide-react'
+import { Check, ChevronDown, ChevronUp, Clock, Globe2, Lock, Zap } from 'lucide-react'
 import { CATEGORY_MAP, categoryIcon } from '../lib/categories'
 import { productOn } from '../lib/products'
 import { money } from '../lib/format'
@@ -359,17 +359,17 @@ function ResultCard({ r, data, query, onBook, onView, bookLabel, hiddenPriceText
 export const shortDate = (d: string) => new Date(d).toLocaleDateString('en-IN', { weekday: 'short', day: '2-digit', month: 'short' })
 
 /** A Search page tab: a product, or Transfers (car rate cards searched by route). */
-export type SearchTab = InventoryCategory | 'Transfer'
+export type SearchTab = InventoryCategory
 /** The product tabs of the Search page (Flights first). */
-// Search tabs in the order the market needs them (owner, 25 Nov 2026): transfers right after holidays.
+// Search tabs in the order the market needs them (owner, 25 Nov 2026).
 const ALL_SEARCH_TABS: { key: SearchTab; label: string }[] = [
-  { key: 'Airline', label: 'Flights' }, { key: 'Hotel', label: 'Hotels' }, { key: 'Holidays', label: 'Holidays' }, { key: 'AirportService', label: 'Airport services' }, { key: 'Transfer', label: 'Transfers' }, { key: 'Visa', label: 'Visa' },
+  { key: 'Airline', label: 'Flights' }, { key: 'Hotel', label: 'Hotels' }, { key: 'Holidays', label: 'Holidays' }, { key: 'AirportService', label: 'Airport services' }, { key: 'Visa', label: 'Visa' },
   { key: 'Activity', label: 'Activities' }, { key: 'Sightseeing', label: 'Sightseeing' }, { key: 'Insurance', label: 'Insurance' }, { key: 'Car', label: 'Car' }, { key: 'Bus', label: 'Bus' },
   { key: 'Rail', label: 'Rail' }, { key: 'Cruise', label: 'Cruise' }, { key: 'Event', label: 'Events' }, { key: 'Mice', label: 'MICE' }, { key: 'Charter', label: 'Charter' },
   { key: 'Helicopter', label: 'Helicopter' },
 ]
-/** The tabs of the products that are on (lib/products.ts); Transfers follows Car. */
-export const SEARCH_TABS = ALL_SEARCH_TABS.filter((t) => productOn(t.key === 'Transfer' ? 'Car' : t.key))
+/** The tabs of the products that are on (lib/products.ts). */
+export const SEARCH_TABS = ALL_SEARCH_TABS.filter((t) => productOn(t.key))
 /** The tab a search opens on when nothing else is asked for. */
 export const FIRST_TAB: SearchTab = SEARCH_TABS[0]?.key ?? 'Event'
 /**
@@ -386,7 +386,7 @@ export function SearchTabs({ value, onChange, allowed, deck }: { value: SearchTa
   if (deck) return (
     <div role="tablist" data-search-tabs data-deck className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 sm:flex-wrap sm:overflow-visible">
       {tabs.map((tab) => {
-        const Icon = tab.key === 'Transfer' ? CarFront : categoryIcon(tab.key)
+        const Icon = categoryIcon(tab.key)
         const on = value === tab.key
         return (
           <button key={tab.key} type="button" role="tab" aria-selected={on} onClick={() => onChange(tab.key)}
@@ -403,7 +403,7 @@ export function SearchTabs({ value, onChange, allowed, deck }: { value: SearchTa
       <div role="tablist" data-search-tabs style={vars}
         className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 @lg:mx-0 @lg:grid @lg:overflow-visible @lg:px-0 @lg:[grid-template-columns:repeat(var(--n6),minmax(0,1fr))] @5xl:[grid-template-columns:repeat(var(--n),minmax(0,1fr))]">
         {tabs.map((tab) => {
-          const Icon = tab.key === 'Transfer' ? CarFront : categoryIcon(tab.key)
+          const Icon = categoryIcon(tab.key)
           const on = value === tab.key
           return (
             <button key={tab.key} type="button" role="tab" aria-selected={on} onClick={() => onChange(tab.key)}

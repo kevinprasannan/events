@@ -1,4 +1,3 @@
-import type { RateCardData, RateCardView } from '../components/RateCard'
 // These mirror the API contracts (server/Marketplace4Travel.Api/Contracts/Dtos.cs).
 // Enums arrive as strings.
 
@@ -133,7 +132,6 @@ export interface Inventory {
   allowPartnerChannels: boolean
   /** Platform fee: true = the buyer pays it, false = the supplier pays it, null = the supplier's default. */
   feeFromBuyer?: boolean | null
-  rateCard?: RateCardData | null
   event?: import('../components/Event').EventInfo | null
   marketReferencePrice?: number | null
   marketReferenceSource?: string | null
@@ -177,7 +175,6 @@ export interface MarketItem {
   canResell: boolean
   myResaleId?: number | null
   deal?: DealInfo | null
-  rateCard?: RateCardView | null
   event?: import('../components/Event').EventView | null
   /** Travellers' documents this buyer is asked for (server DocRules: by product, the seller's setting, ID types by the buyer's market). */
   docs?: import('../components/TravellerDocs').DocRule | null
@@ -747,7 +744,6 @@ export interface ChannelItem {
   exclusions?: string | null
   cancellationPolicy?: string | null
   instant: boolean
-  rateCard?: RateCardView | null
   event?: import('../components/Event').EventView | null
 }
 export interface ChannelOrder {

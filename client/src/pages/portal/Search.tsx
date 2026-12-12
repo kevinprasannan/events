@@ -5,7 +5,6 @@ import ProductSearch, { FIRST_TAB, SEARCH_TABS, SearchTabs, productQueryFromPara
 import { InvHero } from '../../components/InventoryChrome'
 import { Search as SearchIcon } from 'lucide-react'
 import { BookForBanner } from '../../components/CrmInsight'
-import TransferSearch, { transferParam, type TransferOptions, type TransferResults } from '../../components/TransferSearch'
 import EventSearch, { type EventResults } from '../../components/EventSearch'
 import { LookSwitch, useSearchLook } from '../../components/TripTemplate'
 import { cx } from '../../components/ui'
@@ -50,12 +49,7 @@ export default function Search() {
       </InvHero>
       <BookForBanner />
       <div ref={area} onSubmitCapture={scrollToResults} className={cx(look === '2' && 'sr-showcase')} data-search-look={look === '2' ? 'showcase' : 'classic'}>
-      {cat === 'Transfer' ? (
-        <TransferSearch cacheKey="agent"
-          loadOptions={() => api.get<TransferOptions>('/search/transfers/options')}
-          search={(q) => api.post<TransferResults>('/search/transfers', q)}
-          onBook={(o, q) => nav(`/app/marketplace/${o.inventoryId}?book=1&qty=${o.vehicles}&transfer=${transferParam(q, o)}`)} request="agent" />
-      ) : cat === 'Event' ? (
+      {cat === 'Event' ? (
         <EventSearch cacheKey="agent" search={() => api.post<EventResults>('/search/events', {})}
           onBook={(o, s) => nav(`/app/marketplace/${o.inventoryId}?book=1&show=${s.showId}&date=${s.start.slice(0, 10)}`)}
           onView={(o, s) => nav(`/app/marketplace/${o.inventoryId}?show=${s.showId}&date=${s.start.slice(0, 10)}`)} />

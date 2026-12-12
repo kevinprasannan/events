@@ -96,9 +96,6 @@ public static class AlertCatalog
         new("preq.talks", "Buyer wants to talk about your offer", Seller, Now), new("preq.message", "New message on a product request", "The other side", Now),
         new("preq.won", "Your offer won", Seller, Now), new("preq.lost", "Another offer was chosen", Seller, Now),
         new("preq.withdrawn", "Offer withdrawn", Buyer, Now), new("preq.cancelled", "Request cancelled", Seller, Now), new("preq.expired", "Request expired", Buyer, "Once"),
-        new("transfer.request", "New transfer request", "Car suppliers in that city", Now), new("transfer.quote", "Transfer quote received", Buyer, Now),
-        new("transfer.booked", "Transfer quote accepted", Seller, Now), new("transfer.lost", "Transfer request went to another supplier", Seller, Now),
-        new("flight.enquiry", "Airline fare request", Mp4, Now),
         // Visas
         // Support, SLA, reviews
         new("complaint.new", "New complaint (technical)", Mp4, Now), new("complaint.against", "Request to supplier", Seller, Now),

@@ -91,8 +91,6 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<AdCampaign> AdCampaigns => Set<AdCampaign>();
     public DbSet<AdEvent> AdEvents => Set<AdEvent>();
     public DbSet<AdReward> AdRewards => Set<AdReward>();
-    public DbSet<TransferRequest> TransferRequests => Set<TransferRequest>();
-    public DbSet<TransferQuote> TransferQuotes => Set<TransferQuote>();
     public DbSet<LookDetail> LookDetails => Set<LookDetail>();
     public DbSet<TicketSale> TicketSales => Set<TicketSale>();
     public DbSet<SellerGateway> SellerGateways => Set<SellerGateway>();
@@ -359,7 +357,6 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 
         // Long text. Text columns default to 500 characters (see ConfigureConventions). SQLite ignores lengths,
         // but PostgreSQL and SQL Server enforce them, so every field that can be longer needs its own limit.
-        b.Entity<Inventory>().Property(x => x.RateCardJson).HasMaxLength(60000); // transfers carry more per service
         b.Entity<Inventory>().Property(x => x.EventJson).HasMaxLength(400000);
         b.Entity<Booking>().Property(x => x.Tickets).HasMaxLength(4000);
         b.Entity<EventTicket>().HasIndex(x => x.Code).IsUnique();
@@ -519,15 +516,6 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         b.Entity<AdReward>().Property(x => x.Value).HasPrecision(18, 2);
         b.Entity<AdReward>().HasIndex(x => x.AgencyId);
         b.Entity<AdReward>().HasIndex(x => x.BookingId);
-        b.Entity<TransferRequest>().HasOne(x => x.Buyer).WithMany().HasForeignKey(x => x.BuyerId).OnDelete(DeleteBehavior.Restrict);
-        b.Entity<TransferRequest>().HasIndex(x => new { x.Status, x.City });
-        b.Entity<TransferRequest>().HasIndex(x => x.BuyerId);
-        b.Entity<TransferRequest>().Property(x => x.Km).HasPrecision(10, 1);
-        b.Entity<TransferRequest>().Property(x => x.SuggestedPrice).HasPrecision(18, 2);
-        b.Entity<TransferQuote>().HasOne(x => x.Request).WithMany(r => r.Quotes).HasForeignKey(x => x.RequestId).OnDelete(DeleteBehavior.Cascade);
-        b.Entity<TransferQuote>().HasOne(x => x.Supplier).WithMany().HasForeignKey(x => x.SupplierId).OnDelete(DeleteBehavior.Restrict);
-        b.Entity<TransferQuote>().HasOne(x => x.Inventory).WithMany().HasForeignKey(x => x.InventoryId).OnDelete(DeleteBehavior.Restrict);
-        b.Entity<TransferQuote>().Property(x => x.Price).HasPrecision(18, 2);
         b.Entity<LookDetail>().HasIndex(x => x.Hour);
         b.Entity<LookDetail>().HasIndex(x => new { x.OwnerUserId, x.Hour });
         b.Entity<EventTicket>().HasIndex(x => x.BookingId);

@@ -106,13 +106,6 @@ export default function Marketplace() {
       <DealFeed className="mb-4" />
       <AiAskBox className="mb-4" onSearch={aiSearch} />
       {aiNote && <p className="-mt-2 mb-4 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900" data-ai-note>{aiNote}</p>}
-      {category === 'Airline' && (
-        <Link to="/app/search?cat=Airline" className="mb-4 flex items-center justify-between rounded-xl border border-brand/20 bg-brand-light px-4 py-3 text-sm font-semibold text-brand hover:bg-brand-light/70">
-          <span>Search by route and date, compare sellers on the same flight, and book return or multi-city trips.</span>
-          <span className="whitespace-nowrap">Open flight search →</span>
-        </Link>
-      )}
-
       <div className="card mb-5 p-3">
         <div className="flex flex-wrap gap-2">
           <select className="input w-auto" value={sellerMarket} onChange={(e) => { setSellerMarket(e.target.value); setPage(1) }} aria-label="Seller market">

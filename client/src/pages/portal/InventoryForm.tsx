@@ -369,7 +369,7 @@ export default function InventoryForm() {
               <Select label="Currency" value={f.currency} onChange={(e) => set('currency', e.target.value)}>
                 {Array.from(new Set([...(user.tradeCurrencies ?? []), f.currency])).map((c) => <option key={c}>{c}</option>)}
               </Select>
-              {!f.useRateCalendar && !usesEvent(f) && <Input label={`Net price / ${f.unit}${def.key === 'Hotel' ? ' / night' : def.key === 'Car' ? ' / day' : ''}`} type="number" min={0} step="0.01" value={f.netPrice} onChange={(e) => set('netPrice', e.target.value)} required
+              {!f.useRateCalendar && !usesEvent(f) && <Input label={`Net price / ${f.unit}`} type="number" min={0} step="0.01" value={f.netPrice} onChange={(e) => set('netPrice', e.target.value)} required
                 hint={f.netPrice.trim() !== '' && Number(f.netPrice) === 0 ? (f.visibility === 'Private' ? 'Price 0: no price shown (e.g. booked on your own website from a mini-site).' : 'Price 0 can be booked for free: keep it Private (Sharing) or enter a price.') : undefined} />}
               <Input label="GST % (included)" type="number" min={0} max={28} step="0.01" value={f.gstPercent} onChange={(e) => set('gstPercent', e.target.value)} hint="For the invoice" />
             </div>
@@ -379,7 +379,7 @@ export default function InventoryForm() {
                 : 'Net price = your own (Mine) price. Set the price for each customer type below.'}
             </p>
             <div className="mt-4 grid gap-4 border-t border-line pt-4 sm:grid-cols-2">
-              <Input label={`Purchase cost / ${f.unit}${f.useRateCalendar && (def.key === 'Hotel' || def.key === 'Car') ? (def.key === 'Car' ? ' / day' : ' / night') : ''} (private)`} type="number" min={0} step="0.01"
+              <Input label={`Purchase cost / ${f.unit} (private)`} type="number" min={0} step="0.01"
                 value={f.purchaseCost} onChange={(e) => set('purchaseCost', e.target.value)}
                 hint="What you paid the airline, hotel or supplier. Only you see it; it powers the break-even chart." />
               <Input label={f.useRateCalendar ? 'Low-stock alert at (per date)' : 'Low-stock alert at'} type="number" min={0} step="1"
@@ -802,14 +802,9 @@ function checklist(f: FormState, def: (typeof CATEGORY_MAP)[InventoryCategory], 
   add('category', `Product: ${def.label}`, true, true, S('inv-category'))
   add('title', 'Title (clear, 10+ letters)', f.title.trim().length >= 10, true, S('inv-basic'))
   if (def.origin) add('origin', def.origin.label, has(f.origin), true, S('inv-basic'))
-  if (def.destination && f.category === 'Airline') add('destination', def.destination.label, has(f.destination), true, S('inv-basic'))
-  if (!f.useRateCalendar && !f.isResale && !usesEvent(f) && f.category !== 'Visa') add('dates', def.startLabel, has(f.startDate), true, S('inv-basic'))
+  if (!f.useRateCalendar && !f.isResale && !usesEvent(f)) add('dates', def.startLabel, has(f.startDate), true, S('inv-basic'))
   const req = def.fields.filter((x) => x.required)
   if (req.length && !usesEvent(f)) add('required', `Required details: ${req.map((x) => x.label).join(', ')}`, req.every((x) => attr(x.key)), true, S('inv-details'))
-  if (f.category === 'Airline' && !f.isResale) {
-    add('flightno', 'Flight number + times', attr('flightNumber') && attr('departureTime'), false, S('inv-details'))
-    add('baggage', 'Baggage and cabin class', attr('baggage') && attr('cabinClass'), false, S('inv-details'))
-  }
   // Stock and price
   if (usesEvent(f)) add('event', 'Venue sections and shows', !!f.event?.sections.length && !!f.event?.shows.length, true, S('inv-details'))
   else if (f.useRateCalendar) add('calendar', o.isEdit ? 'Prices and stock per date (rate calendar)' : 'After saving: prices and stock per date on the rate calendar', o.isEdit, false, S('inv-calendar'))

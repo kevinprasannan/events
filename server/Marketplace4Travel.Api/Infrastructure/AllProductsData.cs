@@ -59,7 +59,7 @@ public class AllProductsData(AppDbContext db, MarketService market)
     {
         SellerId = S.Id, Category = cat, Title = Prefix + title, Origin = origin, Destination = dest, StartDate = D.AddDays(startIn), EndDate = D.AddDays(endIn),
         TotalQuantity = qty, AvailableQuantity = qty, NetPrice = net, Currency = "INR", Visibility = Visibility.Marketplace, BookingMode = mode, AllMarkets = true,
-        AttributesJson = attrs.ToJsonString(), ImagesJson = Json.Serialize(images.ToList()), Unit = CategoryFields.DefaultUnits[cat],
+        AttributesJson = attrs.ToJsonString(), ImagesJson = Json.Serialize(images.ToList()), Unit = CategoryFields.UnitFor(cat),
         Description = description + " (Test listing for checking every scenario. Not a real offer.)", Inclusions = incl, Exclusions = excl,
         CancellationPolicy = cancel ?? "Free cancellation up to 7 days before travel, no refund after.",
         Terms = "Test listing. Rates are net to agent.", AllowResale = true, AllowPartnerChannels = true, AdvertiseDeal = true,

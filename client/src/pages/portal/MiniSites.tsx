@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowDown, ArrowUp, Bus, Car, CheckCircle2, ExternalLink, Eye, Globe, ImagePlus, LayoutTemplate, Megaphone, Pause, Play, Plus, Plane, Ship, Sparkles, Ticket, Trash2, X, Hotel, Mountain } from 'lucide-react'
+import { ArrowDown, ArrowUp, Bus, CheckCircle2, ExternalLink, Eye, Globe, ImagePlus, LayoutTemplate, Megaphone, Pause, Play, Plus, Sparkles, Ticket, Trash2, X } from 'lucide-react'
 import { api } from '../../lib/api'
 import { date, money } from '../../lib/format'
 import { Badge, Button, ButtonLink, Card, Empty, ErrorNote, Input, Modal, PageHeader, Select, Spinner, Tabs, Textarea, cx } from '../../components/ui'
@@ -34,12 +34,6 @@ const STATE_LABEL: Record<string, string> = { live: 'Live', draft: 'Draft', paus
 const TEMPLATES: { key: string; label: string; text: string; icon: typeof Bus }[] = [
   { key: 'auto', label: 'Automatic', text: 'Picked from the products you add', icon: Sparkles },
   { key: 'event', label: 'Event', text: 'Countdown, tickets, schedule, venue', icon: Ticket },
-  { key: 'bus', label: 'Bus routes', text: 'Route cards + timetable, seat booking', icon: Bus },
-  { key: 'car', label: 'Car fleet', text: 'Vehicles by model, seats and bags', icon: Car },
-  { key: 'tours', label: 'Tours & sightseeing', text: 'Photo cards for tours and activities', icon: Mountain },
-  { key: 'stay', label: 'Stay / hotel', text: 'Rooms and stays', icon: Hotel },
-  { key: 'helicopter', label: 'Helicopter', text: 'Flights, per person or private', icon: Plane },
-  { key: 'cruise', label: 'Cruise', text: 'Sailings and cabins', icon: Ship },
   { key: 'general', label: 'General', text: 'Photo cards for anything', icon: LayoutTemplate },
 ]
 const fmtPrice = (n: number) => (n > 0 ? money(n, 'INR') : 'free')

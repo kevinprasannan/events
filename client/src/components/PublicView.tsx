@@ -80,7 +80,7 @@ export function PublicViewAdminCard() {
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {s.categories.filter((c) => productOn(c.category)).map((c) => (
             <div key={c.category} className="flex items-center justify-between gap-2 rounded-lg border border-line px-3 py-2">
-              <span className="text-sm font-semibold">{CATEGORY_MAP[c.category]?.label ?? c.category}{c.category === 'Car' ? ' + transfers' : ''}</span>
+              <span className="text-sm font-semibold">{CATEGORY_MAP[c.category]?.label ?? c.category}</span>
               <div className="flex overflow-hidden rounded-md border border-line text-xs">
                 {MODES.map((m) => (
                   <button key={m.v} type="button" onClick={() => set(c.category, m.v)}

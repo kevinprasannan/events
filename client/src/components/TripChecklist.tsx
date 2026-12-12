@@ -178,7 +178,7 @@ export function TripCheckEditor({ category, value, onChange }: { category: strin
   const [own, setOwn] = useState<TripCheckItem[]>(() => { try { return mode === 'own' ? JSON.parse(value!) : [] } catch { return [] } })
   useEffect(() => { if (mode === 'own') { try { setOwn(JSON.parse(value!)) } catch { /* keep */ } } }, [value]) // eslint-disable-line react-hooks/exhaustive-deps
   const def = d.data
-  if (!def || !def.enabled || category === 'Visa') return null
+  if (!def || !def.enabled) return null
   const pick = (m: typeof mode) => {
     if (m === 'default') onChange('')
     else if (m === 'none') onChange('none')

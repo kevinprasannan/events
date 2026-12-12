@@ -23,19 +23,11 @@ public class ChatProductService(CatalogService flights, ILogger<ChatProductServi
 {
     private static readonly (string Word, InventoryCategory Cat)[] Words =
     [
-        ("holiday", InventoryCategory.Holidays), ("package", InventoryCategory.Holidays), ("honeymoon", InventoryCategory.Holidays), ("itinerary", InventoryCategory.Holidays),
-        ("hotel", InventoryCategory.Hotel), ("resort", InventoryCategory.Hotel), ("room", InventoryCategory.Hotel), ("stay", InventoryCategory.Hotel), ("villa", InventoryCategory.Hotel),
-        ("sightseeing", InventoryCategory.Sightseeing), ("city tour", InventoryCategory.Sightseeing), ("excursion", InventoryCategory.Sightseeing),
-        ("activit", InventoryCategory.Activity), ("adventure", InventoryCategory.Activity), ("safari", InventoryCategory.Activity), ("surf", InventoryCategory.Activity), ("diving", InventoryCategory.Activity),
-        ("cruise", InventoryCategory.Cruise), ("visa", InventoryCategory.Visa), ("insurance", InventoryCategory.Insurance),
-        ("car ", InventoryCategory.Car), ("cab", InventoryCategory.Car), ("taxi", InventoryCategory.Car), ("transfer", InventoryCategory.Car),
-        ("bus", InventoryCategory.Bus), ("train", InventoryCategory.Rail), ("rail", InventoryCategory.Rail), ("eurail", InventoryCategory.Rail),
         ("event", InventoryCategory.Event), ("concert", InventoryCategory.Event), ("show", InventoryCategory.Event), ("match", InventoryCategory.Event),
-        ("charter", InventoryCategory.Charter), ("yacht", InventoryCategory.Charter), ("private jet", InventoryCategory.Charter),
-        ("mice", InventoryCategory.Mice), ("conference", InventoryCategory.Mice), ("incentive", InventoryCategory.Mice),
-        ("helicopter", InventoryCategory.Helicopter), ("airport", InventoryCategory.AirportService), ("meet and greet", InventoryCategory.AirportService), ("lounge", InventoryCategory.AirportService),
+        ("festival", InventoryCategory.Event), ("comedy", InventoryCategory.Event), ("gig", InventoryCategory.Event), ("ticket", InventoryCategory.Event),
+        ("conference", InventoryCategory.Event), ("summit", InventoryCategory.Event), ("workshop", InventoryCategory.Event), ("theatre", InventoryCategory.Event),
     ];
-    private static readonly InventoryCategory[] TripCats = [InventoryCategory.Holidays, InventoryCategory.Sightseeing, InventoryCategory.Activity, InventoryCategory.Hotel, InventoryCategory.Cruise, InventoryCategory.Event, InventoryCategory.Visa];
+    private static readonly InventoryCategory[] TripCats = [InventoryCategory.Event];
     private static readonly HashSet<string> Generic = new(["have", "any", "show", "available", "there", "package", "packages", "holiday", "holidays", "tour", "tours", "trip", "trips", "days", "day",
         "nights", "night", "cheap", "best", "price", "prices", "cost", "book", "booking", "want", "need", "looking", "family", "couple", "please", "options", "option", "some", "from", "with",
         "hotel", "hotels", "activity", "activities", "visa", "cruise", "cruises", "event", "events", "car", "cars", "bus", "train", "rail", "under", "below", "budget", "near", "list", "give", "tell"]);
@@ -55,7 +47,7 @@ public class ChatProductService(CatalogService flights, ILogger<ChatProductServi
             if (cats.Count == 0 && tokens.Count == 0) return [];
             var found = new List<(int Score, decimal? Price, ChatProduct P)>();
             var today = DateTime.UtcNow.Date;
-            // A product word ranks; it only narrows the search when nothing else was named ("a houseboat cruise in Kerala" is an activity).
+            // A product word ranks; a place or name searches every event.
             var searchCats = tokens.Count > 0 ? cats.Concat(TripCats).Distinct().ToList() : cats;
             foreach (var cat in searchCats)
             {
@@ -85,7 +77,7 @@ public class ChatProductService(CatalogService flights, ILogger<ChatProductServi
 
     public static string CategoryName(InventoryCategory c) => c switch
     {
-        InventoryCategory.Holidays => "Holiday", InventoryCategory.AirportService => "Airport service", InventoryCategory.Mice => "MICE", _ => c.ToString(),
+        _ => c.ToString(),
     };
 
     /// <summary>Text the AI may use about a few listings (title, place, price and their visible details, private seller fields left out).</summary>

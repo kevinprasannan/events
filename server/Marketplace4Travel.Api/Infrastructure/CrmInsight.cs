@@ -241,9 +241,7 @@ public class PurchaseLevels(AppDbContext db, Microsoft.Extensions.Caching.Memory
 
 public class CrmAvailability(AppDbContext db, ProductSearch search)
 {
-    private static readonly (InventoryCategory Cat, string Label)[] Cats =
-        [(InventoryCategory.Holidays, "Holiday packages"), (InventoryCategory.Hotel, "Hotels"), (InventoryCategory.Sightseeing, "Sightseeing"), (InventoryCategory.Activity, "Activities"), (InventoryCategory.Car, "Transfers & car")];
-
+    /// <summary>Events on sale in the lead's destination (city, venue or title), cheapest first, at the agent's own price.</summary>
     public async Task<CrmAvailDto> ForLeadAsync(int me, int leadId)
     {
         var l = await db.CrmLeads.AsNoTracking().FirstOrDefaultAsync(x => x.Id == leadId && x.OwnerId == me) ?? throw new AppException("Not found", 404);
@@ -251,23 +249,14 @@ public class CrmAvailability(AppDbContext db, ProductSearch search)
         var today = DateTime.UtcNow.Date;
         var date = l.TravelDate is { } d && d.Date > today ? d.Date : today.AddDays(14);
         if (string.IsNullOrWhiteSpace(l.Destination)) return new CrmAvailDto(null, date, pax, [], "Add a destination to the lead (Edit details) to see what's available.");
-        var viewer = new CatalogViewer.Agent(me, IncludeOwn: true);
-        var groups = new List<CrmAvailGroup>();
-        foreach (var (cat, label) in Cats)
-        {
-            try
-            {
-                var res = await search.SearchAsync(viewer, new ProductSearchRequest(cat, l.Destination, null, null, date, cat == InventoryCategory.Hotel ? 2 : null,
-                    cat == InventoryCategory.Hotel ? Math.Max(1, (int)Math.Ceiling(pax / 2.0)) : cat == InventoryCategory.Car ? 1 : pax));
-                var items = res.Results.Select(r => (r, o: r.Offers.OrderBy(o => o.Price ?? decimal.MaxValue).FirstOrDefault())).Where(x => x.o != null)
-                    .OrderBy(x => x.o!.Price ?? decimal.MaxValue).Take(4)
-                    .Select(x => new CrmAvailItem(x.o!.InventoryId, x.r.Title, x.r.Subtitle ?? x.r.Place, x.r.Image, x.o.Price, x.o.Currency, x.o.PriceNote, x.r.Unit, x.o.SellerId, x.o.SellerName,
-                        x.o.Instant, x.o.Tier, x.o.CreditAvailable, x.o.Label, x.o.Trust)).ToList();
-                if (items.Count > 0) groups.Add(new CrmAvailGroup(cat, label, items, Math.Max(0, res.Results.Count - items.Count) + res.More));
-            }
-            catch (AppException) { /* not searchable here */ }
-        }
-        return new CrmAvailDto(l.Destination, date, pax, groups, groups.Count == 0 ? $"Nothing on sale for {l.Destination} on {date:dd MMM yyyy} yet. Try Search, or send a product request." : null);
+        var place = l.Destination.Trim();
+        bool Has(string? s) => s != null && s.Contains(place, StringComparison.OrdinalIgnoreCase);
+        var res = await search.EventsAsync(new CatalogViewer.Agent(me, IncludeOwn: true));
+        var found = res.Events.Where(e => Has(e.City) || Has(e.Venue) || Has(e.Title)).OrderBy(e => e.From ?? decimal.MaxValue).ToList();
+        var items = found.Take(4).Select(e => new CrmAvailItem(e.InventoryId, e.Title, string.Join(" · ", new[] { e.Venue, e.City }.Where(x => !string.IsNullOrWhiteSpace(x))), e.Image,
+            e.From, e.Currency, "from, per ticket", "ticket", e.SellerId, e.SellerName, e.Instant, null, e.CreditAvailable, e.Label, e.Trust)).ToList();
+        var groups = items.Count > 0 ? new List<CrmAvailGroup> { new(InventoryCategory.Event, "Events", items, found.Count - items.Count) } : [];
+        return new CrmAvailDto(l.Destination, date, pax, groups, groups.Count == 0 ? $"No events on sale for {l.Destination} yet. Try Search, or send a product request." : null);
     }
 }
 

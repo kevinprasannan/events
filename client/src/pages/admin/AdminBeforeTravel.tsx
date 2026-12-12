@@ -69,7 +69,6 @@ export default function AdminBeforeTravel() {
             ))}
           </nav>
           <Card title={`${CATEGORIES.find((c) => c.key === cat)?.label ?? cat}: checklist`}>
-            {cat === 'Visa' && <p className="mb-2 text-xs text-muted">Visas have their own tracker; leave this empty unless you want extra items.</p>}
             <ItemsEditor items={lists[cat] ?? []} onChange={(v) => setLists({ ...lists, [cat]: v })} sides disabled={!isSuper} />
             <p className="mt-3 text-xs text-muted">"Supplier" items are ticked by the selling agency (sellers may replace them with their own on a listing); "Buying agency" items by the agency that bought. Each is due D-N at {String(s.dueHour).padStart(2, '0')}:00 on that agency's clock.</p>
             {isSuper && <Button className="mt-3" onClick={() => save.mutate()} disabled={save.isPending} data-abt-save>Save checklists</Button>}

@@ -40,7 +40,7 @@ public static class InventoryImport
     {
         using var wb = new XLWorkbook();
         var ws = wb.Worksheets.Add(category.ToString());
-        var fields = CategoryFields.All[category];
+        var fields = CategoryFields.For(category);
         var headers = Common.Select(c => (c.Header, c.Hint))
             .Concat(fields.Select(f => (f.Label + (f.Required ? "*" : ""), f.Options != null ? string.Join(" / ", f.Options) : "")))
             .ToList();
@@ -147,7 +147,7 @@ public static class InventoryImport
         string Get(string header) => row.TryGetValue(Normalize(header), out var v) ? v : "";
 
         var attrs = new JsonObject();
-        foreach (var f in CategoryFields.All[category])
+        foreach (var f in CategoryFields.For(category))
         {
             var v = Get(f.Label);
             if (string.IsNullOrWhiteSpace(v)) continue;

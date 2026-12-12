@@ -6,22 +6,12 @@ using Microsoft.AspNetCore.RateLimiting;
 
 namespace Marketplace4Travel.Api.Controllers;
 
-/// <summary>Search for hotels, holidays, bus, car, visa, activities, sightseeing, helicopter and cruise (agents).</summary>
+/// <summary>Event search (agents).</summary>
 [ApiController]
 [Authorize]
 [Route("api/search")]
 public class SearchController(ProductSearch search) : ControllerBase
 {
-    [HttpGet("options")]
-    public Task<SearchOptionsDto> Options([FromQuery] InventoryCategory category) => search.OptionsAsync(new CatalogViewer.Agent(User.UserId(), Request.Headers["X-M4T-Own"] == "1"), category);
-
-    [HttpPost]
-    public async Task<ProductSearchResultDto> Search(ProductSearchRequest req, [FromServices] LookToBook l2b, [FromServices] TrustService trust)
-    {
-        Response.LookWarning(await l2b.AgentAsync(User.UserId(), User.IsSwitched()));
-        return await trust.WithTrustAsync(await search.SearchAsync(new CatalogViewer.Agent(User.UserId(), Request.Headers["X-M4T-Own"] == "1"), req));
-    }
-
     /// <summary>Events: every event the viewer may book, with shows, tickets left and section prices.</summary>
     [HttpPost("events")]
     public async Task<EventSearchResultDto> Events([FromServices] LookToBook l2b, [FromServices] TrustService trust)
@@ -47,24 +37,6 @@ public class PublicSearchController(ProductSearch search, CatalogService flights
     /// <summary>Which categories visitors may search (Off / Teaser / Full), so the page shows only those tabs.</summary>
     [HttpGet("view")]
     public async Task<PublicViewSettingsDto> View() => await view.GetAsync();
-
-    [HttpGet("options")]
-    public async Task<SearchOptionsDto> Options([FromQuery] InventoryCategory category)
-    {
-        var (mode, _) = await view.RequireAsync(category);
-        var o = await search.OptionsAsync(await Viewer(), category);
-        return mode == PublicViewMode.Teaser ? PublicViewService.Trim(o) : o;
-    }
-
-    [HttpPost]
-    [EnableRateLimiting("auth")]
-    public async Task<ProductSearchResultDto> Search(ProductSearchRequest req, [FromServices] LookToBook l2b)
-    {
-        var (mode, take) = await view.RequireAsync(req.Category);
-        Response.LookWarning(await l2b.PublicAsync(HttpContext));
-        var r = await search.SearchAsync(await Viewer(), req);
-        return mode == PublicViewMode.Teaser ? PublicViewService.Trim(r, take) : r;
-    }
 
     [HttpPost("events")]
     [EnableRateLimiting("auth")]

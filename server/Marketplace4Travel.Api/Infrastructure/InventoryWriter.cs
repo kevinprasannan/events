@@ -82,7 +82,7 @@ public class InventoryWriter(AppDbContext db, TrustService trust, ListingExpiryS
 
         // Required category fields
         var attrs = req.Attributes ?? new System.Text.Json.Nodes.JsonObject();
-        foreach (var f in CategoryFields.All[req.Category].Where(f => f.Required))
+        foreach (var f in CategoryFields.For(req.Category).Where(f => f.Required))
         {
             var v = attrs[f.Key]?.ToString();
             if (string.IsNullOrWhiteSpace(v)) throw new AppException($"{f.Label} is required.");
@@ -134,7 +134,7 @@ public class InventoryWriter(AppDbContext db, TrustService trust, ListingExpiryS
         inv.Description = req.Description?.Trim();
         inv.Origin = req.Origin?.Trim();
         inv.Destination = req.Destination?.Trim();
-        inv.Unit = string.IsNullOrWhiteSpace(req.Unit) ? CategoryFields.DefaultUnits[req.Category] : req.Unit.Trim();
+        inv.Unit = string.IsNullOrWhiteSpace(req.Unit) ? CategoryFields.UnitFor(req.Category) : req.Unit.Trim();
         inv.Currency = currency;
         inv.AllowResale = req.AllowResale;
         inv.AdvertiseDeal = req.AdvertiseDeal;

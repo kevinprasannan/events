@@ -69,27 +69,6 @@ public class PublicViewService(AppDbContext db, IConfiguration config)
     /// <summary>Stock counts in a teaser: -1 = not shown (0 would read as sold out).</summary>
     const int Hidden = -1;
 
-    public static SearchOptionsDto Trim(SearchOptionsDto o) => o with
-    {
-        Places = o.Places.Select(p => p with { Units = 0, Listings = 0 }).ToList(),
-        Routes = o.Routes.Select(r => r with { Units = 0 }).ToList(),
-    };
-
-    public static ProductSearchResultDto Trim(ProductSearchResultDto r, int take)
-    {
-        var list = r.Results.Where(x => x.Offers.Count > 0).ToList();
-        var shown = list.Take(take).Select(x => x with
-        {
-            Offers = x.Offers.OrderBy(o => o.Price ?? decimal.MaxValue).Take(1).Select(o => o with
-            {
-                SellerName = null, SellerId = null, Trust = NoTrust, Left = null, Capacity = null, Low = false, CreditAvailable = null,
-            }).ToList(),
-            Facts = x.Facts.Take(3).ToList(),
-            TotalLeft = 0,
-        }).ToList();
-        return r with { Results = shown, CanBook = false, More = Math.Max(0, list.Count - shown.Count), Teaser = true };
-    }
-
     public static EventSearchResultDto Trim(EventSearchResultDto r, int take)
     {
         var shown = r.Events.Take(take).Select(e => e with

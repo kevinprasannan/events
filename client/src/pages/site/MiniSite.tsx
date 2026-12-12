@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowRight, Bus as BusIcon, CalendarDays, Car, Clock, ExternalLink, Globe, Info, Mail, MapPin, Megaphone, MessageCircle, Phone, Route, Search, Ticket, TriangleAlert, Users, X } from 'lucide-react'
+import { ArrowRight, CalendarDays, Clock, ExternalLink, Globe, Info, Mail, MapPin, Megaphone, MessageCircle, Phone, Route, Search, Ticket, TriangleAlert, X } from 'lucide-react'
 import { CATEGORY_MAP, categoryIcon } from '../../lib/categories'
 import { money } from '../../lib/format'
 import { LangSwitch, useT } from '../../lib/i18n'
@@ -37,20 +37,14 @@ type Req = <T>(method: string, url: string, body?: unknown) => Promise<T>
 const DAY = (s?: string | null) => (s ? new Date(s.slice(0, 10) + 'T00:00:00').toLocaleDateString(undefined, { day: '2-digit', month: 'short', year: 'numeric' }) : '')
 const waLink = (n?: string | null) => (n ? `https://wa.me/${n.replace(/\D/g, '')}` : null)
 
-/** auto → the template of the products the site sells most of. */
+/** auto → event when the site sells events, else general (the travel templates were removed in the events-only phase 2). */
 export function miniTemplate(mini: MiniPublic, items: ChannelItem[]): string {
   if (mini.template && mini.template !== 'auto') return mini.template
   if (mini.kind === 'Event') return 'event'
-  const n: Record<string, number> = {}
-  for (const i of items) {
-    const k = i.category === 'Bus' ? 'bus' : i.category === 'Car' ? 'car' : i.category === 'Hotel' ? 'stay' : i.category === 'Helicopter' ? 'helicopter' : i.category === 'Cruise' ? 'cruise'
-      : ['Sightseeing', 'Activity', 'Holidays'].includes(i.category) ? 'tours' : i.category === 'Event' ? 'event' : 'general'
-    n[k] = (n[k] ?? 0) + 1
-  }
-  return Object.entries(n).sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'general'
+  return items.some((i) => i.category === 'Event') ? 'event' : 'general'
 }
 
-const LISTING_TITLE: Record<string, string> = { bus: 'Routes & timetable', car: 'Our fleet', tours: 'Tours & experiences', stay: 'Rooms & stays', helicopter: 'Flights', cruise: 'Cruises', event: 'Tickets & passes', general: 'What we offer' }
+const LISTING_TITLE: Record<string, string> = { event: 'Tickets & passes', general: 'What we offer' }
 
 /** Live countdown to the event's start. */
 function Countdown({ to }: { to: string }) {
@@ -133,83 +127,13 @@ function CardAction({ base, item, listing }: { base: string; item: ChannelItem; 
   const cls = 'inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-2 text-sm font-bold text-white shadow-sm transition hover:brightness-110'
   if (listing?.mode === 'redirect' && listing.url) return <a href={listing.url} target="_blank" rel="noopener noreferrer" className={cls} style={{ background: 'var(--ac)' }} data-mini-action="redirect">{t('Book on our website')} <ExternalLink className="size-4" /></a>
   if (listing?.mode === 'enquiry') return <Link to={`${base}/enquiry?item=${item.id}`} className={cls} style={{ background: 'var(--ac)' }} data-mini-action="enquiry">{t('Enquire')} <MessageCircle className="size-4" /></Link>
-  return <Link to={`${base}/item/${item.id}`} className={cls} style={{ background: 'var(--ac)' }} data-mini-action="site">{item.category === 'Bus' ? t('Choose seats') : t('View & book')} <ArrowRight className="size-4" /></Link>
+  return <Link to={`${base}/item/${item.id}`} className={cls} style={{ background: 'var(--ac)' }} data-mini-action="site">{t('View & book')} <ArrowRight className="size-4" /></Link>
 }
 
 function Price({ item }: { item: ChannelItem }) {
   const { t } = useT()
   if (!item.price) return null
   return <p className="text-right"><span className="block text-[11px] text-muted">{t('from')}</span><span className="text-lg font-extrabold" style={{ color: 'var(--pc)' }}>{money(item.price, item.currency)}</span></p>
-}
-
-function BusRoutes({ items, base, lmap }: { items: ChannelItem[]; base: string; lmap: Map<number, MiniListing> }) {
-  const { t, tc } = useT()
-  const [view, setView] = useState<'cards' | 'table'>('cards')
-  return (
-    <div>
-      <div className="mb-4 inline-flex rounded-full bg-white p-1 shadow-sm ring-1 ring-line">
-        {(['cards', 'table'] as const).map((v) => <button key={v} type="button" onClick={() => setView(v)} className={cx('rounded-full px-4 py-1.5 text-sm font-semibold', view === v ? 'text-white' : 'text-muted')} style={view === v ? { background: 'var(--pc)' } : undefined}>{v === 'cards' ? t('Routes') : t('Timetable')}</button>)}
-      </div>
-      {view === 'cards' ? (
-        <div className="grid gap-4 md:grid-cols-2" data-mini-routes>
-          {items.map((i) => {
-            const a = i.attributes ?? {}
-            return (
-              <article key={i.id} className="mini-card rounded-2xl bg-white p-5 shadow-sm ring-1 ring-line">
-                <div className="flex items-center justify-between gap-3 text-xs font-semibold text-muted"><span className="inline-flex items-center gap-1.5"><BusIcon className="size-4" style={{ color: 'var(--pc)' }} /> {a.operator || tc(i.title)}</span>{a.busType && <span className="rounded-full bg-paper px-2 py-0.5">{a.busType}</span>}</div>
-                <div className="mt-4 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
-                  <div><p className="text-2xl font-extrabold tabular-nums">{a.departureTime || '—'}</p><p className="truncate text-sm font-semibold">{i.origin}</p></div>
-                  <div className="flex w-20 items-center gap-1 sm:w-32"><span className="size-2 rounded-full" style={{ background: 'var(--pc)' }} /><span className="h-0.5 flex-1 rounded" style={{ background: 'linear-gradient(90deg, var(--pc), var(--ac))' }} /><span className="size-2 rounded-full" style={{ background: 'var(--ac)' }} /></div>
-                  <div className="text-right"><p className="text-2xl font-extrabold tabular-nums">{a.arrivalTime || '—'}</p><p className="truncate text-sm font-semibold">{i.destination}</p></div>
-                </div>
-                {(a.boardingPoint || a.droppingPoint) && <p className="mt-3 text-xs text-muted">{a.boardingPoint && <>{t('Boarding')}: {a.boardingPoint}</>}{a.boardingPoint && a.droppingPoint && ' · '}{a.droppingPoint && <>{t('Drop')}: {a.droppingPoint}</>}</p>}
-                <div className="mt-4 flex items-end justify-between gap-3">{(lmap.get(i.id)?.mode ?? 'site') === 'site' && <Price item={i} />}<CardAction base={base} item={i} listing={lmap.get(i.id)} /></div>
-              </article>
-            )
-          })}
-        </div>
-      ) : (
-        <div className="overflow-x-auto rounded-2xl bg-white shadow-sm ring-1 ring-line" data-mini-timetable>
-          <table className="w-full min-w-[34rem] text-sm">
-            <thead><tr className="text-left text-xs uppercase tracking-wide text-muted"><th className="px-4 py-3">{t('From')}</th><th className="px-4 py-3">{t('To')}</th><th className="px-4 py-3">{t('Departs')}</th><th className="px-4 py-3">{t('Arrives')}</th><th className="px-4 py-3">{t('Bus')}</th><th className="px-4 py-3 text-right">{t('Fare')}</th><th /></tr></thead>
-            <tbody>{items.map((i) => { const a = i.attributes ?? {}; return (
-              <tr key={i.id} className="border-t border-line"><td className="px-4 py-3 font-semibold">{i.origin}</td><td className="px-4 py-3 font-semibold">{i.destination}</td><td className="px-4 py-3 tabular-nums">{a.departureTime}</td><td className="px-4 py-3 tabular-nums">{a.arrivalTime}</td><td className="px-4 py-3">{a.busType}</td><td className="px-4 py-3 text-right font-bold">{i.price && (lmap.get(i.id)?.mode ?? 'site') === 'site' ? money(i.price, i.currency) : ''}</td><td className="px-4 py-3 text-right"><CardAction base={base} item={i} listing={lmap.get(i.id)} /></td></tr>
-            ) })}</tbody>
-          </table>
-        </div>
-      )}
-    </div>
-  )
-}
-
-function Fleet({ items, base, lmap }: { items: ChannelItem[]; base: string; lmap: Map<number, MiniListing> }) {
-  const { t, tc } = useT()
-  return (
-    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" data-mini-fleet>
-      {items.map((i) => {
-        const a = i.attributes ?? {}
-        return (
-          <article key={i.id} className="mini-card group overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-line">
-            <div className="relative aspect-[16/10] overflow-hidden bg-paper">
-              {i.images[0] ? <img src={i.images[0]} alt="" className="size-full object-cover transition duration-500 group-hover:scale-105" /> : <div className="grid size-full place-items-center"><Car className="size-14 text-muted" /></div>}
-              {a.vehicleType && <span className="absolute left-3 top-3 rounded-full px-3 py-1 text-xs font-bold text-white" style={{ background: 'var(--pc)' }}>{a.vehicleType}</span>}
-            </div>
-            <div className="p-5">
-              <h3 className="text-lg font-bold leading-snug">{tc(i.title)}</h3>
-              <div className="mt-2 flex flex-wrap gap-1.5 text-xs font-semibold text-muted">
-                {a.seats && <span className="inline-flex items-center gap-1 rounded-full bg-paper px-2.5 py-1"><Users className="size-3.5" /> {t('{n} seats', { n: a.seats })}</span>}
-                {a.bags && <span className="rounded-full bg-paper px-2.5 py-1">🧳 {a.bags}</span>}
-                {a.ac === 'Yes' && <span className="rounded-full bg-paper px-2.5 py-1">❄ AC</span>}
-                {a.vehicleClass && <span className="rounded-full bg-paper px-2.5 py-1">{a.vehicleClass}</span>}
-                {a.rateType && <span className="rounded-full bg-paper px-2.5 py-1">{a.rateType}</span>}
-              </div>
-              <div className="mt-4 flex items-end justify-between gap-3">{(lmap.get(i.id)?.mode ?? 'site') === 'site' && <Price item={i} />}<CardAction base={base} item={i} listing={lmap.get(i.id)} /></div>
-            </div>
-          </article>
-        )
-      })}
-    </div>
-  )
 }
 
 function Cards({ items, base, lmap }: { items: ChannelItem[]; base: string; lmap: Map<number, MiniListing> }) {
@@ -308,7 +232,7 @@ export function MiniHome({ site, mini, base, req, slug }: { site: PortalPublic; 
               </a>
             ) : !infoOnly && (
               <button type="button" onClick={toListings} className="inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-bold text-white shadow-lg transition hover:scale-[1.03]" style={{ background: 'var(--ac)' }} data-mini-cta>
-                {tpl === 'bus' ? t('See routes') : tpl === 'car' ? t('See our fleet') : mini.kind === 'Event' ? t('Get tickets') : t('Book now')} <ArrowRight className="size-4" />
+                {mini.kind === 'Event' ? t('Get tickets') : t('Book now')} <ArrowRight className="size-4" />
               </button>
             )}
             {infoOnly && days.length > 0 && <button type="button" onClick={() => document.getElementById('mini-schedule')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} className="inline-flex items-center gap-2 rounded-full bg-white/15 px-5 py-3 text-sm font-bold ring-1 ring-white/30 hover:bg-white/25"><CalendarDays className="size-4" /> {t('Programme')}</button>}
@@ -345,13 +269,11 @@ export function MiniHome({ site, mini, base, req, slug }: { site: PortalPublic; 
           {items.length > 6 && (
             <label className="mb-5 flex max-w-md items-center gap-2 rounded-full bg-paper px-4 py-2 ring-1 ring-line">
               <Search className="size-4 text-muted" />
-              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={tpl === 'bus' ? t('Search a city or route') : t('Search')} className="w-full bg-transparent text-sm outline-none" />
+              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('Search')} className="w-full bg-transparent text-sm outline-none" />
             </label>
           )}
           {catalog.isLoading ? <p className="text-sm text-muted">{t('Loading…')}</p>
             : shown.length === 0 ? <p className="rounded-xl bg-paper p-6 text-center text-sm text-muted">{t('Nothing to book right now. Please send us an enquiry.')}</p>
-            : tpl === 'bus' ? <BusRoutes items={shown} base={base} lmap={lmap} />
-            : tpl === 'car' ? <Fleet items={shown} base={base} lmap={lmap} />
             : <Cards items={shown} base={base} lmap={lmap} />}
         </Section>
       )}

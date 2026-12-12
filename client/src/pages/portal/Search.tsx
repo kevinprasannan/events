@@ -1,7 +1,7 @@
 import { useRef, type FormEvent } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { api } from '../../lib/api'
-import ProductSearch, { FIRST_TAB, SEARCH_TABS, SearchTabs, productQueryFromParams, productQueryToParams, tabFromParams, type ProductResults, type SearchOptions, type SearchTab } from '../../components/ProductSearch'
+import { FIRST_TAB, SEARCH_TABS, SearchTabs, tabFromParams, type SearchTab } from '../../components/SearchTabs'
 import { InvHero } from '../../components/InventoryChrome'
 import { Search as SearchIcon } from 'lucide-react'
 import { BookForBanner } from '../../components/CrmInsight'
@@ -32,7 +32,7 @@ function scrollToResults(e: FormEvent) {
   }, 120)
 }
 
-/** One Search page with a tab per product. Flights use the flight engine; the rest the product search. */
+/** The Search page: every event the agent may book. */
 export default function Search() {
   const nav = useNavigate()
   const [params, setParams] = useSearchParams()
@@ -49,23 +49,9 @@ export default function Search() {
       </InvHero>
       <BookForBanner />
       <div ref={area} onSubmitCapture={scrollToResults} className={cx(look === '2' && 'sr-showcase')} data-search-look={look === '2' ? 'showcase' : 'classic'}>
-      {cat === 'Event' ? (
         <EventSearch cacheKey="agent" search={() => api.post<EventResults>('/search/events', {})}
           onBook={(o, s) => nav(`/app/marketplace/${o.inventoryId}?book=1&show=${s.showId}&date=${s.start.slice(0, 10)}`)}
           onView={(o, s) => nav(`/app/marketplace/${o.inventoryId}?show=${s.showId}&date=${s.start.slice(0, 10)}`)} />
-      ) : (
-        <>
-        <ProductSearch key={cat} category={cat} cacheKey="agent"
-          loadOptions={(c) => api.get<SearchOptions>(`/search/options?category=${c}`)}
-          search={(q) => api.post<ProductResults>('/search', q)}
-          initial={productQueryFromParams(cat, params)}
-          onQueryChange={(q) => setParams(productQueryToParams(q), { replace: true })}
-          onBook={(o, _r, q) => nav(`/app/marketplace/${o.inventoryId}?book=1&date=${q.date}&qty=${q.quantity}${q.nights ? `&nights=${q.nights}` : ''}`)}
-          onView={(o, _r, q) => nav(`/app/marketplace/${o.inventoryId}?date=${q.date}&qty=${q.quantity}${q.nights ? `&nights=${q.nights}` : ''}`)}
-          showcase={look === '2'}
-        />
-        </>
-      )}
       </div>
     </>
   )

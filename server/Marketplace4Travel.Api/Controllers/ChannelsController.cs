@@ -257,23 +257,6 @@ public class SitesController(AppDbContext db, ChannelService channels, PaymentGa
         return b == null ? NotFound(new { message = "We couldn't find a booking with that reference and phone / email. Please check them, or send us an enquiry." }) : Ok(b);
     }
 
-    [HttpGet("{slug}/search/options")]
-    public async Task<SearchOptionsDto> SearchOptions(string slug, [FromQuery] InventoryCategory category, [FromServices] ProductSearch search)
-    {
-        var p = await LivePortalAsync(slug);
-        var ctx = await ContextAsync(p);
-        return await search.OptionsAsync(new CatalogViewer.Portal(ctx, ctx.Customer == null && !p.B2CEnabled), category);
-    }
-
-    [HttpPost("{slug}/search")]
-    public async Task<ProductSearchResultDto> ProductSearch(string slug, ProductSearchRequest req, [FromServices] ProductSearch search, [FromServices] LookToBook l2b)
-    {
-        var p = await LivePortalAsync(slug);
-        var ctx = await ContextAsync(p);
-        Response.LookWarning(await l2b.PortalAsync(p, ctx.Customer, HttpContext));
-        return await search.SearchAsync(new CatalogViewer.Portal(ctx, ctx.Customer == null && !p.B2CEnabled), req);
-    }
-
     [HttpGet("{slug}/catalog/{id:int}")]
     public async Task<ChannelItemDto> Item(string slug, int id, [FromServices] LookToBook l2b)
     {

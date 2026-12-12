@@ -194,11 +194,10 @@ export default function MarketItemPage() {
     const fromUnit = item.event ? 'ticket' : item.unit
     const about = item.event ? <EventPage ev={item.event} currency={item.currency} onPick={item.isOwn || item.canRequest ? (sid) => { setPickedShow(sid); setBookOpen(true); focusSeatPicker(400) } : undefined} />
       : null
-    const aboutTitle = item.category === 'Hotel' ? 'Rooms & amenities' : item.event ? 'Shows & tickets' : 'Details'
+    const aboutTitle = item.event ? 'Shows & tickets' : 'Details'
     const factIcon: Record<string, typeof Clock> = { starRating: Star, roomType: BedDouble, mealPlan: Coffee, processingTime: Clock, venue: MapPin, entry: Ticket }
     const genericFacts = def.fields.filter((f) => f.highlight && item.attributes?.[f.key] && !PRIVATE_ATTRIBUTES.has(f.key)).slice(0, 5)
       .map((f) => ({ icon: factIcon[f.key] ?? Info, label: f.label, value: f.key === 'starRating' && /^\d$/.test(String(item.attributes[f.key])) ? `${item.attributes[f.key]}★` : String(item.attributes[f.key]) }))
-    if (item.category === 'Hotel' && item.attributes?.checkInTime) genericFacts.push({ icon: Clock, label: 'Check-in', value: String(item.attributes.checkInTime) })
     const bookLabel = item.access === 'connected' ? 'Book now' : item.access === 'own' ? 'Book in-house'
       : item.canRequest ? (item.bookingMode === 'Online' && item.sellerPays === 'gateway' ? 'Book & pay now' : item.bookingMode === 'Online' && item.sellerPays === 'link' ? 'Book now' : 'Send booking request') : null
     const overview = item.description ?? ''
@@ -592,14 +591,14 @@ function BookModal({ item, initialDate, initialQty = 1, initialNights = 1, rates
             <Input label={`Quantity (${item.unit}s)`} type="number" min={1} max={item.useRateCalendar ? undefined : item.availableQuantity} value={quantity} onChange={(e) => setQuantity(Math.max(1, Number(e.target.value)))} required />
           )}
           {eventInfo ? <div><span className="label">Show</span><p className="py-2 text-sm">{eventShow ? new Date(eventShow.start).toLocaleString('en-IN', { weekday: 'short', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Pick below'}</p></div> : item.useRateCalendar && rates?.length ? (
-            <Select label={item.category === 'Hotel' ? 'Check-in' : 'Travel date'} value={travelDate} onChange={(e) => setTravelDate(e.target.value)} required>
+            <Select label="Travel date" value={travelDate} onChange={(e) => setTravelDate(e.target.value)} required>
               <option value="">Select date</option>
               {rates.filter((r) => r.available > 0).map((r) => (
                 <option key={r.date} value={r.date.slice(0, 10)}>{new Date(r.date).toLocaleDateString('en-IN', { weekday: 'short', day: '2-digit', month: 'short' })}{r.price != null ? ` · ${money(r.price, item.currency)}` : ''} · {r.available} left</option>
               ))}
             </Select>
           ) : (
-            <Input label={item.category === 'Hotel' ? 'Check-in' : 'Travel date'} type="date" value={travelDate} onChange={(e) => setTravelDate(e.target.value)}
+            <Input label="Travel date" type="date" value={travelDate} onChange={(e) => setTravelDate(e.target.value)}
               min={bookableRange(item.startDate, item.endDate).min} max={bookableRange(item.startDate, item.endDate).max} hint={item.endDate ? `Bookable ${date(bookableRange(item.startDate, item.endDate).min)} – ${date(item.endDate)}` : undefined} />
           )}
           <StopSaleNote inventoryId={item.id} />

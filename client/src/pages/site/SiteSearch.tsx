@@ -2,7 +2,7 @@ import { type CSSProperties } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import EventSearch, { type EventResults } from '../../components/EventSearch'
 import { useT } from '../../lib/i18n'
-import ProductSearch, { SearchTabs, productQueryFromParams, productQueryToParams, tabFromParams, type ProductResults, type SearchOptions } from '../../components/ProductSearch'
+import { SearchTabs, tabFromParams } from '../../components/SearchTabs'
 
 type Req = <T>(method: string, url: string, body?: unknown) => Promise<T>
 
@@ -12,7 +12,7 @@ const theme = {
   '--color-accent': 'var(--ac)', '--color-accent-light': 'color-mix(in srgb, var(--ac) 12%, white)',
 } as CSSProperties
 
-/** The website's Search page: every product on sale, at the website's price. */
+/** The website's Search page: every event on sale, at the website's price. */
 export function SiteSearch({ slug, base, req, token, loggedIn, pricesHidden }: { slug: string; base: string; req: Req; token: string | null; loggedIn: boolean; pricesHidden: boolean }) {
   const nav = useNavigate()
   const [params, setParams] = useSearchParams()
@@ -25,19 +25,9 @@ export function SiteSearch({ slug, base, req, token, loggedIn, pricesHidden }: {
         <p className="text-sm text-muted">{pricesHidden ? t('Log in with your agent account to see prices and book.') : loggedIn ? t('Your agent prices are shown.') : t('Prices include taxes.')}</p>
       </div>
       <SearchTabs value={cat} onChange={(c) => setParams({ cat: c })} />
-      {cat === 'Event' ? (
         <EventSearch cacheKey={`site-${slug}-${token ?? ''}`} search={() => req<EventResults>('POST', '/search/events', {})}
           onBook={(o, s) => (pricesHidden ? nav(`${base}/login`) : nav(`${base}/item/${o.inventoryId}?show=${s.showId}&date=${s.start.slice(0, 10)}`))}
           bookLabel={pricesHidden ? t('Log in to book') : t('Choose seats')} hiddenPriceText={t('Log in for price')} />
-      ) : (
-        <ProductSearch key={cat} category={cat} cacheKey={`site-${slug}-${token ?? ''}`}
-          loadOptions={(c) => req<SearchOptions>('GET', `/search/options?category=${c}`)}
-          search={(q) => req<ProductResults>('POST', '/search', q)}
-          initial={productQueryFromParams(cat, params)}
-          onQueryChange={(q) => setParams(productQueryToParams(q), { replace: true })}
-          onBook={(o, _r, q) => (pricesHidden ? nav(`${base}/login`) : nav(`${base}/item/${o.inventoryId}?qty=${q.quantity}&date=${q.date}${q.nights ? `&nights=${q.nights}` : ''}`))}
-          bookLabel={pricesHidden ? t('Log in to book') : t('Book')} hiddenPriceText={t('Log in for price')} />
-      )}
     </div>
   )
 }

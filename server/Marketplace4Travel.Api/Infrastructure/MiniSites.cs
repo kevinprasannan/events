@@ -113,7 +113,7 @@ public class MiniSiteService(AppDbContext db, ServiceBilling billing, Notificati
 {
     public const string Key = "minisite.settings";
     public static readonly string[] Kinds = ["Event", "Product"];
-    public static readonly string[] Templates = ["auto", "event", "bus", "car", "tours", "stay", "helicopter", "cruise", "general"];
+    public static readonly string[] Templates = ["auto", "event", "general"];
     public static readonly string[] Modes = ["site", "redirect", "enquiry"];
     private static readonly Regex SlugRx = new("^[a-z0-9](?:[a-z0-9-]{1,38}[a-z0-9])$", RegexOptions.Compiled);
     private static readonly Regex ColorRx = new("^#[0-9a-fA-F]{6}$", RegexOptions.Compiled);

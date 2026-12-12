@@ -89,17 +89,8 @@ public class ListingExpiryService(AppDbContext db, IMemoryCache cache, Notificat
     public static (int Hours, string Source) Cutoff(Inventory inv, ExpirySettings s) =>
         s.SellerMaySet && SellerHours(inv) is { } h ? (Math.Min(h, s.MaxSellerHours > 0 ? s.MaxSellerHours : 2160), "listing") : (s.CutoffFor(inv.Category), "product");
 
-    /// <summary>The time of day the product starts on its travel date (flights / buses: departure, hotels: check-in), when the listing says.</summary>
-    public static TimeSpan? StartTime(Inventory inv)
-    {
-        var key = inv.Category switch { InventoryCategory.Airline or InventoryCategory.Bus => "departureTime", InventoryCategory.Hotel => "checkInTime", _ => null };
-        if (key == null) return null;
-        var v = Attr(inv, key)?.Trim();
-        if (string.IsNullOrEmpty(v)) return null;
-        if (TimeSpan.TryParse(v, out var t) && t >= TimeSpan.Zero && t < TimeSpan.FromDays(1)) return t;
-        if (DateTime.TryParse(v, out var d)) return d.TimeOfDay; // "2:30 PM"
-        return null;
-    }
+    /// <summary>The time of day the product starts on its travel date. Events start at the show time, which the shows carry; none here (00:00).</summary>
+    public static TimeSpan? StartTime(Inventory inv) => null;
 
     private static DateTime ToUtc(DateTime local, string zone)
     {
@@ -165,8 +156,6 @@ public class ListingExpiryService(AppDbContext db, IMemoryCache cache, Notificat
             var last = await db.InventoryRates.Where(r => r.InventoryId == inv.Id && !r.IsClosed && r.TotalQuantity > 0).MaxAsync(r => (DateTime?)r.Date);
             return last?.Date;
         }
-        if (inv.Category == InventoryCategory.Airline && string.Equals(Attr(inv, "tripType"), "Round trip", StringComparison.OrdinalIgnoreCase))
-            return (inv.StartDate ?? inv.EndDate)?.Date;
         return (inv.EndDate ?? inv.StartDate)?.Date;
     }
 

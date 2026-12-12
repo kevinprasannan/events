@@ -73,85 +73,12 @@ public class TripCheckService(AppDbContext db, IMemoryCache cache, NotificationS
 
     public static List<TripCheckItem> BuiltIn(InventoryCategory c) => c switch
     {
-        InventoryCategory.Airline =>
-        [
-            S("names", "Passenger names sent to the airline (group name list)", 3, hint: "Upload / send the name list for group seats"),
-            S("pnr", "PNR / ticket number given", 2, true, "pnr"),
-            B("webcheckin", "Web check-in reminder to the traveller", 2, "webcheckin", "Web check-in usually opens 48 h (domestic) or 24 h before departure"),
-            B("ticketcopy", "Ticket copy sent to the traveller", 1, "voucher"),
-        ],
-        InventoryCategory.Hotel =>
-        [
-            S("confno", "Hotel confirmation number", 3, true, "pnr"),
-            S("rooming", "Rooming list / guest names sent to the hotel", 3),
-            S("requests", "Special requests confirmed (check-in time, bed type …)", 2),
-            B("voucher", "Hotel voucher sent to the guest", 1, "voucher"),
-        ],
-        InventoryCategory.Holidays =>
-        [
-            S("hotels", "Hotel confirmations for every stay", 5, true, hint: "Hotel name: confirmation no. for each stay"),
-            S("services", "Transfers and sightseeing confirmed", 3),
-            S("voucher", "Holiday voucher copy (with confirmation nos.)", 2, auto: "ticket"),
-            S("driver", "Driver / guide name and contact", 1, true),
-            B("tvoucher", "Final itinerary and voucher sent to the traveller", 1, "voucher"),
-            B("call", "Welcome call to the traveller", 1),
-        ],
-        InventoryCategory.Mice =>
-        [
-            S("venue", "Venue, rooms and rooming list confirmed", 7, true),
-            S("setup", "Hall set-up and AV confirmed", 3),
-            S("transport", "Transfers / coaches confirmed", 2),
-            B("programme", "Final programme sent to the delegates", 2, "voucher"),
-        ],
-        InventoryCategory.Bus =>
-        [
-            S("seats", "Seat numbers and bus number", 1, true, "pnr"),
-            B("ticket", "Ticket sent to the traveller", 1, "voucher"),
-        ],
-        InventoryCategory.Car =>
-        [
-            S("driver", "Driver name, mobile and vehicle number", 1, true),
-            B("pickup", "Pickup details sent to the traveller", 1, "voucher"),
-        ],
-        InventoryCategory.Activity or InventoryCategory.Sightseeing =>
-        [
-            S("tickets", "Tickets / booking confirmation", 2, auto: "ticket"),
-            S("pickup", "Pickup time and point confirmed", 1, true),
-            B("voucher", "Voucher sent to the traveller", 1, "voucher"),
-        ],
-        InventoryCategory.Cruise =>
-        [
-            S("cabins", "Cabin numbers and cruise booking no.", 5, true, "pnr"),
-            S("boarding", "Boarding passes / e-tickets", 3, auto: "ticket"),
-            B("docs", "Boarding documents sent to the traveller", 2, "voucher"),
-        ],
         InventoryCategory.Event =>
         [
             S("tickets", "E-tickets issued", 2, auto: "ticket"),
             B("sent", "Tickets sent to the guests", 1, "voucher"),
         ],
-        InventoryCategory.Helicopter or InventoryCategory.Charter =>
-        [
-            S("slot", "Flight / trip time reconfirmed with the operator", 2),
-            S("crew", "Pilot, crew or driver details", 1, true),
-            B("voucher", "Boarding details sent to the traveller", 1, "voucher"),
-        ],
-        InventoryCategory.Insurance =>
-        [
-            S("policy", "Policy number issued", 2, true, "pnr"),
-            B("copy", "Policy copy sent to the traveller", 1, "voucher"),
-        ],
-        InventoryCategory.Rail =>
-        [
-            S("pass", "Pass / ticket number issued", 3, true, "pnr"),
-            B("copy", "Pass / ticket sent to the traveller", 1, "voucher"),
-        ],
-        InventoryCategory.AirportService =>
-        [
-            S("conf", "Service confirmation number", 2, true, "pnr"),
-            B("meet", "Meeting point and contact sent to the traveller", 1, "voucher"),
-        ],
-        _ => [], // visas have their own tracker
+        _ => [],
     };
 
     // ---------------- Settings ----------------
@@ -422,7 +349,7 @@ public class TripCheckService(AppDbContext db, IMemoryCache cache, NotificationS
         var from = now.Date.AddDays(-1);
         var to = now.Date.AddDays(days + 1);
         var q = db.Bookings.AsNoTracking().Include(b => b.Inventory).Include(b => b.Buyer).Include(b => b.Seller)
-            .Where(b => b.Status == BookingStatus.Confirmed && b.TravelDate != null && b.TravelDate >= from && b.TravelDate <= to && b.Inventory.Category != InventoryCategory.Visa);
+            .Where(b => b.Status == BookingStatus.Confirmed && b.TravelDate != null && b.TravelDate >= from && b.TravelDate <= to);
         if (agencyId is { } a) q = q.Where(b => b.SellerId == a || b.BuyerId == a);
         return await q.OrderBy(b => b.TravelDate).Take(3000).ToListAsync();
     }
@@ -503,7 +430,7 @@ public class TripCheckService(AppDbContext db, IMemoryCache cache, NotificationS
         var to = until.Date.AddDays(61);
         var list = await db.Bookings.AsNoTracking().Include(b => b.Inventory)
             .Where(b => (b.SellerId == agencyId || b.BuyerId == agencyId) && b.Status == BookingStatus.Confirmed && b.TravelDate != null && b.TravelDate >= from && b.TravelDate <= to
-                        && b.Inventory.Category != InventoryCategory.Visa)
+                       )
             .Take(3000).ToListAsync();
         return (await RowsAsync(list, s)).Where(r => r.Responsible == agencyId && r.Due >= since && r.Due.AddDays(-1) < until && (r.Check == null || !r.Check.Automatic)).ToList();
     }

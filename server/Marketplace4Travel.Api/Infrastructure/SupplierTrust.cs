@@ -90,17 +90,7 @@ public class TrustService(AppDbContext db, NotificationService notify, MarketSer
 
     private static readonly Dictionary<InventoryCategory, (string Key, string Label)[]> Required = new()
     {
-        [InventoryCategory.Airline] = [("airline", "Airline"), ("flightNumber", "Flight number"), ("departureTime", "Departure time"), ("arrivalTime", "Arrival time"), ("baggage", "Baggage"), ("fareType", "Fare type"), ("refundable", "Refund rule")],
-        [InventoryCategory.Hotel] = [("hotelName", "Hotel name"), ("starRating", "Star rating"), ("roomType", "Room type"), ("mealPlan", "Meal plan"), ("checkInTime", "Check-in time"), ("checkOutTime", "Check-out time"), ("address", "Address")],
-        [InventoryCategory.Holidays] = [("duration", "Duration"), ("itinerary", "Itinerary"), ("hotelCategory", "Hotel category")],
-        [InventoryCategory.Bus] = [("operator", "Operator"), ("busType", "Bus type"), ("departureTime", "Departure time"), ("arrivalTime", "Arrival time"), ("boardingPoint", "Boarding point")],
-        [InventoryCategory.Car] = [("vehicleType", "Vehicle type"), ("model", "Model"), ("seats", "Seats"), ("driverIncluded", "Driver")],
-        [InventoryCategory.Visa] = [("country", "Country"), ("visaType", "Visa type"), ("entry", "Entry"), ("validity", "Validity"), ("processingTime", "Processing time"), ("documentsRequired", "Documents required")],
-        [InventoryCategory.Activity] = [("duration", "Duration"), ("meetingPoint", "Meeting point"), ("timings", "Timings")],
-        [InventoryCategory.Sightseeing] = [("duration", "Duration"), ("pickupPoint", "Pickup point"), ("tourType", "Tour type")],
-        [InventoryCategory.Helicopter] = [("operator", "Operator"), ("helipad", "Helipad"), ("tripType", "Trip type")],
         [InventoryCategory.Event] = [("eventType", "Event type"), ("venue", "Venue")],
-        [InventoryCategory.Cruise] = [("cruiseLine", "Cruise line"), ("shipName", "Ship"), ("cabinType", "Cabin type"), ("nights", "Nights"), ("ports", "Ports")],
     };
 
     /// <summary>Completeness 0-100 and what is missing: names, rates and rules a buyer needs to decide.</summary>
@@ -114,13 +104,12 @@ public class TrustService(AppDbContext db, NotificationService notify, MarketSer
         Need(!string.IsNullOrWhiteSpace(i.CancellationPolicy), "Cancellation policy");
         Need(!string.IsNullOrWhiteSpace(i.Inclusions), "Inclusions");
         Need(!string.IsNullOrWhiteSpace(i.Origin), "Place / origin");
-        Need(i.Category == InventoryCategory.Visa || i.StartDate != null || i.UseRateCalendar, "Dates");
+        Need(i.StartDate != null || i.UseRateCalendar, "Dates");
         Need(i.UseRateCalendar || i.NetPrice > 0 || i.SourceInventoryId != null, "Price");
         var attrs = Json.ParseObject(i.AttributesJson);
         foreach (var (k, label) in Required.GetValueOrDefault(i.Category, []))
             Need(attrs?[k] is { } v && v.ToString().Trim().Length > 0, label);
-        if (i.Category is InventoryCategory.Hotel or InventoryCategory.Holidays or InventoryCategory.Cruise or InventoryCategory.Activity or InventoryCategory.Sightseeing)
-            Need(Json.ParseList(i.ImagesJson).Count > 0, "At least one photo");
+        Need(Json.ParseList(i.ImagesJson).Count > 0, "At least one photo");
         return (total == 0 ? 100 : (int)Math.Round(100.0 * (total - missing.Count) / total), missing);
     }
 
@@ -279,13 +268,6 @@ public class TrustService(AppDbContext db, NotificationService notify, MarketSer
             result[id] = dto;
         }
         return result;
-    }
-
-    /// <summary>Adds the seller's trust (SLA, rating, badges) to product search offers the viewer can see the seller of.</summary>
-    public async Task<ProductSearchResultDto> WithTrustAsync(ProductSearchResultDto r)
-    {
-        var map = await BadgesAsync(r.Results.SelectMany(x => x.Offers).Where(o => o.SellerId != null).Select(o => o.SellerId!.Value));
-        return r with { Results = r.Results.Select(x => x with { Offers = x.Offers.Select(o => o.SellerId is int id ? o with { Trust = map.GetValueOrDefault(id) } : o).ToList() }).ToList() };
     }
 
     public async Task<EventSearchResultDto> WithTrustAsync(EventSearchResultDto r)

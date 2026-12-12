@@ -104,15 +104,8 @@ public static class DocRules
 
     // ---------------- The rule ----------------
 
-    /// <summary>By product (owner's table): visa passport required; flights, holidays and cruises passport when international, else any ID;
-    /// hotel, bus, helicopter, charter any ID (optional); activities, sightseeing, car / transfers, airport services, insurance, rail, MICE, events none.</summary>
-    public static (string Need, string Mode) Default(InventoryCategory cat, bool international) => cat switch
-    {
-        InventoryCategory.Visa => ("passport", "required"),
-        InventoryCategory.Airline or InventoryCategory.Holidays or InventoryCategory.Cruise => international ? ("passport", "optional") : ("anyId", "optional"),
-        InventoryCategory.Hotel or InventoryCategory.Bus or InventoryCategory.Charter or InventoryCategory.Helicopter => ("anyId", "optional"),
-        _ => ("none", "optional"),
-    };
+    /// <summary>Events need no travellers' documents by default; an organiser may ask for an ID or a passport on its listing.</summary>
+    public static (string Need, string Mode) Default(InventoryCategory cat, bool international) => ("none", "optional");
 
     /// <summary>The seller's setting in the listing attributes (a JSON object or JSON text).</summary>
     public static DocRuleSetting? Setting(string? attributesJson)
@@ -144,38 +137,36 @@ public static class DocRules
         var (dNeed, dMode) = Default(cat, intl);
         var need = dNeed; var mode = dMode; var source = "default";
         var days = DefaultDaysBefore;
-        if (s != null && cat != InventoryCategory.Visa)
+        if (s != null)
         {
             if (s.Need is { } n && Needs.Contains(n) && n != need) { need = n; source = "seller"; }
             if (s.Mode is { } m && Modes.Contains(m) && m != mode) { mode = m; source = "seller"; }
             if (s.DaysBefore is { } d) days = Math.Clamp(d, 0, 60);
         }
-        // Visa listings never go below "passport required" (the visa tracker needs it).
-        if (cat == InventoryCategory.Visa) { need = "passport"; mode = "required"; source = "visa"; }
         if (need == "none") mode = "optional";
         var reason = need switch
         {
             "none" => "No travellers' documents needed",
-            "passport" => cat == InventoryCategory.Visa ? "Visa: passport front and back needed" : intl ? "International trip: passport needed" : "Passport needed",
-            _ => cat == InventoryCategory.Helicopter ? "Any government ID (the operator checks ID)" : "Any government ID",
+            "passport" => intl ? "International guests: passport needed" : "Passport needed",
+            _ => "Any government ID",
         };
         if (need != "none")
             reason += mode switch
             {
-                "required" => cat == InventoryCategory.Visa ? "" : " · required before booking",
+                "required" => " · required before booking",
                 "later" => $" · upload later, due {days} day{(days == 1 ? "" : "s")} before travel",
                 _ => " (optional)",
             };
         return new DocRuleDto(need, mode, days, need != "none" && mode == "required", intl, source, reason, TypesFor(buyerMarket, need, aadhaarAllowed), dNeed, dMode);
     }
 
-    /// <summary>Listing save: keeps a valid seller setting (or none). Visa listings can't go below passport required; "default" + "optional" = nothing stored.</summary>
+    /// <summary>Listing save: keeps a valid seller setting (or none). "default" + "optional" = nothing stored.</summary>
     public static void Normalize(InventoryCategory cat, JsonObject attrs)
     {
         if (!attrs.ContainsKey(AttrKey)) return;
         var s = Read(attrs[AttrKey]);
         attrs.Remove(AttrKey);
-        if (s == null || cat == InventoryCategory.Visa) return;
+        if (s == null) return;
         var need = s.Need is { } n && Needs.Contains(n) ? n : "default";
         var mode = s.Mode is { } m && Modes.Contains(m) ? m : "default";
         if (need == "default" && mode == "default") return;
@@ -228,7 +219,6 @@ public class DocsDueService(AppDbContext db, NotificationService notify)
         var from = today.AddDays(-3);
         var q = db.Bookings.AsNoTracking().Include(b => b.Inventory).Include(b => b.Buyer).Include(b => b.Seller)
             .Where(b => (b.Status == BookingStatus.Pending || b.Status == BookingStatus.Confirmed) && b.BuyerId != b.SellerId && b.TravelDate != null && b.TravelDate >= from
-                        && b.Inventory.Category != InventoryCategory.Visa
                         && (b.Inventory.AttributesJson.Contains("later") || b.Inventory.SourceInventoryId != null)
                         && !db.Bookings.Any(x => x.UpstreamBookingId == b.Id));
         if (buyerId != null) q = q.Where(b => b.BuyerId == buyerId);

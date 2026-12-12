@@ -4,13 +4,12 @@ import { useQuery } from '@tanstack/react-query'
 import { useAuth } from '../../auth/AuthContext'
 import { api } from '../../lib/api'
 import EventSearch, { type EventResults } from '../../components/EventSearch'
-import ProductSearch, { SEARCH_TABS, SearchTabs, productQueryFromParams, productQueryToParams, tabFromParams, type ProductResults, type SearchOptions } from '../../components/ProductSearch'
+import { SEARCH_TABS, SearchTabs, tabFromParams, type SearchTab } from '../../components/SearchTabs'
 import type { SearchSettings } from '../../lib/types'
 import { Button, Empty, Spinner } from '../../components/ui'
 /** Where the agent page should open after login, so a public search carries through (read by LoginModal). */
 const AFTER_LOGIN_KEY = 'm4t.afterLogin'
 import { publicMode, TeaserNote, usePublicView, useTeaser } from '../../components/PublicView'
-import type { SearchTab } from '../../components/ProductSearch'
 import { PageHero } from '../../components/PageHero'
 import { useT } from '../../lib/i18n'
 
@@ -45,21 +44,9 @@ export default function PublicSearch() {
       ) : <>
         <SearchTabs value={cat} onChange={(c) => setParams({ cat: c })} allowed={open} />
         <AdBanner placement="Public" className="mb-4" />
-        {cat === 'Event' ? (
           <EventSearch cacheKey="public" search={() => post<EventResults>('/public/search/events')({})}
             onBook={(o, s) => book(`/app/marketplace/${o.inventoryId}?book=1&show=${s.showId}&date=${s.start.slice(0, 10)}`)} bookLabel={user ? t('Choose seats') : t('Log in to book')} />
-        ) : (
-          <ProductSearch key={cat} category={cat} cacheKey="public"
-            loadOptions={(c) => api.get<SearchOptions>(`/public/search/options?category=${c}`)}
-            search={post<ProductResults>('/public/search')}
-            initial={productQueryFromParams(cat, params)}
-            onQueryChange={(q) => setParams(productQueryToParams(q), { replace: true })}
-            onBook={(of, _r, q) => book(`/app/marketplace/${of.inventoryId}?book=1&date=${q.date}&qty=${q.quantity}${q.nights ? `&nights=${q.nights}` : ''}`)}
-            onView={user ? (of, _r, q) => book(`/app/marketplace/${of.inventoryId}?date=${q.date}&qty=${q.quantity}${q.nights ? `&nights=${q.nights}` : ''}`) : undefined}
-            bookLabel={user ? t('Book') : t('Log in to book')}
-          />
-        )}
-        {cat !== 'Airline' && <TeaserNote info={teaser.info} shown={view.data?.teaserResults} />}
+        {<TeaserNote info={teaser.info} shown={view.data?.teaserResults} />}
       </>}
       </div>
     </div>

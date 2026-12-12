@@ -11,14 +11,8 @@ import { api } from '../lib/api'
 import { useAppearance } from './MenuLayout'
 import { cx } from './ui'
 
-export const TRIP_CATEGORIES = ['Holidays', 'Sightseeing', 'Activity']
-export const isTripCategory = (c?: string | null) => !!c && TRIP_CATEGORIES.includes(c)
-/** Products whose page has Template 2 · Showcase (owner, 27 Nov 2026: "hotel also view page ... build as per table"). */
-export const SHOWCASE_CATEGORIES = [...TRIP_CATEGORIES, 'Hotel', 'Event', 'Visa']
-export const isShowcaseCategory = (c?: string | null) => !!c && SHOWCASE_CATEGORIES.includes(c)
-/** Products whose search result opens the view page first (Book now stays as a shortcut). Car, transfers, bus, rail, flights and airport services book directly. */
-export const VIEW_FIRST = [...SHOWCASE_CATEGORIES, 'Insurance']
-export const isViewFirst = (c?: string | null) => !!c && VIEW_FIRST.includes(c)
+/** Products whose page has Template 2 · Showcase: events (the travel products were removed in the events-only phase 2). */
+export const isShowcaseCategory = (c?: string | null) => c === 'Event'
 export const TEMPLATES = [{ key: '1', label: 'Template 1 · Classic' }, { key: '2', label: 'Template 2 · Showcase' }] as const
 
 /** The template this person sees on trip pages in the portal. */

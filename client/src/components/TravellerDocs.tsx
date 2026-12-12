@@ -201,7 +201,6 @@ export function DocRuleEditor({ category, origin, destination, packageType, plac
     const n = { ...s, ...patch }
     onChange(n.need === 'default' && n.mode === 'default' ? '' : JSON.stringify(n))
   }
-  if (category === 'Visa') return <p className="text-xs text-muted" data-doc-setting="visa">Travellers' documents: <b>passport front and back, required</b> (the visa application needs them).</p>
   const need = s.need === 'default' ? def?.need : s.need
   return (
     <div className="space-y-2" data-doc-setting>

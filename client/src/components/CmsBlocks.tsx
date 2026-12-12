@@ -10,7 +10,7 @@ import { Icon, Rich, SmartLink, safeLink, siteOf, type Block, type SiteContent }
 import { useAuth } from '../auth/AuthContext'
 import { AdBanner } from './Ads'
 import { GarudaWings } from './GarudaWings'
-import { SEARCH_TABS } from './ProductSearch'
+import { SEARCH_TABS } from './SearchTabs'
 import { HomeDeals, HomeNetworkMap, HomePackages } from './HomeShowcase'
 import { Notice, cx } from './ui'
 import { AgentSignupForm } from '../pages/public/BecomeAgent'

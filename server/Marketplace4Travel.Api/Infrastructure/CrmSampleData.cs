@@ -16,7 +16,7 @@ public class CrmSampleData(AppDbContext db, CrmService crm)
     private const string Marker = "demo.crm";
     public async Task<bool> AlreadyAsync() => await db.SiteSettings.AnyAsync(s => s.Key == Marker);
 
-    private static bool IsTest(string email) => email.EndsWith("@demo.m4t") || email.EndsWith(ShowcaseData.Domain) || email.StartsWith("test.") && email.EndsWith("@test.m4t");
+    private static bool IsTest(string email) => email.EndsWith("@demo.m4t") || email.EndsWith("@showcase.m4t") || email.StartsWith("test.") && email.EndsWith("@test.m4t");
 
     private static readonly string[] FirstNames = ["Rahul", "Priya", "Amit", "Neha", "Suresh", "Kavya", "Arjun", "Meera", "Vivek", "Anjali", "Karthik", "Divya", "Manoj", "Sana", "Rohan", "Isha", "Deepak", "Fatima", "Joseph", "Lakshmi", "Harish", "Pooja", "Imran", "Sneha"];
     private static readonly string[] LastNames = ["Sharma", "Iyer", "Patel", "Nair", "Reddy", "Gupta", "Menon", "Khan", "Das", "Joshi", "Pillai", "Verma", "Fernandes", "Rao", "Kapoor", "Thomas", "Singh", "Mehta"];
@@ -189,18 +189,10 @@ public class SampleDataJob(IServiceScopeFactory scopes, IConfiguration config, I
             }
             catch (Exception e) { log.LogWarning("Sample data: {Name} skipped ({Message})", name, e.Message); }
         }
-        await Run("showcase data", async sp => await sp.GetRequiredService<ShowcaseData>().AlreadyAsync() || await sp.GetRequiredService<AppDbContext>().Users.AnyAsync(u => u.Email.EndsWith(ShowcaseData.Domain), ct),
-            sp => sp.GetRequiredService<ShowcaseData>().RunAsync());
-        await Run("sample activity", sp => sp.GetRequiredService<DemoActivity>().AlreadyAsync(), sp => sp.GetRequiredService<DemoActivity>().RunAsync());
         await Run("CRM enquiries", sp => sp.GetRequiredService<CrmSampleData>().AlreadyAsync(), sp => sp.GetRequiredService<CrmSampleData>().RunAsync());
         await Run("all-products test pair", sp => sp.GetRequiredService<AllProductsData>().AlreadyAsync(), sp => sp.GetRequiredService<AllProductsData>().RunAsync());
-        await Run("insurance and rail test listings", sp => sp.GetRequiredService<AllProductsData>().InsRailAlreadyAsync(), sp => sp.GetRequiredService<AllProductsData>().RunInsuranceRailAsync());
-        await Run("charter and MICE test listings", sp => sp.GetRequiredService<AllProductsData>().CharterMiceAlreadyAsync(), sp => sp.GetRequiredService<AllProductsData>().RunCharterMiceAsync());
-        await Run("airport-service test listing", sp => sp.GetRequiredService<AllProductsData>().AirportAlreadyAsync(), sp => sp.GetRequiredService<AllProductsData>().RunAirportAsync());
-        await Run("sports event test listing", sp => sp.GetRequiredService<AllProductsData>().SportsAlreadyAsync(), sp => sp.GetRequiredService<AllProductsData>().RunSportsAsync());
         await Run("staff logins", sp => StaffSampleData.AlreadyAsync(sp.GetRequiredService<AppDbContext>()), sp => StaffSampleData.RunAsync(sp.GetRequiredService<AppDbContext>()));
         await Run("staff SLA", sp => sp.GetRequiredService<StaffSlaService>().SampleAlreadyAsync(), sp => sp.GetRequiredService<StaffSlaService>().SampleAsync());
-        await Run("product requests", sp => ProductRequestSampleData.AlreadyAsync(sp.GetRequiredService<AppDbContext>()), ProductRequestSampleData.RunAsync);
         await Run("mini-sites", sp => MiniSiteSamples.AlreadyAsync(sp.GetRequiredService<AppDbContext>()), MiniSiteSamples.RunAsync);
         await Run("home page opt-in", sp => HomeShowcaseService.SampleOptInDoneAsync(sp.GetRequiredService<AppDbContext>()), sp => sp.GetRequiredService<HomeShowcaseService>().SampleOptInAsync());
     }

@@ -226,8 +226,6 @@ builder.Services.AddScoped<PlatformFees>();
 builder.Services.AddScoped<LookToBook>();
 builder.Services.AddScoped<TrustService>();
 builder.Services.AddScoped<SlaReviewService>();
-builder.Services.AddScoped<DemoActivity>();
-builder.Services.AddScoped<ShowcaseData>();
 builder.Services.AddScoped<CrmSampleData>();
 builder.Services.AddScoped<AllProductsData>();
 builder.Services.AddOnceJob<SampleDataJob>(); // once-only job (one server in cluster mode)

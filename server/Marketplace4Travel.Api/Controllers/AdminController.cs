@@ -57,22 +57,6 @@ public class AdminController(AppDbContext db, NotificationService notify) : Cont
         return Ok(grouped);
     }
 
-    /// <summary>Sample activity between the demo agencies, so every screen has something to check (test servers).</summary>
-    [HttpGet("demo-activity")]
-    public async Task<IActionResult> DemoActivityStatus([FromServices] DemoActivity demo) =>
-        Ok(new { added = await demo.AlreadyAsync(), demoAgencies = await db.Users.CountAsync(u => u.Email.EndsWith("@demo.m4t")) });
-
-    [HttpPost("demo-activity")]
-    public async Task<DemoActivityResult> DemoActivityRun([FromServices] DemoActivity demo) => await demo.RunAsync();
-
-    /// <summary>Showcase data (test servers): more agencies, packages and activity so every screen looks full. Once per database.</summary>
-    [HttpGet("showcase-data")]
-    public async Task<IActionResult> ShowcaseStatus([FromServices] ShowcaseData showcase) =>
-        Ok(new { added = await showcase.AlreadyAsync(), agencies = await db.Users.CountAsync(u => u.Email.EndsWith(ShowcaseData.Domain)) });
-
-    [HttpPost("showcase-data")]
-    public async Task<IActionResult> ShowcaseRun([FromServices] ShowcaseData showcase) => Ok(new { done = await showcase.RunAsync() });
-
     /// <summary>CRM sample enquiries for the test agencies (test servers). Once per database.</summary>
     [HttpGet("crm-sample")]
     public async Task<IActionResult> CrmSampleStatus([FromServices] CrmSampleData sample) => Ok(new { added = await sample.AlreadyAsync() });

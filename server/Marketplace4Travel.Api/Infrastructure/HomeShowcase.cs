@@ -179,7 +179,7 @@ public class HomeShowcaseService(AppDbContext db, DealService deals, DealSetting
 
     public async Task SampleOptInAsync()
     {
-        var users = await db.Users.Where(u => u.Role == UserRole.Agent && (u.Email.EndsWith("@demo.m4t") || u.Email.EndsWith(ShowcaseData.Domain) || u.Email.StartsWith("test.") && u.Email.EndsWith("@test.m4t"))).ToListAsync();
+        var users = await db.Users.Where(u => u.Role == UserRole.Agent && (u.Email.EndsWith("@demo.m4t") || u.Email.EndsWith("@showcase.m4t") || u.Email.StartsWith("test.") && u.Email.EndsWith("@test.m4t"))).ToListAsync();
         foreach (var u in users) u.ShowOnHome = true;
         db.SiteSettings.Add(new SiteSetting { Key = OptInMarker, Value = DateTime.UtcNow.ToString("O") });
         await db.SaveChangesAsync();

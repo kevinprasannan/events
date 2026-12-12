@@ -63,7 +63,7 @@ public static class RoleAccess
         new("trust", "Supplier trust", "Quality & support", ["/admin/trust"], ["/api/admin/trust"]),
         new("payments", "Payments, payouts & exchange rates", "Money", ["/admin/payments", "/admin/seller-gateways", "/admin/roe"], ["/api/admin/payments", "/api/admin/manual-payments", "/api/admin/payfollow", "/api/admin/seller-gateways", "/api/admin/roe"]),
         new("fees", "Platform fees", "Money", ["/admin/platform-fees"], ["/api/admin/platform-fees"]),
-        new("accounts", "Accounts (MP4's books)", "Money", ["/admin/accounts"], ["/api/admin/accounts"]),
+        new("accounts", $"Accounts ({Brand.Name}'s books)", "Money", ["/admin/accounts"], ["/api/admin/accounts"]),
         new("products", "Product settings & supplier APIs", "Settings", ["/admin/deals", "/admin/trip-tracker", "/admin/stock-risk", "/admin/look-to-book", "/admin/billing"],
             ["/api/admin/deals", "/api/admin/events", "/api/admin/trip-tracker", "/api/admin/stock-risk", "/api/admin/look-to-book"]),
         new("website", "Website, logo, portals & tours", "Settings", ["/admin/website", "/admin/branding", "/admin/portals", "/admin/mini-sites", "/admin/celebrations", "/admin/tours", "/admin/translations"], ["/api/admin/mini-sites", "/api/admin/i18n", "/api/admin/cms", "/api/admin/public-view", "/api/admin/brand", "/api/admin/home-showcase", "/api/admin/channels", "/api/admin/portals", "/api/admin/celebrations", "/api/admin/tours"]),
@@ -98,7 +98,7 @@ public static class RoleAccess
         new("accounts", "Accounts", "Money", ["/app/accounts"], ["/api/accounts"]),
         new("staff", "Staff logins, staff SLA & productivity", "Team & settings", ["/app/staff", "/app/staff-sla", "/app/productivity"], ["/api/staff", "/api/staff-sla", "/api/productivity"]),
         new("account", "Agency settings, WhatsApp, trust & activity log", "Team & settings", ["/app/email-settings", "/app/whatsapp", "/app/trust", "/app/activity"], ["/api/account", "/api/trust", "/api/activity"]),
-        new("support", "Support (MP4 technical support)", "Team & settings", ["/app/support"], ["/api/support"]),
+        new("support", $"Support ({Brand.Name} technical support)", "Team & settings", ["/app/support"], ["/api/support"]),
         new("owner", "Plans, staff roles, own gateway & passwords", "Team & settings", ["/app/plans", "/app/staff-roles"], ["/api/subscriptions", "/api/account/password", "/api/account/api-key", "/api/account/payments", "/api/account/plan-requests", "/api/account/email", "/api/access/agency"], Locked: true,
             Note: "Only the agency owner changes these."),
     ];

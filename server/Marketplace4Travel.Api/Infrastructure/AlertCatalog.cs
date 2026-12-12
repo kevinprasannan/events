@@ -25,7 +25,7 @@ public record AlertTypeSave(string? Email, bool? AtOnce);
 public static class AlertCatalog
 {
     private const string Ag = "The agency it is about", Buyer = "The buying agency", Seller = "The selling agency (supplier)", Both = "Buyer and seller agencies",
-        Mp4 = "MP4 admins (+ extra admin addresses)", Staff = "The agency's staff login", Now = "At once, when it happens";
+        Mp4 = "Platform admins (+ extra admin addresses)", Staff = "The agency's staff login", Now = "At once, when it happens";
 
     public static readonly List<AlertDef> Defs =
     [
@@ -40,9 +40,9 @@ public static class AlertCatalog
         new("booking.remind", "Reminder: request still unanswered", Seller, "Before the answer deadline, once"),
         new("booking.change", "Schedule / booking change from the seller", Buyer, Now), new("booking.change.answer", "Buyer answered a booking change", Seller, Now),
         new("booking.change.reminder", "Reminder: answer the booking change", Buyer, "Before the answer deadline, once"),
-        new("booking.change.noanswer", "Booking change not answered in time", "Seller + MP4 admins", "When the deadline passes, once"),
+        new("booking.change.noanswer", "Booking change not answered in time", $"Seller + {Brand.Name} admins", "When the deadline passes, once"),
         new("booking.correction", "Booking correction request", Seller, Now), new("booking.offline", "Booking completed offline", Both, Now),
-        new("booking.lost", "Buyer booked elsewhere", "Seller + MP4 admins", Now), new("booking.issued", "Manual booking issued to you", Buyer, Now),
+        new("booking.lost", "Buyer booked elsewhere", $"Seller + {Brand.Name} admins", Now), new("booking.issued", "Manual booking issued to you", Buyer, Now),
         new("booking.updated", "Booking details updated", Both, Now), new("docs.due", "Travellers' documents due", Buyer, "3 days before the due date, on the due date, once when overdue"),
         new("booking.checklist_due", "Before travel: checklist items due soon", "The agency that does the item (supplier or buying agency)", "Once per item, a set number of hours before its due time (admin, default 24 h)"),
         new("booking.checklist_late", "Before travel: checklist items late", "The agency that does the item (supplier or buying agency)", "Once per item, when its due time (D-N) has passed"),
@@ -63,30 +63,30 @@ public static class AlertCatalog
         new("payment.booking", "Payout due to a seller (booking)", Mp4, Now), new("payment.settlement", "Payout due to a seller (credit account)", Mp4, Now),
         new("payment.portal", "Payout due to a website owner", Mp4, Now), new("payment.wallet", "Wallet top-up", Mp4, Now),
         new("payment.servicebill", "Wallet & Services bill paid", Mp4, Now), new("payout.settled", "Payout sent to you", Seller, Now),
-        new("refund.due", "Refund due (MP4 collected the money)", Mp4, Now), new("credit.payment", "Credit-account payment", Both, Now), new("account.terms", "Account terms changed by the supplier (credit / top-up, payment days)", "The buying agency", Now), new("account.topup", "Top-up balance: money back to it or given back", "The buying agency", Now), new("account.statement", "Account statement ready", "The buying agency (+ the supplier)", "Once per statement, the day after it ends"), new("account.due", "Account payment due soon / today / overdue", "The buying agency", "Before the due date, on the day, then every few days (supplier's setting)"), new("account.overdue", "A buyer's account payment is overdue", "The supplier", "Once, the day after the due date"),
+        new("refund.due", $"Refund due ({Brand.Name} collected the money)", Mp4, Now), new("credit.payment", "Credit-account payment", Both, Now), new("account.terms", "Account terms changed by the supplier (credit / top-up, payment days)", "The buying agency", Now), new("account.topup", "Top-up balance: money back to it or given back", "The buying agency", Now), new("account.statement", "Account statement ready", "The buying agency (+ the supplier)", "Once per statement, the day after it ends"), new("account.due", "Account payment due soon / today / overdue", "The buying agency", "Before the due date, on the day, then every few days (supplier's setting)"), new("account.overdue", "A buyer's account payment is overdue", "The supplier", "Once, the day after the due date"),
         new("gateway.enabled", "Your payment gateway switched on", Ag, Now), new("gateway.disabled", "Your payment gateway switched off", Ag, Now),
         // Plans & account
         new("account.verify", "Confirm your email (sign-up)", "The new agency", "On sign-up and on \"send again\""),
         new("account.approved", "Account approved: login + set password", "The new agency", "When approved (or when the email is confirmed)"),
         new("account.activated", "Account active again", Ag, Now), new("account.suspended", "Account suspended", Ag, Now),
-        new("account.signed_out", "Signed out everywhere", Ag, Now), new("account.listing", "Listing taken off / back on sale by MP4", Ag, Now),
+        new("account.signed_out", "Signed out everywhere", Ag, Now), new("account.listing", $"Listing taken off / back on sale by {Brand.Name}", Ag, Now),
         new("account.manager", "Your account manager", Ag, Now),
         new("plan.expiring", "Plan ending soon", Ag, "30, 7 and 1 day before the end"), new("plan.expired", "Plan ended", Ag, "Once"),
-        new("plan.downgraded", "Moved to Basic after the grace days", Ag, "Once"), new("plan.changed", "Plan changed by MP4", Ag, Now),
+        new("plan.downgraded", "Moved to Basic after the grace days", Ag, "Once"), new("plan.changed", $"Plan changed by {Brand.Name}", Ag, Now),
         new("plan.approved", "Plan request approved", Ag, Now), new("plan.rejected", "Plan request not approved", Ag, Now),
         new("plan.request", "New plan request", Mp4, Now), new("plan.restored", "Listings back after renewal", Ag, Now),
         new("plan.autorenew", "Plan renewed automatically", Ag, Now), new("plan.autorenew.failed", "Automatic renewal failed", Ag, Now),
         new("plan.autorenew.off", "Automatic renewal stopped", Ag, Now), new("addon.expiring", "Add-on ending soon", Ag, "3 and 1 day before the end"),
         new("autorenew.halted", "Auto-renew halted at the gateway", Mp4, Now), new("autorenew.mismatch", "Auto-renew amount mismatch", Mp4, Now),
         // Fees & services
-        new("fees.bill", "Monthly platform-fee bill", Seller, "Once a month"), new("fees.overdue", "Platform-fee bill overdue", "Seller + MP4 admins", "Once when overdue"),
+        new("fees.bill", "Monthly platform-fee bill", Seller, "Once a month"), new("fees.overdue", "Platform-fee bill overdue", $"Seller + {Brand.Name} admins", "Once when overdue"),
         new("fees.paid", "Platform-fee bill paid", Seller, Now), new("fees.paused", "Listings paused: fee bill unpaid", Seller, "Once"),
         new("fees.restored", "Listings back after paying the bill", Seller, Now),
         new("service.topup", "Wallet topped up", Ag, Now), new("service.lowbalance", "Wallet balance low", Ag, "Once when it falls under the level"),
         new("service.denied", "Service refused: wallet empty", Ag, Now), new("service.billpaid", "Wallet & Services bill paid", Ag, Now),
-        new("service.adjust", "Wallet adjusted by MP4", Ag, Now), new("crm.usage_due", "CRM usage amount due", Ag, "Once a day while something is due"),
+        new("service.adjust", $"Wallet adjusted by {Brand.Name}", Ag, Now), new("crm.usage_due", "CRM usage amount due", Ag, "Once a day while something is due"),
         new("deal.announce", "Deal announced by a supplier", "Agencies the supplier picked (My agents / Handshake / Open)", "When the supplier sends it; email / WhatsApp only when the supplier chose them"),
-        new("account.announcement", "Deal announcement taken down by MP4", Ag, Now),
+        new("account.announcement", $"Deal announcement taken down by {Brand.Name}", Ag, Now),
         // Handshakes
         new("connection.request", "New handshake request", Seller, Now), new("connection.accepted", "Handshake accepted", Buyer, Now),
         new("connection.rejected", "Handshake declined", Buyer, Now), new("connection.invite", "Handshake invitation", Buyer, Now),
@@ -103,7 +103,7 @@ public static class AlertCatalog
         new("chat.support", "New support chat message", Mp4, Now), new("support.ticket", "New support ticket", Mp4, Now), new("support.reply", "Support replied", Ag, Now),
         new("escalation.supplier", "Request not acknowledged in time", Seller, "When the acknowledge time passes"), new("escalation.buyer", "Your request is delayed", Buyer, "When the acknowledge time passes"),
         new("escalation.admin", "Supplier late (SLA)", Mp4, "When the acknowledge time passes"), new("escalation.ticket", "Ticket late (SLA)", Both, "When the ticket time passes"),
-        new("escalation.refund", "Refund late (SLA)", Mp4, Now), new("penalty.applied", "SLA penalty applied", "Seller + MP4 admins", Now), new("penalty.cancelled", "SLA penalty removed", Seller, Now),
+        new("escalation.refund", "Refund late (SLA)", Mp4, Now), new("penalty.applied", "SLA penalty applied", $"Seller + {Brand.Name} admins", Now), new("penalty.cancelled", "SLA penalty removed", Seller, Now),
         new("review.request", "Please rate your supplier", Buyer, "After travel"), new("review.reminder", "Reminder to rate your supplier", Buyer, "Once, a few days later"),
         new("review.traveller", "Traveller left a review", Seller, Now), new("trust.verify", "Agency asks for verification", Mp4, Now), new("trust.verified", "You're verified", Ag, Now),
         new("trust.dispute", "Trust score disputed", Mp4, Now),
@@ -118,9 +118,9 @@ public static class AlertCatalog
         new("stock.expiring", "Listing stops selling soon", Seller, "7 and 1 day before the last sale time"), new("stock.expired", "Listing expired (off sale)", Seller, "Once"),
         new("risk.autoprice", "Price changed by auto-pricing", Seller, Now),
         // Sales
-        new("pulse.change", "Sudden sales peak / drop", "MP4 admins + the agency", "Checked every 15 min, each case once a day"),
-        new("pulse.daily", "Daily sales report", "MP4 admins + selling agencies", "Once a day at 21:00 (when switched on)"),
-        new("pulse.weekly", "Weekly sales analysis", "MP4 admins + selling agencies", "Monday 09:00 (when switched on)"),
+        new("pulse.change", "Sudden sales peak / drop", $"{Brand.Name} admins + the agency", "Checked every 15 min, each case once a day"),
+        new("pulse.daily", "Daily sales report", $"{Brand.Name} admins + selling agencies", "Once a day at 21:00 (when switched on)"),
+        new("pulse.weekly", "Weekly sales analysis", $"{Brand.Name} admins + selling agencies", "Monday 09:00 (when switched on)"),
         new("target.achieved", "Sales target achieved", "Manager / owner / Super admins", "Once per target"),
         new("target.behind", "Sales target behind pace", "Manager / owner", "Once a day from 11:00"), new("target.weekly", "Weekly targets summary", "Owner / Super admins", "Monday 09:00"),
         // Channels
@@ -128,14 +128,14 @@ public static class AlertCatalog
         new("channel.cancelled", "Website order cancelled", "The website owner", Now), new("channel.failed", "Website order couldn't be booked", "The website owner", Now),
         new("channel.refund", "Website order refund", "The website owner", Now), new("portal.agent", "New sub-agent on your website", "The website owner", Now),
         new("minisite.closed", "Event mini-site closed (event over)", "The site's owner", "Once, the day after the event"), new("minisite.released", "Event mini-site address released", "The site's owner", "Once"),
-        new("minisite.suspended", "Mini-site taken down by MP4", "The site's owner", Now), new("minisite.restored", "Mini-site back on", "The site's owner", Now),
+        new("minisite.suspended", $"Mini-site taken down by {Brand.Name}", "The site's owner", Now), new("minisite.restored", "Mini-site back on", "The site's owner", Now),
         new("minisite.domain", "Mini-site own domain live", "The site's owner", Now), new("minisite.unpaid", "Mini-site paused (monthly price unpaid)", "The site's owner", "Once a month when the wallet is short"),
         new("minisite.price", "Mini-site free period started (then the monthly price)", "The site's owner", "Once per product site"),
-        new("giftcard.received", "Coupon / voucher received from a supplier or MP4", "The agency holding the card", Now), new("giftcard.redeemed", "Coupon / voucher used (at the counter or on a booking)", "The card's holder / issuer", Now),
+        new("giftcard.received", $"Coupon / voucher received from a supplier or {Brand.Name}", "The agency holding the card", Now), new("giftcard.redeemed", "Coupon / voucher used (at the counter or on a booking)", "The card's holder / issuer", Now),
         new("giftcard.restored", "Coupon / voucher balance back (booking rejected / cancelled)", "The agency holding the card", "Once per booking"), new("giftcard.cancelled", "Coupon / voucher cancelled by its issuer", "The agency holding the card", Now),
         new("giftcard.sent", "Coupon / voucher email to a customer", "The customer (from the agency)", Now),
         new("reward.given", "Booking reward given (by a rule or by hand)", "The agency that gives it", Now), new("reward.received", "Booking reward received (for you or your traveller)", "The buying agency", Now),
-        new("reward.stock", "Reward voucher stock low / empty, or a reward couldn't be given", "The stock's owner (MP4 admins for MP4's stock)", "Once a day per stock"), new("reward.sent", "Reward email to a traveller", "The traveller (from the agency)", Now),
+        new("reward.stock", "Reward voucher stock low / empty, or a reward couldn't be given", $"The stock's owner ({Brand.Name} admins for {Brand.Name}'s stock)", "Once a day per stock"), new("reward.sent", "Reward email to a traveller", "The traveller (from the agency)", Now),
         new("portal.domain", "Own domain to approve", Mp4, Now), new("contact.message", "Contact form message", Mp4, Now),
         // Tickets, ads, supplier APIs, products
         new("ticket.sold", "Resale ticket sold", Seller, Now), new("ticket.bought", "Resale ticket bought", Buyer, Now), new("ticket.released", "Ticket money released", Seller, Now),
@@ -155,7 +155,7 @@ public static class AlertCatalog
         new("plan.trial", "Free plan trial started (picked at sign-up)", Ag, "Once, at sign-up"),
         new("manager.assigned", "Agency given to you (account manager)", "The account manager", Now), new("manager.removed", "Agency moved to another manager", "The account manager", Now),
         new("manager.*", "Your agency's plan / account / fee alerts (copy)", "The account manager", "Same time as the agency"),
-        new("l2b.*", "Look-to-book limit reached", "MP4 admins / the agency", "Once a day per agency"),
+        new("l2b.*", "Look-to-book limit reached", $"{Brand.Name} admins / the agency", "Once a day per agency"),
         new("alert.*", "Audit alert rules (picked on Alert rules)", Mp4, "As set on Admin → Alert rules"),
     ];
 
@@ -201,7 +201,7 @@ public class AlertCatalogController(AppDbContext db, MailService mail, MailGuard
             var atOnce = s.AtOnce.Any(p => p.Length > 0 && probe.StartsWith(p));
             var purpose = WaTemplates.ForType(d.Type);
             var waTpl = wa == null ? null : purpose != null ? WaTemplates.Active(wa, purpose.Key) ?? wa.AlertTemplate : wa.AlertTemplate;
-            var waText = admins ? "MP4 admins: no WhatsApp" : $"Agencies that picked \"{MailRules.Groups.First(g => g.Key == group).Label.Split(':')[0]}\" on their WhatsApp alerts page";
+            var waText = admins ? $"{Brand.Name} admins: no WhatsApp" : $"Agencies that picked \"{MailRules.Groups.First(g => g.Key == group).Label.Split(':')[0]}\" on their WhatsApp alerts page";
             return new AlertRow(d.Type, d.Label, group, MailRules.Groups.First(g => g.Key == group).Label, d.Who, d.When, admins,
                 MailRules.EmailOn(probe), MailRules.TypeOverride(d.Type), MailRules.Off.Contains(group), probe.StartsWith("account."), atOnce,
                 waText, admins ? null : waTpl, Sent(d.Type), Last(d.Type), null, MailTemplates.All.ContainsKey(d.Type));
@@ -346,7 +346,7 @@ public static class MailTemplates
         var t = draft ?? Get(type);
         var details = facts is { Count: > 0 } ? string.Join("\n", facts.Select(f => $"{f.Label}: {f.Value}")) : "";
         var v = Vars(firstName, agency, title, message, details, linkUrl);
-        var subject = (t?.Subject is { Length: > 0 } s ? Fill(s, v) : title) + " | Marketplace4Travel";
+        var subject = (t?.Subject is { Length: > 0 } s ? Fill(s, v) : title) + $" | {Brand.Name}";
         string body;
         if (t?.Body is { Length: > 0 } b)
         {
@@ -357,7 +357,7 @@ public static class MailTemplates
         {
             body = $"Hello {firstName},\n\n" + (t?.Intro is { Length: > 0 } i ? Fill(i, v) + "\n\n" : "") + message + "\n\n" +
                    (details.Length > 0 ? details + "\n\n" : "") + (t?.Outro is { Length: > 0 } o ? Fill(o, v) + "\n\n" : "") +
-                   (linkUrl != null ? $"Open: {linkUrl}\n\n" : "") + "Team Marketplace4Travel";
+                   (linkUrl != null ? $"Open: {linkUrl}\n\n" : "") + $"Team {Brand.Name}";
         }
         return (subject, body);
     }

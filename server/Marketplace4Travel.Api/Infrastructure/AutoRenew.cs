@@ -94,7 +94,7 @@ public class AutoRenewService(AppDbContext db, PaymentGateway gateway, IHttpClie
         using var doc = await RazorpayAsync(HttpMethod.Post, "plans", new
         {
             period = cycle == BillingCycle.Monthly ? "monthly" : "yearly", interval = 1,
-            item = new { name = $"Marketplace4Travel {PlanRules.Name(tier)} ({cycle})", amount = amountMinor, currency = "INR" },
+            item = new { name = $"{Brand.Name} {PlanRules.Name(tier)} ({cycle})", amount = amountMinor, currency = "INR" },
         });
         id = doc.RootElement.GetProperty("id").GetString()!;
         map[k] = id;

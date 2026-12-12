@@ -82,7 +82,7 @@ public class SignupEmailService(AppDbContext db, IDataProtectionProvider protect
             ? "Once it is confirmed you can log in straight away."
             : "Once it is confirmed, our team checks your details and approves your account. We'll email you as soon as it is approved.";
         await notify.NotifyAsync(u.Id, "account.verify", "Confirm your email to finish signing up",
-            $"Thank you for registering {u.AgencyName} on Marketplace4Travel. Please confirm that this is your email address with the button below. {next} The link works for 7 days.",
+            $"Thank you for registering {u.AgencyName} on {Brand.Name}. Please confirm that this is your email address with the button below. {next} The link works for 7 days.",
             path, whatsapp: false,
             facts: [new("Agency", u.AgencyName), new("Email", u.Email), new("Mobile", u.Phone)]);
         await db.SaveChangesAsync();
@@ -93,8 +93,8 @@ public class SignupEmailService(AppDbContext db, IDataProtectionProvider protect
     public async Task<string> SendApprovedAsync(User u, string? note = null)
     {
         var setPw = Abs("/set-password/" + SetPasswordToken(u));
-        await notify.NotifyAsync(u.Id, "account.approved", "Your Marketplace4Travel account is approved",
-            $"Good news: {u.AgencyName} is approved on Marketplace4Travel and you can log in now with the email or mobile number below and the password you chose when you signed up.{(note != null ? " " + note : "")}\n\nForgot it, or want a new one? Set or reset your password here (the link works once, for 7 days): {setPw}",
+        await notify.NotifyAsync(u.Id, "account.approved", $"Your {Brand.Name} account is approved",
+            $"Good news: {u.AgencyName} is approved on {Brand.Name} and you can log in now with the email or mobile number below and the password you chose when you signed up.{(note != null ? " " + note : "")}\n\nForgot it, or want a new one? Set or reset your password here (the link works once, for 7 days): {setPw}",
             "/login?u=" + Uri.EscapeDataString(u.Email),
             facts: [new("Agency", u.AgencyName), new("Log in with", u.Email), new("Or your mobile", u.Phone), new("Plan", PlanRules.Name(u.Plan))]);
         return setPw;

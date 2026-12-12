@@ -78,7 +78,7 @@ public class SiteChatAddon(AppDbContext db, ServiceBilling billing)
         var s = await SettingsAsync();
         var plan = (await db.Users.AsNoTracking().Where(u => u.Id == ownerId).Select(u => (PlanTier?)u.Plan).FirstOrDefaultAsync())?.ToString() ?? "Basic";
         var free = s.FreePerMonth!.GetValueOrDefault(plan);
-        string? why = !s.Enabled ? "MP4 hasn't switched the website chat on yet." : !s.Plans!.Contains(plan) ? "The website chat isn't part of your plan." : null;
+        string? why = !s.Enabled ? $"{Brand.Name} hasn't switched the website chat on yet." : !s.Plans!.Contains(plan) ? "The website chat isn't part of your plan." : null;
         var flag = await db.SiteSettings.AsNoTracking().Where(x => x.Key == OnKey(ownerId)).Select(x => x.Value).FirstOrDefaultAsync();
         var on = why == null && (flag != null ? flag == "true" : free > 0);
         var used = await UsedAsync(ownerId);

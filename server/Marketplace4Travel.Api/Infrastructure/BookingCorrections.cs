@@ -265,7 +265,7 @@ public class BookingCorrectionService(AppDbContext db, NotificationService notif
         if (!PlatformRole.HandlesServiceIssues) throw new AppException("Admin only views booking details. The supplier (seller) corrects the booking or decides the buyer's correction request.", 403);
         var b = await BookingAsync(bookingId);
         var reason = (e.Reason ?? "").Trim();
-        if (reason.Length < 3) throw new AppException("Write the remark: why Marketplace4Travel is changing the booking (both agencies see it).");
+        if (reason.Length < 3) throw new AppException($"Write the remark: why {Brand.Name} is changing the booking (both agencies see it).");
         var changes = new List<AuditChange>();
         foreach (var f in e.Changes ?? [])
         {
@@ -276,8 +276,8 @@ public class BookingCorrectionService(AppDbContext db, NotificationService notif
             changes.Add(new AuditChange(Label(b, f.Field), old, v));
         }
         if (changes.Count == 0) throw new AppException("Nothing changed.");
-        await LogAsync(adminId, b, changes, $"Booking {b.Reference} corrected by MP4: {reason}", "Admin");
-        await TellAsync(b, $"Booking {b.Reference} corrected", $"Marketplace4Travel corrected {string.Join(", ", changes.Select(c => c.Field))} on {b.Reference} ({reason}).");
+        await LogAsync(adminId, b, changes, $"Booking {b.Reference} corrected by {Brand.Name}: {reason}", "Admin");
+        await TellAsync(b, $"Booking {b.Reference} corrected", $"{Brand.Name} corrected {string.Join(", ", changes.Select(c => c.Field))} on {b.Reference} ({reason}).");
         await db.SaveChangesAsync();
         return await ForAdminAsync(b.Id);
     }
@@ -285,7 +285,7 @@ public class BookingCorrectionService(AppDbContext db, NotificationService notif
     /// <summary>Approve (with the requested or an adjusted value) or reject with a reason.</summary>
     public Task<BookingCorrectionDto> DecideAsync(int adminId, int id, CorrectionDecision d)
     {
-        if (!PlatformRole.HandlesServiceIssues) throw new AppException("The supplier decides correction requests; Marketplace4Travel only watches. Use Edit for a rare case (with a remark).", 403);
+        if (!PlatformRole.HandlesServiceIssues) throw new AppException($"The supplier decides correction requests; {Brand.Name} only watches. Use Edit for a rare case (with a remark).", 403);
         return DecideCoreAsync(adminId, id, d, "Admin");
     }
 
@@ -298,7 +298,7 @@ public class BookingCorrectionService(AppDbContext db, NotificationService notif
         var deciderName = actorRole == "Admin"
             ? await db.Users.AsNoTracking().Where(u => u.Id == actorId).Select(u => u.FullName).FirstAsync()
             : b.Seller.AgencyName;
-        var by = actorRole == "Admin" ? "Marketplace4Travel" : b.Seller.AgencyName;
+        var by = actorRole == "Admin" ? $"{Brand.Name}" : b.Seller.AgencyName;
         c.AdminName = deciderName; c.AdminNote = note.Length > 500 ? note[..500] : note.Length > 0 ? note : null; c.DecidedAt = DateTime.UtcNow;
         if (d.Approve)
         {

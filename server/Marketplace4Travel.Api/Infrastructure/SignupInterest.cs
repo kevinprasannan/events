@@ -281,7 +281,7 @@ public class SignupInterestService(AppDbContext db, NotificationService notify)
             new("api", L(Needs, "api"), wantNeeds.Contains("api"), partnerKeys > 0 || u.ApiKeyHash != null, $"{N(partnerKeys, "partner key", "partner keys")}{(u.ApiKeyHash != null ? " · own API key" : "")}"),
             new("crm", L(Needs, "crm"), wantNeeds.Contains("crm"), crm > 0, N(crm, "CRM lead", "CRM leads")),
             new("staff", L(Needs, "staff"), wantNeeds.Contains("staff"), staff > 0, N(staff, "active staff login", "active staff logins")),
-            new("whatsapp", L(Needs, "whatsapp"), wantNeeds.Contains("whatsapp"), wa?.On == true, wa?.On == true ? (wa.Mode == "Own" ? "On (own account)" : "On (MP4's number)") : "Off"),
+            new("whatsapp", L(Needs, "whatsapp"), wantNeeds.Contains("whatsapp"), wa?.On == true, wa?.On == true ? (wa.Mode == "Own" ? "On (own account)" : $"On ({Brand.Name}'s number)") : "Off"),
             new("accounts", L(Needs, "accounts"), wantNeeds.Contains("accounts"), acctEntries > 0 ? true : null, acctEntries > 0 ? $"{acctEntries} own vouchers entered" : "No own vouchers yet (automatic entries not counted)"),
         };
         var wantProducts = r?.Products ?? [];

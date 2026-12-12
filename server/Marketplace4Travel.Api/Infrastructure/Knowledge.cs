@@ -271,14 +271,14 @@ public class KnowledgeService(AppDbContext db, AiService ai, IMemoryCache cache,
         var sources = hits.Select((h, i) => (n: i + 1, h)).ToList();
         if (hits.Count > 0)
         {
-            var system = "You are MP4's support assistant (Marketplace4Travel, a B2B travel marketplace where travel agencies buy and sell travel products with each other). " +
+            var system = $"You are {Brand.Name}'s support assistant ({Brand.Name}, a B2B travel marketplace where travel agencies buy and sell travel products with each other). " +
                 "Answer ONLY from the numbered help extracts the user message gives; never use other knowledge, never invent menus, prices, policies or promises. " +
-                "MP4 is a technical provider: problems with a booking (PNR, tickets, delays, refunds, changes, complaints about the service) are between the buyer agency and the supplier; " +
-                "point them to the booking's \"Request to supplier\" (a reply is not guaranteed) and never say MP4 will fix a booking. " +
+                $"{Brand.Name} is a technical provider: problems with a booking (PNR, tickets, delays, refunds, changes, complaints about the service) are between the buyer agency and the supplier; " +
+                $"point them to the booking's \"Request to supplier\" (a reply is not guaranteed) and never say {Brand.Name} will fix a booking. " +
                 "Write a short, friendly answer (under 120 words) with the exact menu path when the extracts give one, numbered steps when there are steps. " +
                 "If the extracts don't answer the question, say so in one sentence and set confident to false. " +
                 "Answer only JSON: {\"answer\":\"…\",\"used\":[numbers of the extracts you used],\"confident\":true|false}.";
-            var user = new StringBuilder($"Question ({(viewer == "public" ? "a website visitor, not logged in" : viewer == "admin" ? "MP4 support staff" : "a logged-in travel agency")}): {qText}\n\nHelp extracts:\n");
+            var user = new StringBuilder($"Question ({(viewer == "public" ? "a website visitor, not logged in" : viewer == "admin" ? $"{Brand.Name} support staff" : "a logged-in travel agency")}): {qText}\n\nHelp extracts:\n");
             foreach (var (n, h) in sources) user.Append($"[{n}] {h.Doc.Text}\n\n");
             if (products.Count > 0) user.Append("Matching listings shown to the user as cards under your answer (mention them briefly if the question is about products; never invent others):\n" + string.Join("\n", products.Select(p => $"- {p.Title} ({p.Category}{(p.Place != null ? ", " + p.Place : "")}{(p.Price is { } pr ? $", from {pr:N0} {p.Currency}" : "")})")) + "\n");
             try
@@ -305,14 +305,14 @@ public class KnowledgeService(AppDbContext db, AiService ai, IMemoryCache cache,
         }
         else answer = viewer == "public"
             ? "I couldn't find that in our help. Please use the contact form or WhatsApp on this page and our team will answer."
-            : "I couldn't find that in our help articles. A person from MP4 support will answer you here.";
+            : $"I couldn't find that in our help articles. A person from {Brand.Name} support will answer you here.";
         // A product question answered by listings counts as answered.
         if (products.Count > 0 && !confident)
         {
             answer = products.Count == 1 ? "Here is a matching option:" : $"Here are {products.Count} matching options:";
             confident = true;
         }
-        if (!confident && hits.Count > 0 && !usedAi) answer += viewer == "public" ? "" : "\n\nIf this doesn't answer it, a person from MP4 support will reply here.";
+        if (!confident && hits.Count > 0 && !usedAi) answer += viewer == "public" ? "" : $"\n\nIf this doesn't answer it, a person from {Brand.Name} support will reply here.";
         var row = new KbQuestion { UserId = userId, Channel = channel, Question = qText, Answer = Cut(answer, 4000), Confident = confident, Sources = Cut(string.Join(" | ", used.Select(s => s.Title)), 500), Ip = ip };
         db.Set<KbQuestion>().Add(row);
         await db.SaveChangesAsync();
@@ -329,7 +329,7 @@ public class KnowledgeService(AppDbContext db, AiService ai, IMemoryCache cache,
         var hits = await SearchAsync(qText, "public", 5, ownerId);
         var system = $"You are the online assistant of {brand}, a travel agency, chatting with a traveller on the agency's website. " +
             "Answer ONLY from the extracts in the user message (the agency's FAQ, its about / contact details and the details of its own listings); never invent prices, dates, inclusions or policies. " +
-            "Never mention Marketplace4Travel, MP4, other agencies or suppliers. Be warm and short (under 110 words). When listings match, invite them to open one and book it, or to send an enquiry. " +
+            $"Never mention {Brand.Name}, {Brand.Name}, other agencies or suppliers. Be warm and short (under 110 words). When listings match, invite them to open one and book it, or to send an enquiry. " +
             "If the extracts don't answer, say the team will help and suggest the enquiry form or contact details, and set confident to false. " +
             "Answer only JSON: {\"answer\":\"…\",\"confident\":true|false}.";
         var user = new StringBuilder($"Traveller's question: {qText}\n\nAbout the agency: {Cut(about, 1500)}\n\n");

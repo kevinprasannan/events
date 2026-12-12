@@ -34,7 +34,7 @@ public class BookingTimelineService(AppDbContext db, EscalationService escalatio
 
         (string Who, string Side) Party(int? userId, int? staffId, string? actorName, string role)
         {
-            if (role == "Admin") return ("MP4", "mp4");
+            if (role == "Admin") return ($"{Brand.Name}", "mp4");
             if (userId == null || role == "System") return ("Automatic", "system");
             if (!isAdmin && userId == viewerId) return (staffId != null && !string.IsNullOrWhiteSpace(actorName) ? $"You ({actorName})" : "You", "me");
             if (userId == b.BuyerId) return (b.Buyer.AgencyName, "other");

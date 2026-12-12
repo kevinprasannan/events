@@ -59,7 +59,7 @@ public class MailBoxSaved
     public string? User { get; set; }
     public string PassProtected { get; set; } = "";
     public string From { get; set; } = "";
-    public string FromName { get; set; } = "Marketplace4Travel";
+    public string FromName { get; set; } = $"{Brand.Name}";
     public List<string> Purposes { get; set; } = ["all"];
     public int PerMinute { get; set; }
     public int PerHour { get; set; }
@@ -99,7 +99,7 @@ public class MailGuard
     public static readonly List<MailPurpose> Purposes =
     [
         new("all", "Everything"), new("codes", "Login codes"), new("account", "Account emails (sign-up, approval, suspension)"),
-        new("business", "Bookings, payments and other agency emails"), new("alerts", "MP4 admin alerts and digests"), new("reports", "Sales reports and targets"),
+        new("business", "Bookings, payments and other agency emails"), new("alerts", $"{Brand.Name} admin alerts and digests"), new("reports", "Sales reports and targets"),
     ];
 
     public sealed class Box
@@ -337,7 +337,7 @@ public class MailDigestService(AppDbContext db, MailGuard guard, MessageQueue qu
     {
         var text = m.Body ?? "";
         // The alert's own text, without the greeting / "Open:" / sign-off the email adds.
-        var lines = text.Replace("\r\n", "\n").Split('\n').Where(l => !l.StartsWith("Hello ") && !l.StartsWith("Open: ") && !l.StartsWith("Team Marketplace4Travel") && l.Trim() != "Marketplace4Travel").ToList();
+        var lines = text.Replace("\r\n", "\n").Split('\n').Where(l => !l.StartsWith("Hello ") && !l.StartsWith("Open: ") && !l.StartsWith($"Team {Brand.Name}") && l.Trim() != $"{Brand.Name}").ToList();
         db.Add(new MailDigestItem
         {
             To = m.To.Length > 200 ? m.To[..200] : m.To, UserId = m.UserId, Kind = m.Kind ?? "other",
@@ -377,8 +377,8 @@ public class MailDigestService(AppDbContext db, MailGuard guard, MessageQueue qu
             $"{AgencyTime.Format(i.At, "Asia/Kolkata", "HH:mm")} · {i.Title}\n{(i.Message.Length > 220 ? i.Message[..220] + "…" : i.Message)}" + (i.Link != null && BaseUrl.Length > 0 ? $"\n{BaseUrl}{i.Link}" : "")));
         var more = items.Count > 25 ? $"\n\n…and {items.Count - 25} more in the bell." : "";
         var body = $"Hello,\n\n{items.Count} admin alert{(items.Count == 1 ? "" : "s")} since {first} (India time), in one email instead of {items.Count}. Each one is also in the bell.\n\n{counts}\n\n{list}{more}\n\n" +
-                   (BaseUrl.Length > 0 ? $"Open: {BaseUrl}/admin\n\n" : "") + "Team Marketplace4Travel";
-        return new OutgoingMessage("email", to, $"Admin alerts: {items.Count} new | Marketplace4Travel", body, items[0].UserId, Kind: "digest.admin", Link: "/admin", ToAdmin: true, IsDigest: true);
+                   (BaseUrl.Length > 0 ? $"Open: {BaseUrl}/admin\n\n" : "") + $"Team {Brand.Name}";
+        return new OutgoingMessage("email", to, $"Admin alerts: {items.Count} new | {Brand.Name}", body, items[0].UserId, Kind: "digest.admin", Link: "/admin", ToAdmin: true, IsDigest: true);
     }
     /// <summary>"Bookings: requests, confirmations…" → a short label the email's details card accepts.</summary>
     private static string Clean(string label) { var l = label.Split(':')[0].Split(',')[0].Trim(); l = Regex.Replace(l, @"[^A-Za-z0-9 /().'&-]", ""); return l.Length > 36 ? l[..36] : l; }
@@ -440,7 +440,7 @@ public class MailGuardController(AppDbContext db, MailGuard guard, MailService m
         if (b.Port is < 1 or > 65535) throw new AppException("The port must be between 1 and 65535 (usually 587 or 465).");
         row.Name = name[..Math.Min(60, name.Length)]; row.Enabled = b.Enabled; row.Host = b.Host.Trim(); row.Port = b.Port; row.UseSsl = b.UseSsl; row.User = b.User?.Trim();
         if (!string.IsNullOrEmpty(b.Password)) row.PassProtected = P.Protect(b.Password);
-        row.From = b.From!.Trim(); row.FromName = string.IsNullOrWhiteSpace(b.FromName) ? "Marketplace4Travel" : b.FromName.Trim();
+        row.From = b.From!.Trim(); row.FromName = string.IsNullOrWhiteSpace(b.FromName) ? $"{Brand.Name}" : b.FromName.Trim();
         row.Purposes = Purposes(b.Purposes); row.PerMinute = Math.Max(0, b.PerMinute); row.PerHour = Math.Max(0, b.PerHour); row.PerDay = Math.Max(0, b.PerDay);
         await mail.SetBoxesAsync(boxes);
         await audit.LogAsync(AuditCategory.Settings, "mail.box.saved", $"Mailbox \"{row.Name}\" ({row.From}) saved", null, AuditSeverity.Critical, actorName: User.Identity?.Name, actorRole: "Admin", actorUserId: User.UserId());
@@ -467,7 +467,7 @@ public class MailGuardController(AppDbContext db, MailGuard guard, MailService m
         var c = await mail.BoxConfigAsync(id) ?? throw new AppException("Save the mailbox first.");
         try
         {
-            await MailService.SendAsync(c, t.To!, "Test email | Marketplace4Travel", $"Hello,\n\nThis is a test from the mailbox \"{id}\" of Marketplace4Travel. It works.\n\nTeam Marketplace4Travel", null, null);
+            await MailService.SendAsync(c, t.To!, $"Test email | {Brand.Name}", $"Hello,\n\nThis is a test from the mailbox \"{id}\" of {Brand.Name}. It works.\n\nTeam {Brand.Name}", null, null);
             guard.Resume(id);
             return Ok(new { ok = true, message = $"Test email sent to {t.To}." });
         }

@@ -147,7 +147,7 @@ public class PaymentFulfilment(AppDbContext db, MarketService market, Notificati
             o.Paid = true; o.PaidAt = DateTime.UtcNow; o.PaymentReference = gatewayPaymentId;
             p.PayoutStatus = PayoutStatus.Pending;
             await notify.NotifyAsync(o.OwnerId, "channel.paid", "Portal order paid online",
-                $"{o.CustomerName} paid {o.Currency} {o.TotalAmount:N0} for {o.Reference} ({o.Inventory.Title}). Marketplace4Travel will transfer it to you.", "/app/my-portal?tab=orders", sms: true);
+                $"{o.CustomerName} paid {o.Currency} {o.TotalAmount:N0} for {o.Reference} ({o.Inventory.Title}). {Brand.Name} will transfer it to you.", "/app/my-portal?tab=orders", sms: true);
             await notify.NotifyAdminsAsync("payment.portal", "Payout due to portal owner",
                 $"Traveller paid INR {p.Amount:N0} for portal order {o.Reference} ({payer.AgencyName}). Transfer it and mark the payout as settled.", "/admin/payments");
         }
@@ -176,7 +176,7 @@ public class PaymentFulfilment(AppDbContext db, MarketService market, Notificati
             p.PayoutStatus = ownGw ? PayoutStatus.NotApplicable : PayoutStatus.Pending;
             var split = (paidRefs.Count > 0 ? $" For {string.Join(", ", paidRefs.Take(8))}." : "") + (toAdvance > 0 ? $" {p.Currency} {toAdvance:N0} added to the top-up balance ({conn.AdvanceBalance:N0} now)." : "");
             await notify.NotifyAsync(conn.SellerId, "credit.payment", "Buyer paid online",
-                $"{payer.AgencyName} paid {p.Currency} {p.Amount:N0} online.{split}" + (ownGw ? " It went to your own gateway." : " Marketplace4Travel will transfer it to you; the buyer's account is already updated."), "/app/network?tab=buyers");
+                $"{payer.AgencyName} paid {p.Currency} {p.Amount:N0} online.{split}" + (ownGw ? " It went to your own gateway." : $" {Brand.Name} will transfer it to you; the buyer's account is already updated."), "/app/network?tab=buyers");
             await notify.NotifyAsync(payer.Id, "credit.payment", "Payment successful",
                 $"{p.Currency} {p.Amount:N0} paid to {conn.Seller.AgencyName}.{split} Available credit: {conn.CreditLeft:N0}.", "/app/network?tab=suppliers");
             if (!ownGw)

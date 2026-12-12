@@ -49,7 +49,7 @@ public static class DomainChecks
         var msg = string.IsNullOrWhiteSpace(p.CustomDomain) ? "No own domain entered."
             : !points ? (found.Count == 0 ? $"{p.CustomDomain} doesn't resolve yet. Add the DNS records below at your domain provider; changes can take a few hours."
                                           : $"{p.CustomDomain} points to {string.Join(", ", found)}, not to this server ({string.Join(", ", server)}). Change the A record(s) below.")
-            : p.CustomDomainApproved ? $"{p.CustomDomain} points here and is live." : $"{p.CustomDomain} points here. Marketplace4Travel now sets up SSL and switches it on.";
+            : p.CustomDomainApproved ? $"{p.CustomDomain} points here and is live." : $"{p.CustomDomain} points here. {Brand.Name} now sets up SSL and switches it on.";
         return new DomainCheckDto(p.CustomDomain, points, found, subHost, subPoints, server, records, msg);
     }
 }

@@ -38,7 +38,7 @@ public static class Seeder
             }
             else
             {
-                db.Users.Add(NewUser("Mr.", "Platform", "Admin", "Marketplace4Travel", adminEmail, "9000000000", "Chennai",
+                db.Users.Add(NewUser("Mr.", "Platform", "Admin", $"{Brand.Name}", adminEmail, "9000000000", "Chennai",
                     PlanTier.PremiumPlusApi, adminPassword, UserRole.Admin));
                 await db.SaveChangesAsync();
                 logger.LogInformation("Admin account created: {Email}", adminEmail);
@@ -224,7 +224,7 @@ public static class Seeder
         if (!await db.Users.AnyAsync(u => u.Email == "test.premiumplus@test.m4t"))
         {
             // Super admin with "Switch to agency" and five test agencies (one per plan). Development demo data only.
-            db.Users.Add(NewUser("Mr.", "Prasannan", "C", "Marketplace4Travel", "prasannan@shreyastechsolutions.com", "9000010000", "Chennai",
+            db.Users.Add(NewUser("Mr.", "Prasannan", "C", $"{Brand.Name}", "prasannan@shreyastechsolutions.com", "9000010000", "Chennai",
                 PlanTier.PremiumPlusApi, "password@123", UserRole.Admin));
             var tests = new[] { (PlanTier.Basic, "basic"), (PlanTier.BasicPlus, "basicplus"), (PlanTier.Premium, "premium"), (PlanTier.PremiumPlus, "premiumplus"), (PlanTier.PremiumPlusApi, "premiumplusapi") }
                 .Select((t, i) => NewUser("Mr.", "Test", PlanRules.Name(t.Item1), $"Test Agency - {PlanRules.Name(t.Item1)}", $"test.{t.Item2}@test.m4t", $"90000100{i + 1:00}", "Chennai", t.Item1))

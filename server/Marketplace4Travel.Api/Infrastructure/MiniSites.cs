@@ -150,7 +150,7 @@ public class MiniSiteService(AppDbContext db, ServiceBilling billing, Notificati
     {
         var s = await SettingsAsync();
         var u = await db.Users.AsNoTracking().Where(x => x.Id == ownerId).Select(x => new { x.Plan, x.Status }).FirstAsync();
-        var why = !s.Enabled ? "MP4 hasn't switched mini-sites on yet." : !s.Plans!.Contains(u.Plan.ToString()) ? "Mini-sites aren't part of your plan." : null;
+        var why = !s.Enabled ? $"{Brand.Name} hasn't switched mini-sites on yet." : !s.Plans!.Contains(u.Plan.ToString()) ? "Mini-sites aren't part of your plan." : null;
         var used = await db.Set<MiniSite>().CountAsync(m => m.OwnerId == ownerId && m.ReleasedAt == null);
         return new MiniSiteEntitlement(why == null, why, s, (await channels.GetSettingsAsync()).BaseDomain, used);
     }
@@ -164,7 +164,7 @@ public class MiniSiteService(AppDbContext db, ServiceBilling billing, Notificati
     public static (string State, string Note) StateOf(MiniSite m, MiniSiteSettings s, DateTime now)
     {
         if (m.ReleasedAt != null) return ("released", "The event is over and the address was released.");
-        if (m.SuspendedAt != null) return ("suspended", $"Taken down by MP4{(m.SuspendReason != null ? $": {m.SuspendReason}" : "")}.");
+        if (m.SuspendedAt != null) return ("suspended", $"Taken down by {Brand.Name}{(m.SuspendReason != null ? $": {m.SuspendReason}" : "")}.");
         if (m.Kind == "Event" && (m.ClosedAt != null || ClosesAt(m) is { } c0 && now >= c0))
         {
             var c = ClosesAt(m) ?? m.ClosedAt!.Value;
@@ -364,7 +364,7 @@ public class MiniSiteService(AppDbContext db, ServiceBilling billing, Notificati
         {
             var ent = await EntitlementAsync(ownerId);
             if (!ent.Available) throw new AppException(ent.WhyNot ?? "Mini-sites are not available.");
-            if (m.SuspendedAt != null) throw new AppException("MP4 has taken this site down. Contact MP4 support.");
+            if (m.SuspendedAt != null) throw new AppException($"{Brand.Name} has taken this site down. Contact {Brand.Name} support.");
             // An event site may be information only (programme, venue, notices, a link to its own registration); product sites sell.
             if (Listings(m).Count == 0 && m.Kind != "Event") throw new AppException("Add at least one listing before going live.");
             if (ClosesAt(m) is { } c && DateTime.UtcNow >= c) throw new AppException("This event is already over.");
@@ -421,7 +421,7 @@ public class MiniSiteService(AppDbContext db, ServiceBilling billing, Notificati
         {
             var why = Clip(r.Reason, 300) ?? throw new AppException("Write why the site is taken down; the agency is told.");
             m.SuspendedAt = DateTime.UtcNow; m.SuspendReason = why;
-            await notify.NotifyAsync(m.OwnerId, "minisite.suspended", "Mini-site taken down", $"MP4 has taken your mini-site \"{m.Title}\" down: {why}", "/app/mini-sites");
+            await notify.NotifyAsync(m.OwnerId, "minisite.suspended", "Mini-site taken down", $"{Brand.Name} has taken your mini-site \"{m.Title}\" down: {why}", "/app/mini-sites");
         }
         else
         {

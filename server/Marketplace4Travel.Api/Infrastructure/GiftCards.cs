@@ -156,7 +156,7 @@ public class GiftCardService(AppDbContext db, ServiceBilling billing, Notificati
     public async Task<GiftEntitlement> EntitlementAsync(int userId)
     {
         var s = await SettingsAsync();
-        if (!s.Enabled) return new(false, "MP4 has switched coupons & vouchers off.", s);
+        if (!s.Enabled) return new(false, $"{Brand.Name} has switched coupons & vouchers off.", s);
         var plan = await db.Users.AsNoTracking().Where(u => u.Id == userId).Select(u => u.Plan).FirstOrDefaultAsync();
         if (!s.Plans!.Contains(plan.ToString())) return new(false, $"Not in your plan ({PlanRules.Name(plan)}). See Plans.", s);
         return new(true, null, s);
@@ -188,7 +188,7 @@ public class GiftCardService(AppDbContext db, ServiceBilling billing, Notificati
         var vals = ParseValues(r.Values ?? "");
         if (vals.Count == 0 && !r.AllowCustom) throw new AppException(t.Unit == "Uses" ? "Enter the number of uses on offer, e.g. 1, 5, 10." : "Enter the values on offer, e.g. 1000, 2000, 5000.");
         if (vals.Count > 10) throw new AppException("Up to 10 values.");
-        if (t.Unit == "Money" && vals.Any(v => v > s.MaxValue)) throw new AppException($"MP4 allows cards up to {s.MaxValue:N0}.");
+        if (t.Unit == "Money" && vals.Any(v => v > s.MaxValue)) throw new AppException($"{Brand.Name} allows cards up to {s.MaxValue:N0}.");
         if (t.Unit == "Uses" && vals.Any(v => v != Math.Floor(v) || v > 1000)) throw new AppException("Uses must be whole numbers up to 1,000.");
         t.Values = string.Join(",", vals.Select(v => v.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)));
         t.AllowCustom = r.AllowCustom;
@@ -196,8 +196,8 @@ public class GiftCardService(AppDbContext db, ServiceBilling billing, Notificati
         if (!RoeService.Currencies.Contains(t.Currency)) throw new AppException("Pick a currency from the list.");
         t.ValidDays = Math.Clamp(r.ValidDays, 0, s.MaxValidDays);
         t.Audience = issuerId == 0 ? "Agencies" : r.Audience == "Agencies" ? "Agencies" : "Customers";
-        if (issuerId != 0 && t.Audience == "Agencies" && !s.SuppliersToAgencies) throw new AppException("MP4 has switched off cards for other agencies.");
-        if (issuerId != 0 && t.Audience == "Customers" && !s.AgenciesToCustomers) throw new AppException("MP4 has switched off cards for customers.");
+        if (issuerId != 0 && t.Audience == "Agencies" && !s.SuppliersToAgencies) throw new AppException($"{Brand.Name} has switched off cards for other agencies.");
+        if (issuerId != 0 && t.Audience == "Customers" && !s.AgenciesToCustomers) throw new AppException($"{Brand.Name} has switched off cards for customers.");
         t.UseAtBooking = t.Unit == "Money" && t.Audience == "Agencies" && issuerId != 0 && r.UseAtBooking;
         t.Color = r.Color is { Length: 7 } c && c[0] == '#' && c[1..].All(Uri.IsHexDigit) ? c : "#124e78";
         t.Image = r.Image is { } im && (im.StartsWith("/uploads/") || im.StartsWith("/demo/")) && im.Length <= 300 ? im : null;
@@ -222,7 +222,7 @@ public class GiftCardService(AppDbContext db, ServiceBilling billing, Notificati
         var value = Math.Round(r.Value, 2);
         if (value <= 0) throw new AppException("Enter the card's value.");
         if (!t.AllowCustom && !ParseValues(t.Values).Contains(value)) throw new AppException($"Pick one of the values of \"{t.Title}\".");
-        if (t.Unit == "Money" && value > s.MaxValue) throw new AppException($"MP4 allows cards up to {s.MaxValue:N0}.");
+        if (t.Unit == "Money" && value > s.MaxValue) throw new AppException($"{Brand.Name} allows cards up to {s.MaxValue:N0}.");
         if (t.Unit == "Uses" && (value != Math.Floor(value) || value > 1000)) throw new AppException("Uses must be a whole number up to 1,000.");
         User? holder = null;
         if (t.Audience == "Agencies")
@@ -318,7 +318,7 @@ public class GiftCardService(AppDbContext db, ServiceBilling billing, Notificati
     public static string StateOf(GiftCard c, DateTime now) =>
         c.Status == "Cancelled" ? "Cancelled" : c.ExpiresAt is { } ex && ex < now ? "Expired" : c.Balance <= 0 ? "Used" : c.Balance < c.Value ? "Part used" : "Active";
 
-    private async Task<string> IssuerNameAsync(int issuerId) => issuerId == 0 ? "Marketplace4Travel" :
+    private async Task<string> IssuerNameAsync(int issuerId) => issuerId == 0 ? $"{Brand.Name}" :
         await db.Users.AsNoTracking().Where(u => u.Id == issuerId).Select(u => u.AgencyName).FirstOrDefaultAsync() ?? "Agency";
 
     public async Task<List<GiftCardDto>> CardDtosAsync(List<int> ids, string? issuerName, bool withUses = false)
@@ -345,7 +345,7 @@ public class GiftCardService(AppDbContext db, ServiceBilling billing, Notificati
         }
         return cards.OrderByDescending(c => c.Id).Select(c => new GiftCardDto(c.Id, c.Code, c.TypeId, c.Kind, c.Unit, c.Title, c.Value, c.Balance, c.Currency, StateOf(c, now),
             c.HolderAgencyId, c.HolderAgencyId is { } h ? names.GetValueOrDefault(h) : null, c.HolderName, c.HolderEmail, c.HolderPhone, c.Message, c.SoldVia, c.PaidHow, c.PaymentRef,
-            c.Price, c.BatchRef, c.ExpiresAt, c.CreatedAt, c.CreatedByName, c.SentAt, c.CancelReason, c.IssuerId == 0 ? "Marketplace4Travel" : names.GetValueOrDefault(c.IssuerId) ?? "Agency",
+            c.Price, c.BatchRef, c.ExpiresAt, c.CreatedAt, c.CreatedByName, c.SentAt, c.CancelReason, c.IssuerId == 0 ? $"{Brand.Name}" : names.GetValueOrDefault(c.IssuerId) ?? "Agency",
             c.IssuerId, colors.GetValueOrDefault(c.TypeId) ?? "#124e78", withUses ? uses.GetValueOrDefault(c.Id) ?? [] : null, c.GiverName, c.GiverEmail, c.GiverPhone)).ToList();
     }
 
@@ -427,7 +427,7 @@ public class GiftCardService(AppDbContext db, ServiceBilling billing, Notificati
     public async Task<GiftCardDto> ToWalletAsync(int agencyId, int id)
     {
         var c = await db.GiftCards.FirstOrDefaultAsync(x => x.Id == id && x.HolderAgencyId == agencyId) ?? throw new AppException("Card not found.", 404);
-        if (c.IssuerId != 0) throw new AppException("Only Marketplace4Travel cards go into Wallet & Services. Use this card with its issuer.");
+        if (c.IssuerId != 0) throw new AppException($"Only {Brand.Name} cards go into Wallet & Services. Use this card with its issuer.");
         if (c.Unit != "Money" || c.Currency != "INR") throw new AppException("This card can't be added to the wallet.");
         Usable(c, c.Balance);
         var amount = c.Balance;
@@ -499,7 +499,7 @@ public class GiftCardService(AppDbContext db, ServiceBilling billing, Notificati
         var t = await db.GiftCardTypes.AsNoTracking().FirstAsync(x => x.Id == c.TypeId);
         var issuer = c.IssuerId == 0 ? null : await db.Users.AsNoTracking().Where(u => u.Id == c.IssuerId).Select(u => new { u.AgencyName }).FirstOrDefaultAsync();
         var logo = c.IssuerId == 0 ? "/logo.png" : await db.Portals.AsNoTracking().Where(p => p.OwnerId == c.IssuerId).Select(p => p.LogoUrl).FirstOrDefaultAsync();
-        return new GiftPublicDto(c.Code, c.Title, c.Kind, c.Unit, c.Value, c.Balance, c.Currency, StateOf(c, DateTime.UtcNow), c.ExpiresAt, issuer?.AgencyName ?? "Marketplace4Travel",
+        return new GiftPublicDto(c.Code, c.Title, c.Kind, c.Unit, c.Value, c.Balance, c.Currency, StateOf(c, DateTime.UtcNow), c.ExpiresAt, issuer?.AgencyName ?? $"{Brand.Name}",
             logo, c.HolderName, c.Message, t.Terms, t.Color, t.Image, t.Description, c.GiverName);
     }
 

@@ -428,6 +428,6 @@ public class TicketReportsController(TicketResale tickets) : ControllerBase
     public async Task<IActionResult> Report(TicketReportRequest r)
     {
         var rep = await tickets.ReportAsync(r, HttpContext.Connection.RemoteIpAddress?.ToString());
-        return Ok(new { reference = rep.Reference, message = $"Thank you. Your report {rep.Reference} was sent to the Marketplace4Travel team; we reply by email." });
+        return Ok(new { reference = rep.Reference, message = $"Thank you. Your report {rep.Reference} was sent to the {Brand.Name} team; we reply by email." });
     }
 }

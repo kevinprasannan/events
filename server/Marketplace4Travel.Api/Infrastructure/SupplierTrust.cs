@@ -455,7 +455,7 @@ public class TrustService(AppDbContext db, NotificationService notify, MarketSer
     public async Task MarkRefundedAsync(Booking b, string? reference)
     {
         if (b.Status != BookingStatus.Cancelled || b.PaymentStatus != BookingPaymentStatus.Paid) throw new AppException("Only cancelled bookings that were paid can be marked refunded.");
-        if (b.PaidVia == PaymentMode.Online) throw new AppException("This booking was paid on the platform; Marketplace4Travel handles its refund.");
+        if (b.PaidVia == PaymentMode.Online) throw new AppException($"This booking was paid on the platform; {Brand.Name} handles its refund.");
         if (b.RefundedAt != null) throw new AppException("Already marked refunded.");
         b.RefundedAt = DateTime.UtcNow; b.RefundReference = string.IsNullOrWhiteSpace(reference) ? null : reference.Trim();
         await notify.NotifyAsync(b.BuyerId, "booking.refunded", "Refund sent", $"{b.Seller.AgencyName} says it refunded {b.Currency} {b.TotalAmount:N0} for {b.Reference}{(b.RefundReference != null ? $" (ref {b.RefundReference})" : "")}. Not received? Open the booking to raise a dispute.", "/app/cancellations");

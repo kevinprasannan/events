@@ -132,7 +132,7 @@ public class CustomerMessageService(AppDbContext db, WhatsAppService wa, IConfig
             var done = (row?.Value ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries).ToHashSet();
             var name = string.IsNullOrWhiteSpace(b.CustomerName) ? "traveller" : b.CustomerName!.Trim();
             var contact = $"{b.Buyer.AgencyName}{(b.Buyer.Phone is { Length: > 0 } ph ? ", " + (Phones.Normalise(ph, b.Buyer.MarketCode) ?? ph) : "")}";
-            var url = $"{(BaseUrl.Length > 0 ? BaseUrl : "https://marketplace4travel.com")}/voucher/{await VoucherLinks.TokenAsync(db, b.Id)}";
+            var url = $"{(BaseUrl.Length > 0 ? BaseUrl : Brand.SiteUrl)}/voucher/{await VoucherLinks.TokenAsync(db, b.Id)}";
             string? step = null, purpose = null, text = null;
             var hasTicket = b.SupplierReference is { Length: > 0 } || b.TicketDetails is { Length: > 0 } || b.FulfilledAt != null;
             var fresh = a.CustomerSince == null || (b.ConfirmedAt ?? b.CreatedAt) >= a.CustomerSince;

@@ -114,7 +114,7 @@ public class PaymentClaimService(AppDbContext db, MarketService market, Notifica
     {
         PaymentClaimStatus.Pending => "Level 1 of 2: waiting for the supplier to confirm receipt",
         PaymentClaimStatus.PendingBuyer => "Level 2 of 2: waiting for the buyer agency to confirm the amount and reference",
-        PaymentClaimStatus.Disputed => "Disputed: MP4 support is checking",
+        PaymentClaimStatus.Disputed => $"Disputed: {Brand.Name} support is checking",
         PaymentClaimStatus.Approved => c.AutoConfirmed ? "Verified (level 2 confirmed automatically after the time limit)" : c.BuyerConfirmedAt != null ? "Verified at both levels" : "Approved",
         PaymentClaimStatus.Rejected => "Not approved",
         _ => "Withdrawn",

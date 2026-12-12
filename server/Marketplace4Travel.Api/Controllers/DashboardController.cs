@@ -103,8 +103,8 @@ public class SupportController(AppDbContext db, NotificationService notify, Cust
                 var a = await kb.AnswerAsync($"{t.Subject}\n{t.Message}", "agency", "ticket", me.Id, null);
                 if (a.Confident)
                 {
-                    t.Reply = $"{(await AssistantProfiles.GetAsync(db)).Name}, MP4 assistant (automatic answer from our help):\n{a.Answer}" + (a.Sources.Count > 0 ? $"\n\nFrom: {string.Join(" · ", a.Sources.Select(x => x.Title))}" : "") +
-                        "\n\nYour ticket stays open: MP4 support will follow up if you need more help.";
+                    t.Reply = $"{(await AssistantProfiles.GetAsync(db)).Name}, {Brand.Name} assistant (automatic answer from our help):\n{a.Answer}" + (a.Sources.Count > 0 ? $"\n\nFrom: {string.Join(" · ", a.Sources.Select(x => x.Title))}" : "") +
+                        $"\n\nYour ticket stays open: {Brand.Name} support will follow up if you need more help.";
                     await notify.NotifyAsync(me.Id, "support.reply", "Answer to your support ticket", $"#{t.Id} {t.Subject}: answered from our help.", "/app/support");
                     await db.SaveChangesAsync();
                 }

@@ -249,9 +249,9 @@ public class TranslationService(AppDbContext db, IMemoryCache cache, IWebHostEnv
     {
         var name = Langs.First(l => l.Code == lang).Name;
         var input = new JsonObject { ["items"] = new JsonArray(texts.Select((t, i) => (JsonNode)new JsonObject { ["i"] = i, ["t"] = t }).ToArray()) };
-        var system = $"You translate the user interface and travel content of Marketplace4Travel, a B2B travel marketplace for travel agencies, from English into {name}. " +
+        var system = $"You translate the user interface and travel content of {Brand.Name}, a B2B travel marketplace for travel agencies, from English into {name}. " +
             "Use natural, polite business wording a travel agent in that market would use. Keep placeholders like {name} or {0} exactly as they are, keep numbers, " +
-            "currency codes, flight numbers, airport codes, brand names (Marketplace4Travel, MP4, WhatsApp, Razorpay) and URLs unchanged. Do not add explanations. " +
+            $"currency codes, flight numbers, airport codes, brand names ({Brand.Name}, {Brand.Name}, WhatsApp, Razorpay) and URLs unchanged. Do not add explanations. " +
             "Answer only JSON: {\"items\":[{\"i\":0,\"t\":\"translation\"}]} with every i from the input.";
         try
         {

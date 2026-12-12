@@ -23,9 +23,9 @@ public class AgencyUsageService(AppDbContext db, RoeService roe)
     // Key, label, group, kind ("yes" = on / off, "count" = a number), hint
     public static readonly (string Key, string Label, string Group, string Kind, string? Hint)[] Defs =
     [
-        ("wa", "WhatsApp alerts on", "Own setup", "yes", "Any way: MP4's number or own account"),
+        ("wa", "WhatsApp alerts on", "Own setup", "yes", $"Any way: {Brand.Name}'s number or own account"),
         ("wa_own", "Own WhatsApp account", "Own setup", "yes", "Own NEXA address + key"),
-        ("wa_mp4", "WhatsApp on MP4's number", "Own setup", "yes", null),
+        ("wa_mp4", $"WhatsApp on {Brand.Name}'s number", "Own setup", "yes", null),
         ("mail_own", "Own email (SMTP)", "Own setup", "yes", "Emails to their customers go from their own mailbox"),
         ("mail_in", "Email enquiries into CRM", "Own setup", "yes", null),
         ("gateway", "Own payment gateway", "Own setup", "count", "Razorpay / Paytm connected"),
@@ -41,7 +41,7 @@ public class AgencyUsageService(AppDbContext db, RoeService roe)
         ("my_agents", "My agents (own agents)", "Network", "count", "Buyers marked as the seller's own agents"),
         ("joined", "Joined by their join link", "Network", "count", null),
         ("listings", "Active listings", "Selling", "count", "Own listings on sale (not resale copies, supplier-API or one-off)"),
-        ("show_home", "Fares on MP4 home page", "Selling", "yes", null),
+        ("show_home", $"Fares on {Brand.Name} home page", "Selling", "yes", null),
         ("offers", "Offers & vouchers", "Selling", "count", null),
         ("gift_cards", "Coupons & vouchers sold", "Selling", "count", "Food coupons, service vouchers and gift cards issued (not cancelled)"),
         ("announcements", "Deal announcements", "Selling", "count", null),
@@ -69,7 +69,7 @@ public class AgencyUsageService(AppDbContext db, RoeService roe)
     /// for the period (wallet = now). Only computed when asked.</summary>
     public static readonly (string Key, string Label, string Group, string Kind, string? Hint)[] FinanceDefs =
     [
-        ("fin_paid_mp4", "Paid to MP4", "Finance", "money", "Plans, wallet top-ups, service bills and platform-fee bills paid in the period"),
+        ("fin_paid_mp4", $"Paid to {Brand.Name}", "Finance", "money", "Plans, wallet top-ups, service bills and platform-fee bills paid in the period"),
         ("fin_plan", "Plan & add-on payments", "Finance", "money", "Plan purchases paid in the period"),
         ("fin_spend", "Add-on & service spend", "Finance", "money", "Charged from Wallet & Services in the period (WhatsApp, AI, scanner, planner, CRM, announcements, price service…)"),
         ("fin_fees", "Platform fees billed", "Finance", "money", "Monthly platform-fee bills for months in the period"),

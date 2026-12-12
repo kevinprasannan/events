@@ -186,7 +186,7 @@ public class ManualPayService(AppDbContext db, MarketService market, Notificatio
         var owner = await db.Users.AsNoTracking().Where(x => x.Id == agencyId).Select(x => new { x.FirstName, x.LastName, x.AgencyName }).FirstOrDefaultAsync();
         var full = owner == null ? "" : $"{owner.FirstName} {owner.LastName}".Trim();
         var name = owner == null ? "Owner" : $"{(full.Length > 0 ? full : owner.AgencyName)} (owner)";
-        return new SellerActor(0, null, u?.IsSwitched() == true ? $"{name}, by MP4 admin switched in" : name);
+        return new SellerActor(0, null, u?.IsSwitched() == true ? $"{name}, by {Brand.Name} admin switched in" : name);
     }
     /// <summary>Level 1 ("Money arrived"): the owner, a Manager or Staff; not Read-only.</summary>
     public static bool CanLevel1(SellerActor a) => a.Role != StaffRole.ReadOnly;
@@ -197,7 +197,7 @@ public class ManualPayService(AppDbContext db, MarketService market, Notificatio
         level1StaffId != 0 || await db.StaffMembers.AnyAsync(m => m.AgencyId == sellerId && m.Active && m.Role == StaffRole.Manager);
     /// <summary>The rule for a solo seller: the admin's choice, or "Alone" for agencies on the allow list.</summary>
     public static string SoloMode(ManualPaySettingsDto s, int sellerId) => (s.SoloAllowed ?? []).Contains(sellerId) ? "Alone" : s.Solo;
-    public const string SoloRefused = "Add a staff login (Manager) to approve manual payments, or ask MP4 to allow single-person approval. Level 2 needs a second person.";
+    public static string SoloRefused => $"Add a staff login (Manager) to approve manual payments, or ask {Brand.Name} to allow single-person approval. Level 2 needs a second person.";
 
     /// <summary>The next step for this person on a new-flow claim at their seller: ("level1" | "level2" | "level2-retype" | null, why not / how long).</summary>
     public async Task<(string? Step, string? Note)> NextStepAsync(PaymentClaim c, SellerActor a)
@@ -401,7 +401,7 @@ public class ManualPayService(AppDbContext db, MarketService market, Notificatio
         c.DisputeReason = string.IsNullOrWhiteSpace(reason) ? throw new AppException("Tell us what doesn't match (amount, reference or date).") : reason.Trim()[..Math.Min(300, reason.Trim().Length)];
         c.Status = PaymentClaimStatus.Disputed;
         await notify.NotifyAsync(c.SellerId, "payment.disputed", "Payment disputed by the buyer",
-            $"{c.Buyer.AgencyName} says the payment of {c.Currency} {c.Final:N0} for {What(c)} doesn't match: {c.DisputeReason}. {(PlatformRole.HandlesServiceIssues ? "MP4 support will check with both of you." : "Check with them, then correct the amount or cancel it.")}", "/app/payments", sms: true);
+            $"{c.Buyer.AgencyName} says the payment of {c.Currency} {c.Final:N0} for {What(c)} doesn't match: {c.DisputeReason}. {(PlatformRole.HandlesServiceIssues ? $"{Brand.Name} support will check with both of you." : "Check with them, then correct the amount or cancel it.")}", "/app/payments", sms: true);
         if (PlatformRole.HandlesServiceIssues) await notify.NotifyAdminsAsync("payment.disputed", "Manual payment disputed",
             $"{c.Buyer.AgencyName} disputes {c.Currency} {c.Final:N0} recorded by {c.Seller.AgencyName} for {What(c)}: {c.DisputeReason}", "/admin/payments");
         await LogAsync(buyerId, "payment.manual.disputed", $"Manual payment disputed: {c.Currency} {c.Final:N2}: {c.DisputeReason}", c, AuditSeverity.Warning);
@@ -471,16 +471,16 @@ public class ManualPayService(AppDbContext db, MarketService market, Notificatio
     /// <summary>MP4 decides a disputed or stuck payment: verify (applied) or reject.</summary>
     public async Task<PaymentClaim> AdminResolveAsync(int adminId, int id, bool verify, string? note)
     {
-        if (!PlatformRole.HandlesServiceIssues) throw new AppException("Manual payments are settled between the buyer agency and the supplier. MP4 can follow them but doesn't decide them.");
+        if (!PlatformRole.HandlesServiceIssues) throw new AppException($"Manual payments are settled between the buyer agency and the supplier. {Brand.Name} can follow them but doesn't decide them.");
         var c = await db.PaymentClaims.Include(x => x.Booking).Include(x => x.Seller).Include(x => x.Buyer).FirstOrDefaultAsync(x => x.Id == id) ?? throw new AppException("Not found", 404);
         if (!Open.Contains(c.Status)) throw new AppException("This payment was already handled.");
         c.AdminNote = string.IsNullOrWhiteSpace(note) ? throw new AppException("Write what you checked (e.g. bank statement matches).") : note.Trim()[..Math.Min(300, note.Trim().Length)];
         c.AdminId = adminId;
         if (verify) { c.SupplierConfirmedAt ??= DateTime.UtcNow; c.BuyerConfirmedAt ??= DateTime.UtcNow; await ApplyAsync(c); }
-        else { c.Status = PaymentClaimStatus.Rejected; c.ReviewNote = $"MP4: {c.AdminNote}"; c.ReviewedAt = DateTime.UtcNow; }
-        var msg = $"MP4 support {(verify ? "verified" : "did not approve")} the payment of {c.Currency} {c.Final:N0} for {What(c)}: {c.AdminNote}";
-        await notify.NotifyAsync(c.BuyerId, "payment.resolved", verify ? "Payment verified by MP4" : "Payment not approved", msg, "/app/payments?tab=pay");
-        await notify.NotifyAsync(c.SellerId, "payment.resolved", verify ? "Payment verified by MP4" : "Payment not approved", msg, "/app/payments");
+        else { c.Status = PaymentClaimStatus.Rejected; c.ReviewNote = $"{Brand.Name}: {c.AdminNote}"; c.ReviewedAt = DateTime.UtcNow; }
+        var msg = $"{Brand.Name} support {(verify ? "verified" : "did not approve")} the payment of {c.Currency} {c.Final:N0} for {What(c)}: {c.AdminNote}";
+        await notify.NotifyAsync(c.BuyerId, "payment.resolved", verify ? $"Payment verified by {Brand.Name}" : "Payment not approved", msg, "/app/payments?tab=pay");
+        await notify.NotifyAsync(c.SellerId, "payment.resolved", verify ? $"Payment verified by {Brand.Name}" : "Payment not approved", msg, "/app/payments");
         var name = await db.Users.AsNoTracking().Where(u => u.Id == adminId).Select(u => u.FullName).FirstAsync();
         await audit.LogAsync(AuditCategory.Money, verify ? "payment.manual.admin_verified" : "payment.manual.admin_rejected", msg, c.BuyerId, AuditSeverity.Warning,
             actorName: name, actorRole: "Admin", actorUserId: adminId, entityType: "PaymentClaim", entityId: c.Id.ToString());
@@ -502,9 +502,9 @@ public class ManualPayService(AppDbContext db, MarketService market, Notificatio
         {
             c.EscalatedAt = t; esc++;
             await notify.NotifyAsync(c.SellerId, "payment.overdue", "Confirm the payment now",
-                $"{c.Buyer.AgencyName} sent {c.Currency} {c.Amount:N0} for {What(c)} {s.SupplierHours} hours ago. Confirm receipt or reject it{(PlatformRole.HandlesServiceIssues ? "; MP4 support has been told" : "")}.", "/app/payments", sms: true, whatsapp: true);
+                $"{c.Buyer.AgencyName} sent {c.Currency} {c.Amount:N0} for {What(c)} {s.SupplierHours} hours ago. Confirm receipt or reject it{(PlatformRole.HandlesServiceIssues ? $"; {Brand.Name} support has been told" : "")}.", "/app/payments", sms: true, whatsapp: true);
             await notify.NotifyAsync(c.BuyerId, "payment.overdue", "Supplier hasn't confirmed your payment",
-                $"{c.Seller.AgencyName} hasn't confirmed your payment of {c.Currency} {c.Amount:N0} for {What(c)} within {s.SupplierHours} hours. {(PlatformRole.HandlesServiceIssues ? "MP4 support is following up." : "We've reminded them; you can contact them directly.")}", "/app/payments?tab=pay");
+                $"{c.Seller.AgencyName} hasn't confirmed your payment of {c.Currency} {c.Amount:N0} for {What(c)} within {s.SupplierHours} hours. {(PlatformRole.HandlesServiceIssues ? $"{Brand.Name} support is following up." : "We've reminded them; you can contact them directly.")}", "/app/payments?tab=pay");
             if (PlatformRole.HandlesServiceIssues) await notify.NotifyAdminsAsync("payment.overdue", "Manual payment not confirmed by supplier",
                 $"{c.Seller.AgencyName} hasn't confirmed {c.Currency} {c.Amount:N0} from {c.Buyer.AgencyName} ({What(c)}) within {s.SupplierHours} hours.", "/admin/payments");
             await LogAsync(null, "payment.manual.escalated", $"Level 1 not done in {s.SupplierHours} h: escalated", c, AuditSeverity.Warning);
@@ -518,7 +518,7 @@ public class ManualPayService(AppDbContext db, MarketService market, Notificatio
             {
                 try { c.AutoConfirmed = true; c.BuyerConfirmedAt = t; await ApplyAsync(c); auto++; }
                 catch (AppException e) { c.AutoConfirmed = false; c.BuyerConfirmedAt = null; c.EscalatedAt = t;
-                    if (PlatformRole.HandlesServiceIssues) await notify.NotifyAdminsAsync("payment.overdue", "Manual payment needs MP4", $"Could not confirm automatically: {e.Message}", "/admin/payments");
+                    if (PlatformRole.HandlesServiceIssues) await notify.NotifyAdminsAsync("payment.overdue", $"Manual payment needs {Brand.Name}", $"Could not confirm automatically: {e.Message}", "/admin/payments");
                     else await notify.NotifyAsync(c.SellerId, "payment.overdue", "Payment could not be confirmed automatically", $"{What(c)}: {e.Message} Settle it with {c.Buyer.AgencyName}.", "/app/payments");
                     continue; }
                 var msg = $"The payment of {c.Currency} {c.Final:N0} for {What(c)} was confirmed automatically: no answer from the buyer agency within {s.BuyerHours} hours.";

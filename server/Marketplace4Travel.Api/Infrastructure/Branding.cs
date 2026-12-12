@@ -26,7 +26,7 @@ public class BrandingController(AppDbContext db, AuditService audit) : Controlle
     public static readonly BrandLogo[] BuiltIn =
     [
         new("tripgaruda", "TripGaruda (Garuda wing)", "/logo.png?v=3", true),
-        new("mp4-orbit", "MP4 orbit", "/logo-mp4.png", true),
+        new("mp4-orbit", "Orbit logo (old)", "/logo-mp4.png", true),
         new("classic", "Classic logo", "/logo-old.png", true),
     ];
     private static string? _cachedUrl;

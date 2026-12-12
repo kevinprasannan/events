@@ -134,7 +134,7 @@ public class AccountController(AppDbContext db, NotificationService notify, Toke
         if (await db.PlanRequests.AnyAsync(r => r.UserId == u.Id && r.Status == RequestStatus.Pending))
             throw new AppException("You already have a pending plan request.");
         if (req.PaymentMode == PaymentMode.Offline && req.RequestedPlan > u.Plan && await HttpContext.RequestServices.GetRequiredService<AutoRenewService>().PlansOnlineOnlyAsync())
-            throw new AppException("Plans are paid online through Marketplace4Travel's payment gateway. Choose Pay online.");
+            throw new AppException($"Plans are paid online through {Brand.Name}'s payment gateway. Choose Pay online.");
         if (req.PaymentMode == PaymentMode.Offline && req.RequestedPlan > u.Plan && string.IsNullOrWhiteSpace(req.PaymentReference))
             throw new AppException("Enter the payment reference (UTR / cheque / transaction number) for offline payment.");
 

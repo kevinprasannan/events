@@ -119,7 +119,7 @@ builder.Services.AddScoped<OtpService>();
 builder.Services.AddScoped<MarketService>();
 builder.Services.AddScoped<StockInsights>();
 // Encryption keys for saved API keys. On a server keep them outside the app folder (DataProtection:KeysPath) and back them up.
-builder.Services.AddDataProtection().SetApplicationName("Marketplace4Travel")
+builder.Services.AddDataProtection().SetApplicationName("Marketplace4Travel") /* fixed code name: changing it would make the saved keys unreadable; never the brand */
     .PersistKeysToFileSystem(new DirectoryInfo(config["DataProtection:KeysPath"] ?? Path.Combine(builder.Environment.ContentRootPath, "keys")));
 // Cluster mode: the keys live in the database so every server can read secrets saved on another (the folder's keys are copied in once).
 if (Cluster.Enabled)

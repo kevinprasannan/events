@@ -436,7 +436,7 @@ public class TripCheckService(AppDbContext db, IMemoryCache cache, NotificationS
     }
 
     // ---------------- The job: reminders, late alerts, traveller messages ----------------
-    private string BaseUrl => (config["App:BaseUrl"] ?? "").TrimEnd('/') is { Length: > 0 } u ? u : "https://marketplace4travel.com";
+    private string BaseUrl => (config["App:BaseUrl"] ?? "").TrimEnd('/') is { Length: > 0 } u ? u : Brand.SiteUrl;
 
     public async Task<int> RunAsync(DateTime? at = null, CancellationToken ct = default)
     {
@@ -604,7 +604,7 @@ public class TripChecksController(TripCheckService svc, AppDbContext db, AuditSe
     [HttpPost("/api/bookings/{id:int}/checklist")]
     public async Task<TripChecklistDto> Tick(int id, TripCheckTickRequest r)
     {
-        if (User.IsInRole(nameof(UserRole.Admin))) throw new AppException("MP4 watches the checklist; the agencies tick it.", 403);
+        if (User.IsInRole(nameof(UserRole.Admin))) throw new AppException($"{Brand.Name} watches the checklist; the agencies tick it.", 403);
         if (User.StaffRoleOf() == StaffRole.ReadOnly && !User.IsSwitched()) throw new AppException("A read-only login can't change the checklist.", 403);
         return await svc.TickAsync(id, User.UserId(), User.IsSwitched() ? null : User.StaffId(), User.IsSwitched() ? null : User.StaffName(), r);
     }

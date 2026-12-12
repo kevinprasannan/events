@@ -425,7 +425,7 @@ public static class SalesTargetAlerts
             var s = await db.StaffMembers.AsNoTracking().Where(x => x.Id == -w && x.AgencyId == owner && x.Active).Select(x => new { x.Name, x.Email }).FirstOrDefaultAsync();
             if (s == null || string.IsNullOrWhiteSpace(s.Email)) continue;
             var agency = await db.Users.AsNoTracking().Where(u => u.Id == owner).Select(u => u.AgencyName).FirstAsync();
-            queue.Enqueue(new OutgoingMessage("email", s.Email, $"{title} | {agency}", $"Hello {s.Name},\n\n{msg}\n\nSee it on Marketplace4Travel → Sales targets.", null, false, owner));
+            queue.Enqueue(new OutgoingMessage("email", s.Email, $"{title} | {agency}", $"Hello {s.Name},\n\n{msg}\n\nSee it on {Brand.Name} → Sales targets.", null, false, owner));
         }
     }
 }

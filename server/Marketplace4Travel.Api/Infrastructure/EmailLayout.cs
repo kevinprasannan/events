@@ -15,7 +15,9 @@ public record EmailFact(string Label, string Value);
 /// </summary>
 public static partial class EmailLayout
 {
-    private const string Brand = "#124e78", Orange = "#b45309", Paper = "#f3f6f8", Ink = "#0f1f2c", Muted = "#566576", Line = "#d9e2e8";
+    /// <summary>The main colour from the brand setting (Admin → Brand & logo).</summary>
+    private static string BrandColour => Brand.Current.Primary;
+    private const string Orange = "#b45309", Paper = "#f3f6f8", Ink = "#0f1f2c", Muted = "#566576", Line = "#d9e2e8";
 
     public record Content(string Title, string? Greeting = null, List<string>? Paragraphs = null, IReadOnlyList<EmailFact>? Facts = null, string? Code = null,
         string? CodeNote = null, string? ButtonText = null, string? ButtonUrl = null, string? Note = null, string? SignOff = null, string? Preheader = null,
@@ -27,7 +29,7 @@ public static partial class EmailLayout
     private static string Text(string s)
     {
         var e = H(s);
-        e = UrlRx().Replace(e, m => $"<a href=\"{m.Value}\" style=\"color:{Brand};text-decoration:underline\">{m.Value}</a>");
+        e = UrlRx().Replace(e, m => $"<a href=\"{m.Value}\" style=\"color:{BrandColour};text-decoration:underline\">{m.Value}</a>");
         return e.Replace("\n", "<br>");
     }
 
@@ -39,7 +41,7 @@ public static partial class EmailLayout
     /// <param name="logoUrl">An absolute logo address for MP4's own emails; null = the brand name only (agency emails).</param>
     public static string Render(Content c, string brand, string? logoUrl, string footer)
     {
-        var accent = c.Tone switch { "good" => "#15803d", "warn" => "#b45309", "bad" => "#b91c1c", _ => Brand };
+        var accent = c.Tone switch { "good" => "#15803d", "warn" => "#b45309", "bad" => "#b91c1c", _ => BrandColour };
         var sb = new StringBuilder();
         sb.Append("<!doctype html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">")
           .Append("<meta name=\"color-scheme\" content=\"light\"><title>").Append(H(c.Title)).Append("</title></head>")
@@ -49,7 +51,7 @@ public static partial class EmailLayout
         sb.Append($"<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:{Paper};padding:24px 12px\"><tr><td align=\"center\">")
           .Append("<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;background:#ffffff;border-radius:14px;overflow:hidden;box-shadow:0 2px 10px rgba(92,45,145,.08)\">");
         // Header: logo on a white plate (works on any logo) over the brand colour.
-        sb.Append($"<tr><td style=\"background:{Brand};padding:18px 24px\">");
+        sb.Append($"<tr><td style=\"background:{BrandColour};padding:18px 24px\">");
         if (logoUrl != null)
             sb.Append($"<table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\"><tr><td style=\"background:#ffffff;border-radius:10px;padding:6px 10px\"><img src=\"{H(logoUrl)}\" alt=\"{H(brand)}\" height=\"34\" style=\"display:block;height:34px;max-width:200px;border:0\"></td></tr></table>");
         else
@@ -64,8 +66,8 @@ public static partial class EmailLayout
         foreach (var p in c.Paragraphs ?? []) sb.Append($"<p style=\"margin:0 0 12px 0;font-size:15px;line-height:1.55\">{Text(p)}</p>");
         if (c.Code is { Length: > 0 } code)
         {
-            sb.Append($"<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:8px 0 14px 0\"><tr><td align=\"center\" style=\"background:{Paper};border:1px dashed {Brand};border-radius:12px;padding:18px\">")
-              .Append($"<div style=\"font-family:Consolas,Menlo,monospace;font-size:34px;font-weight:700;letter-spacing:8px;color:{Brand}\">{H(code)}</div>");
+            sb.Append($"<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:8px 0 14px 0\"><tr><td align=\"center\" style=\"background:{Paper};border:1px dashed {BrandColour};border-radius:12px;padding:18px\">")
+              .Append($"<div style=\"font-family:Consolas,Menlo,monospace;font-size:34px;font-weight:700;letter-spacing:8px;color:{BrandColour}\">{H(code)}</div>");
             if (c.CodeNote is { Length: > 0 } cn) sb.Append($"<div style=\"margin-top:8px;font-size:13px;color:{Muted}\">{H(cn)}</div>");
             sb.Append("</td></tr></table>");
         }
@@ -82,7 +84,7 @@ public static partial class EmailLayout
         }
         if (c.ButtonUrl is { Length: > 0 } url)
             sb.Append("<table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:6px 0 18px 0\"><tr>")
-              .Append($"<td style=\"background:{(c.Tone == null ? Brand : accent)};border-radius:10px\"><a href=\"{H(url)}\" style=\"display:inline-block;padding:12px 22px;color:#ffffff;font-size:15px;font-weight:700;text-decoration:none\">{H(c.ButtonText ?? "Open")}</a></td>")
+              .Append($"<td style=\"background:{(c.Tone == null ? BrandColour : accent)};border-radius:10px\"><a href=\"{H(url)}\" style=\"display:inline-block;padding:12px 22px;color:#ffffff;font-size:15px;font-weight:700;text-decoration:none\">{H(c.ButtonText ?? "Open")}</a></td>")
               .Append("</tr></table>");
         if (c.Note is { Length: > 0 } note) sb.Append($"<p style=\"margin:0 0 12px 0;font-size:13px;line-height:1.5;color:{Muted}\">{Text(note)}</p>");
         if (c.SignOff is { Length: > 0 } so) sb.Append($"<p style=\"margin:8px 0 18px 0;font-size:15px;line-height:1.55\">{Text(so)}</p>");
@@ -106,7 +108,7 @@ public static partial class EmailLayout
             var b = blocks[i];
             var lines = b.Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0).ToList();
             if (i == 0 && lines.Count == 1 && Regex.IsMatch(b, @"^(Hello|Hi|Dear)\b.{0,60},?$")) { greeting = b; continue; }
-            if (i == blocks.Count - 1 && i > 0 && Regex.IsMatch(lines[0], @"^(Team|Regards|Thanks|Thank you|Best|Marketplace4Travel$)", RegexOptions.IgnoreCase) && lines.Count <= 3) { signOff = b; continue; }
+            if (i == blocks.Count - 1 && i > 0 && Regex.IsMatch(lines[0], @$"^(Team|Regards|Thanks|Thank you|Best|{Regex.Escape(Brand.Name)}$)", RegexOptions.IgnoreCase) && lines.Count <= 3) { signOff = b; continue; }
             var kept = new List<string>();
             foreach (var l in lines)
             {
@@ -130,13 +132,13 @@ public static partial class EmailLayout
     {
         var c = FromPlain(m.Subject, m.Body);
         var agency = m.SenderAgencyId != null && agencyName != null;
-        var brand = agency ? agencyName! : "Marketplace4Travel";
+        var brand = agency ? agencyName! : $"{Brand.Name}";
         var logo = !agency && baseUrl.Length > 0 ? baseUrl + (BrandingController.ActiveUrl ?? "/logo.png") : null;
         var footer = agency
-            ? $"Sent by {agencyName} through Marketplace4Travel."
-            : "Marketplace4Travel: the B2B marketplace where travel agencies buy and sell travel products." + (baseUrl.Length > 0 ? $"\n{baseUrl}" : "")
-              + "\nYou get this email because of your Marketplace4Travel account.";
-        if (c.ButtonText == "Open") c = c with { ButtonText = agency ? "View details" : "Open in Marketplace4Travel" };
+            ? $"Sent by {agencyName} through {Brand.Name}."
+            : (Brand.Current.Tagline.Length > 0 ? $"{Brand.Name}: {Brand.Current.Tagline}." : Brand.Name) + (baseUrl.Length > 0 ? $"\n{baseUrl}" : "")
+              + $"\nYou get this email because of your {Brand.Name} account.";
+        if (c.ButtonText == "Open") c = c with { ButtonText = agency ? "View details" : $"Open in {Brand.Name}" };
         // Designed looks for the main kinds (badge + colour + button words).
         var overdue = c.Title.Contains("overdue", StringComparison.OrdinalIgnoreCase);
         var btn = c.ButtonUrl != null;
@@ -161,12 +163,12 @@ public static partial class EmailLayout
     /// <summary>The login / verification code email.</summary>
     public static (string Text, string Html) Otp(string firstName, string code, string what, string baseUrl)
     {
-        var text = $"Hello {firstName},\n\n{code} is your Marketplace4Travel {what} code. It is valid for 10 minutes. Do not share it with anyone: Marketplace4Travel staff will never ask for it.\n\nIf you didn't try to log in, change your password.\n\nTeam Marketplace4Travel";
+        var text = $"Hello {firstName},\n\n{code} is your {Brand.Name} {what} code. It is valid for 10 minutes. Do not share it with anyone: {Brand.Name} staff will never ask for it.\n\nIf you didn't try to log in, change your password.\n\nTeam {Brand.Name}";
         var html = Render(new Content($"Your {what} code", $"Hello {firstName},", [$"Use this code to finish your {what}:"], Code: code, CodeNote: "Valid for 10 minutes · Never share it with anyone",
-                Note: "Marketplace4Travel staff will never ask you for this code. If you didn't try to log in, change your password.", SignOff: "Team Marketplace4Travel",
+                Note: $"{Brand.Name} staff will never ask you for this code. If you didn't try to log in, change your password.", SignOff: $"Team {Brand.Name}",
                 Preheader: $"{code} is your {what} code (valid 10 minutes)"),
-            "Marketplace4Travel", baseUrl.Length > 0 ? baseUrl + (BrandingController.ActiveUrl ?? "/logo.png") : null,
-            "This code was asked for on Marketplace4Travel. Codes expire after 10 minutes.");
+            $"{Brand.Name}", baseUrl.Length > 0 ? baseUrl + (BrandingController.ActiveUrl ?? "/logo.png") : null,
+            $"This code was asked for on {Brand.Name}. Codes expire after 10 minutes.");
         return (text, html);
     }
 }

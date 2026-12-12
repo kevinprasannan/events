@@ -217,7 +217,7 @@ public class MailService(AppDbContext db, IDataProtectionProvider protection, IO
             string? pass = null;
             if (s.TryGetValue("mail.pass", out var enc) && enc.Length > 0) { try { pass = P.Unprotect(enc); } catch { pass = null; } }
             return new SmtpConfig(host, int.TryParse(s.GetValueOrDefault("mail.port"), out var port) ? port : 587, s.GetValueOrDefault("mail.ssl") != "false",
-                s.GetValueOrDefault("mail.user"), pass, s.GetValueOrDefault("mail.from") ?? "", s.GetValueOrDefault("mail.fromName") ?? "Marketplace4Travel");
+                s.GetValueOrDefault("mail.user"), pass, s.GetValueOrDefault("mail.from") ?? "", s.GetValueOrDefault("mail.fromName") ?? $"{Brand.Name}");
         }
         var o = smtp.Value;
         return o.Enabled && !string.IsNullOrWhiteSpace(o.Host) ? new SmtpConfig(o.Host, o.Port, o.UseSsl, o.Username, o.Password, o.From, o.FromName) : null;
@@ -233,7 +233,7 @@ public class MailService(AppDbContext db, IDataProtectionProvider protection, IO
             onScreen ? s["mail.host"] : o.Host, onScreen ? (int.TryParse(s.GetValueOrDefault("mail.port"), out var p) ? p : 587) : o.Port,
             onScreen ? s.GetValueOrDefault("mail.ssl") != "false" : o.UseSsl, onScreen ? s.GetValueOrDefault("mail.user") : o.Username,
             onScreen ? !string.IsNullOrEmpty(s.GetValueOrDefault("mail.pass")) : !string.IsNullOrEmpty(o.Password),
-            onScreen ? s.GetValueOrDefault("mail.from") ?? "" : o.From, onScreen ? s.GetValueOrDefault("mail.fromName") ?? "Marketplace4Travel" : o.FromName,
+            onScreen ? s.GetValueOrDefault("mail.from") ?? "" : o.From, onScreen ? s.GetValueOrDefault("mail.fromName") ?? $"{Brand.Name}" : o.FromName,
             onScreen ? "Saved on this screen" : o.Enabled && !string.IsNullOrWhiteSpace(o.Host) ? "Server settings file" : "Not set up",
             List(s, "mail.off"), List(s, "mail.adminTo"), s.GetValueOrDefault("mail.own.enabled") != "false", List(s, "mail.own.plans", string.Join(",", AllPlans)),
             List(s, "mail.own.blocked").Select(x => int.TryParse(x, out var i) ? i : 0).Where(i => i > 0).ToList(), MailRules.Groups);
@@ -245,7 +245,7 @@ public class MailService(AppDbContext db, IDataProtectionProvider protection, IO
         if (u.Enabled && host.Length == 0) throw new AppException("Enter the mail server (SMTP host), e.g. smtp.gmail.com.");
         if (u.Port is < 1 or > 65535) throw new AppException("The port must be between 1 and 65535 (usually 587 or 465).");
         var from = (u.From ?? "").Trim();
-        if (host.Length > 0 && !EmailRx.IsMatch(from)) throw new AppException("Enter the sender address (From), e.g. alerts@marketplace4travel.com.");
+        if (host.Length > 0 && !EmailRx.IsMatch(from)) throw new AppException("Enter the sender address (From), e.g. alerts@yourdomain.com.");
         var admins = (u.AdminRecipients ?? []).Select(x => x.Trim()).Where(x => x.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         if (admins.FirstOrDefault(x => !EmailRx.IsMatch(x)) is { } bad) throw new AppException($"\"{bad}\" is not an email address.");
         if (admins.Count > 10) throw new AppException("Up to 10 extra admin alert addresses.");
@@ -254,7 +254,7 @@ public class MailService(AppDbContext db, IDataProtectionProvider protection, IO
         var values = new Dictionary<string, string>
         {
             ["mail.enabled"] = u.Enabled ? "true" : "false", ["mail.host"] = host, ["mail.port"] = u.Port.ToString(), ["mail.ssl"] = u.UseSsl ? "true" : "false",
-            ["mail.user"] = (u.Username ?? "").Trim(), ["mail.from"] = from, ["mail.fromName"] = string.IsNullOrWhiteSpace(u.FromName) ? "Marketplace4Travel" : u.FromName.Trim(),
+            ["mail.user"] = (u.Username ?? "").Trim(), ["mail.from"] = from, ["mail.fromName"] = string.IsNullOrWhiteSpace(u.FromName) ? $"{Brand.Name}" : u.FromName.Trim(),
             ["mail.off"] = string.Join(",", off), ["mail.adminTo"] = string.Join(",", admins), ["mail.own.enabled"] = u.OwnEnabled ? "true" : "false",
             ["mail.own.plans"] = string.Join(",", plans), ["mail.own.blocked"] = string.Join(",", (u.OwnBlocked ?? []).Distinct()),
         };
@@ -291,10 +291,10 @@ public class MailService(AppDbContext db, IDataProtectionProvider protection, IO
     {
         if (!EmailRx.IsMatch(to ?? "")) throw new AppException("Enter the address to send the test to.");
         var c = await PlatformAsync() ?? throw new AppException("Save the email settings (switched on) first.");
-        const string text = "Hello,\n\nThis is a test email from Marketplace4Travel. Your email settings work.\n\nSent from: Admin → Email & alerts\nLayout: branded HTML with a plain-text copy\n\nTeam Marketplace4Travel";
-        var html = EmailLayout.Render(EmailLayout.FromPlain("Test email", text) with { Badge = "Test", Tone = "good" }, "Marketplace4Travel",
-            BaseUrl.Length > 0 ? BaseUrl + (BrandingController.ActiveUrl ?? "/logo.png") : null, "Marketplace4Travel email settings test.");
-        try { await SendAsync(c, to!, "Test email | Marketplace4Travel", text, null, null, html: html); return null; }
+        var text = $"Hello,\n\nThis is a test email from {Brand.Name}. Your email settings work.\n\nSent from: Admin → Email & alerts\nLayout: branded HTML with a plain-text copy\n\nTeam {Brand.Name}";
+        var html = EmailLayout.Render(EmailLayout.FromPlain("Test email", text) with { Badge = "Test", Tone = "good" }, $"{Brand.Name}",
+            BaseUrl.Length > 0 ? BaseUrl + (BrandingController.ActiveUrl ?? "/logo.png") : null, $"{Brand.Name} email settings test.");
+        try { await SendAsync(c, to!, $"Test email | {Brand.Name}", text, null, null, html: html); return null; }
         catch (Exception ex) { return Explain(ex); }
     }
 
@@ -305,13 +305,13 @@ public class MailService(AppDbContext db, IDataProtectionProvider protection, IO
         var link = baseUrl.Length > 0 ? baseUrl : "http://localhost:5082";
         var (type, subject, body, agency) = kind switch
         {
-            "booking" => ("booking.confirmed", "Booking confirmed", "Hello Priya,\n\nBK00123: Goa Beach Holiday 4N has been confirmed by Coastal Holidays. Reference: ABC123.\n\nBooking: BK00123\nProduct: Goa Beach Holiday 4N\nTravel date: Sat, 12 Dec 2026\nQuantity: 2 pax\nCustomer: Ravi Kumar\nPNR / confirmation no.: ABC123\nSupplier: Coastal Holidays\nTotal: INR 48,500.00\n\nOpen: " + link + "/app/trips?booking=123\n\nTeam Marketplace4Travel", (string?)null),
-            "payment" => ("payment.reminder", "Payment due", "Hello Priya,\n\nPayment reminder from Coastal Holidays: INR 12,500 (2nd instalment) for BK00123 (Goa Beach Holiday 4N).\n\nBooking: BK00123\nProduct: Goa Beach Holiday 4N\nAmount: INR 12,500 (2nd instalment)\nDue date: Tue, 15 Dec 2026 (today)\nPay to: Coastal Holidays\n\nOpen: " + link + "/app/payments?tab=pay\n\nTeam Marketplace4Travel", null),
-            "report" => ("pulse.daily", "Sales report 27 Nov: INR 1,25,000", "Hello Priya,\n\nToday INR 1,25,000 from 14 sales (usual full day INR 98,000): Good. Top product: Flights INR 80,000.\n\nSales today: INR 1,25,000 (14 confirmed)\nBookings made today: 17 (INR 1,52,000)\nUsual full day: INR 98,000\nHow today went: Good\nYesterday: INR 91,000 (11)\n30-day average: INR 96,500\nTop product today: Flights: INR 80,000\n\nOpen: " + link + "/app/sales-pulse\n\nTeam Marketplace4Travel", null),
+            "booking" => ("booking.confirmed", "Booking confirmed", "Hello Priya,\n\nBK00123: Goa Beach Holiday 4N has been confirmed by Coastal Holidays. Reference: ABC123.\n\nBooking: BK00123\nProduct: Goa Beach Holiday 4N\nTravel date: Sat, 12 Dec 2026\nQuantity: 2 pax\nCustomer: Ravi Kumar\nPNR / confirmation no.: ABC123\nSupplier: Coastal Holidays\nTotal: INR 48,500.00\n\nOpen: " + link + $"/app/trips?booking=123\n\nTeam {Brand.Name}", (string?)null),
+            "payment" => ("payment.reminder", "Payment due", "Hello Priya,\n\nPayment reminder from Coastal Holidays: INR 12,500 (2nd instalment) for BK00123 (Goa Beach Holiday 4N).\n\nBooking: BK00123\nProduct: Goa Beach Holiday 4N\nAmount: INR 12,500 (2nd instalment)\nDue date: Tue, 15 Dec 2026 (today)\nPay to: Coastal Holidays\n\nOpen: " + link + $"/app/payments?tab=pay\n\nTeam {Brand.Name}", null),
+            "report" => ("pulse.daily", "Sales report 27 Nov: INR 1,25,000", "Hello Priya,\n\nToday INR 1,25,000 from 14 sales (usual full day INR 98,000): Good. Top product: Flights INR 80,000.\n\nSales today: INR 1,25,000 (14 confirmed)\nBookings made today: 17 (INR 1,52,000)\nUsual full day: INR 98,000\nHow today went: Good\nYesterday: INR 91,000 (11)\n30-day average: INR 96,500\nTop product today: Flights: INR 80,000\n\nOpen: " + link + $"/app/sales-pulse\n\nTeam {Brand.Name}", null),
             "agency" => ("", "Your booking with Skyline Travels", "Dear Ravi,\n\nThank you for booking with us. Your Goa Beach Holiday 4N is confirmed for Sat, 12 Dec 2026.\n\nReference: WEB00045\nTravellers: 2 adults\n\nView: " + link + "/p/skyline\n\nRegards,\nSkyline Travels", "Skyline Travels"),
-            _ => ("stock.expiring", "Stops selling in 6 day(s): Dubai Desert Safari", "Hello Priya,\n\n\"Dubai Desert Safari\" stops selling on 03 Dec, 00:00 Dubai time (last date 05 Dec 2026, cut-off 2 days before travel). 12 pax still unsold. Extend the dates to keep selling; otherwise it goes off sale then.\n\nOpen: " + link + "/app/inventory/42\n\nTeam Marketplace4Travel", null),
+            _ => ("stock.expiring", "Stops selling in 6 day(s): Dubai Desert Safari", "Hello Priya,\n\n\"Dubai Desert Safari\" stops selling on 03 Dec, 00:00 Dubai time (last date 05 Dec 2026, cut-off 2 days before travel). 12 pax still unsold. Extend the dates to keep selling; otherwise it goes off sale then.\n\nOpen: " + link + $"/app/inventory/42\n\nTeam {Brand.Name}", null),
         };
-        var m = new OutgoingMessage("email", "preview@example.com", $"{subject} | Marketplace4Travel", body, SenderAgencyId: agency != null ? 1 : null, Kind: type);
+        var m = new OutgoingMessage("email", "preview@example.com", $"{subject} | {Brand.Name}", body, SenderAgencyId: agency != null ? 1 : null, Kind: type);
         return EmailLayout.For(m, baseUrl, agency);
     }
 
@@ -340,8 +340,8 @@ public class MailService(AppDbContext db, IDataProtectionProvider protection, IO
     private async Task<(bool Ok, string? Why)> AllowedAsync(int userId)
     {
         var s = await SettingsAsync();
-        if (s.GetValueOrDefault("mail.own.enabled") == "false") return (false, "Marketplace4Travel has switched agencies' own email off for now.");
-        if (List(s, "mail.own.blocked").Contains(userId.ToString())) return (false, "Your own email is switched off by Marketplace4Travel. Contact support.");
+        if (s.GetValueOrDefault("mail.own.enabled") == "false") return (false, $"{Brand.Name} has switched agencies' own email off for now.");
+        if (List(s, "mail.own.blocked").Contains(userId.ToString())) return (false, $"Your own email is switched off by {Brand.Name}. Contact support.");
         var plan = await db.Users.AsNoTracking().Where(x => x.Id == userId).Select(x => x.Plan).FirstAsync();
         if (!List(s, "mail.own.plans", string.Join(",", AllPlans)).Contains(plan.ToString())) return (false, "Your own email is available on higher plans.");
         return (true, null);
@@ -405,7 +405,7 @@ public class MailService(AppDbContext db, IDataProtectionProvider protection, IO
         if (c == null) throw new AppException(a == null ? "Save your email settings first." : !a.Enabled ? "Switch your email on first." : "Your own email can't be used now.");
         try
         {
-            await SendAsync(c, target, $"Test email | {me.AgencyName}", $"This is a test email from {me.AgencyName} through Marketplace4Travel. Your email settings work.", null, null);
+            await SendAsync(c, target, $"Test email | {me.AgencyName}", $"This is a test email from {me.AgencyName} through {Brand.Name}. Your email settings work.", null, null);
             a!.LastSentAt = DateTime.UtcNow; a.LastError = null; a.LastErrorAt = null; await db.SaveChangesAsync(); return null;
         }
         catch (Exception ex) { var e = Explain(ex); a!.LastError = e; a.LastErrorAt = DateTime.UtcNow; await db.SaveChangesAsync(); return e; }

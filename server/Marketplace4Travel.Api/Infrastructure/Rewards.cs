@@ -129,7 +129,7 @@ public class RewardService(AppDbContext db, NotificationService notify, MessageQ
         var e = await gifts.EntitlementAsync(ownerId);
         if (!e.Available) throw new AppException(e.WhyNot!, 403);
     }
-    private async Task<string> OwnerNameAsync(int ownerId) => ownerId == 0 ? "Marketplace4Travel" :
+    private async Task<string> OwnerNameAsync(int ownerId) => ownerId == 0 ? $"{Brand.Name}" :
         await db.Users.AsNoTracking().Where(u => u.Id == ownerId).Select(u => u.AgencyName).FirstOrDefaultAsync() ?? "Agency";
 
     // ---------------- Brand voucher stock ----------------
@@ -483,7 +483,7 @@ public class RewardService(AppDbContext db, NotificationService notify, MessageQ
             return new RewardGrantDto(g.Id, g.RuleId, g.RuleId is { } ri ? rules.GetValueOrDefault(ri) : null, g.BookingId, g.BookingId is { } b ? refs.GetValueOrDefault(b) : null,
                 g.Source, what, pool?.Brand, pool?.Value ?? card?.Value, pool?.Currency ?? card?.Currency, code?.Code ?? card?.Code, code?.Pin, code?.ValidUntil ?? card?.ExpiresAt,
                 g.ToName, g.ToEmail, g.ToPhone, g.ToAgencyId is { } ta ? names.GetValueOrDefault(ta) : null, g.Status, g.WaitReason, g.SentAt, g.ViewedAt, g.CreatedAt, g.ByName,
-                card != null ? $"/gift/{card.Code}" : $"/reward/{g.Token}", g.OwnerId == 0 ? "Marketplace4Travel" : names.GetValueOrDefault(g.OwnerId) ?? "Agency", g.OwnerId == viewerId);
+                card != null ? $"/gift/{card.Code}" : $"/reward/{g.Token}", g.OwnerId == 0 ? $"{Brand.Name}" : names.GetValueOrDefault(g.OwnerId) ?? "Agency", g.OwnerId == viewerId);
         }).ToList();
     }
 

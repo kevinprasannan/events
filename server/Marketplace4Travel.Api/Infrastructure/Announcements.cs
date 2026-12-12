@@ -113,7 +113,7 @@ public class AnnouncementService(AppDbContext db, NotificationService notify, Se
     {
         "myagents" => plan >= Plan(s.MinPlanMyAgents) ? (true, null) : (false, $"Needs the {PlanRules.Name(Plan(s.MinPlanMyAgents))} plan or higher."),
         "handshake" => plan >= Plan(s.MinPlanHandshake) ? (true, null) : (false, $"Needs the {PlanRules.Name(Plan(s.MinPlanHandshake))} plan or higher."),
-        "open" => !s.OpenEnabled ? (false, "Announcing to every agency is switched off by MP4.")
+        "open" => !s.OpenEnabled ? (false, $"Announcing to every agency is switched off by {Brand.Name}.")
             : plan >= Plan(s.MinPlanOpen) ? (true, null) : (false, $"Needs the {PlanRules.Name(Plan(s.MinPlanOpen))} plan or higher."),
         _ => (false, "Unknown level."),
     };
@@ -187,7 +187,7 @@ public class AnnouncementService(AppDbContext db, NotificationService notify, Se
     {
         var s = await SettingsAsync();
         if (!s.Enabled || !config.GetValue("Announcements:Enabled", true)) throw new AppException("Deal announcements are switched off.");
-        if (s.BlockedSellers.Contains(sellerId)) throw new AppException("Your agency can't send announcements. Contact MP4 support.", 403);
+        if (s.BlockedSellers.Contains(sellerId)) throw new AppException($"Your agency can't send announcements. Contact {Brand.Name} support.", 403);
         if (!Levels.Contains(r.Level)) throw new AppException("Pick who should get it: My agents, Handshake agents or Open.");
         var seller = await db.Users.FirstAsync(u => u.Id == sellerId);
         var (ok, why) = LevelAllowed(s, seller.Plan, r.Level);
@@ -415,8 +415,8 @@ public class AdminAnnouncementsController(AppDbContext db, AnnouncementService s
         var reason = (t.Reason ?? "").Trim();
         if (reason.Length < 3) throw new AppException("Give the reason; the seller is told.");
         var a = await db.Set<Announcement>().FirstOrDefaultAsync(x => x.Id == id) ?? throw new AppException("Not found", 404);
-        a.CancelledAt = DateTime.UtcNow; a.CancelReason = $"Taken down by MP4: {reason}";
-        await notify.NotifyAsync(a.SellerId, "account.announcement", "Your deal announcement was taken down", $"MP4 took down your deal announcement ({a.Message}). Reason: {reason}", "/app/announcements");
+        a.CancelledAt = DateTime.UtcNow; a.CancelReason = $"Taken down by {Brand.Name}: {reason}";
+        await notify.NotifyAsync(a.SellerId, "account.announcement", "Your deal announcement was taken down", $"{Brand.Name} took down your deal announcement ({a.Message}). Reason: {reason}", "/app/announcements");
         await db.SaveChangesAsync();
         await audit.LogAsync(AuditCategory.Change, "announcement.takedown", $"Deal announcement #{id} taken down: {reason}", a.SellerId, AuditSeverity.Warning, actorName: User.Identity?.Name, actorRole: "Admin", actorUserId: User.UserId());
         return Ok(new { message = "Taken down; the seller was told." });

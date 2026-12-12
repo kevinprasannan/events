@@ -244,7 +244,7 @@ public class EagleService(AppDbContext db, EscalationService escalation)
         foreach (var c in complaints)
         {
             var created = c.CreatedAt;
-            list.Add(new("Complaint", c.Reference, c.Subject, c.RaisedBy.AgencyName, c.AgainstSellerId is { } s ? against.GetValueOrDefault(s) : "MP4 support", null, created, created.AddHours(24),
+            list.Add(new("Complaint", c.Reference, c.Subject, c.RaisedBy.AgencyName, c.AgainstSellerId is { } s ? against.GetValueOrDefault(s) : $"{Brand.Name} support", null, created, created.AddHours(24),
                 now > created.AddHours(24), $"{c.Status} · {c.Priority}", "/admin/escalation"));
         }
         return list.OrderByDescending(r => r.Overdue).ThenBy(r => r.DueAt ?? r.CreatedAt).ToList();

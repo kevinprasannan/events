@@ -19,7 +19,7 @@ public class SmtpOptions
     public string? Username { get; set; }
     public string? Password { get; set; }
     public string From { get; set; } = "no-reply@marketplace4travel.com";
-    public string FromName { get; set; } = "Marketplace4Travel";
+    public string FromName { get; set; } = $"{Brand.Name}";
 }
 
 /// <summary>Sensitive = contains a one-time code: its text is never logged or written to the audit log.</summary>
@@ -188,8 +188,8 @@ public class MessageDispatcher(MessageQueue queue, IOptions<SmtpOptions> smtp, I
                 }
                 catch (Exception ex) { account!.LastError = MailService.Explain(ex); account.LastErrorAt = DateTime.UtcNow; await adb.SaveChangesAsync(ct); }
             }
-            replyTo = m.ReplyTo ?? account?.FromAddress ?? agency?.Email; fromName = agency != null ? $"{agency.AgencyName} via Marketplace4Travel" : null;
-            _via = own != null ? "agency's email failed, sent by Marketplace4Travel" : "sent by Marketplace4Travel for the agency";
+            replyTo = m.ReplyTo ?? account?.FromAddress ?? agency?.Email; fromName = agency != null ? $"{agency.AgencyName} via {Brand.Name}" : null;
+            _via = own != null ? $"agency's email failed, sent by {Brand.Name}" : $"sent by {Brand.Name} for the agency";
         }
         // Platform email: the mailboxes on Admin → Email & alerts (main + extra, each with its jobs and limits; 28 Nov 2026), the first free one;
         // a mailbox that fails is paused and the email tries the next; none free = the email waits (speed limit).
@@ -278,14 +278,14 @@ public class NotificationService(AppDbContext db, MessageQueue queue, IConfigura
             queue.Enqueue(new OutgoingMessage("email", user.Email, subject, body, userId, Kind: type, Link: link, ToAdmin: user.Role == UserRole.Admin));
         }
         if (sms && !string.IsNullOrWhiteSpace(user.Phone))
-            queue.Enqueue(new OutgoingMessage("sms", user.Phone, "", $"Marketplace4Travel: {title}. {message}", userId));
+            queue.Enqueue(new OutgoingMessage("sms", user.Phone, "", $"{Brand.Name}: {title}. {message}", userId));
         if (wa && !string.IsNullOrWhiteSpace(user.Phone))
             queue.Enqueue(new OutgoingMessage("wa", user.Phone, title, MailTemplates.WhatsApp(type, user.FirstName, user.AgencyName, title, message, link != null && BaseUrl.Length > 0 ? BaseUrl + link : null), userId, Kind: type, Link: link));
         // The older MSG91 WhatsApp path, only while MP4's WhatsApp supplier (NEXA) is not switched on.
         else if (whatsapp && !WaRules.Ready && !string.IsNullOrWhiteSpace(user.Phone))
             queue.Enqueue(new OutgoingMessage("whatsapp", user.Phone, title, message, userId));
         if (call && !string.IsNullOrWhiteSpace(user.Phone))
-            queue.Enqueue(new OutgoingMessage("call", user.Phone, title, $"Marketplace4Travel alert. {title}.", userId));
+            queue.Enqueue(new OutgoingMessage("call", user.Phone, title, $"{Brand.Name} alert. {title}.", userId));
     }
 
     private async Task CopyToManagerAsync(int agencyId, string type, string title, string message)
@@ -306,6 +306,6 @@ public class NotificationService(AppDbContext db, MessageQueue queue, IConfigura
         // Extra admin alert recipients (Admin → Email & alerts), e.g. operations@.
         if (MailRules.EmailOn(type))
             foreach (var to in MailRules.AdminTo)
-                queue.Enqueue(new OutgoingMessage("email", to, $"{title} | Marketplace4Travel admin", $"{message}\n\n" + (link != null && BaseUrl.Length > 0 ? $"Open: {BaseUrl}{link}\n\n" : "") + "Marketplace4Travel", Kind: type, Link: link, ToAdmin: true));
+                queue.Enqueue(new OutgoingMessage("email", to, $"{title} | {Brand.Name} admin", $"{message}\n\n" + (link != null && BaseUrl.Length > 0 ? $"Open: {BaseUrl}{link}\n\n" : "") + $"{Brand.Name}", Kind: type, Link: link, ToAdmin: true));
     }
 }

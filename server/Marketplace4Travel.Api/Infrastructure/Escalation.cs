@@ -118,7 +118,7 @@ public class EscalationService(AppDbContext db, NotificationService notify, Trus
                 $"{b.Reference} from {b.Buyer.AgencyName} ({b.Inventory.Title}) has waited {mins} min. Acknowledge or answer it now. This is recorded as an SLA delay.", "/app/sales",
                 sms: true, whatsapp: true, call: s.CallOnEscalation);
             await notify.NotifyAsync(b.BuyerId, "escalation.buyer", "Supplier hasn't answered yet",
-                $"{b.Seller.AgencyName} hasn't acknowledged your request {b.Reference} ({b.Inventory.Title}) after {mins} min. We've alerted them{(PlatformRole.HandlesServiceIssues ? " and MP4 support" : "")}. You can chat with them on the booking.", "/app/trips", whatsapp: true);
+                $"{b.Seller.AgencyName} hasn't acknowledged your request {b.Reference} ({b.Inventory.Title}) after {mins} min. We've alerted them{(PlatformRole.HandlesServiceIssues ? $" and {Brand.Name} support" : "")}. You can chat with them on the booking.", "/app/trips", whatsapp: true);
             if (PlatformRole.HandlesServiceIssues) await notify.NotifyAdminsAsync("escalation.admin", "SLA delay: request not acknowledged",
                 $"{b.Reference}: {b.Seller.AgencyName} hasn't acknowledged {b.Buyer.AgencyName}'s request for {b.Inventory.Title} after {mins} min.", "/admin/escalation", s.WhatsAppAdmins);
             done++;
@@ -222,7 +222,7 @@ public class EscalationService(AppDbContext db, NotificationService notify, Trus
             _ => $"suspension from the open network until {p.EndsAt:dd MMM yyyy}",
         };
         await notify.NotifyAsync(sellerId, "penalty." + kind.ToString().ToLowerInvariant(), "Service-level penalty",
-            $"Because of {reason}: {what}. Answer requests, issue tickets and refund on time to avoid more. Contact MP4 support if this is wrong.", "/app/trust", sms: true, whatsapp: true);
+            $"Because of {reason}: {what}. Answer requests, issue tickets and refund on time to avoid more. Contact {Brand.Name} support if this is wrong.", "/app/trust", sms: true, whatsapp: true);
         await notify.NotifyAdminsAsync("penalty.applied", "Penalty applied", $"Seller #{sellerId}: {what} ({reason}).", "/admin/escalation");
         await db.SaveChangesAsync();
         await trust.RecomputeSellerAsync(sellerId);
@@ -246,7 +246,7 @@ public class EscalationService(AppDbContext db, NotificationService notify, Trus
         if (string.IsNullOrWhiteSpace(note)) throw new AppException("Give the reason for cancelling.");
         if (p.Kind == PenaltyKind.Fine && p.BillId != null) throw new AppException("This fine is already on a bill. Waive or adjust that bill instead.");
         p.Status = PenaltyStatus.Cancelled; p.CancelledAt = DateTime.UtcNow; p.CancelledBy = admin; p.CancelNote = note.Trim();
-        await notify.NotifyAsync(p.SellerId, "penalty.cancelled", "Penalty cancelled", $"MP4 cancelled the {p.Kind} penalty ({p.Reason}). {p.CancelNote}", "/app/trust");
+        await notify.NotifyAsync(p.SellerId, "penalty.cancelled", "Penalty cancelled", $"{Brand.Name} cancelled the {p.Kind} penalty ({p.Reason}). {p.CancelNote}", "/app/trust");
         await db.SaveChangesAsync();
         await trust.RecomputeSellerAsync(p.SellerId);
     }
@@ -321,7 +321,7 @@ public class EscalationService(AppDbContext db, NotificationService notify, Trus
     public async Task UpdateComplaintAsync(int id, ComplaintUpdate r, string admin)
     {
         var c = await db.Complaints.FirstOrDefaultAsync(x => x.Id == id) ?? throw new AppException("Not found", 404);
-        if (c.BookingId != null && !PlatformRole.HandlesServiceIssues) throw new AppException("Complaints about a booking are handled between the buyer agency and the supplier. MP4 can follow them but doesn't decide them.");
+        if (c.BookingId != null && !PlatformRole.HandlesServiceIssues) throw new AppException($"Complaints about a booking are handled between the buyer agency and the supplier. {Brand.Name} can follow them but doesn't decide them.");
         var wasUpheld = c.Upheld;
         if (r.Status is ComplaintStatus.Resolved or ComplaintStatus.Closed && string.IsNullOrWhiteSpace(r.Resolution ?? c.Resolution)) throw new AppException("Write the resolution before resolving.");
         var changed = c.Status != r.Status;
@@ -464,10 +464,10 @@ public class EscalationService(AppDbContext db, NotificationService notify, Trus
         var (title, role, others) = await AccessAsync(kind, id, userId, isAdmin);
         if (isAdmin && !PlatformRole.HandlesServiceIssues && (kind is ChatThreadKind.Booking or ChatThreadKind.Visa
             || kind == ChatThreadKind.Complaint && await db.Complaints.AnyAsync(c => c.Id == id && c.BookingId != null)))
-            throw new AppException("This conversation is between the buyer agency and the supplier. MP4 can read it but doesn't take part.");
+            throw new AppException($"This conversation is between the buyer agency and the supplier. {Brand.Name} can read it but doesn't take part.");
         var me = await db.Users.AsNoTracking().FirstAsync(u => u.Id == userId);
         var body = (p.Body ?? "").Trim();
-        db.ChatMessages.Add(new ChatMessage { ThreadKind = kind, ThreadId = id, SenderUserId = userId, SenderName = isAdmin ? "MP4 Support" : me.AgencyName, SenderRole = role, Body = body.Length > 4000 ? body[..4000] : body, AttachmentUrl = link });
+        db.ChatMessages.Add(new ChatMessage { ThreadKind = kind, ThreadId = id, SenderUserId = userId, SenderName = isAdmin ? $"{Brand.Name} Support" : me.AgencyName, SenderRole = role, Body = body.Length > 4000 ? body[..4000] : body, AttachmentUrl = link });
         await db.SaveChangesAsync();
         var s = await GetSettingsAsync();
         var bookingSeller = kind == ChatThreadKind.Booking ? await db.Bookings.AsNoTracking().Where(x => x.Id == id).Select(x => x.SellerId).FirstAsync() : 0;
@@ -481,7 +481,7 @@ public class EscalationService(AppDbContext db, NotificationService notify, Trus
             var send = !cache.TryGetValue(key, out _);
             if (send) cache.Set(key, true, TimeSpan.FromMinutes(10));
             var path = adminIds.Contains(other) ? ChatLink.Admin(kind, id) : ChatLink.Agent(kind, id, other == bookingSeller);
-            await notify.NotifyAsync(other, "chat.message", $"New message: {title}", $"{(isAdmin ? "MP4 Support" : me.AgencyName)}: {preview}", path, email: send && s.ChatEmail, whatsapp: send && s.ChatWhatsApp);
+            await notify.NotifyAsync(other, "chat.message", $"New message: {title}", $"{(isAdmin ? $"{Brand.Name} Support" : me.AgencyName)}: {preview}", path, email: send && s.ChatEmail, whatsapp: send && s.ChatWhatsApp);
         }
         // Agents' messages reach MP4 support (in-app for admins) when support isn't already in the thread.
         if (!isAdmin && (PlatformRole.HandlesServiceIssues
@@ -509,7 +509,7 @@ public class EscalationService(AppDbContext db, NotificationService notify, Trus
                     var a = await kb.AnswerAsync(body, "agency", kind == ChatThreadKind.Support ? "chat" : "complaint", userId, null, found);
                     var list = found.Count > 0 ? "\n\n" + string.Join("\n", found.Select(p => $"• {p.Title} ({p.Category}{(p.Place != null ? ", " + p.Place : "")}{(p.Seller != null ? ", " + p.Seller : "")}{(p.Price is { } pr && pr > 0 ? $", {p.Currency} {pr:N0} per {p.Unit}" : "")}) {p.Link}")) : "";
                     var from = list + (a.Sources.Count > 0 ? "\n\nFrom our help: " + string.Join(" · ", a.Sources.Select(x => x.Title)) : "");
-                    var more = a.Confident ? "\n\nNot what you needed? Write again and a person from MP4 support will reply." : "\n\nA person from MP4 support will also look at this and reply here.";
+                    var more = a.Confident ? $"\n\nNot what you needed? Write again and a person from {Brand.Name} support will reply." : $"\n\nA person from {Brand.Name} support will also look at this and reply here.";
                     var text = a.Answer + from + more;
                     db.ChatMessages.Add(new ChatMessage { ThreadKind = kind, ThreadId = id, SenderUserId = 0, SenderName = (await AssistantProfiles.GetAsync(db)).Name, SenderRole = "Bot", Body = text.Length > 4000 ? text[..4000] : text });
                 }

@@ -74,8 +74,8 @@ public class SettingsHubController(IServiceProvider sp, AppDbContext db) : Contr
     {
         var id = User.UserId();
         var d = new Dictionary<string, HubStatus>();
-        await Try(d, "whatsapp", async () => { var v = await S<WhatsAppService>().AgencyViewAsync(id); return !v.Allowed ? new("na", v.WhyNot) : OnOff(v.On, v.On ? (v.Mode == "Own" ? "Own account" : "MP4's number") : null); });
-        await Try(d, "email", async () => { var v = await S<MailService>().AgencyViewAsync(id); return !v.Allowed ? new("na", v.WhyNot) : v.Set ? OnOff(v.Enabled, v.FromAddress) : new("setup", "MP4 sends for you"); });
+        await Try(d, "whatsapp", async () => { var v = await S<WhatsAppService>().AgencyViewAsync(id); return !v.Allowed ? new("na", v.WhyNot) : OnOff(v.On, v.On ? (v.Mode == "Own" ? "Own account" : $"{Brand.Name}'s number") : null); });
+        await Try(d, "email", async () => { var v = await S<MailService>().AgencyViewAsync(id); return !v.Allowed ? new("na", v.WhyNot) : v.Set ? OnOff(v.Enabled, v.FromAddress) : new("setup", $"{Brand.Name} sends for you"); });
         await Try(d, "mail-in", async () => { var v = await S<EmailEnquiryService>().AgencyViewAsync(id); return !v.Allowed ? new("na", v.WhyNot) : OnOff(v.Enabled, v.Enabled ? v.Address : null); });
         await Try(d, "trip-tracker", async () => { var v = await S<TripTrackerService>().AgencyAsync(id); return !v.Available ? new HubStatus("na", v.WhyNot) : OnOff(v.On); });
         await Try(d, "staff-sla", async () => { var on = (await db.SiteSettings.AsNoTracking().Where(x => x.Key == StaffSlaService.Key(id)).Select(x => x.Value).FirstOrDefaultAsync())?.Contains("\"enabled\":true") == true; return new(on ? "on" : "off", on ? "Time limits on" : null); });

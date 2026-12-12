@@ -42,7 +42,7 @@ public class TravellerDocService(AppDbContext db, NotificationService notify, IC
 
     private async Task LogAsync(int rootId, int userId, bool isAdmin, string action, string title)
     {
-        var name = isAdmin ? "MP4 admin" : await db.Users.AsNoTracking().Where(u => u.Id == userId).Select(u => u.AgencyName).FirstAsync();
+        var name = isAdmin ? $"{Brand.Name} admin" : await db.Users.AsNoTracking().Where(u => u.Id == userId).Select(u => u.AgencyName).FirstAsync();
         await audit.LogAsync(AuditCategory.Booking, action, title, isAdmin ? null : userId, actorName: name, actorRole: isAdmin ? "Admin" : "Agent", actorUserId: userId, entityType: "Booking", entityId: rootId.ToString());
     }
 

@@ -104,7 +104,7 @@ public class CelebrationService(AppDbContext db, SalesPulseService pulse, IMemor
         string Join(params string?[] p) => string.Join(", ", p.Where(x => !string.IsNullOrWhiteSpace(x)).Select(x => x!.Trim()).Distinct(StringComparer.OrdinalIgnoreCase));
         return r.Level switch
         {
-            "country" => $"{Join(r.City, r.Country)} (a new country for MP4)",
+            "country" => $"{Join(r.City, r.Country)} (a new country for {Brand.Name})",
             "state" => $"{Join(r.City, r.State)} (a new state)",
             _ => Join(r.City, r.State),
         };
@@ -164,7 +164,7 @@ public class CelebrationService(AppDbContext db, SalesPulseService pulse, IMemor
             var total = await conf.CountAsync();
             var before = await conf.CountAsync(b => b.ConfirmedAt < since);
             foreach (var m in CountSteps.Where(m => total >= m && before < m).TakeLast(1))
-                list.Add(new($"ms:count:{m}", "milestone", $"{m.ToString("N0", CultureInfo.InvariantCulture)} bookings!", admin ? $"MP4 has passed {m:N0} confirmed bookings between agencies." : $"You have passed {m:N0} confirmed sales.", now, Link: link));
+                list.Add(new($"ms:count:{m}", "milestone", $"{m.ToString("N0", CultureInfo.InvariantCulture)} bookings!", admin ? $"{Brand.Name} has passed {m:N0} confirmed bookings between agencies." : $"You have passed {m:N0} confirmed sales.", now, Link: link));
             var monthStart = TimeZoneInfo.ConvertTimeToUtc(new DateTime(local.Year, local.Month, 1), tz);
             var month = await conf.Where(b => b.ConfirmedAt >= monthStart).Select(b => new { b.Currency, b.TotalAmount, b.ConfirmedAt }).ToListAsync();
             foreach (var g in month.GroupBy(x => x.Currency))
@@ -172,7 +172,7 @@ public class CelebrationService(AppDbContext db, SalesPulseService pulse, IMemor
                 if (!MonthSteps.TryGetValue(g.Key, out var steps)) continue;
                 var nowV = g.Sum(x => x.TotalAmount); var beforeV = g.Where(x => x.ConfirmedAt < since).Sum(x => x.TotalAmount);
                 foreach (var m in steps.Where(m => nowV >= m && beforeV < m).TakeLast(1))
-                    list.Add(new($"ms:month:{local:yyyy-MM}:{g.Key}:{m}", "milestone", $"{Short(g.Key, m)} this month!", admin ? $"Confirmed sales on MP4 this month passed {Short(g.Key, m)} ({Money(g.Key, nowV)} so far)." : $"Your confirmed sales this month passed {Short(g.Key, m)} ({Money(g.Key, nowV)} so far).", now, Link: link));
+                    list.Add(new($"ms:month:{local:yyyy-MM}:{g.Key}:{m}", "milestone", $"{Short(g.Key, m)} this month!", admin ? $"Confirmed sales on {Brand.Name} this month passed {Short(g.Key, m)} ({Money(g.Key, nowV)} so far)." : $"Your confirmed sales this month passed {Short(g.Key, m)} ({Money(g.Key, nowV)} so far).", now, Link: link));
             }
         }
 
@@ -202,7 +202,7 @@ public class CelebrationService(AppDbContext db, SalesPulseService pulse, IMemor
                 var firsts = sales.GroupBy(x => x.BuyerId).Select(g => g.First()).OrderBy(x => x.ConfirmedAt).Select(x => new Ag(x.BuyerId, x.AgencyName, x.City, x.Country, x.ConfirmedAt!.Value, false)).ToList();
                 foreach (var a in firsts.Where(a => a.At >= since))
                     if (NewRegion(a, firsts.Where(x => x.At < a.At)) is { } reg && firsts.Count > 1)
-                        list.Add(new($"mybuyer:{a.Id}", "newBuyer", $"New {reg.Level} open for you: {reg.Name}!", $"{a.Name} from {Where(reg).Replace(" for MP4", " for you")} made its first booking with you.", a.At, reg, a.Name, "/app/sales"));
+                        list.Add(new($"mybuyer:{a.Id}", "newBuyer", $"New {reg.Level} open for you: {reg.Name}!", $"{a.Name} from {Where(reg).Replace($" for {Brand.Name}", " for you")} made its first booking with you.", a.At, reg, a.Name, "/app/sales"));
             }
         }
         // Each side keeps its place: at most 12 new-region events (newest first, suppliers first) and 8 sales events.

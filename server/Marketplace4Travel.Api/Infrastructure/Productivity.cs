@@ -35,7 +35,7 @@ public class ProductivityService(AppDbContext db)
         ["visa"] = "Visa steps", ["payment"] = "Payments confirmed", ["todo"] = "To-dos done", ["crm"] = "CRM follow-ups", ["listing"] = "Listing updates",
         ["complaint"] = "Complaints handled", ["support"] = "Support replies", ["approval"] = "Approvals & plan decisions", ["order"] = "Website orders",
     };
-    public static readonly (string Key, string Label)[] AllLevels = [("admins", "MP4 admin team"), ("agencies", "Agencies"), ("staff", "Agency staff"), ("subagents", "Sub-agents")];
+    public static readonly (string Key, string Label)[] AllLevels = [("admins", $"{Brand.Name} admin team"), ("agencies", "Agencies"), ("staff", "Agency staff"), ("subagents", "Sub-agents")];
 
     private static readonly TimeZoneInfo Ist = FindIst();
     private static TimeZoneInfo FindIst() { try { return TimeZoneInfo.FindSystemTimeZoneById("Asia/Kolkata"); } catch { try { return TimeZoneInfo.FindSystemTimeZoneById("India Standard Time"); } catch { return TimeZoneInfo.Utc; } } }
@@ -387,8 +387,8 @@ public class ProductivityService(AppDbContext db)
                     body.Append($"\n== {lvl.Label}: {r.Totals.ActiveUsers} of {r.Totals.Users} active · {r.Totals.Logins} logins · {r.Totals.Actions} actions · {r.Totals.Work} work items\n");
                     foreach (var row in r.Rows.Where(x => x.Actions > 0 || x.Work > 0).Take(super ? 10 : 1)) body.Append(Line(row));
                 }
-                body.Append("\nFull report: Admin → Agents & plans → User productivity.\n\nTeam Marketplace4Travel");
-                queue.Enqueue(new OutgoingMessage("email", a.Email, $"Productivity report · {label} | Marketplace4Travel", body.ToString(), a.Id));
+                body.Append($"\nFull report: Admin → Agents & plans → User productivity.\n\nTeam {Brand.Name}");
+                queue.Enqueue(new OutgoingMessage("email", a.Email, $"Productivity report · {label} | {Brand.Name}", body.ToString(), a.Id));
                 sent++;
             }
         if (s.Agencies && onlyTo == null)
@@ -407,8 +407,8 @@ public class ProductivityService(AppDbContext db)
                 var body = new StringBuilder($"Hello {ag.FirstName},\n\nYour agency's work for {label} (India time).\n\n");
                 if (me != null) body.Append(Line(me));
                 if (staff.Rows.Count > 0) { body.Append("\nStaff:\n"); foreach (var row in staff.Rows) body.Append(Line(row)); }
-                body.Append("\nFull report: Account → Productivity.\n\nTeam Marketplace4Travel");
-                queue.Enqueue(new OutgoingMessage("email", ag.Email, $"Your productivity · {label} | Marketplace4Travel", body.ToString(), ag.Id));
+                body.Append($"\nFull report: Account → Productivity.\n\nTeam {Brand.Name}");
+                queue.Enqueue(new OutgoingMessage("email", ag.Email, $"Your productivity · {label} | {Brand.Name}", body.ToString(), ag.Id));
                 sent++;
             }
         }

@@ -71,7 +71,7 @@ public static class CrmCustomerData
     public static async Task<List<string>> FillAndLogAsync(AppDbContext db, CrmLead l)
     {
         var f = await FillAsync(db, l);
-        if (f.Count > 0) db.CrmActivities.Add(new CrmActivity { LeadId = l.Id, Type = "System", Text = $"Filled from your customer data: {string.Join(", ", f)}.", ByName = "Marketplace4Travel" });
+        if (f.Count > 0) db.CrmActivities.Add(new CrmActivity { LeadId = l.Id, Type = "System", Text = $"Filled from your customer data: {string.Join(", ", f)}.", ByName = $"{Brand.Name}" });
         return f;
     }
 
@@ -151,24 +151,24 @@ public class CrmInsightService(AppDbContext db, CrmService crm)
         var good = new List<string>(); var watch = new List<string>();
         var ownBuys = own.Bookings.Count + own.WebsiteOrders.Count + (own.SalesToThem?.Count ?? 0);
         if (own.Bookings.Count > 0) good.Add($"Booked with you {own.Bookings.Count} time{(own.Bookings.Count > 1 ? "s" : "")}");
-        if (own.SalesToThem?.Count > 0) good.Add($"Bought from you on MP4 {own.SalesToThem.Count} time{(own.SalesToThem.Count > 1 ? "s" : "")}");
+        if (own.SalesToThem?.Count > 0) good.Add($"Bought from you on {Brand.Name} {own.SalesToThem.Count} time{(own.SalesToThem.Count > 1 ? "s" : "")}");
         if (own.WebsiteOrders.Count > 0) good.Add($"{own.WebsiteOrders.Count} order{(own.WebsiteOrders.Count > 1 ? "s" : "")} on your website");
         if (won > 0) good.Add($"Won {won} of {won + lost} earlier enquir{(won + lost > 1 ? "ies" : "y")}");
         if (handshake != null) good.Add(handshake);
         if (mp4 != null)
         {
-            good.Add($"Registered MP4 agency since {mp4.MemberSince:MMM yyyy} ({mp4.Plan}{(mp4.Verified ? ", verified" : "")})");
-            if (mp4.EnquiryToBooking is { } r && mp4.Answered12m >= 3) (r >= 50 ? good : watch).Add($"Turns {r}% of its MP4 requests into bookings ({mp4.Confirmed12m} of {mp4.Answered12m}, last 12 months)");
+            good.Add($"Registered {Brand.Name} agency since {mp4.MemberSince:MMM yyyy} ({mp4.Plan}{(mp4.Verified ? ", verified" : "")})");
+            if (mp4.EnquiryToBooking is { } r && mp4.Answered12m >= 3) (r >= 50 ? good : watch).Add($"Turns {r}% of its {Brand.Name} requests into bookings ({mp4.Confirmed12m} of {mp4.Answered12m}, last 12 months)");
             if (mp4.Rating is { } st && mp4.RatingCount > 0) good.Add($"Rated {st:0.0}★ by {mp4.RatingCount} buyer{(mp4.RatingCount > 1 ? "s" : "")}");
         }
         if (lost >= 3 && won == 0) watch.Add($"{lost} earlier enquiries, none won");
         if (others.Count > 0 && ownBuys == 0 && won == 0 && lost < 3) watch.Add($"Asked {others.Count} time{(others.Count > 1 ? "s" : "")} before, no booking yet");
         var (level, note) = ownBuys >= 2 || won >= 2 ? ("Valued customer", "Has booked with you before: answer first.")
             : ownBuys == 1 || won == 1 ? ("Returning customer", "Booked with you once before.")
-            : mp4?.EnquiryToBooking >= 50 && mp4.Answered12m >= 3 ? ("Good MP4 record", "New to you, but books most of what it asks for on MP4.")
+            : mp4?.EnquiryToBooking >= 50 && mp4.Answered12m >= 3 ? ($"Good {Brand.Name} record", $"New to you, but books most of what it asks for on {Brand.Name}.")
             : lost >= 3 && won == 0 ? ("Low conversion", "Many enquiries, no bookings so far.")
             : others.Count > 0 ? ("Known contact", "Has written or called before.")
-            : mp4 != null ? ("MP4 agency, new to you", "A registered agency on Marketplace4Travel.")
+            : mp4 != null ? ($"{Brand.Name} agency, new to you", $"A registered agency on {Brand.Name}.")
             : ("New contact", "First time we hear from them.");
         _ = crm;
         return new CrmInsightDto(level, note, good, watch, own, mp4, m != null || t != null);
@@ -179,7 +179,7 @@ public class CrmInsightService(AppDbContext db, CrmService crm)
         var l = await db.CrmLeads.FirstOrDefaultAsync(x => x.Id == leadId && x.OwnerId == me) ?? throw new AppException("Not found", 404);
         var f = await CrmCustomerData.FillAndLogAsync(db, l);
         await db.SaveChangesAsync();
-        return new CrmFillResult(f, f.Count == 0 ? "Nothing to fill: no saved customer, booking or MP4 agency matches, or the details are already there." : $"Filled: {string.Join(", ", f)}.");
+        return new CrmFillResult(f, f.Count == 0 ? $"Nothing to fill: no saved customer, booking or {Brand.Name} agency matches, or the details are already there." : $"Filled: {string.Join(", ", f)}.");
     }
 
     public async Task<object> SaveCustomerAsync(int me, int leadId, string by)

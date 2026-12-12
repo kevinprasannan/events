@@ -159,9 +159,9 @@ public class EmailEnquiryService(AppDbContext db, IDataProtectionProvider protec
     {
         var s = await SettingsAsync();
         var u = await db.Users.AsNoTracking().FirstAsync(x => x.Id == userId);
-        if (!s.Enabled) return (false, "Email enquiries are not switched on by Marketplace4Travel yet.", s, u);
+        if (!s.Enabled) return (false, $"Email enquiries are not switched on by {Brand.Name} yet.", s, u);
         if (!s.Plans!.Contains(u.Plan.ToString())) return (false, $"Email enquiries are not included in the {PlanRules.Name(u.Plan)} plan.", s, u);
-        if (Domain(s) == null) return (false, "Email enquiries are being set up by Marketplace4Travel.", s, u);
+        if (Domain(s) == null) return (false, $"Email enquiries are being set up by {Brand.Name}.", s, u);
         return (true, null, s, u);
     }
 
@@ -515,7 +515,7 @@ public class EmailEnquiryService(AppDbContext db, IDataProtectionProvider protec
     {
         var (ok, why, s, u) = await AllowedAsync(ownerId);
         if (!ok) throw new AppException(why ?? "Not available.", 403);
-        if (!s.ReplyFromCrm) throw new AppException("Sending emails from the CRM is switched off by Marketplace4Travel.", 403);
+        if (!s.ReplyFromCrm) throw new AppException($"Sending emails from the CRM is switched off by {Brand.Name}.", 403);
         var lead = await db.CrmLeads.FirstOrDefaultAsync(l => l.Id == leadId && l.OwnerId == ownerId) ?? throw new AppException("Not found", 404);
         var to = (C(r.To, 200) ?? lead.ContactEmail ?? "").ToLowerInvariant();
         if (!System.Net.Mail.MailAddress.TryCreate(to, out _)) throw new AppException("Enter the customer's email address.");

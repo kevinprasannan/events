@@ -100,7 +100,7 @@ public class PaymentAssistant(KnowledgeService kb, ChatProductService chatProduc
             return (true, R(string.Join(" ", parts), null, [new("Open payments", f.Pay.Contains(hit!) ? "/app/payments?tab=pay" : "/app/payments")]));
         }
         if (Has("support", "human", "agent help", "talk to", "call me", "complain"))
-            return (true, R("MP4 support can help with any payment question or dispute. Open a support chat and mention the booking reference.", null, [new("Open support", "/app/support")]));
+            return (true, R($"{Brand.Name} support can help with any payment question or dispute. Open a support chat and mention the booking reference.", null, [new("Open support", "/app/support")]));
         if (Has("confirm", "level 2", "verify", "approve"))
         {
             var mine = f.Claims.Where(c => c.BuyerId == me && c.Status == PaymentClaimStatus.PendingBuyer).ToList();
@@ -122,7 +122,7 @@ public class PaymentAssistant(KnowledgeService kb, ChatProductService chatProduc
         {
             var open = f.Claims.Where(c => ManualPayService.Open.Contains(c.Status)).Take(5).ToList();
             if (open.Count == 0) return (true, R("You have no manual payment waiting. Online payments are marked paid at once. To send a manual payment, open the booking (or Handshakes → Pay) and attach the proof."));
-            return (true, R("Your open manual payments:\n" + string.Join("\n", open.Select(c => $"• {Money(c.Currency, c.Final)} {(c.BuyerId == me ? $"to {c.Seller.AgencyName}" : $"from {c.Buyer.AgencyName}")} for {(c.Booking?.Reference ?? "the credit account")}: {PaymentClaimService.Stage(c)}{(c.EscalatedAt != null ? " (MP4 support is following up)" : "")}")),
+            return (true, R("Your open manual payments:\n" + string.Join("\n", open.Select(c => $"• {Money(c.Currency, c.Final)} {(c.BuyerId == me ? $"to {c.Seller.AgencyName}" : $"from {c.Buyer.AgencyName}")} for {(c.Booking?.Reference ?? "the credit account")}: {PaymentClaimService.Stage(c)}{(c.EscalatedAt != null ? $" ({Brand.Name} support is following up)" : "")}")),
                 null, [new("Open payments", "/app/payments")]));
         }
         if (Has("collect", "receivable", "buyers owe", "owe me", "to receive"))
@@ -138,7 +138,7 @@ public class PaymentAssistant(KnowledgeService kb, ChatProductService chatProduc
             return (true, R("To pay:\n" + string.Join("\n", top) + "\nPay online from Payments follow-up → To pay; it is marked paid at once.", null, [new("Open To pay", "/app/payments?tab=pay")]));
         }
         if (Has("online", "how do i pay", "how to pay", "pay now", "gateway", "card", "netbanking"))
-            return (true, R("Paying online is the quickest: open Payments follow-up → To pay (or the booking) and press Pay. It goes through the supplier's own gateway or MP4's, and the booking is marked paid at once, with no confirmations needed.",
+            return (true, R($"Paying online is the quickest: open Payments follow-up → To pay (or the booking) and press Pay. It goes through the supplier's own gateway or {Brand.Name}'s, and the booking is marked paid at once, with no confirmations needed.",
                 null, [new("Open To pay", "/app/payments?tab=pay")]));
         if (Has("manual", "offline", "bank transfer", "upi", "cash", "cheque", "neft", "rtgs", "rule", "limit", "why can't", "not allowed"))
         {
@@ -155,7 +155,7 @@ public class PaymentAssistant(KnowledgeService kb, ChatProductService chatProduc
         }
         if (Has("hi", "hello", "hey", "help", "menu", "start"))
             return (true, R("I can tell you what to pay or collect, where a manual payment stands, how to pay online and the manual payment rules. Tap a question below."));
-        return (false, R("Sorry, I didn't get that. Try one of these questions, or ask MP4 support.", null, [new("Open support", "/app/support")]));
+        return (false, R($"Sorry, I didn't get that. Try one of these questions, or ask {Brand.Name} support.", null, [new("Open support", "/app/support")]));
     }
 
     /// <summary>The confirmation steps in words, for the flow the admin chose.</summary>
@@ -182,8 +182,8 @@ public class PaymentAssistant(KnowledgeService kb, ChatProductService chatProduc
             rules = new { f.Rules.TwoLevel, f.Rules.OnlineFirst, f.Rules.MaxPerPayment, f.Rules.MaxPerMonth, f.Rules.ProofRequired, f.Rules.SupplierHours, f.Rules.BuyerHours, f.Rules.AutoConfirmSilentBuyer },
         };
         if (simulated) return new AssistantReply($"(AI) I looked at your payments: {f.Pay.Count} to pay, {f.Collect.Count} to collect, {f.Claims.Count(c => ManualPayService.Open.Contains(c.Status))} manual payment(s) open. Ask about a booking reference for details.", Menu, [new("Open payments", "/app/payments")], true);
-        var prompt = "You are the payments helper of Marketplace4Travel, a B2B travel marketplace for agencies. Answer in at most 5 short sentences, plain text, " +
-            "using ONLY the facts below (amounts, due dates, stages). If the facts don't answer it, say so and suggest MP4 support. Never promise refunds or change anything. " +
+        var prompt = $"You are the payments helper of {Brand.Name}, a B2B travel marketplace for agencies. Answer in at most 5 short sentences, plain text, " +
+            $"using ONLY the facts below (amounts, due dates, stages). If the facts don't answer it, say so and suggest {Brand.Name} support. Never promise refunds or change anything. " +
             "Payments online are marked paid at once; manual ones need the supplier (level 1) then the buyer agency (level 2) to confirm.\n" +
             $"Facts (JSON): {JsonSerializer.Serialize(facts)}\nQuestion: {q}";
         try
@@ -227,7 +227,7 @@ public class PaymentAssistantController(PaymentAssistant bot, ManualPayService m
 /// default "Vimal" with the guide-tour character. SiteSettings assistant.profile; edited on Admin → All settings → Assistant (`/admin/assistant`,
 /// Super admin). The picture is an uploaded image (/uploads/…) or the guide character (/guide/…).
 /// </summary>
-public record AssistantProfile(string Name = "Vimal", string Subtitle = "Your MP4 assistant", string? Image = "/guide/mascot.webp");
+public record AssistantProfile(string Name = "Vimal", string Subtitle = "", string? Image = "/guide/mascot.webp");
 
 public static class AssistantProfiles
 {
@@ -235,9 +235,11 @@ public static class AssistantProfiles
     public static async Task<AssistantProfile> GetAsync(AppDbContext db)
     {
         var v = await db.SiteSettings.AsNoTracking().Where(x => x.Key == Key).Select(x => x.Value).FirstOrDefaultAsync();
-        try { if (v != null && System.Text.Json.JsonSerializer.Deserialize<AssistantProfile>(v, Marketplace4Travel.Api.Contracts.Json.Options) is { } p) return p; } catch { }
-        return new AssistantProfile();
+        try { if (v != null && System.Text.Json.JsonSerializer.Deserialize<AssistantProfile>(v, Marketplace4Travel.Api.Contracts.Json.Options) is { } p) return Fill(p); } catch { }
+        return Fill(new AssistantProfile());
     }
+    /// <summary>An empty subtitle follows the brand name ("Your {brand} assistant").</summary>
+    private static AssistantProfile Fill(AssistantProfile p) => string.IsNullOrWhiteSpace(p.Subtitle) ? p with { Subtitle = $"Your {Brand.Name} assistant" } : p;
     public static async Task<AssistantProfile> SaveAsync(AppDbContext db, AssistantProfile p)
     {
         var name = (p.Name ?? "").Trim();
@@ -248,12 +250,12 @@ public static class AssistantProfiles
         var img = string.IsNullOrWhiteSpace(p.Image) ? null : p.Image.Trim();
         if (img != null && !(img.StartsWith("/uploads/") || img.StartsWith("/guide/")) || img?.Contains("..") == true)
             throw new AppException("Upload the picture here, or use the guide character.");
-        var clean = new AssistantProfile(name, sub.Length == 0 ? "Your MP4 assistant" : sub, img);
+        var clean = new AssistantProfile(name, sub, img);
         var row = await db.SiteSettings.FirstOrDefaultAsync(x => x.Key == Key);
         if (row == null) db.SiteSettings.Add(row = new SiteSetting { Key = Key });
         row.Value = System.Text.Json.JsonSerializer.Serialize(clean, Marketplace4Travel.Api.Contracts.Json.Options);
         await db.SaveChangesAsync();
-        return clean;
+        return Fill(clean);
     }
 }
 

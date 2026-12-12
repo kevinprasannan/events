@@ -58,15 +58,15 @@ public class AddOnService(AppDbContext db, IServiceProvider services)
             var ws = await S<WhatsAppService>().SettingsAsync();
             var st = !(ws.Enabled && ws.AgenciesOn) ? "unavailable" : !v.Allowed ? "not_included" : v.On ? "on" : "off";
             var usage = v.On ? $"{v.UsedThisMonth} sent this month ({v.FreePerMonth} free)" + (v.CustomerTicket || v.CustomerReminder ? $" · {v.CustomerSentThisMonth} to customers" : "") : null;
-            return new("whatsapp", "WhatsApp alerts", "Alerts you choose on WhatsApp, on MP4's number or your own account; ticket copies and travel reminders to your customers.", "Messages",
-                st, !v.Allowed ? v.WhyNot : v.On ? (v.Mode == "Own" ? "Your own WhatsApp account (no charge)" : "MP4's number") : null,
+            return new("whatsapp", "WhatsApp alerts", $"Alerts you choose on WhatsApp, on {Brand.Name}'s number or your own account; ticket copies and travel reminders to your customers.", "Messages",
+                st, !v.Allowed ? v.WhyNot : v.On ? (v.Mode == "Own" ? "Your own WhatsApp account (no charge)" : $"{Brand.Name}'s number") : null,
                 v.Mode == "Own" && v.On ? "Own account: no charge" : $"{v.FreePerMonth} free a month, then {Inr(v.PricePerMessage)} a message", usage, C(UsageKind.WhatsApp), "/app/whatsapp", v.On ? "Settings" : "Switch on");
         });
         await Add(list, async () =>
         {
             var v = await S<MailService>().AgencyViewAsync(id);
             return new("email", "Own email (SMTP)", "Emails to your customers and sub-agents go from your own address.", "Messages",
-                !v.Allowed ? "not_included" : v.Set && v.Enabled ? "on" : "off", !v.Allowed ? v.WhyNot : v.Set && v.Enabled ? v.FromAddress : "MP4 sends for you until you set it up",
+                !v.Allowed ? "not_included" : v.Set && v.Enabled ? "on" : "off", !v.Allowed ? v.WhyNot : v.Set && v.Enabled ? v.FromAddress : $"{Brand.Name} sends for you until you set it up",
                 "No charge", v.LastSentAt is { } at ? $"Last email {at:dd MMM yyyy}" : null, 0, "/app/email-settings", v.Set ? "Settings" : "Set up");
         });
         await Add(list, async () =>
@@ -98,13 +98,13 @@ public class AddOnService(AppDbContext db, IServiceProvider services)
         await Add(list, async () =>
         {
             var n = await db.SellerGateways.AsNoTracking().CountAsync(g => g.UserId == id);
-            return new("gateway", "Own payment gateway", "Your own Razorpay / Paytm: buyers pay you online directly.", "Website & API", n > 0 ? "on" : "off", n > 0 ? $"{n} connected" : null, "No charge from MP4", null, 0, "/app/receive-payments", n > 0 ? "Manage" : "Connect");
+            return new("gateway", "Own payment gateway", "Your own Razorpay / Paytm: buyers pay you online directly.", "Website & API", n > 0 ? "on" : "off", n > 0 ? $"{n} connected" : null, $"No charge from {Brand.Name}", null, 0, "/app/receive-payments", n > 0 ? "Manage" : "Connect");
         });
 
         await Add(list, async () =>
         {
             var v = await S<SiteChatAddon>().StatusAsync(id);
-            if (v.WhyNot?.StartsWith("MP4") == true) return null;
+            if (v.WhyNot?.StartsWith($"{Brand.Name}") == true) return null;
             return new("sitechat", "Chat on your website", "Travellers chat on your own website: your packages and activities as cards, availability for a date, an enquiry in the chat and \"check my booking\".", "Website & API",
                 !v.Available ? "not_included" : v.On ? "on" : "off", !v.Available ? v.WhyNot : $"{v.FreeLeft} of {v.FreePerMonth} free conversations left this month{(v.Mode == "enquiry" ? " · wallet empty: enquiry only" : "")}",
                 $"{v.FreePerMonth} free a month, then {Inr(v.PricePerChat)} a conversation", v.UsedThisMonth > 0 ? $"{v.UsedThisMonth} conversations this month" : null, C(UsageKind.SiteChat), "/app/my-portal?tab=chat", "Open");
@@ -113,7 +113,7 @@ public class AddOnService(AppDbContext db, IServiceProvider services)
         await Add(list, async () =>
         {
             var e = await S<MiniSiteService>().EntitlementAsync(id);
-            if (e.WhyNot?.StartsWith("MP4") == true) return null;
+            if (e.WhyNot?.StartsWith($"{Brand.Name}") == true) return null;
             var s = e.Settings;
             var price = s.EventPrice <= 0 && s.ProductMonthly <= 0 ? "Free" : $"Event site {(s.EventPrice > 0 ? Inr(s.EventPrice) + " once" : "free")} · product site {(s.ProductMonthly > 0 ? Inr(s.ProductMonthly) + " a month" : "free")}";
             return new("minisites", "Mini-sites", "A small website for one event (closes by itself after the event) or for your own products (bus routes, car fleet, tours, helicopter, cruise, hotel), with notices, FAQ and booking or a link to your own booking page.", "Website & API",
@@ -123,7 +123,7 @@ public class AddOnService(AppDbContext db, IServiceProvider services)
         await Add(list, async () =>
         {
             var e = await S<GiftCardService>().EntitlementAsync(id);
-            if (e.WhyNot?.StartsWith("MP4") == true) return null;
+            if (e.WhyNot?.StartsWith($"{Brand.Name}") == true) return null;
             var n = await db.GiftCards.AsNoTracking().CountAsync(c => c.IssuerId == id && c.Status != "Cancelled");
             return new("giftcards", "Coupons & vouchers", "Sell your own food / meal coupons, service vouchers and gift cards to customers (counter or bulk, code by email / WhatsApp) or to other agencies; redeem them at the counter or on bookings with you.", "Selling tools",
                 !e.Available ? "not_included" : n > 0 ? "on" : "off", !e.Available ? e.WhyNot : $"{n} cards issued", e.Settings.FeePerCard > 0 ? $"{Inr(e.Settings.FeePerCard)} per card" : "Free", null, C(UsageKind.GiftCard), "/app/gift-cards", n > 0 ? "Manage" : "Start");
@@ -191,11 +191,11 @@ public class AddOnService(AppDbContext db, IServiceProvider services)
         {
             var s = await S<WhatsAppService>().SettingsAsync();
             return new("whatsapp", "WhatsApp alerts", "Messages", s.Enabled && s.AgenciesOn, Plans(s.Plans), $"Free per plan, then {Inr(s.PricePerMessage)} a message", usage.GetValueOrDefault("wa"), C(UsageKind.WhatsApp), "/admin/whatsapp",
-                "Alerts the agency picks, on MP4's NEXA number (charged) or its own account (free); ticket copies and travel reminders to its customers. Login codes are never charged.",
+                $"Alerts the agency picks, on {Brand.Name}'s NEXA number (charged) or its own account (free); ticket copies and travel reminders to its customers. Login codes are never charged.",
                 [$"Price per message: {Inr(s.PricePerMessage)}", $"Free messages a month: {PerPlan(s.FreePerPlan)}", $"Plans: {Plans(s.Plans)}"]);
         });
         await Add(list, async () => new AddOnAdminRow("email", "Agencies' own email", "Messages", true, null, "No charge", usage.GetValueOrDefault("mail_own"), 0, "/admin/email",
-            "Emails to the agency's customers and sub-agents go from its own SMTP; MP4's email sends \"via\" when it isn't set up.", ["No charge"]));
+            $"Emails to the agency's customers and sub-agents go from its own SMTP; {Brand.Name}'s email sends \"via\" when it isn't set up.", ["No charge"]));
         await Add(list, async () =>
         {
             var s = await S<EmailEnquiryService>().SettingsAsync();
@@ -232,7 +232,7 @@ public class AddOnService(AppDbContext db, IServiceProvider services)
             var g = await S<GiftCardService>().SettingsAsync();
             var gn = await db.GiftCards.AsNoTracking().Where(c => c.IssuerId > 0).Select(c => c.IssuerId).Distinct().CountAsync();
             list.Add(new("giftcards", "Coupons & vouchers", "Selling tools", g.Enabled, string.Join(", ", g.Plans!.Select(PlanName)), g.FeePerCard > 0 ? $"{Inr(g.FeePerCard)} per card" : "Free", gn, C(UsageKind.GiftCard), "/admin/gift-cards",
-                "Agencies sell their own food / meal coupons, service vouchers and gift cards (spent only with them); suppliers give cards to buyer agencies (pay bookings with them); MP4 gives agencies cards for Wallet & Services.",
+                $"Agencies sell their own food / meal coupons, service vouchers and gift cards (spent only with them); suppliers give cards to buyer agencies (pay bookings with them); {Brand.Name} gives agencies cards for Wallet & Services.",
                 [$"Fee per card issued: {(g.FeePerCard > 0 ? Inr(g.FeePerCard) + " (from Wallet & Services)" : "free")}", $"Up to {g.MaxBulk} cards at a time, value up to {g.MaxValue:N0}, valid up to {g.MaxValidDays} days"]));
             var s = await S<MiniSiteService>().SettingsAsync();
             var n = await db.MiniSites.AsNoTracking().Where(m => m.ReleasedAt == null).Select(m => m.OwnerId).Distinct().CountAsync();

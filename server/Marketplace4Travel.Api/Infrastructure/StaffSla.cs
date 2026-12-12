@@ -609,7 +609,7 @@ public class StaffSlaService(AppDbContext db, NotificationService notify, Messag
         if (s == null) return;
         var agency = await db.Users.AsNoTracking().Where(u => u.Id == agencyId).Select(u => u.AgencyName).FirstAsync();
         if (!string.IsNullOrWhiteSpace(s.Email) && MailRules.EmailOn("staffsla.alert"))
-            queue.Enqueue(new OutgoingMessage("email", s.Email, $"{title} | {agency}", $"Hello {s.Name},\n\n{agency}: {text}\n\nSee it: log in to Marketplace4Travel → Overview → Staff SLA.", null, false, agencyId));
+            queue.Enqueue(new OutgoingMessage("email", s.Email, $"{title} | {agency}", $"Hello {s.Name},\n\n{agency}: {text}\n\nSee it: log in to {Brand.Name} → Overview → Staff SLA.", null, false, agencyId));
         if (!string.IsNullOrWhiteSpace(s.Phone) && WaRules.AlertFor(agencyId, "staffsla.alert"))
             queue.Enqueue(new OutgoingMessage("wa-staff", s.Phone, title, $"{agency}: {text}", agencyId));
     }

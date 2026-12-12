@@ -266,7 +266,7 @@ public class AdminAuditController(AppDbContext db) : ControllerBase
         if (await db.Users.AnyAsync(u => u.Phone == phone)) throw new AppException("An account with this mobile number already exists.");
         var u = new User
         {
-            Title = "", FirstName = r.FirstName.Trim(), LastName = r.LastName?.Trim() ?? "", AgencyName = "Marketplace4Travel", Email = email, Phone = phone,
+            Title = "", FirstName = r.FirstName.Trim(), LastName = r.LastName?.Trim() ?? "", AgencyName = $"{Brand.Name}", Email = email, Phone = phone,
             PasswordHash = BCrypt.Net.BCrypt.HashPassword(r.Password), Role = UserRole.Admin, AdminRole = r.Role, Status = AccountStatus.Active,
             ReferralCode = "ADM" + Crypto.RandomCode(7), City = "", Country = "India",
         };

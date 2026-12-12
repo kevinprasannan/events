@@ -163,7 +163,7 @@ public class TicketResale(AppDbContext db, NotificationService notify, IWebHostE
         if (seller.Status != AccountStatus.Active) throw new AppException("Your account must be active to sell tickets.", 403);
         if (!MarketList(s).Contains(seller.MarketCode)) throw new AppException("Ticket resale isn't open in your market yet.", 403);
         if (BlockedWord(s.BlockedEvents, r.Title, r.Venue, r.Notes, r.SeatInfo) is { } blockedWord)
-            throw new AppException($"Tickets for \"{blockedWord}\" events can't be resold on Marketplace4Travel: the organiser doesn't allow resale.");
+            throw new AppException($"Tickets for \"{blockedWord}\" events can't be resold on {Brand.Name}: the organiser doesn't allow resale.");
         if (s.RequireDeclaration && !r.DeclaredTransferable)
             throw new AppException("Confirm that the organiser allows this ticket to be transferred and that no name or ID is checked at entry.");
         string? idType = null, idNumber = null;
@@ -307,7 +307,7 @@ public class TicketResale(AppDbContext db, NotificationService notify, IWebHostE
         sale.PayoutStatus = PayoutStatus.Pending;
         var l = sale.Listing;
         await notify.NotifyAsync(l.SellerId, "ticket.released", "Ticket sale completed",
-            $"{sale.Reference}: {l.Currency} {sale.SellerPayout:N0} for {l.Title} is released to you. Marketplace4Travel will transfer it.", "/app/tickets?tab=selling", email: false);
+            $"{sale.Reference}: {l.Currency} {sale.SellerPayout:N0} for {l.Title} is released to you. {Brand.Name} will transfer it.", "/app/tickets?tab=selling", email: false);
         await notify.NotifyAdminsAsync("ticket.payout", "Ticket payout due", $"{sale.Reference}: pay {l.Currency} {sale.SellerPayout:N0} to {l.Seller.AgencyName}.", "/admin/tickets");
     }
 
@@ -320,7 +320,7 @@ public class TicketResale(AppDbContext db, NotificationService notify, IWebHostE
         sale.Status = TicketSaleStatus.Disputed; sale.DisputedAt = DateTime.UtcNow; sale.DisputeReason = reason.Trim();
         await notify.NotifyAdminsAsync("ticket.dispute", "Ticket problem reported", $"{sale.Reference} ({sale.Listing.Title}): {sale.DisputeReason}", "/admin/tickets");
         await notify.NotifyAsync(sale.Listing.SellerId, "ticket.dispute", "Buyer reported a problem",
-            $"{sale.Reference} ({sale.Listing.Title}): \"{sale.DisputeReason}\". Payment is on hold while Marketplace4Travel reviews it.", "/app/tickets?tab=selling");
+            $"{sale.Reference} ({sale.Listing.Title}): \"{sale.DisputeReason}\". Payment is on hold while {Brand.Name} reviews it.", "/app/tickets?tab=selling");
         await db.SaveChangesAsync();
     }
 
@@ -466,10 +466,10 @@ public class TicketResale(AppDbContext db, NotificationService notify, IWebHostE
             if (!Words(s.BlockedEvents).Contains(word, StringComparer.OrdinalIgnoreCase)) await SaveSettingsAsync(s with { BlockedEvents = (s.BlockedEvents ?? "") + "\n" + word });
         }
         rep.Status = action == "dismiss" ? "Dismissed" : "Removed"; rep.AdminNote = string.IsNullOrWhiteSpace(note) ? null : note.Trim(); rep.DecidedBy = admin; rep.DecidedAt = DateTime.UtcNow;
-        queue.Enqueue(new OutgoingMessage("email", rep.ReporterEmail, $"Your report {rep.Reference} | Marketplace4Travel",
+        queue.Enqueue(new OutgoingMessage("email", rep.ReporterEmail, $"Your report {rep.Reference} | {Brand.Name}",
             $"Hello {rep.ReporterName},\n\nThank you for your report about \"{rep.EventName}\".\n\n" +
-            (action == "dismiss" ? $"We checked it and kept the listing. Reason: {rep.AdminNote}" : action == "block" ? "We removed the listing and blocked resale of this event on Marketplace4Travel." : "We removed the listing.") +
-            "\n\nMarketplace4Travel"));
+            (action == "dismiss" ? $"We checked it and kept the listing. Reason: {rep.AdminNote}" : action == "block" ? $"We removed the listing and blocked resale of this event on {Brand.Name}." : "We removed the listing.") +
+            $"\n\n{Brand.Name}"));
         await db.SaveChangesAsync();
         return rep;
     }

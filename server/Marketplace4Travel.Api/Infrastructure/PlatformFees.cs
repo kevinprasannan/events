@@ -141,7 +141,7 @@ public class PlatformFees(AppDbContext db, NotificationService notify)
     public async Task SetFeeFromBuyerAsync(int sellerId, bool fromBuyer)
     {
         var s = await GetSettingsAsync();
-        if (fromBuyer && !s.AllowFromBuyer) throw new AppException("MP4 doesn't allow collecting the platform fee from buyers at the moment.");
+        if (fromBuyer && !s.AllowFromBuyer) throw new AppException($"{Brand.Name} doesn't allow collecting the platform fee from buyers at the moment.");
         var u = await db.Users.FirstAsync(x => x.Id == sellerId);
         u.FeeFromBuyer = fromBuyer;
         await db.SaveChangesAsync();

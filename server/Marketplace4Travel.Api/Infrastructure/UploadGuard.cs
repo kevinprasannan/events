@@ -163,7 +163,7 @@ public class UploadGuard(AppDbContext db, IHttpContextAccessor http, IServiceSco
         {
             var used = await UsedBytesAsync(who.UserId);
             if (used + bytes.Length > s.StorageMb * 1_000_000L)
-                await RefuseAsync(who, area, original, "Storage full", $"Your agency has used its file storage ({used / 1_000_000.0:N1} of {s.StorageMb:N0} MB). Remove old files or ask MP4 support for more room.", 413, alert: true);
+                await RefuseAsync(who, area, original, "Storage full", $"Your agency has used its file storage ({used / 1_000_000.0:N1} of {s.StorageMb:N0} MB). Remove old files or ask {Brand.Name} support for more room.", 413, alert: true);
         }
         return new CheckedUpload(bytes, ext, hash, area, original);
     }

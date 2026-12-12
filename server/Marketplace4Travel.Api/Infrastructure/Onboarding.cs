@@ -72,7 +72,7 @@ public class OnboardingService(AppDbContext db, NotificationService notify)
         if (src.Length == 0)
         {
             if (referred) return ("Referred by an agency", null);
-            if (s.SourceRequired && required) throw new AppException("Tell us how you came to know about Marketplace4Travel.");
+            if (s.SourceRequired && required) throw new AppException($"Tell us how you came to know about {Brand.Name}.");
             return (null, null);
         }
         var match = s.Sources.FirstOrDefault(x => x.Equals(src, StringComparison.OrdinalIgnoreCase));
@@ -133,7 +133,7 @@ public class OnboardingService(AppDbContext db, NotificationService notify)
                 if (s.ShowToAgency)
                 {
                     var m = await db.Users.AsNoTracking().FirstAsync(u => u.Id == mid);
-                    await notify.NotifyAsync(a.Id, "account.manager", "Your account manager", $"{m.FullName} is your account manager at Marketplace4Travel. Reach them at {m.Email}{(string.IsNullOrWhiteSpace(m.Phone) ? "" : $" or +{m.Phone}")}.", "/app/profile");
+                    await notify.NotifyAsync(a.Id, "account.manager", "Your account manager", $"{m.FullName} is your account manager at {Brand.Name}. Reach them at {m.Email}{(string.IsNullOrWhiteSpace(m.Phone) ? "" : $" or +{m.Phone}")}.", "/app/profile");
                 }
             }
             if (old is int o && o != byAdminId && o != newId)

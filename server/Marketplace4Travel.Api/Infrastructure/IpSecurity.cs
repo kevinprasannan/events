@@ -135,7 +135,7 @@ public class IpSecurityService(AppDbContext db, IHttpClientFactory http, IDataPr
             {
                 var c = http.CreateClient("ipsec");
                 c.Timeout = TimeSpan.FromSeconds(8);
-                c.DefaultRequestHeaders.UserAgent.ParseAdd("MP4-security/1.0");
+                c.DefaultRequestHeaders.UserAgent.ParseAdd($"{Brand.Token}-security/1.0");
                 var url = s.Provider switch
                 {
                     "ipinfo.io" => $"https://ipinfo.io/{ip}/json{(key != null ? $"?token={Uri.EscapeDataString(key)}" : "")}",
@@ -304,7 +304,7 @@ public class IpSecurityService(AppDbContext db, IHttpClientFactory http, IDataPr
         if (row == null) db.SiteSettings.Add(new SiteSetting { Key = key, Value = now }); else row.Value = now;
         await db.SaveChangesAsync();
         SessionCheck.Forget(cache, userId);
-        await notify.NotifyAsync(userId, "account.signed_out", "You were signed out for security", $"Marketplace4Travel ended all sessions of your account ({reason}). Log in again; change your password if you did not expect this.", null);
+        await notify.NotifyAsync(userId, "account.signed_out", "You were signed out for security", $"{Brand.Name} ended all sessions of your account ({reason}). Log in again; change your password if you did not expect this.", null);
         await db.SaveChangesAsync();
     }
 
@@ -384,7 +384,7 @@ public class IpBlockGate(RequestDelegate next)
         if (hit != null)
         {
             ctx.Response.StatusCode = 403;
-            await ctx.Response.WriteAsJsonAsync(new { message = hit.Kind == "Country" ? "Logins from your country are not allowed. Contact Marketplace4Travel support." : "Access from your network is blocked. Contact Marketplace4Travel support." });
+            await ctx.Response.WriteAsJsonAsync(new { message = hit.Kind == "Country" ? $"Logins from your country are not allowed. Contact {Brand.Name} support." : $"Access from your network is blocked. Contact {Brand.Name} support." });
             return;
         }
         await next(ctx);

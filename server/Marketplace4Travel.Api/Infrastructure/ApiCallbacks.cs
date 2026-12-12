@@ -206,7 +206,7 @@ public class ApiCallbackService(AppDbContext db, IDataProtectionProvider protect
         var d = new WebhookDelivery
         {
             OwnerId = ownerId, ApiPartnerId = partnerId, Url = c.Url, EventType = "ping", EventId = id,
-            PayloadJson = Payload(id, "ping", partnerId == null ? ApiVersionOwn : ApiVersionPartner, new JsonObject { ["message"] = "Test callback from Marketplace4Travel." }),
+            PayloadJson = Payload(id, "ping", partnerId == null ? ApiVersionOwn : ApiVersionPartner, new JsonObject { ["message"] = $"Test callback from {Brand.Name}." }),
         };
         db.WebhookDeliveries.Add(d);
         await db.SaveChangesAsync();
@@ -238,7 +238,7 @@ public class ApiCallbackService(AppDbContext db, IDataProtectionProvider protect
             var secret = Protector.Unprotect(c.SecretEncrypted);
             var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
             using var req = new HttpRequestMessage(HttpMethod.Post, c.Url) { Content = new StringContent(d.PayloadJson, Encoding.UTF8, "application/json") };
-            req.Headers.TryAddWithoutValidation("User-Agent", "MP4-Callbacks/1.0");
+            req.Headers.TryAddWithoutValidation("User-Agent", $"{Brand.Token}-Callbacks/1.0");
             req.Headers.Add("X-M4T-Event", d.EventType);
             req.Headers.Add("X-M4T-Delivery", d.EventId);
             req.Headers.Add("X-M4T-Timestamp", ts);

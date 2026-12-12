@@ -29,6 +29,8 @@ public static class Brand
     public static BrandSettings Current => _current;
     public static string Name => _current.Name;
     public static string ShortName => _current.ShortName;
+    /// <summary>The name as one word of letters and digits (web request agents, export prefixes): "Event Garuda" → "EventGaruda".</summary>
+    public static string Token => new string(_current.Name.Where(char.IsAsciiLetterOrDigit).ToArray()) is { Length: > 0 } t ? t : "App";
     /// <summary>The company that issues invoices: the company name, else the brand name.</summary>
     public static string Company => string.IsNullOrWhiteSpace(_current.Company) ? _current.Name : _current.Company;
     /// <summary>The site's own address (https://domain), or empty when no domain is set yet.</summary>

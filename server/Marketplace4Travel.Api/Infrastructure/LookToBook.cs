@@ -218,7 +218,7 @@ public class LookToBook(AppDbContext db, NotificationService notify, IMemoryCach
     private Limit Own(LookSettingsDto s, PlanTier plan)
     {
         var r = s.Plans.GetValueOrDefault(plan) ?? Defaults.Plans[plan];
-        return new(r.DailyLooks, r.FreeLooks, r.MaxRatio, r.Action, "You have made", "Contact Marketplace4Travel if you need a higher limit.");
+        return new(r.DailyLooks, r.FreeLooks, r.MaxRatio, r.Action, "You have made", $"Contact {Brand.Name} if you need a higher limit.");
     }
 
     private Limit Channel(LookSettingsDto s, PlanTier plan)

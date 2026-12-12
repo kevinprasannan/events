@@ -120,7 +120,7 @@ public class PromotionService(AppDbContext db)
         {
             var u = used.GetValueOrDefault(p.Id);
             var state = !p.Active ? "Paused" : p.EndsAt < now ? "Ended" : p.StartsAt > now ? "Scheduled" : p.MaxUses is { } m && (u?.N ?? 0) >= m ? "Used up" : "Live";
-            return new PromotionDto(p.Id, p.CreatorId == null, p.CreatorId is { } c ? names.GetValueOrDefault(c) : "Marketplace4Travel", p.Kind, p.Code, p.Title, p.Description,
+            return new PromotionDto(p.Id, p.CreatorId == null, p.CreatorId is { } c ? names.GetValueOrDefault(c) : $"{Brand.Name}", p.Kind, p.Code, p.Title, p.Description,
                 p.DiscountType, p.Value, p.MaxDiscount, p.MinAmount, p.Currency, Csv(p.Categories), Ints(p.SellerIds), Ints(p.InventoryIds), p.StartsAt, p.EndsAt,
                 p.MaxUses, p.MaxUsesPerBuyer, p.FirstBookingOnly, p.Active, u?.N ?? 0, u?.Sum ?? 0, u?.Cur ?? p.Currency ?? "INR", state);
         }).ToList();
@@ -131,7 +131,7 @@ public class PromotionService(AppDbContext db)
         var s = await SettingsAsync();
         if (creatorId != null)
         {
-            if (!s.SellerOffers) throw new AppException("Seller offers are switched off by Marketplace4Travel.", 403);
+            if (!s.SellerOffers) throw new AppException($"Seller offers are switched off by {Brand.Name}.", 403);
             var me = await db.Users.AsNoTracking().FirstAsync(u => u.Id == creatorId);
             var min = Enum.Parse<PlanTier>(s.MinSellerPlan);
             if (me.Plan < min) throw new AppException($"Creating offers needs the {PlanRules.Name(min)} plan or higher.", 403);

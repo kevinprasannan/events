@@ -136,7 +136,7 @@ public class OfflineDealService(AppDbContext db, MarketService market, Notificat
                 $"{b.Seller.AgencyName} marked {b.Reference} ({b.Inventory.Title}) as completed offline{amount}, ref {b.SupplierReference}. Not right? Raise a complaint on the booking.", "/app/trips");
         else
             await notify.NotifyAsync(b.SellerId, "booking.offline", "Buyer marked a request completed offline",
-                $"{b.Buyer.AgencyName} marked {b.Reference} ({b.Inventory.Title}) as completed with you offline{amount}, ref {b.SupplierReference}. It now counts as a confirmed sale. Not right? Contact MP4 support.", "/app/sales", sms: true);
+                $"{b.Buyer.AgencyName} marked {b.Reference} ({b.Inventory.Title}) as completed with you offline{amount}, ref {b.SupplierReference}. It now counts as a confirmed sale. Not right? Contact {Brand.Name} support.", "/app/sales", sms: true);
         await db.SaveChangesAsync();
     }
 }

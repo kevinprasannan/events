@@ -106,7 +106,7 @@ public class OcrService(AppDbContext db, IOptions<OcrOptions> options, IHttpClie
         var own = await OwnKeyAsync(userId);
         string? reason = !s.Enabled ? "The document scanner is not switched on." : Provider == "" && own == null ? "The scanner is not set up yet."
             : !s.Plans.GetValueOrDefault(u.Plan.ToString()) ? "Your plan does not include the document scanner."
-            : s.BlockedAgencies.Contains(userId) ? "The scanner is blocked for your agency. Contact MP4 support."
+            : s.BlockedAgencies.Contains(userId) ? $"The scanner is blocked for your agency. Contact {Brand.Name} support."
             : today >= s.DailyLimit ? $"Daily limit reached ({s.DailyLimit} scans). Try again tomorrow."
             : month >= s.MonthlyLimit ? $"Monthly limit reached ({s.MonthlyLimit} scans)."
             : own == null && free == 0 && s.PricePerScan > wallet ? $"Not enough wallet balance (₹{wallet:N2}) for a scan (₹{s.PricePerScan:N2}). Top up under Wallet & Services." : null;

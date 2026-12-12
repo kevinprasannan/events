@@ -278,7 +278,7 @@ public class ServiceBilling(AppDbContext db, NotificationService notify)
         a.WalletBalance += amount;
         db.ServiceUsages.Add(new ServiceUsage { UserId = userId, Kind = UsageKind.Adjustment, Description = string.IsNullOrWhiteSpace(note) ? "Adjustment by admin" : note.Trim(), Amount = -amount });
         await notify.NotifyAsync(userId, "service.adjust", amount > 0 ? "Wallet credited" : "Wallet debited",
-            $"Marketplace4Travel {(amount > 0 ? "added" : "deducted")} ₹{Math.Abs(amount):N2}{(string.IsNullOrWhiteSpace(note) ? "" : $": {note.Trim()}")}. Balance ₹{a.WalletBalance:N2}.", "/app/price-service", email: false);
+            $"{Brand.Name} {(amount > 0 ? "added" : "deducted")} ₹{Math.Abs(amount):N2}{(string.IsNullOrWhiteSpace(note) ? "" : $": {note.Trim()}")}. Balance ₹{a.WalletBalance:N2}.", "/app/price-service", email: false);
         await db.SaveChangesAsync();
     }
 }

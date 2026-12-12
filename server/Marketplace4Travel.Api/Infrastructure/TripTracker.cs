@@ -81,7 +81,7 @@ public class TripTrackerService(AppDbContext db)
     {
         var s = await SettingsAsync();
         var plan = await db.Users.AsNoTracking().Where(u => u.Id == id).Select(u => u.Plan).FirstOrDefaultAsync();
-        string? why = !s.Enabled ? "MP4 hasn't switched the trip & payment tracker on yet." : !s.Plans!.Contains(plan.ToString()) ? "Not included in your plan." : null;
+        string? why = !s.Enabled ? $"{Brand.Name} hasn't switched the trip & payment tracker on yet." : !s.Plans!.Contains(plan.ToString()) ? "Not included in your plan." : null;
         var on = await db.SiteSettings.AsNoTracking().AnyAsync(x => x.Key == AgencyKey(id) && x.Value == "true");
         var freeN = s.FreePerPlan!.GetValueOrDefault(plan.ToString());
         return new TripTrackAgencyView(why == null, why, on && why == null, why == null ? s.AppUrl : null, s.Note, s.AppUrl != null, s.Products, PriceText(s, freeN), freeN);

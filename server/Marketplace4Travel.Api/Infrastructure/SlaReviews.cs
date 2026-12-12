@@ -96,7 +96,7 @@ public class SlaReviewService(AppDbContext db, NotificationService notify, Messa
         if (all.offPct is < 80) tips.Add($"Add the ticket / PNR within {ts.DefaultTicketHours} hours of confirming (Sales → the booking → Ticket details).");
         if (all.instPct is < 80) tips.Add($"Instant bookings need the ticket / PNR within {Math.Min(ts.DefaultTicketHours, ts.InstantTicketHours)} hours.");
         if (breaches.Count(b => b.Kind == BreachKind.Expired) > 0) tips.Add("Requests expired without an answer: confirm, counter or decline before the deadline.");
-        if (ratings.Count == 0 && all.asked > 0) tips.Add("No reviews yet: ask your buyers to rate you after travel (they get a reminder from MP4).");
+        if (ratings.Count == 0 && all.asked > 0) tips.Add($"No reviews yet: ask your buyers to rate you after travel (they get a reminder from {Brand.Name}).");
         return new SlaReportDto(days, es.AckMinutes, ts.DefaultTicketHours, Math.Min(ts.DefaultTicketHours, ts.InstantTicketHours), all.req, all.ackPct, all.median, all.instant,
             all.instPct, all.offPct, breaches.Count, ratings.Count > 0 ? Math.Round((decimal)ratings.Average(r => r.Stars), 1) : null, ratings.Count, all.asked,
             RatePct(all.asked, ratings.Select(r => r.BookingId), allAsked), travellers.Count > 0 ? Math.Round((decimal)travellers.Average(t => t.Stars), 1) : null, travellers.Count,

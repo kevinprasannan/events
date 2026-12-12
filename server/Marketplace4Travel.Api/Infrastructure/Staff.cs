@@ -132,7 +132,7 @@ public class StaffController(AppDbContext db, StaffService staff, IMemoryCache c
         var agencyId = User.UserId();
         var agency = await db.Users.FirstAsync(u => u.Id == agencyId);
         var settings = await staff.SettingsAsync();
-        if (!settings.Enabled) throw new AppException("Staff logins are switched off by Marketplace4Travel.", 403);
+        if (!settings.Enabled) throw new AppException($"Staff logins are switched off by {Brand.Name}.", 403);
         var max = await staff.MaxForAsync(agency);
         var active = await db.StaffMembers.CountAsync(s => s.AgencyId == agencyId && s.Active);
         if (req.Active && active >= max) throw new AppException(max == 0 ? $"Your plan ({PlanRules.Name(agency.Plan)}) has no staff logins. Upgrade to add staff." : $"Your plan ({PlanRules.Name(agency.Plan)}) allows {max} active staff logins. Switch one off or upgrade.");

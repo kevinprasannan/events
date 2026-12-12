@@ -176,7 +176,7 @@ public class ProductRequestService(AppDbContext db, NotificationService notify, 
     {
         var min = Enum.Parse<PlanTier>(s.MinSupplierPlan);
         if (u.Plan < min) return (false, $"Receiving product requests needs the {PlanRules.Name(min)} plan or higher.");
-        if (s.BlockedAgencyIds.Contains(u.Id)) return (false, "Product requests are blocked for your agency. Contact Marketplace4Travel.");
+        if (s.BlockedAgencyIds.Contains(u.Id)) return (false, $"Product requests are blocked for your agency. Contact {Brand.Name}.");
         return (true, null);
     }
 
@@ -242,14 +242,14 @@ public class ProductRequestService(AppDbContext db, NotificationService notify, 
         var open = await db.ProductRequests.CountAsync(r => r.BuyerId == buyerId && r.Status == ProductRequestStatus.Open);
         var today = await db.ProductRequests.CountAsync(r => r.BuyerId == buyerId && r.CreatedAt >= DateTime.UtcNow.AddHours(-24));
         return new PrNewInfo(s.Enabled, category is { } c ? FeeFor(s, c) : s.Fee, acc?.WalletBalance ?? 0, open, s.MaxOpenByPlan.GetValueOrDefault(me.Plan.ToString()), today, s.DailyCap,
-            s.ExpiryHours, s.MaxExpiryHours, s.MaxInTalks, s.BlockedAgencyIds.Contains(buyerId) ? "Product requests are blocked for your agency. Contact Marketplace4Travel." : null);
+            s.ExpiryHours, s.MaxExpiryHours, s.MaxInTalks, s.BlockedAgencyIds.Contains(buyerId) ? $"Product requests are blocked for your agency. Contact {Brand.Name}." : null);
     }
 
     public async Task<PrDto> CreateAsync(int buyerId, PrCreate c)
     {
         var s = await SettingsAsync();
         if (!s.Enabled) throw new AppException("Product requests are switched off.", 403);
-        if (s.BlockedAgencyIds.Contains(buyerId)) throw new AppException("Product requests are blocked for your agency. Contact Marketplace4Travel.", 403);
+        if (s.BlockedAgencyIds.Contains(buyerId)) throw new AppException($"Product requests are blocked for your agency. Contact {Brand.Name}.", 403);
         var me = await db.Users.FirstAsync(u => u.Id == buyerId);
         var max = s.MaxOpenByPlan.GetValueOrDefault(me.Plan.ToString());
         if (await db.ProductRequests.CountAsync(r => r.BuyerId == buyerId && r.Status == ProductRequestStatus.Open) >= max)

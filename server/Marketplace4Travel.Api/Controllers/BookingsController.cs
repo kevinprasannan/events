@@ -256,7 +256,7 @@ public class BookingsController(AppDbContext db, MarketService market, Notificat
                     await notify.NotifyAdminsAsync("refund.due", "Refund due on cancelled booking",
                         $"{b.Reference} was paid on the platform ({b.Currency} {b.TotalAmount:N0}) and has been cancelled. Refund the buyer or adjust the seller payout.", "/admin/payments");
                 await notify.NotifyAsync(b.BuyerId, "booking.refund", "Refund for cancelled booking",
-                    $"{b.Reference} was cancelled after payment. {(b.PaidVia == PaymentMode.Online ? "Marketplace4Travel" : b.Seller.AgencyName)} will process your refund as per the cancellation policy.", "/app/cancellations");
+                    $"{b.Reference} was cancelled after payment. {(b.PaidVia == PaymentMode.Online ? $"{Brand.Name}" : b.Seller.AgencyName)} will process your refund as per the cancellation policy.", "/app/cancellations");
             }
             if (network)
             {

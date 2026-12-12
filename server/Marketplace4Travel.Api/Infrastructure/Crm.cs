@@ -168,13 +168,13 @@ public class CrmService(AppDbContext db, NotificationService notify, MessageQueu
                     UnreadAt = kind == CrmKind.Incoming && b.CreatedAt > DateTime.UtcNow.AddDays(-2) ? b.CreatedAt : null,
                 };
                 db.CrmLeads.Add(l); await db.SaveChangesAsync();
-                Log(l, "System", kind == CrmKind.Incoming ? $"Booking request {b.Reference} from {other.AgencyName}." : $"You sent booking request {b.Reference} to {other.AgencyName}.", "Marketplace4Travel");
+                Log(l, "System", kind == CrmKind.Incoming ? $"Booking request {b.Reference} from {other.AgencyName}." : $"You sent booking request {b.Reference} to {other.AgencyName}.", $"{Brand.Name}");
                 byBooking[(b.Id, kind)] = l;
             }
             if (kind == CrmKind.Incoming && b.AcknowledgedAt != null && l.FirstResponseAt == null) l.FirstResponseAt = b.AcknowledgedAt;
-            if (b.Status == BookingStatus.Confirmed && l.Stage != CrmStage.Won) SetStage(l, CrmStage.Won, null, "Marketplace4Travel", $"booking {b.Reference} confirmed");
-            else if (b.Status is BookingStatus.Cancelled or BookingStatus.Rejected && l.Stage != CrmStage.Lost) SetStage(l, CrmStage.Lost, b.Status == BookingStatus.Rejected ? "Rejected by the supplier" : "Booking cancelled", "Marketplace4Travel", b.CancelReason);
-            else if (b.CounterUnitPrice != null && b.Status == BookingStatus.Pending && l.Stage is CrmStage.New or CrmStage.Contacted) SetStage(l, CrmStage.Quoted, null, "Marketplace4Travel", "counter offer sent");
+            if (b.Status == BookingStatus.Confirmed && l.Stage != CrmStage.Won) SetStage(l, CrmStage.Won, null, $"{Brand.Name}", $"booking {b.Reference} confirmed");
+            else if (b.Status is BookingStatus.Cancelled or BookingStatus.Rejected && l.Stage != CrmStage.Lost) SetStage(l, CrmStage.Lost, b.Status == BookingStatus.Rejected ? "Rejected by the supplier" : "Booking cancelled", $"{Brand.Name}", b.CancelReason);
+            else if (b.CounterUnitPrice != null && b.Status == BookingStatus.Pending && l.Stage is CrmStage.New or CrmStage.Contacted) SetStage(l, CrmStage.Quoted, null, $"{Brand.Name}", "counter offer sent");
         }
 
         var orders = await db.ChannelOrders.AsNoTracking().Include(o => o.Inventory).Include(o => o.Booking).Where(o => o.OwnerId == ownerId && o.CreatedAt >= since).ToListAsync();
@@ -190,12 +190,12 @@ public class CrmService(AppDbContext db, NotificationService notify, MessageQueu
                     UnreadAt = o.CreatedAt > DateTime.UtcNow.AddDays(-2) ? o.CreatedAt : null,
                 };
                 db.CrmLeads.Add(l); await db.SaveChangesAsync();
-                Log(l, "System", $"{ChannelService.Label(o.Channel)} order {o.Reference}.", "Marketplace4Travel");
+                Log(l, "System", $"{ChannelService.Label(o.Channel)} order {o.Reference}.", $"{Brand.Name}");
                 byOrder[o.Id] = l;
             }
             var st = ChannelService.StatusOf(o);
-            if (st == "Confirmed" && l.Stage != CrmStage.Won) SetStage(l, CrmStage.Won, null, "Marketplace4Travel", $"order {o.Reference} confirmed");
-            else if (st is "Cancelled" or "Rejected" or "Failed" && l.Stage != CrmStage.Lost) SetStage(l, CrmStage.Lost, $"Order {st.ToLowerInvariant()}", "Marketplace4Travel", o.CancelReason);
+            if (st == "Confirmed" && l.Stage != CrmStage.Won) SetStage(l, CrmStage.Won, null, $"{Brand.Name}", $"order {o.Reference} confirmed");
+            else if (st is "Cancelled" or "Rejected" or "Failed" && l.Stage != CrmStage.Lost) SetStage(l, CrmStage.Lost, $"Order {st.ToLowerInvariant()}", $"{Brand.Name}", o.CancelReason);
         }
         await db.SaveChangesAsync();
         _ = me;
@@ -258,7 +258,7 @@ public class CrmService(AppDbContext db, NotificationService notify, MessageQueu
         var agency = await db.Users.AsNoTracking().Where(u => u.Id == l.OwnerId).Select(u => u.AgencyName).FirstAsync();
         var body = $"{agency}: {text}";
         if (!string.IsNullOrWhiteSpace(s.Phone)) { queue.Enqueue(new OutgoingMessage("sms", s.Phone, "", body)); queue.Enqueue(new OutgoingMessage("whatsapp", s.Phone, title, body)); }
-        if (!string.IsNullOrWhiteSpace(s.Email)) queue.Enqueue(new OutgoingMessage("email", s.Email, $"{title} | {agency}", $"Hello {s.Name},\n\n{body}\n\nOpen the CRM: log in to Marketplace4Travel → CRM → My leads.", null, false, l.OwnerId));
+        if (!string.IsNullOrWhiteSpace(s.Email)) queue.Enqueue(new OutgoingMessage("email", s.Email, $"{title} | {agency}", $"Hello {s.Name},\n\n{body}\n\nOpen the CRM: log in to {Brand.Name} → CRM → My leads.", null, false, l.OwnerId));
     }
     private static string LeadLine(CrmLead l) => $"{l.Title} · {l.ContactName ?? l.Company} {l.ContactPhone}".Trim();
 
@@ -388,7 +388,7 @@ public class CrmService(AppDbContext db, NotificationService notify, MessageQueu
         if (!Open(s)) { l.NextFollowUpAt = null; }
         await db.SaveChangesAsync();
         // A won customer goes into My customers for the next booking (27 Nov 2026).
-        if (s == CrmStage.Won && await CrmCustomerData.SaveCustomerAsync(db, l) != null) { Log(l, "System", "Saved to My customers.", "Marketplace4Travel"); await db.SaveChangesAsync(); }
+        if (s == CrmStage.Won && await CrmCustomerData.SaveCustomerAsync(db, l) != null) { Log(l, "System", "Saved to My customers.", $"{Brand.Name}"); await db.SaveChangesAsync(); }
         return await GetAsync(ownerId, id);
     }
 
@@ -399,7 +399,7 @@ public class CrmService(AppDbContext db, NotificationService notify, MessageQueu
         var text = C(r.Text, 2000) ?? throw new AppException("Write what happened.");
         Log(l, r.Type, text, await NameAsync(ownerId));
         if (l.FirstResponseAt == null && r.Type != "Note") l.FirstResponseAt = DateTime.UtcNow;
-        if (l.Stage == CrmStage.New && r.Type != "Note") SetStage(l, CrmStage.Contacted, null, "Marketplace4Travel", $"{r.Type.ToLowerInvariant()} logged");
+        if (l.Stage == CrmStage.New && r.Type != "Note") SetStage(l, CrmStage.Contacted, null, $"{Brand.Name}", $"{r.Type.ToLowerInvariant()} logged");
         if (r.NextFollowUpAt != null) { l.NextFollowUpAt = Utc(r.NextFollowUpAt); l.FollowUpNotifiedAt = null; }
         await db.SaveChangesAsync();
         return await GetAsync(ownerId, id);
@@ -462,7 +462,7 @@ public class CrmService(AppDbContext db, NotificationService notify, MessageQueu
         if (s.DeleteAfterMonths != 0 && (s.DeleteAfterMonths < MinDeleteMonths || s.DeleteAfterMonths > 120)) throw new AppException($"Delete after {MinDeleteMonths} to 120 months, or 0 = never.");
         if (s.DeleteAfterMonths > 0 && s.ArchiveAfterMonths > 0 && s.ArchiveAfterMonths >= s.DeleteAfterMonths) throw new AppException("Archive must come before delete.");
         var max = (await PlatformCleanupAsync()).MaxKeepMonths;
-        if (max > 0 && s.DeleteAfterMonths > max) throw new AppException($"MP4 keeps closed leads at most {max} months: choose {max} or less.");
+        if (max > 0 && s.DeleteAfterMonths > max) throw new AppException($"{Brand.Name} keeps closed leads at most {max} months: choose {max} or less.");
         await PutAsync(CleanupKey(ownerId), new CrmCleanupDto(s.ArchiveAfterMonths, s.DeleteAfterMonths));
         await RunCleanupAsync(ownerId);
         return await CleanupAsync(ownerId);

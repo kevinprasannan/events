@@ -13,5 +13,5 @@ public static class PlatformRole
 {
     public static bool HandlesServiceIssues { get; set; }
 
-    public const string Notice = "Marketplace4Travel is the technology platform. Complaints, PNR / ticket problems and delays are handled between the buyer agency and the supplier.";
+    public static string Notice => $"{Brand.Name} is the technology platform. Complaints, PNR / ticket problems and delays are handled between the buyer agency and the supplier.";
 }

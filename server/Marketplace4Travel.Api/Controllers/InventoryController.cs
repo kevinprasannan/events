@@ -211,7 +211,7 @@ public class InventoryController(AppDbContext db, InventoryWriter writer, Market
     public IActionResult Template([FromQuery] InventoryCategory category)
     {
         var bytes = InventoryImport.Template(category);
-        return File(bytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", $"marketplace4travel-{category.ToString().ToLowerInvariant()}-template.xlsx");
+        return File(bytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", $"{Brand.Token.ToLowerInvariant()}-{category.ToString().ToLowerInvariant()}-template.xlsx");
     }
 
     /// <summary>

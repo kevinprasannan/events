@@ -137,7 +137,7 @@ public class QueuedOtpSender(MessageQueue queue, ILogger<QueuedOtpSender> logger
     public Task SendAsync(User user, string code, OtpPurpose purpose)
     {
         var what = purpose switch { OtpPurpose.Login => "login", OtpPurpose.TwoFactor => "login verification", _ => "password reset" };
-        var text = $"{code} is your Marketplace4Travel {what} OTP. It is valid for 10 minutes. Do not share it with anyone.";
+        var text = $"{code} is your {Brand.Name} {what} OTP. It is valid for 10 minutes. Do not share it with anyone.";
         // MP4's WhatsApp (NEXA OTP template) + email once switched on (owner, 25 Nov 2026: "WhatsApp & email mainly"); SMS only if admin keeps it.
         if (WaRules.OtpByWhatsApp)
         {

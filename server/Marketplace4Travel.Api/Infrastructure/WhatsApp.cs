@@ -140,28 +140,28 @@ public static class WaTemplates
     public static readonly WaPurpose[] All =
     [
         new("booking", "Booking confirmed (to the buying agency)", "mp4_booking_confirmed", "Agency", ["booking.confirmed"],
-            "Hello {{1}}, your booking is confirmed ✅\n\n{{2}}\n\nView the booking: {{3}}\n\n– Marketplace4Travel",
+            $"Hello {{{{1}}}}, your booking is confirmed ✅\n\n{{{{2}}}}\n\nView the booking: {{{{3}}}}\n\n– {Brand.Name}",
             ["Priya", "BK00123: Goa Beach Holiday 4N, 12 Dec 2026, 2 adults, confirmed by Coastal Holidays. PNR ABC123", "https://your-domain.com/app/trips?booking=123"]),
         new(Ticket, "Ticket / voucher copy (to the end customer)", "mp4_ticket_copy", "Customer", [],
             "Dear {{1}}, your booking is confirmed ✅\n\n{{2}}\n\nYour ticket / voucher: {{3}}\n\nHave a great trip!",
             ["Ravi Kumar", "Goa Beach Holiday 4N on Sat, 12 Dec 2026. Ref BK00123, PNR ABC123. Booked by Skyline Travels, +91 98450 11223", "https://your-domain.com/voucher/1x-AbCdEf123"]),
         new("payment", "Payment reminder (to the buying agency)", "mp4_payment_reminder", "Agency", ["payment.reminder"],
-            "Hello {{1}}, a payment reminder 💳\n\n{{2}}\n\nPay or see the details: {{3}}\n\n– Marketplace4Travel",
+            $"Hello {{{{1}}}}, a payment reminder 💳\n\n{{{{2}}}}\n\nPay or see the details: {{{{3}}}}\n\n– {Brand.Name}",
             ["Priya", "Coastal Holidays: INR 12,500 for BK00123 (Goa Beach Holiday) is due on 15 Dec 2026.", "https://your-domain.com/app/payments?tab=pay"]),
         new(Travel, "Travel reminder, 1 day before (to the end customer)", "mp4_travel_reminder", "Customer", [],
             "Dear {{1}}, a reminder for your trip tomorrow 🧳\n\n{{2}}\n\nYour ticket / voucher: {{3}}\n\nHave a great trip!",
             ["Ravi Kumar", "Goa Beach Holiday 4N on Sat, 12 Dec 2026. Ref BK00123, PNR ABC123. Questions: Skyline Travels, +91 98450 11223", "https://your-domain.com/voucher/1x-AbCdEf123"]),
         new("enquiry", "New enquiry / CRM follow-up (to the agency or its staff)", "mp4_new_enquiry", "Agency", ["crm.enquiry", "crm.email", "crm.assigned", "crm.followup", "crm.lead", "crm.urgent"],
-            "Hello {{1}}, you have a new enquiry 📩\n\n{{2}}\n\nOpen the CRM: {{3}}\n\n– Marketplace4Travel",
+            $"Hello {{{{1}}}}, you have a new enquiry 📩\n\n{{{{2}}}}\n\nOpen the CRM: {{{{3}}}}\n\n– {Brand.Name}",
             ["Priya", "New website enquiry: Ravi Kumar asked about Kerala 5 nights for 2 adults. Call back: +91 90000 00001.", "https://your-domain.com/app/crm"]),
-        new("report", "Daily sales report (to the agency owner / MP4 admins)", "mp4_sales_report", "Agency", ["pulse.daily"],
-            "Hello {{1}}, here is your sales report 📊\n\n{{2}}\n\nFull report: {{3}}\n\n– Marketplace4Travel",
+        new("report", $"Daily sales report (to the agency owner / {Brand.Name} admins)", "mp4_sales_report", "Agency", ["pulse.daily"],
+            $"Hello {{{{1}}}}, here is your sales report 📊\n\n{{{{2}}}}\n\nFull report: {{{{3}}}}\n\n– {Brand.Name}",
             ["Priya", "Today INR 1,25,000 from 14 sales (usual day INR 98,000): Good. Top product: Flights INR 80,000.", "https://your-domain.com/app/sales-pulse"]),
         new("target", "Sales target achieved / behind pace / weekly", "mp4_target_update", "Agency", ["target.achieved", "target.behind", "target.weekly"],
-            "Hello {{1}}, sales target update 🎯\n\n{{2}}\n\nSee your targets: {{3}}\n\n– Marketplace4Travel",
+            $"Hello {{{{1}}}}, sales target update 🎯\n\n{{{{2}}}}\n\nSee your targets: {{{{3}}}}\n\n– {Brand.Name}",
             ["Priya", "Target achieved! November sales INR 10,00,000 reached on 27 Nov (target INR 9,50,000).", "https://your-domain.com/app/targets"]),
         new("analysis", "Sales analysis: weekly summary, sudden peaks / drops", "mp4_sales_analysis", "Agency", ["pulse.weekly", "pulse.change"],
-            "Hello {{1}}, your sales analysis 📈\n\n{{2}}\n\nOpen Sales pulse: {{3}}\n\n– Marketplace4Travel",
+            $"Hello {{{{1}}}}, your sales analysis 📈\n\n{{{{2}}}}\n\nOpen Sales pulse: {{{{3}}}}\n\n– {Brand.Name}",
             ["Priya", "Last week INR 6,40,000 from 52 sales, up 18% on the week before. Best product: Holidays. Best day: Fri INR 1,90,000.", "https://your-domain.com/app/sales-pulse"]),
     ];
 
@@ -272,7 +272,7 @@ public class WhatsAppService(AppDbContext db, IDataProtectionProvider protection
     {
         var s = await SettingsAsync();
         var u = await db.Users.AsNoTracking().FirstAsync(x => x.Id == userId);
-        if (!s.Enabled || !s.AgenciesOn) return (false, "WhatsApp alerts are not switched on by Marketplace4Travel yet.", s, u);
+        if (!s.Enabled || !s.AgenciesOn) return (false, $"WhatsApp alerts are not switched on by {Brand.Name} yet.", s, u);
         if (!s.Plans!.Contains(u.Plan.ToString())) return (false, $"WhatsApp alerts are not included in the {PlanRules.Name(u.Plan)} plan.", s, u);
         return (true, null, s, u);
     }
@@ -395,7 +395,7 @@ public class WhatsAppService(AppDbContext db, IDataProtectionProvider protection
     private static string WithLink(string text, string? url) => url == null ? text : $"{text} {url}";
     /// <summary>The three variables of every purpose template; a link is never empty (Meta refuses empty variables).</summary>
     private Dictionary<string, string> PurposeVars(string name, string message, string? url) => new()
-        { ["1"] = Clean(name, 60), ["2"] = Clean(message, 900), ["3"] = Clean(url ?? (BaseUrl.Length > 0 ? BaseUrl : "https://marketplace4travel.com"), 300) };
+        { ["1"] = Clean(name, 60), ["2"] = Clean(message, 900), ["3"] = Clean(url ?? (BaseUrl.Length > 0 ? BaseUrl : Brand.SiteUrl), 300) };
 
     /// <summary>MP4's number: free per plan per month (alerts and customer messages together), then the price per message from the wallet.</summary>
     private async Task<WhatsAppMessage?> SendChargedAsync(User u, string purpose, WaSend send, string what, CancellationToken ct)
@@ -451,15 +451,15 @@ public class WhatsAppService(AppDbContext db, IDataProtectionProvider protection
         var to = Digits(Phones.Normalise(toPhone, market) ?? toPhone);
         if (to.Length < 10) throw new AppException("Enter a WhatsApp number with its country code.");
         if (agencyId is { } id && (await AgencyAsync(id)) is { Mode: "Own" } own)
-            return await SendLoggedAsync(id, "test", "Own", own.Provider, own.BaseUrl, Unprotect(own.ApiKeyProtected), new WaSend(to, own.AlertTemplate, own.Language, Vars(own.AlertVars, "Test", "Test alert", "WhatsApp alerts from Marketplace4Travel work."), null), CancellationToken.None);
-        if (!s.Enabled && agencyId != null) throw new AppException("WhatsApp is not switched on by Marketplace4Travel yet.");
+            return await SendLoggedAsync(id, "test", "Own", own.Provider, own.BaseUrl, Unprotect(own.ApiKeyProtected), new WaSend(to, own.AlertTemplate, own.Language, Vars(own.AlertVars, "Test", "Test alert", $"WhatsApp alerts from {Brand.Name} work."), null), CancellationToken.None);
+        if (!s.Enabled && agencyId != null) throw new AppException($"WhatsApp is not switched on by {Brand.Name} yet.");
         // A purpose template (27 Nov 2026): its own name (even while switched off, so it can be tried before use) with the example values.
         var purpose = WaTemplates.All.FirstOrDefault(p => p.Key == kind);
         var send = kind == "otp" ? new WaSend(to, s.OtpTemplate, s.Language, null, "123456")
             : purpose != null
                 ? new WaSend(to, s.Templates?.GetValueOrDefault(purpose.Key) is { Name.Length: > 0 } t ? t.Name : purpose.DefaultName, s.Language,
                     new() { ["1"] = purpose.Example[0], ["2"] = purpose.Example[1], ["3"] = purpose.Example[2] }, null)
-            : new WaSend(to, s.AlertTemplate, s.Language, Vars(s.AlertVars, "Test", "Test alert", "WhatsApp alerts from Marketplace4Travel work."), null);
+            : new WaSend(to, s.AlertTemplate, s.Language, Vars(s.AlertVars, "Test", "Test alert", $"WhatsApp alerts from {Brand.Name} work."), null);
         return await SendLoggedAsync(agencyId, "test", "Mp4", s.Provider, s.BaseUrl, Unprotect(s.ApiKeyProtected), send, CancellationToken.None);
     }
 

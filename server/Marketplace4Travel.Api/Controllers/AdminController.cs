@@ -138,9 +138,9 @@ public class AdminController(AppDbContext db, NotificationService notify) : Cont
         else if (req.PlanExpiresAt.HasValue) u.PlanExpiresAt = req.PlanExpiresAt;
         // The agency is told by email too (a suspended agency can't log in to see the bell) (24 Nov 2026).
         if (suspended)
-            await notify.NotifyAsync(u.Id, "account.suspended", "Your account is suspended", $"Your Marketplace4Travel account {u.AgencyName} has been suspended. Reason: {reason}. Your listings are not visible while it is suspended. Contact support if you have questions.", null, sms: true);
+            await notify.NotifyAsync(u.Id, "account.suspended", "Your account is suspended", $"Your {Brand.Name} account {u.AgencyName} has been suspended. Reason: {reason}. Your listings are not visible while it is suspended. Contact support if you have questions.", null, sms: true);
         else if (reactivated)
-            await notify.NotifyAsync(u.Id, "account.activated", "Your account is active again", $"Your Marketplace4Travel account {u.AgencyName} is active again.{(reason != null ? $" {reason}" : "")} You can log in now.", "/app");
+            await notify.NotifyAsync(u.Id, "account.activated", "Your account is active again", $"Your {Brand.Name} account {u.AgencyName} is active again.{(reason != null ? $" {reason}" : "")} You can log in now.", "/app");
         else if (activated)
         {
             // Approved (28 Nov 2026): the approval email with the login, a Log in button and a set-password link; still waiting for the email
@@ -266,8 +266,8 @@ public class AdminController(AppDbContext db, NotificationService notify) : Cont
             InventoryStatus.SoldOut => "was marked sold out",
             _ => "was marked expired",
         };
-        await notify.NotifyAsync(i.SellerId, "account.listing", req.Status == InventoryStatus.Active ? "Listing back on sale" : "Listing taken off sale by Marketplace4Travel",
-            $"Your listing \"{i.Title}\" {what} by Marketplace4Travel.{(reason != null ? $" Reason: {reason}" : "")}", $"/app/inventory/{i.Id}/edit");
+        await notify.NotifyAsync(i.SellerId, "account.listing", req.Status == InventoryStatus.Active ? "Listing back on sale" : $"Listing taken off sale by {Brand.Name}",
+            $"Your listing \"{i.Title}\" {what} by {Brand.Name}.{(reason != null ? $" Reason: {reason}" : "")}", $"/app/inventory/{i.Id}/edit");
         await db.SaveChangesAsync();
         return NoContent();
     }

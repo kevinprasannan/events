@@ -152,7 +152,7 @@ public class CrmTriageService(AppDbContext db, NotificationService notify, Messa
             }
         }
 
-        db.CrmActivities.Add(new CrmActivity { LeadId = lead.Id, Type = "System", Text = $"Email sorted: {lead.TriageReason}", ByName = "Marketplace4Travel" });
+        db.CrmActivities.Add(new CrmActivity { LeadId = lead.Id, Type = "System", Text = $"Email sorted: {lead.TriageReason}", ByName = $"{Brand.Name}" });
 
         // Alerts at once for Critical and for escalations (more than the normal new-email bell).
         if ((p >= 4 || intent == "Escalation") && (isNew || p > before || intent == "Escalation"))
@@ -167,7 +167,7 @@ public class CrmTriageService(AppDbContext db, NotificationService notify, Messa
             {
                 var body = $"{agency.AgencyName}: {text}";
                 if (!string.IsNullOrWhiteSpace(s.Phone)) queue.Enqueue(new OutgoingMessage("whatsapp", s.Phone, title, body));
-                if (!string.IsNullOrWhiteSpace(s.Email)) queue.Enqueue(new OutgoingMessage("email", s.Email, $"{title} | {agency.AgencyName}", $"Hello {s.Name},\n\n{body}\n\nOpen the CRM: log in to Marketplace4Travel → CRM → Urgent.", null, false, agency.Id));
+                if (!string.IsNullOrWhiteSpace(s.Email)) queue.Enqueue(new OutgoingMessage("email", s.Email, $"{title} | {agency.AgencyName}", $"Hello {s.Name},\n\n{body}\n\nOpen the CRM: log in to {Brand.Name} → CRM → Urgent.", null, false, agency.Id));
             }
         }
         return new(intent, p, mood, why, r.Reference);

@@ -199,7 +199,7 @@ public class HealthService2(AppDbContext db, IConfiguration config, IHostEnviron
         await Add("Payment gateway", () =>
         {
             var p = gateway.Provider;
-            return Task.FromResult(new HealthService("Payment gateway", p is "Razorpay" or "Paytm" ? "ok" : "off", p is "Razorpay" or "Paytm" ? $"{p} (MP4's own)" : p == "Simulated" ? "Test gateway (no real money)" : "Not set up"));
+            return Task.FromResult(new HealthService("Payment gateway", p is "Razorpay" or "Paytm" ? "ok" : "off", p is "Razorpay" or "Paytm" ? $"{p} ({Brand.Name}'s own)" : p == "Simulated" ? "Test gateway (no real money)" : "Not set up"));
         });
         await Add("Payments (24 h)", async () =>
         {

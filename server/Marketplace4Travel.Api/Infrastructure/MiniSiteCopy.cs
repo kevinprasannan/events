@@ -20,7 +20,7 @@ public record MiniCopyRequest(string? Url, string? Kind);
 public class MiniSiteCopyService(UploadGuard guard, AiService ai, IWebHostEnvironment env, IConfiguration config, ILogger<MiniSiteCopyService> log)
 {
     private static readonly HttpClient Http = new(SafeHttp.Handler(false)) { Timeout = TimeSpan.FromSeconds(15) };
-    private const string Agent = "Mozilla/5.0 (compatible; Marketplace4Travel/1.0)";
+    private static string Agent => $"Mozilla/5.0 (compatible; {Brand.Token}/1.0)";
 
     public async Task<MiniCopyResult> CopyAsync(int ownerId, string? url, string? kind)
     {

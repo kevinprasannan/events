@@ -34,11 +34,11 @@ public class PaymentRecheckService(AppDbContext db, PaymentGateway gateway, Gate
         }
         else
         {
-            if (!gateway.Enabled) throw new AppException("MP4's gateway is not set up (Keys & Gateways).");
+            if (!gateway.Enabled) throw new AppException($"{Brand.Name}'s gateway is not set up (Keys & Gateways).");
             creds = gateway.Credentials;
             // The order was made on another gateway than the one set up now (e.g. Paytm then Razorpay): it can't be asked.
             if (!string.IsNullOrEmpty(p.Provider) && !p.Provider.Equals(creds.Provider, StringComparison.OrdinalIgnoreCase))
-                return (false, $"This order was made on {p.Provider}; MP4's gateway is now {creds.Provider}. Check it in the {p.Provider} dashboard.");
+                return (false, $"This order was made on {p.Provider}; {Brand.Name}'s gateway is now {creds.Provider}. Check it in the {p.Provider} dashboard.");
         }
         var minor = (long)Math.Round(p.Amount * 100m);
         var (paidId, status) = await client.CheckOrderAsync(creds, p.GatewayOrderId, minor);

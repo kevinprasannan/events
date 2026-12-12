@@ -145,7 +145,7 @@ public record AcctSummary(string Currency, List<string> Currencies, decimal Inco
 public class AccountingService(AppDbContext db)
 {
     public const string SettingsKey = "acct.settings";
-    public const string Mp4Name = "Marketplace4Travel";
+    public static string Mp4Name => Brand.Name;
 
     // The system chart (every book); custom accounts are added per book.
     public static readonly AcctAccountDto[] Chart =
@@ -160,8 +160,8 @@ public class AccountingService(AppDbContext db)
         new("4000", "Sales (travel)", AcctType.Income, true, false), new("4010", "Platform fee income", AcctType.Income, true, false),
         new("4020", "Plan income", AcctType.Income, true, false), new("4030", "Service income", AcctType.Income, true, false),
         new("4040", "Advertising income", AcctType.Income, true, false), new("4100", "Other income", AcctType.Income, true, false),
-        new("5000", "Purchases (travel)", AcctType.Expense, true, false), new("5100", "Platform fees (MP4)", AcctType.Expense, true, false),
-        new("5110", "Plan subscription (MP4)", AcctType.Expense, true, false), new("5120", "Services (MP4 wallet)", AcctType.Expense, true, false),
+        new("5000", "Purchases (travel)", AcctType.Expense, true, false), new("5100", $"Platform fees ({Brand.Name})", AcctType.Expense, true, false),
+        new("5110", $"Plan subscription ({Brand.Name})", AcctType.Expense, true, false), new("5120", $"Services ({Brand.Name} wallet)", AcctType.Expense, true, false),
         new("5200", "Discounts allowed", AcctType.Expense, true, false), new("5300", "Salaries", AcctType.Expense, true, false),
         new("5310", "Rent", AcctType.Expense, true, false), new("5320", "Office & admin", AcctType.Expense, true, false),
         new("5900", "Other expenses", AcctType.Expense, true, false),
@@ -422,10 +422,10 @@ public class AccountingService(AppDbContext db)
                 var (t, tx) = mp4Taxes(x.Amount);
                 var lines = new List<(string, decimal, decimal, int?, string?, string?, decimal?)> { L("5110", t, 0, 0, Mp4Name), L("1020", 0, x.Amount) };
                 lines.AddRange(tx.Select(z => L("1200", z.Amount, 0, 0, Mp4Name, z.Label, t)));
-                p.Post($"pay:{x.Id}", when, "Plan", $"Plan {x.PlanTier} ({x.PlanCycle}) paid to Marketplace4Travel", x.Currency, x.GatewayPaymentId, lines.ToArray());
+                p.Post($"pay:{x.Id}", when, "Plan", $"Plan {x.PlanTier} ({x.PlanCycle}) paid to {Brand.Name}", x.Currency, x.GatewayPaymentId, lines.ToArray());
             }
             else if (x.Purpose == PaymentPurpose.WalletTopUp) p.Post($"pay:{x.Id}", when, "Wallet", "Wallet & Services top-up", x.Currency, x.GatewayPaymentId, L("1300", x.Amount, 0, 0, Mp4Name), L("1020", 0, x.Amount));
-            else p.Post($"pay:{x.Id}", when, "Payment", "Service bill paid to Marketplace4Travel", x.Currency, x.GatewayPaymentId, L("2000", x.Amount, 0, 0, Mp4Name), L("1020", 0, x.Amount));
+            else p.Post($"pay:{x.Id}", when, "Payment", $"Service bill paid to {Brand.Name}", x.Currency, x.GatewayPaymentId, L("2000", x.Amount, 0, 0, Mp4Name), L("1020", 0, x.Amount));
         }
         foreach (var u in await ChargesAsync(me))
         {
@@ -503,7 +503,7 @@ public class AccountingService(AppDbContext db)
         }
         // Offers MP4 pays for: MP4 owes the seller the discount.
         foreach (var b in await db.Bookings.AsNoTracking().Where(b => b.DiscountByPlatform && b.Discount > 0 && b.ConfirmedAt != null).Select(b => new { b.Id, b.Reference, b.SellerId, b.Discount, b.Currency, b.ConfirmedAt }).ToListAsync())
-            p.Post($"bk:{b.Id}:mp4offer", b.ConfirmedAt!.Value, "Expense", $"Offer paid by MP4 on {b.Reference}", b.Currency, b.Reference, L("5200", b.Discount, 0, b.SellerId, Name(b.SellerId)), L("2000", 0, b.Discount, b.SellerId, Name(b.SellerId)));
+            p.Post($"bk:{b.Id}:mp4offer", b.ConfirmedAt!.Value, "Expense", $"Offer paid by {Brand.Name} on {b.Reference}", b.Currency, b.Reference, L("5200", b.Discount, 0, b.SellerId, Name(b.SellerId)), L("2000", 0, b.Discount, b.SellerId, Name(b.SellerId)));
     }
 
     // ------------------------------------------------------------------ manual vouchers --------------------------------------------------
@@ -716,7 +716,7 @@ public class AccountingService(AppDbContext db)
                 {
                     var sb = new StringBuilder("Journal Date,Reference Number,Journal Number Prefix,Journal Number Suffix,Notes,Journal Type,Currency,Account,Description,Contact Name,Debit,Credit\n");
                     foreach (var e in entries) foreach (var l in e.Lines)
-                        sb.AppendLine(string.Join(",", e.Date.ToString("yyyy-MM-dd"), Csv(e.Reference ?? e.Number), "MP4-", Csv(e.Number), Csv(e.Narration), "both", e.Currency, Csv(l.AccountName), Csv(e.Kind), Csv(l.PartyName ?? ""), l.Debit > 0 ? N(l.Debit) : "", l.Credit > 0 ? N(l.Credit) : ""));
+                        sb.AppendLine(string.Join(",", e.Date.ToString("yyyy-MM-dd"), Csv(e.Reference ?? e.Number), $"{Brand.Token}-", Csv(e.Number), Csv(e.Narration), "both", e.Currency, Csv(l.AccountName), Csv(e.Kind), Csv(l.PartyName ?? ""), l.Debit > 0 ? N(l.Debit) : "", l.Credit > 0 ? N(l.Credit) : ""));
                     return ($"zoho-journals-{cur}.csv", "text/csv", Encoding.UTF8.GetBytes(sb.ToString()));
                 }
             case "quickbooks":
@@ -745,14 +745,14 @@ public class AccountsController(AccountingService acct, AppDbContext db) : Contr
 {
     private async Task<(int Book, string Currency, string Name, bool Allowed, string? WhyNot)> BookAsync(bool admin)
     {
-        if (admin) return (0, "INR", "Marketplace4Travel", true, null);
+        if (admin) return (0, "INR", $"{Brand.Name}", true, null);
         var me = await db.Users.AsNoTracking().FirstAsync(u => u.Id == User.UserId());
         var s = await acct.SettingsAsync();
         // Admin's choice for this agency wins over the plan (on or off).
         var over = (s.Agencies ?? []).GetValueOrDefault(me.Id.ToString())?.Enabled;
         var allowed = s.Enabled && (over ?? (s.Plans ?? []).Contains(me.Plan.ToString()));
         var cur = (me.TradeCurrencies ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).FirstOrDefault() ?? "INR";
-        return (me.Id, cur, me.AgencyName, allowed, !s.Enabled ? "Accounts are switched off by Marketplace4Travel." : allowed ? null : over == false ? "Accounts are switched off for your agency by Marketplace4Travel." : "Accounts are not part of your plan.");
+        return (me.Id, cur, me.AgencyName, allowed, !s.Enabled ? $"Accounts are switched off by {Brand.Name}." : allowed ? null : over == false ? $"Accounts are switched off for your agency by {Brand.Name}." : "Accounts are not part of your plan.");
     }
     /// <summary>The exports this book may use: MP4 all; an agency its own list from admin, else everyone's.</summary>
     private async Task<List<string>> ExportsAsync(bool admin)
@@ -858,7 +858,7 @@ public class AccountsController(AccountingService acct, AppDbContext db) : Contr
     private async Task<IActionResult> ExportFor(bool admin, string format, string? currency, DateTime? from, DateTime? to)
     {
         var (book, cur) = await OpenAsync(admin, currency);
-        if (!(await ExportsAsync(admin)).Contains(format)) throw new AppException("This export is not enabled for your agency. Ask Marketplace4Travel.", 403);
+        if (!(await ExportsAsync(admin)).Contains(format)) throw new AppException($"This export is not enabled for your agency. Ask {Brand.Name}.", 403);
         var (name, type, body) = await acct.ExportAsync(book, format, cur, from, End(to));
         return File(body, type, name);
     }

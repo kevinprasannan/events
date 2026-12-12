@@ -1,3 +1,17 @@
+# EVENTS-ONLY PRODUCT (read first)
+
+This folder (`D:\Projects\Personal\EventGaruda`, working name **EventGaruda**: the name will change, so never hard-rename it; it goes in one brand setting like TripGaruda's planned brand layer) is a **separate codebase for one product: Events**. Copied on 12 Dec 2026 from TripGaruda at commit `59e8b35`, with a fresh git history. No GitHub repo or server yet (ask the owner before creating or pushing one).
+
+**Owner's scope (12 Dec 2026):** "only events ... separate code base repository ... multitenant model ... site all need premium". Chose: copy TripGaruda and strip it; **all tenant combinations** (organisers / venues / promoters selling to the public, organisers sharing with agents / resellers on credit or markup, travel agencies reselling: B2C, B2B, B2B2C), the platform stays **a technical provider only** (like TripGaruda: deals and service issues are between the tenants and their buyers); **all pricing models with admin control** (subscription plans, per-ticket fees, add-ons); every tenant gets its own event website (premium, no free website tier).
+
+**Keep (the event core):** event listings + venue / section designer + shows + offers + seat holds (`Infrastructure/Events.cs`, `components/Event.tsx`), e-tickets + gate check-in (`EventTickets.cs`), Sports Events 365 (`Sports365.cs`, inside Events), ticket resale (`TicketResale.cs`), event mini-sites + agency websites (`MiniSites.cs`, `Channels.cs`, `pages/site/*`), the handshake / credit / markup network, payments + gateways, platform fees, plans / subscriptions / add-ons, CRM, emails / WhatsApp, staff + roles, accounts, offers / coupons, sales pulse / targets, CMS, admin security, WAF, audit.
+
+**Strip (in phases, building after each):** the other 15 products and what only they use: flights (`Flights.cs`, `FlightMaster.cs`, `Stsnp*.cs`, supplier APIs for flights, airline fare requests, price APIs / deals for flights), hotels, holidays / packages / package builder / brochures / AI trip planner / trip maps, bus, car / transfers / rate cards / transfer requests + limits, visa (+ OCR passport scanner, traveller docs where visa-only), activity / sightseeing / tours, helicopter, cruise, insurance + rail, charter + MICE, airport services (Airssist, Airportzo), before-travel checklist parts that are travel-only, travel themes.
+
+**Phases:** (1) one product scope: only Events appear anywhere (menus, search, listing form, home page, admin) while the old code still builds; (2) delete the other products' code product by product (server, client, tests, sample data, help articles), `dotnet build` + `npm run build` after each; (3) the brand layer (name, logo, colours, domain in one setting); (4) the multitenant model (every tenant on a premium website; organiser / reseller / agency roles; pricing models); (5) events-first design.
+
+Everything below is TripGaruda's guide as copied: features and the owner's decisions still apply to what is kept.
+
 # NEW BRAND PROJECT (read first)
 
 This folder is a **new brand**: the same product as Marketplace4Travel, copied on 9 Dec 2026 from Marketplace4Travel at commit `bac53dd` (live release, travel themes). Owner's decision: Marketplace4Travel stays as it is (no new work there); **all new development happens here**. Different design, **new server and new GitHub account** (neither set up yet; the old server and repo details were removed, see "Status" below).

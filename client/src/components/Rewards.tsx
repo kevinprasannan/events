@@ -25,7 +25,7 @@ export interface RewardGrant {
 }
 interface Overview { rules: RewardRule[]; pools: RewardPool[]; givenThisMonth: number; waiting: number }
 const CURRENCIES = ['INR', 'AED', 'USD', 'EUR', 'GBP', 'SAR', 'QAR', 'OMR', 'SGD', 'THB', 'MYR', 'LKR', 'NPR', 'AUD', 'CAD']
-const SCOPE: Record<string, string> = { Purchases: 'My travellers (bookings I make)', Sales: 'Buyers of my listings (their traveller)', Mp4: `Agencies (${brandName()} reward)` }
+const SCOPE: Record<string, string> = { Purchases: 'My guests (bookings I make)', Sales: 'Buyers of my listings (their guest)', Mp4: `Agencies (${brandName()} reward)` }
 const fullUrl = (path: string) => `${window.location.origin}${path}`
 
 export function useRewards(base: string) {
@@ -85,7 +85,7 @@ function PoolForm({ base, pool, onDone }: { base: string; pool: RewardPool | nul
         <Select label="Currency" value={f.currency} onChange={(e) => setF({ ...f, currency: e.target.value })}>{CURRENCIES.map((c) => <option key={c}>{c}</option>)}</Select>
         <Input label="Alert me when codes left reach" type="number" min={0} value={f.lowAt} onChange={(e) => setF({ ...f, lowAt: e.target.value })} />
       </div>
-      <Textarea label="How to use it (shown to the traveller)" rows={2} value={f.howToUse} onChange={(e) => setF({ ...f, howToUse: e.target.value })} placeholder="e.g. Order on the brand's app and enter the code at checkout." />
+      <Textarea label="How to use it (shown to the guest)" rows={2} value={f.howToUse} onChange={(e) => setF({ ...f, howToUse: e.target.value })} placeholder="e.g. Order on the brand's app and enter the code at checkout." />
       <Textarea label="Terms (optional)" rows={2} value={f.terms} onChange={(e) => setF({ ...f, terms: e.target.value })} />
       {pool && <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="accent-brand" checked={f.active} onChange={(e) => setF({ ...f, active: e.target.checked })} /> In use</label>}
       <div className="flex items-center gap-2"><Button type="submit" loading={save.isPending}>Save</Button><ErrorNote error={save.error} /></div>
@@ -148,7 +148,7 @@ function RuleForm({ base, rule, pools, couponTypes, mp4, canSell, onDone }: { ba
   const types = couponTypes.filter((t) => t.active && (mp4 ? t.audience === 'Agencies' : t.audience === 'Customers'))
   const [f, setF] = useState({
     scope: rule?.scope ?? (mp4 ? 'Mp4' : 'Purchases'), title: rule?.title ?? '', source: rule?.source ?? (pools.length ? 'Pool' : 'Coupon'), poolId: (rule?.poolId ?? pools.find((p) => p.active)?.id ?? null) as number | null,
-    couponTypeId: (rule?.couponTypeId ?? types[0]?.id ?? null) as number | null, couponValue: (rule?.couponValue ?? types[0]?.values[0] ?? null) as number | null, categories: rule?.categories ?? ['Holidays'], listingIds: rule?.listingIds ?? [],
+    couponTypeId: (rule?.couponTypeId ?? types[0]?.id ?? null) as number | null, couponValue: (rule?.couponValue ?? types[0]?.values[0] ?? null) as number | null, categories: rule?.categories ?? ['Event'], listingIds: rule?.listingIds ?? [],
     minTotal: String(rule?.minTotal ?? 100000), currency: rule?.currency ?? 'INR', trigger: rule?.trigger ?? 'Paid', quantity: String(rule?.quantity ?? 1), showOnListing: rule?.showOnListing ?? true, active: rule?.active ?? true,
   })
   const listings = useQuery({ queryKey: ['inventory', 'mine-reward'], queryFn: () => api.get<{ id: number; title: string; status: string; category: string }[]>('/inventory'), enabled: f.scope === 'Sales' })
@@ -167,8 +167,8 @@ function RuleForm({ base, rule, pools, couponTypes, mp4, canSell, onDone }: { ba
             {(['Purchases', 'Sales'] as const).map((s) => (
               <button key={s} type="button" disabled={s === 'Sales' && !canSell} onClick={() => setF({ ...f, scope: s })}
                 className={cx('rounded-lg border p-3 text-start text-sm disabled:opacity-50', f.scope === s ? 'border-brand bg-brand-light' : 'border-line')}>
-                <b>{s === 'Purchases' ? 'My travellers' : 'Buyers of my listings'}</b>
-                <span className="block text-xs text-muted">{s === 'Purchases' ? 'When I book for my customer (also my own stock), the traveller gets it.' : 'When an agency books my listing, its traveller gets it. Shown on the listing.'}</span>
+                <b>{s === 'Purchases' ? 'My guests' : 'Buyers of my listings'}</b>
+                <span className="block text-xs text-muted">{s === 'Purchases' ? 'When I book for my customer (also my own stock), the guest gets it.' : 'When an agency books my listing, its guest gets it. Shown on the listing.'}</span>
               </button>
             ))}
           </div>
@@ -211,7 +211,7 @@ function RuleForm({ base, rule, pools, couponTypes, mp4, canSell, onDone }: { ba
         <Select label="Give it when" value={f.trigger} onChange={(e) => setF({ ...f, trigger: e.target.value as 'Paid' | 'Confirmed' })}><option value="Paid">Fully paid</option><option value="Confirmed">Confirmed</option></Select>
         <Input label="Vouchers per booking" type="number" min={1} max={10} value={f.quantity} onChange={(e) => setF({ ...f, quantity: e.target.value })} />
       </div>
-      <Input label="Name shown to buyers" value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder="e.g. Free ₹500 Domino's voucher with this holiday" />
+      <Input label="Name shown to buyers" value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder="e.g. Free ₹500 Domino's voucher with this booking" />
       {!mp4 && <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="accent-brand" checked={f.showOnListing} onChange={(e) => setF({ ...f, showOnListing: e.target.checked })} /> Show it on the listing ("Free … with this booking")</label>}
       {rule && <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="accent-brand" checked={f.active} onChange={(e) => setF({ ...f, active: e.target.checked })} /> Rule on</label>}
       <p className="text-xs text-muted">Bookings confirmed after the rule is made count. A brand code once given stays with the customer, even if the booking is cancelled later; "Fully paid" is the safer choice.</p>
@@ -248,7 +248,7 @@ function GrantRow({ g, onSend, onCancel }: { g: RewardGrant; onSend?: () => void
       <Gift className="mt-0.5 size-5 shrink-0 text-brand" />
       <div className="min-w-0 flex-1 text-sm">
         <p className="font-semibold">{g.what}{g.value != null && g.currency ? ` · ${money(g.value, g.currency)}` : ''} <Badge tone={g.status === 'Given' ? 'green' : g.status === 'Waiting' ? 'amber' : 'gray'}>{g.status}</Badge></p>
-        <p className="text-xs text-muted">To {g.toAgency ?? g.toName ?? g.toEmail ?? 'traveller'}{g.toEmail && !g.toAgency ? ` (${g.toEmail})` : ''}{g.bookingRef ? ` · booking ${g.bookingRef}` : ''} · {dateTime(g.createdAt)}{g.ruleTitle ? ` · rule "${g.ruleTitle}"` : g.byName ? ` · by ${g.byName}` : ''}{!g.mine ? ` · from ${g.giver}` : ''}</p>
+        <p className="text-xs text-muted">To {g.toAgency ?? g.toName ?? g.toEmail ?? 'guest'}{g.toEmail && !g.toAgency ? ` (${g.toEmail})` : ''}{g.bookingRef ? ` · booking ${g.bookingRef}` : ''} · {dateTime(g.createdAt)}{g.ruleTitle ? ` · rule "${g.ruleTitle}"` : g.byName ? ` · by ${g.byName}` : ''}{!g.mine ? ` · from ${g.giver}` : ''}</p>
         {g.code && <p className="font-mono text-xs">Code {g.code}{g.pin ? ` · PIN ${g.pin}` : ''}{g.validUntil ? ` · valid until ${date(g.validUntil)}` : ''}</p>}
         {g.waitReason && <p className="text-xs text-amber-800">{g.waitReason}</p>}
         <p className="text-xs text-muted">{g.sentAt ? `Emailed ${dateTime(g.sentAt)}` : 'Not emailed'}{g.viewedAt ? ` · opened ${dateTime(g.viewedAt)}` : ''}</p>
@@ -321,7 +321,7 @@ export function ListingRewards({ listingId }: { listingId: number }) {
       {q.data.map((o, i) => (
         <div key={i} className="flex items-start gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-900">
           <Gift className="mt-0.5 size-4 shrink-0" />
-          <p><b>{o.title}</b><span className="block text-xs">{o.what}{o.minTotal > 0 ? ` · on bookings from ${money(o.minTotal, o.currency)}` : ''} · {o.trigger === 'Paid' ? 'once fully paid' : 'once confirmed'}{o.yours ? ' · your own reward for your traveller' : ''}</span></p>
+          <p><b>{o.title}</b><span className="block text-xs">{o.what}{o.minTotal > 0 ? ` · on bookings from ${money(o.minTotal, o.currency)}` : ''} · {o.trigger === 'Paid' ? 'once fully paid' : 'once confirmed'}{o.yours ? ' · your own reward for your guest' : ''}</span></p>
         </div>
       ))}
     </div>

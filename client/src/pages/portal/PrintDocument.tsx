@@ -209,7 +209,7 @@ export default function PrintDocument() {
 
             {b.travellers.length > 0 && (
               <table className="mt-4 w-full border-collapse text-left">
-                <thead><tr className="bg-gray-100 text-xs uppercase"><th className="border border-gray-300 px-3 py-1.5">#</th><th className="border border-gray-300 px-3 py-1.5">Traveller</th><th className="border border-gray-300 px-3 py-1.5">Age / gender</th><th className="border border-gray-300 px-3 py-1.5">ID / passport</th></tr></thead>
+                <thead><tr className="bg-gray-100 text-xs uppercase"><th className="border border-gray-300 px-3 py-1.5">#</th><th className="border border-gray-300 px-3 py-1.5">Guest</th><th className="border border-gray-300 px-3 py-1.5">Age / gender</th><th className="border border-gray-300 px-3 py-1.5">ID / passport</th></tr></thead>
                 <tbody>
                   {b.travellers.map((t, i) => (
                     <tr key={i}><td className="border border-gray-300 px-3 py-1.5">{i + 1}</td><td className="border border-gray-300 px-3 py-1.5 font-medium">{t.name}</td><td className="border border-gray-300 px-3 py-1.5">{[t.age, t.gender].filter(Boolean).join(' / ') || '—'}</td><td className="border border-gray-300 px-3 py-1.5 font-mono">{t.documentNumber || '—'}</td></tr>

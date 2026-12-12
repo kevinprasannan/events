@@ -55,7 +55,7 @@ public class TravellerDocService(AppDbContext db, NotificationService notify, IC
         // The rule of the original listing, for the end buyer's market (the agency that has the travellers).
         var leaf = chain.FirstOrDefault(x => !chain.Any(y => y.UpstreamBookingId == x.Id)) ?? root;
         var rule = DocRules.For(root.Inventory, leaf.Buyer.MarketCode, leaf.Buyer.Country, await due.AadhaarAllowedAsync());
-        var travellers = Enumerable.Range(0, Math.Max(1, count)).Select(k => new TravellerDocsTraveller(k, k < people.Count && !string.IsNullOrWhiteSpace(people[k].Name) ? people[k].Name : $"Traveller {k + 1}",
+        var travellers = Enumerable.Range(0, Math.Max(1, count)).Select(k => new TravellerDocsTraveller(k, k < people.Count && !string.IsNullOrWhiteSpace(people[k].Name) ? people[k].Name : $"Guest {k + 1}",
             docs.Where(d => d.TravellerIndex == k).Select(d => new TravellerDocDto(d.Id, d.TravellerIndex, d.DocType, d.Part, d.FileName, d.UploadedByName, d.UploadedAt, d.UploadedById == userId)).ToList(),
             DocRules.Satisfied(rule.Need, docs.Where(d => d.TravellerIndex == k)))).ToList();
         var missing = rule.Need == "none" || rule.Mode == "optional" ? 0 : travellers.Count(t => !t.Complete);
@@ -78,7 +78,7 @@ public class TravellerDocService(AppDbContext db, NotificationService notify, IC
         if (docType == "Other" && part == null) throw new AppException("Name the document, e.g. Aadhaar card.");
         if (part != null && part.Length > 60) part = part[..60];
         var people = Json.Deserialize<List<TravellerDto>>(root.TravellersJson) ?? [];
-        if (travellerIndex < 0 || travellerIndex >= Math.Max(1, Math.Max(people.Count, root.Quantity))) throw new AppException("Choose a traveller on the booking.");
+        if (travellerIndex < 0 || travellerIndex >= Math.Max(1, Math.Max(people.Count, root.Quantity))) throw new AppException("Choose a guest on the booking.");
         if (await db.TravellerDocuments.CountAsync(d => d.BookingId == root.Id) >= 120) throw new AppException("Too many documents on this booking.");
         // Size (admin), limits, type + content, risky PDFs, clean photos: UploadGuard.
         var u = await guard.CheckAsync(file, UploadAreas.Travellers, UploadGuard.PdfJpgPng, "Upload a PDF, JPG or PNG.");
@@ -89,9 +89,9 @@ public class TravellerDocService(AppDbContext db, NotificationService notify, IC
         var me = await db.Users.AsNoTracking().Where(u => u.Id == userId).Select(u => u.AgencyName).FirstAsync();
         var name = Path.GetFileName(file.FileName ?? "document");
         db.TravellerDocuments.Add(new TravellerDocument { BookingId = root.Id, TravellerIndex = travellerIndex, DocType = docType, Part = part, FileId = id, FileName = name.Length > 120 ? name[..120] : name, UploadedById = userId, UploadedByName = me });
-        var who = travellerIndex < people.Count ? people[travellerIndex].Name : $"traveller {travellerIndex + 1}";
+        var who = travellerIndex < people.Count ? people[travellerIndex].Name : $"guest {travellerIndex + 1}";
         if (root.SellerId != userId)
-            await notify.NotifyAsync(root.SellerId, "booking.traveller-doc", $"Traveller document: {root.Reference}", $"{me} uploaded {DocRules.Label(docType)}{(part != null ? $" ({part})" : "")} for {who}.", "/app/sales", email: false);
+            await notify.NotifyAsync(root.SellerId, "booking.traveller-doc", $"Guest document: {root.Reference}", $"{me} uploaded {DocRules.Label(docType)}{(part != null ? $" ({part})" : "")} for {who}.", "/app/sales", email: false);
         await db.SaveChangesAsync();
         await LogAsync(root.Id, userId, isAdmin, "traveller-doc.upload", $"{who}: uploaded {DocRules.Label(docType)}{(part != null ? $" ({part})" : "")} ({root.Reference})");
     }
@@ -100,7 +100,7 @@ public class TravellerDocService(AppDbContext db, NotificationService notify, IC
     {
         var d = await db.TravellerDocuments.AsNoTracking().FirstOrDefaultAsync(x => x.Id == docId) ?? throw new AppException("Not found", 404);
         var (root, _) = await ChainAsync(d.BookingId, userId, isAdmin);
-        await LogAsync(root.Id, userId, isAdmin, download ? "traveller-doc.download" : "traveller-doc.view", $"{(download ? "Downloaded" : "Viewed")} {DocRules.Label(d.DocType)}{(d.Part != null ? $" ({d.Part})" : "")} of traveller {d.TravellerIndex + 1} ({root.Reference})");
+        await LogAsync(root.Id, userId, isAdmin, download ? "traveller-doc.download" : "traveller-doc.view", $"{(download ? "Downloaded" : "Viewed")} {DocRules.Label(d.DocType)}{(d.Part != null ? $" ({d.Part})" : "")} of guest {d.TravellerIndex + 1} ({root.Reference})");
         if (!Regex.IsMatch(d.FileId, @"^[a-f0-9]{32}\.(pdf|jpg|png)$")) throw new AppException("File not found.", 404);
         var p = Path.Combine(Dir, d.FileId);
         if (!File.Exists(p)) throw new AppException("File not found.", 404);
@@ -113,7 +113,7 @@ public class TravellerDocService(AppDbContext db, NotificationService notify, IC
         var d = await db.TravellerDocuments.FirstOrDefaultAsync(x => x.Id == docId && x.UploadedById == userId) ?? throw new AppException("Not found", 404);
         db.TravellerDocuments.Remove(d);
         await db.SaveChangesAsync();
-        await LogAsync(d.BookingId, userId, false, "traveller-doc.delete", $"Removed {DocRules.Label(d.DocType)}{(d.Part != null ? $" ({d.Part})" : "")} of traveller {d.TravellerIndex + 1}");
+        await LogAsync(d.BookingId, userId, false, "traveller-doc.delete", $"Removed {DocRules.Label(d.DocType)}{(d.Part != null ? $" ({d.Part})" : "")} of guest {d.TravellerIndex + 1}");
         try { File.Delete(Path.Combine(Dir, d.FileId)); } catch { /* kept on disk if locked */ }
         Cluster.FileDeleted("private", Path.Combine(Dir, d.FileId), Path.GetFullPath(config["PrivateFiles:Path"] ?? Path.Combine(env.ContentRootPath, "private-files")));
         await guard.DeletedAsync(UploadAreas.Travellers, d.FileId);

@@ -41,7 +41,7 @@ export default function PublicVoucher() {
           <div className="grid gap-3 sm:grid-cols-2">
             {v.travelDate && <Fact icon={<CalendarDays className="size-4" />} label={t('Event date')} value={day(v.travelDate) + (v.timeSlot ? `, ${v.timeSlot}` : '')} />}
             <Fact icon={<Users className="size-4" />} label={t('Booked')} value={`${v.quantity} ${tc(v.quantity === 1 ? v.unit : `${v.unit}s`)}`} />
-            {v.pnr && <Fact icon={<Ticket className="size-4" />} label={t('PNR / confirmation no.')} value={v.pnr} mono />}
+            {v.pnr && <Fact icon={<Ticket className="size-4" />} label={t('confirmation no.')} value={v.pnr} mono />}
             {v.leadName && <Fact icon={<Users className="size-4" />} label={t('Lead guest')} value={v.leadName} />}
           </div>
           {v.travellers.length > 0 && (

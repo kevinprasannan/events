@@ -122,7 +122,7 @@ function OrdersModal({ id, onClose }: { id: number; onClose: () => void }) {
               <p>{o.quantity} × {o.travelDate ? date(o.travelDate) : ''} · <b>{money(o.totalAmount, o.currency)}</b> · {o.paid ? 'Paid' : o.payment === 'Online' ? 'Pay online (not yet)' : 'To collect'}</p>
               <div className="mt-2 flex gap-2">
                 {!o.paid && o.status !== 'Cancelled' && <Button size="sm" variant="outline" onClick={() => paid.mutate(o.id)}>Mark paid</Button>}
-                {o.status !== 'Cancelled' && o.status !== 'Rejected' && <Button size="sm" variant="ghost" onClick={async () => { const r = await promptBox('Why is it cancelled? The traveller is told.', { okLabel: 'Cancel order' }); if (r) cancel.mutate({ id: o.id, reason: r }) }}>Cancel</Button>}
+                {o.status !== 'Cancelled' && o.status !== 'Rejected' && <Button size="sm" variant="ghost" onClick={async () => { const r = await promptBox('Why is it cancelled? The guest is told.', { okLabel: 'Cancel order' }); if (r) cancel.mutate({ id: o.id, reason: r }) }}>Cancel</Button>}
               </div>
             </div>
           ))}
@@ -262,8 +262,8 @@ export function MiniSiteEditor() {
           </Card>
           <Card title="Booking & contact">
             <div className="grid gap-3 sm:grid-cols-3">
-              <Input label="Your markup for travellers (%)" type="number" min={0} step="0.5" value={String(f.markupPercent)} onChange={(ev) => set({ markupPercent: Number(ev.target.value) || 0 })} hint="On your own price of each listing." />
-              <label className="flex items-end gap-2 pb-2 text-sm"><input type="checkbox" className="size-4 accent-brand" checked={f.onlinePayment} onChange={(ev) => set({ onlinePayment: ev.target.checked })} /> Travellers pay online (when {brandName()}'s gateway is on)</label>
+              <Input label="Your markup for guests (%)" type="number" min={0} step="0.5" value={String(f.markupPercent)} onChange={(ev) => set({ markupPercent: Number(ev.target.value) || 0 })} hint="On your own price of each listing." />
+              <label className="flex items-end gap-2 pb-2 text-sm"><input type="checkbox" className="size-4 accent-brand" checked={f.onlinePayment} onChange={(ev) => set({ onlinePayment: ev.target.checked })} /> Guests pay online (when {brandName()}'s gateway is on)</label>
               <div />
               <Input label="Contact phone" value={f.contactPhone ?? ''} onChange={(ev) => set({ contactPhone: ev.target.value })} />
               <Input label="WhatsApp" value={f.whatsApp ?? ''} onChange={(ev) => set({ whatsApp: ev.target.value })} placeholder="+91…" />

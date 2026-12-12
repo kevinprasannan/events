@@ -34,7 +34,7 @@ export function StopSaleField({ category, value, onChange, status }: { category:
         </p>
       )}
       <label className="block text-sm">
-        <span className="label">Stop sale before travel</span>
+        <span className="label">Stop sale before the event</span>
         <select className="input" data-stop-sale-select value={own == null ? '' : String(own)} disabled={def ? !def.sellerMaySet : false}
           onChange={(e) => onChange(e.target.value)}>
           <option value="">Product default ({hoursLabel(productHours)})</option>
@@ -44,8 +44,8 @@ export function StopSaleField({ category, value, onChange, status }: { category:
       </label>
       <p className="text-xs text-muted">
         {effective > 0
-          ? <>Bookings for a date close <b>{hoursLabel(effective)}</b> before {START_WORD[category] ?? '00:00 of the travel date'} (your clock). Date-wise listings close each date on its own.</>
-          : <>Bookings stay open until the travel date has passed.</>}
+          ? <>Bookings for a date close <b>{hoursLabel(effective)}</b> before {START_WORD[category] ?? '00:00 of the event date'} (your clock). Date-wise listings close each date on its own.</>
+          : <>Bookings stay open until the event date has passed.</>}
         {' '}You get an alert {def?.alertDays?.length ? def.alertDays.map((x) => `${x} day${x === 1 ? '' : 's'}`).join(' and ') : '7 days and 1 day'} before the last sale time; then the listing goes off sale (Expired) until you extend the dates.
         {def && !def.sellerMaySet && ` ${brandName()} sets this for every listing.`}
       </p>
@@ -60,7 +60,7 @@ export function StopSaleNote({ inventoryId }: { inventoryId: number }) {
   if (!s || s.hours <= 0) return null
   return (
     <p className="text-xs text-muted" data-stop-sale-note>
-      Sales close {hoursLabel(s.hours)} before travel{s.firstOpenDate ? <>: the earliest date you can book is <b>{new Date(s.firstOpenDate.slice(0, 10) + 'T00:00:00').toLocaleDateString(undefined, { day: '2-digit', month: 'short', year: 'numeric' })}</b></> : ''}.
+      Sales close {hoursLabel(s.hours)} before the event{s.firstOpenDate ? <>: the earliest date you can book is <b>{new Date(s.firstOpenDate.slice(0, 10) + 'T00:00:00').toLocaleDateString(undefined, { day: '2-digit', month: 'short', year: 'numeric' })}</b></> : ''}.
     </p>
   )
 }

@@ -4,7 +4,7 @@
 
 ## The booking window
 
-Open any booking from My Trips (buying) or Sales (selling). Everything about it is in one place:
+Open any booking from My Tickets (buying) or Sales (selling). Everything about it is in one place:
 - the band at the top says **"You're buying from …"** or **"You're selling to …"**;
 - status, guests, documents and payment;
 - **chat** with the other agency, about this booking only.

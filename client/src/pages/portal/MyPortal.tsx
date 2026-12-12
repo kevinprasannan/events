@@ -43,10 +43,10 @@ export default function MyPortal({ embedded }: { embedded?: boolean } = {}) {
     <>
       {embedded ? (
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <p className="text-sm text-muted">Your own booking website under your brand: for your sub-agents (B2B) and travellers (B2C). It sells your own stock and your handshake suppliers' content.</p>
+          <p className="text-sm text-muted">Your own booking website under your brand: for your sub-agents (B2B) and guests (B2C). It sells your own stock and your handshake suppliers' content.</p>
           {url && <a href={url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-sm font-semibold hover:border-brand"><ExternalLink className="size-4" /> Open my website</a>}
         </div>
-      ) : <PageHeader title="My portal" subtitle="Your own booking website under your brand: for your sub-agents (B2B) and travellers (B2C). It sells your own stock and your handshake suppliers' content."
+      ) : <PageHeader title="My portal" subtitle="Your own booking website under your brand: for your sub-agents (B2B) and guests (B2C). It sells your own stock and your handshake suppliers' content."
         action={url && <a href={url} target="_blank" rel="noreferrer" className="btn btn-outline btn-sm inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-sm font-semibold hover:border-brand"><ExternalLink className="size-4" /> Open my website</a>} />}
       <EntitlementBanner data={data} />
       <Tabs value={tab} onChange={setTab} tabs={[
@@ -156,12 +156,12 @@ function SettingsTab({ data, url }: { data: MyPortalResponse; url: string | null
               <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="accent-brand" checked={f.b2BAutoApprove} onChange={(e) => set('b2BAutoApprove', e.target.checked)} /> Approve new agents automatically</label>
             </div>
           </Card>
-          <Card title={<label className="flex items-center gap-2"><input type="checkbox" className="size-4 accent-brand" checked={f.b2CEnabled} onChange={(e) => set('b2CEnabled', e.target.checked)} /> Travellers (B2C)</label>}>
+          <Card title={<label className="flex items-center gap-2"><input type="checkbox" className="size-4 accent-brand" checked={f.b2CEnabled} onChange={(e) => set('b2CEnabled', e.target.checked)} /> Guests (B2C)</label>}>
             <div className={cx('space-y-3', !f.b2CEnabled && 'pointer-events-none opacity-50')}>
               <p className="text-xs text-muted">Anyone can browse prices and book as a guest.</p>
-              <MarkupInput type={f.b2CMarkupType} value={f.b2CMarkup} onType={(v) => set('b2CMarkupType', v)} onValue={(v) => set('b2CMarkup', v)} label="Your markup for travellers" />
+              <MarkupInput type={f.b2CMarkupType} value={f.b2CMarkup} onType={(v) => set('b2CMarkupType', v)} onValue={(v) => set('b2CMarkup', v)} label="Your markup for guests" />
               <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="accent-brand" checked={f.b2COnlinePayment} disabled={!o.b2COnlinePaymentsAllowed} onChange={(e) => set('b2COnlinePayment', e.target.checked)} />
-                Travellers pay online ({brandName()} collects and pays you)</label>
+                Guests pay online ({brandName()} collects and pays you)</label>
             </div>
           </Card>
         </div>
@@ -229,7 +229,7 @@ function ProductsTab({ data }: { data: MyPortalResponse }) {
       <p className="mb-3 text-sm text-muted">Prices your customers see. {data.portal ? 'Change markups on the Website tab.' : 'Create the portal to set markups.'}</p>
       <div className="-mx-5 -mb-5 overflow-x-auto">
         <table className="table">
-          <thead><tr><th>Product</th><th>From</th><th className="text-right">Your cost</th><th className="text-right">Agents (B2B)</th><th className="text-right">Travellers (B2C)</th><th className="text-right">Left</th></tr></thead>
+          <thead><tr><th>Product</th><th>From</th><th className="text-right">Your cost</th><th className="text-right">Agents (B2B)</th><th className="text-right">Guests (B2C)</th><th className="text-right">Left</th></tr></thead>
           <tbody>{rows.map((r) => (
             <tr key={r.id}>
               <td><b className="text-sm">{r.title}</b><br /><span className="text-xs text-muted">{CATEGORY_MAP[r.category as keyof typeof CATEGORY_MAP]?.label}{r.startDate ? ` · ${date(r.startDate)}` : ''}</span></td>
@@ -345,7 +345,7 @@ export function OrdersTab({ all }: { all?: boolean } = {}) {
             <tbody>{data.map((o) => (
               <tr key={o.id} className="cursor-pointer hover:bg-paper/60" onClick={() => setOpen(o)}>
                 <td><span className="font-mono text-xs font-semibold text-brand">{o.reference}</span><br /><span className="text-[11px] text-muted">{date(o.createdAt)}</span>{o.site && <span className="block text-[11px] font-semibold text-muted" data-order-site>{o.site}</span>}</td>
-                <td className="text-sm"><Badge tone={o.channel === 'Api' ? 'blue' : o.channel === 'PortalB2B' ? 'brand' : 'accent'} className="mb-0.5">{o.channel === 'Api' ? 'API' : o.channel === 'PortalB2B' ? 'Agent' : 'Traveller'}</Badge><br />{o.customerLabel === 'Traveller' ? o.customerName : o.customerLabel}</td>
+                <td className="text-sm"><Badge tone={o.channel === 'Api' ? 'blue' : o.channel === 'PortalB2B' ? 'brand' : 'accent'} className="mb-0.5">{o.channel === 'Api' ? 'API' : o.channel === 'PortalB2B' ? 'Agent' : 'Guest'}</Badge><br />{o.customerLabel === 'Guest' ? o.customerName : o.customerLabel}</td>
                 <td className="text-sm">{o.title}<br /><span className="text-xs text-muted">{o.quantity} × {o.travelDate ? date(o.travelDate) : ''}</span></td>
                 <td><Badge tone={STATUS_TONE[o.status]}>{STATUS_LABEL[o.status]}</Badge>{o.cancelRequested && o.status === 'Confirmed' && <p className="text-[11px] text-amber-700">customer asked to cancel</p>}</td>
                 <td className="text-right font-semibold tabular-nums">{money(o.totalAmount, o.currency)}</td>
@@ -361,9 +361,9 @@ export function OrdersTab({ all }: { all?: boolean } = {}) {
           <div className="space-y-2 text-sm">
             <p><b>{open.title}</b> · {open.quantity} × {open.travelDate ? date(open.travelDate) : ''}</p>
             <p>Customer: {open.customerName} {open.customerEmail && `· ${open.customerEmail}`} {open.customerPhone && `· ${open.customerPhone}`}</p>
-            {open.travellers.length > 0 && <p>Travellers: {open.travellers.map((t) => t.name).join(', ')}</p>}
+            {open.travellers.length > 0 && <p>Guests: {open.travellers.map((t) => t.name).join(', ')}</p>}
             <p>Sold {money(open.totalAmount, open.currency)} · your cost {money(open.costAmount, open.currency)} · margin <b className="text-emerald-700">{money(open.totalAmount - (open.costAmount ?? 0), open.currency)}</b></p>
-            <p>Your booking: <span className="font-mono">{open.bookingReference}</span> {open.fromSupplier ? <>(bought from your supplier, see <Link to="/app/trips" className="font-semibold text-brand underline">My Trips</Link>)</> : <>(your own stock, see <Link to="/app/sales" className="font-semibold text-brand underline">Sales</Link>)</>}</p>
+            <p>Your booking: <span className="font-mono">{open.bookingReference}</span> {open.fromSupplier ? <>(bought from your supplier, see <Link to="/app/trips" className="font-semibold text-brand underline">My Tickets</Link>)</> : <>(your own stock, see <Link to="/app/sales" className="font-semibold text-brand underline">Sales</Link>)</>}</p>
             {open.supplierReference && <p>PNR / confirmation: <b>{open.supplierReference}</b></p>}
             <Badge tone={STATUS_TONE[open.status]}>{STATUS_LABEL[open.status]}</Badge>
           </div>

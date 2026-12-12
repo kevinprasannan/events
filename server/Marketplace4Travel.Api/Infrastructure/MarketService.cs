@@ -364,9 +364,9 @@ public class MarketService(AppDbContext db, NotificationService notify, IService
             return new Quote(cost * nights, (unit - cost) * nights, [], nights, stock);
         }
 
-        if (travelDate == null) throw new AppException("Pick a travel date.");
+        if (travelDate == null) throw new AppException("Pick an event date.");
         var dates = StayDates(travelDate.Value, nights);
-        if (dates[0] < DateTime.UtcNow.Date) throw new AppException("Travel date is in the past.");
+        if (dates[0] < DateTime.UtcNow.Date) throw new AppException("Event date is in the past.");
 
         var rates = await db.InventoryRates.Where(r => r.InventoryId == stock.Id && dates.Contains(r.Date)).ToListAsync();
         foreach (var d in dates)
@@ -409,7 +409,7 @@ public class MarketService(AppDbContext db, NotificationService notify, IService
     public static List<EmailFact> BookingFacts(Booking b, Inventory inv, string? supplier)
     {
         var f = new List<EmailFact> { new("Booking", b.Reference), new("Product", inv.Title) };
-        if (b.TravelDate is { } t) f.Add(new("Travel date", t.ToString("ddd, dd MMM yyyy") + (b.TimeSlot is { Length: > 0 and < 12 } ts && ts.Contains(':') ? $", {ts}" : "")));
+        if (b.TravelDate is { } t) f.Add(new("Event date", t.ToString("ddd, dd MMM yyyy") + (b.TimeSlot is { Length: > 0 and < 12 } ts && ts.Contains(':') ? $", {ts}" : "")));
         f.Add(new("Quantity", $"{b.Quantity} {inv.Unit}{(b.Quantity == 1 ? "" : "s")}"));
         if (!string.IsNullOrWhiteSpace(b.CustomerName)) f.Add(new("Customer", b.CustomerName!));
         if (!string.IsNullOrWhiteSpace(b.SupplierReference)) f.Add(new("PNR / confirmation no.", b.SupplierReference!));
@@ -422,7 +422,7 @@ public class MarketService(AppDbContext db, NotificationService notify, IService
     {
         if (chosen is not { } c) return;
         var day = c.Date;
-        if (day < DateTime.UtcNow.Date.AddDays(-1)) throw new AppException("The travel date is in the past. Choose a future date.");
+        if (day < DateTime.UtcNow.Date.AddDays(-1)) throw new AppException("The event date is in the past. Choose a future date.");
         if (!inv.UseRateCalendar && !inv.IsResale && inv.StartDate is { } from && inv.EndDate is { } to && from.Date <= to.Date && (day < from.Date || day > to.Date))
             throw new AppException($"Choose a date between {from:dd MMM yyyy} and {to:dd MMM yyyy}.");
     }

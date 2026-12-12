@@ -66,7 +66,7 @@ function ComplaintList({ mode }: { mode: 'technical' | 'supplier' }) {
       ]} />}
       {q.isLoading ? <Spinner /> : !rows.length ? (
         <Empty title={supplier ? (tab === 'sent' ? 'No requests sent' : 'No requests from buyers') : 'No complaints'}>
-          {supplier ? (tab === 'sent' ? 'Open a booking in My Trips and use “Request to supplier” when something is wrong.' : 'Requests from your buyers about their bookings appear here.') : 'Something not working on the platform? Raise a complaint.'}
+          {supplier ? (tab === 'sent' ? 'Open a booking in My Tickets and use “Request to supplier” when something is wrong.' : 'Requests from your buyers about their bookings appear here.') : 'Something not working on the platform? Raise a complaint.'}
         </Empty>
       ) : (
         <div className="table-wrap">

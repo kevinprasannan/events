@@ -48,7 +48,7 @@ export function CustomerInput({ label, value, onChange, onPick, type = 'text', p
                 <span className="min-w-0 flex-1">
                   <b>{c.name || 'Customer'}</b>
                   <span className="block truncate text-xs text-muted">{[c.phone, c.email].filter(Boolean).join(' · ')}</span>
-                  <span className="block text-xs text-muted">{c.source}{c.lastAt ? ` · ${date(c.lastAt)}` : ''}{c.travellers.length ? ` · ${plural(c.travellers.length, 'traveller')}` : ''}</span>
+                  <span className="block text-xs text-muted">{c.source}{c.lastAt ? ` · ${date(c.lastAt)}` : ''}{c.travellers.length ? ` · ${plural(c.travellers.length, 'guest')}` : ''}</span>
                 </span>
               </button>
             </li>

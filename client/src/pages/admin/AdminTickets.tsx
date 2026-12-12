@@ -18,7 +18,7 @@ export default function AdminTickets() {
   const setTab = (t: Tab) => setParams({ tab: t })
   return (
     <>
-      <PageHeader title="Ticket resale" subtitle="Movie and event tickets resold between agents and to travellers. Never above the printed price; money is held until the buyer confirms." />
+      <PageHeader title="Ticket resale" subtitle="Movie and event tickets resold between agents and to guests. Never above the printed price; money is held until the buyer confirms." />
       <Tabs value={tab} onChange={setTab} tabs={[{ value: 'review', label: 'To review' }, { value: 'sales', label: 'Sales & payouts' }, { value: 'listings', label: 'All listings' }, { value: 'reports', label: 'Reports' }, { value: 'settings', label: 'Rules' }]} />
       <div className="mt-5">
         {tab === 'review' && <ListingTable status="PendingReview" />}
@@ -148,7 +148,7 @@ function Rules() {
         <div className="space-y-3 text-sm">
           <label className="flex items-center gap-2"><input type="checkbox" className="size-4 accent-brand" checked={s.enabled} onChange={(e) => set('enabled', e.target.checked)} /> Ticket resale on</label>
           <label className="flex items-start gap-2"><input type="checkbox" className="mt-1 accent-brand" checked={s.autoPublish} onChange={(e) => set('autoPublish', e.target.checked)} /><span>Publish automatically <span className="text-xs text-muted">(price cap, duplicate check and limits still apply). Off = admin reviews every ticket first.</span></span></label>
-          <label className="flex items-start gap-2"><input type="checkbox" className="mt-1 accent-brand" checked={s.allowTravellers} onChange={(e) => set('allowTravellers', e.target.checked)} /><span>Travellers can buy on agents' portals (B2C)</span></label>
+          <label className="flex items-start gap-2"><input type="checkbox" className="mt-1 accent-brand" checked={s.allowTravellers} onChange={(e) => set('allowTravellers', e.target.checked)} /><span>Guests can buy on agents' portals (B2C)</span></label>
         </div>
       </Card>
       <Card title="Platform fee">

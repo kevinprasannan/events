@@ -114,7 +114,7 @@ function OpenList({ a, picked, setPicked }: { a: Account; picked: number[]; setP
             <input type="checkbox" className="mt-1" checked={picked.includes(o.bookingId)} onChange={() => toggle(o.bookingId)} />
             <span className="min-w-0 flex-1">
               <span className="font-mono text-xs font-semibold text-brand">{o.reference}</span> <span className="font-semibold">{o.title}</span>
-              <span className="block text-xs text-muted">Booked {date(o.bookedAt)}{o.travelDate ? ` · travel ${date(o.travelDate)}` : ''}{o.paid > 0 ? ` · paid ${money(o.paid, o.currency)} of ${money(o.total, o.currency)}` : ''}{o.status === 'Pending' ? ' · waiting for the seller' : ''}</span>
+              <span className="block text-xs text-muted">Booked {date(o.bookedAt)}{o.travelDate ? ` · event ${date(o.travelDate)}` : ''}{o.paid > 0 ? ` · paid ${money(o.paid, o.currency)} of ${money(o.total, o.currency)}` : ''}{o.status === 'Pending' ? ' · waiting for the seller' : ''}</span>
             </span>
             <span className="text-right">
               <span className="block font-bold tabular-nums">{money(o.outstanding, o.currency)}</span>
@@ -313,12 +313,12 @@ function SettingsForm({ a }: { a: Account }) {
             </Select>
             {t.kind === 'Booking'
               ? <Select label="Counted from" value={t.from} onChange={(e) => set('from', e.target.value as AccountTerms['from'])}>
-                  <option value="Booked">Booking date</option><option value="Confirmed">Confirmation</option><option value="BeforeTravel">Before the travel date</option>
+                  <option value="Booked">Booking date</option><option value="Confirmed">Confirmation</option><option value="BeforeTravel">Before the event date</option>
                 </Select>
               : <Select label="Statement" value={t.cycle} onChange={(e) => set('cycle', e.target.value as AccountTerms['cycle'])} data-terms-cycle>
                   <option value="Weekly">Weekly (Monday to Sunday)</option><option value="Fortnightly">Fortnightly (1–15, 16–end)</option><option value="Monthly">Monthly</option>
                 </Select>}
-            <Input label={t.kind === 'Statement' ? 'Pay within (days after the statement)' : t.from === 'BeforeTravel' ? 'Days before travel' : 'Pay within (days)'} type="number" min={0} max={180}
+            <Input label={t.kind === 'Statement' ? 'Pay within (days after the statement)' : t.from === 'BeforeTravel' ? 'Days before the event' : 'Pay within (days)'} type="number" min={0} max={180}
               value={String(t.days)} onChange={(e) => set('days', Math.max(0, Number(e.target.value) || 0))} hint={t.kind === 'Booking' && t.from !== 'BeforeTravel' ? '0 = no due date' : undefined} data-terms-days />
           </div>
           <label className="mt-3 flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1" checked={t.stopWhenOverdue} onChange={(e) => set('stopWhenOverdue', e.target.checked)} />

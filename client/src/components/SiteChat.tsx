@@ -42,7 +42,7 @@ export function SiteChat({ slug, base, brand, color }: { slug: string; base: str
   const enquiryOnly = on.mode === 'enquiry' || forcedEnquiry
   const send = (q: string) => { q = q.trim(); if (!q || ask.isPending) return; setLog((l) => [...l, { q }]); setText(''); ask.mutate(q) }
   const bg = { backgroundColor: color ?? 'var(--pc, #124e78)' }
-  const suggestions = [t('Show me your holiday packages'), t('What activities do you have?'), t('How do I pay?'), t('How can I contact you?')]
+  const suggestions = [t('Show me your upcoming events'), t('What activities do you have?'), t('How do I pay?'), t('How can I contact you?')]
   const view = enquiryOnly ? 'enquiry' : panel
   const startEnquiry = (p?: ChatProductCard) => { setEnquiryFor(p ?? null); setPanel('enquiry') }
   return (
@@ -139,7 +139,7 @@ function ProductCard({ p, slug, base, bg, availability, enquiry, onOpen, onEnqui
         <form className="mt-1.5 space-y-1.5 ps-14" onSubmit={(e) => { e.preventDefault(); avail.mutate() }}>
           <div className="flex gap-1.5">
             <input type="date" min={today()} value={date} onChange={(e) => setDate(e.target.value)} className={field} aria-label={t('Date')} data-site-chat-date />
-            <input type="number" min={1} max={50} value={qty} onChange={(e) => setQty(Math.max(1, Number(e.target.value) || 1))} className={`${field} w-16`} aria-label={t('Travellers')} />
+            <input type="number" min={1} max={50} value={qty} onChange={(e) => setQty(Math.max(1, Number(e.target.value) || 1))} className={`${field} w-16`} aria-label={t('Guests')} />
           </div>
           <button type="submit" disabled={avail.isPending} className="rounded-lg px-2.5 py-1 text-xs font-semibold text-white disabled:opacity-50" style={bg}>{avail.isPending ? t('Checking…') : t('Check')}</button>
           {avail.data && (
@@ -180,8 +180,8 @@ function EnquiryForm({ slug, bg, product, note, onDone }: { slug: string; bg: Re
         <input className={field} type="email" maxLength={150} placeholder={t('Email')} value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} dir="ltr" />
       </div>
       <div className="flex gap-1.5">
-        <input className={field} type="date" min={today()} value={f.travelDate} onChange={(e) => setF({ ...f, travelDate: e.target.value })} aria-label={t('Travel date')} />
-        <input className={`${field} w-24`} type="number" min={1} max={500} placeholder={t('Travellers')} value={f.pax} onChange={(e) => setF({ ...f, pax: e.target.value })} />
+        <input className={field} type="date" min={today()} value={f.travelDate} onChange={(e) => setF({ ...f, travelDate: e.target.value })} aria-label={t('Event date')} />
+        <input className={`${field} w-24`} type="number" min={1} max={500} placeholder={t('Guests')} value={f.pax} onChange={(e) => setF({ ...f, pax: e.target.value })} />
       </div>
       <textarea className={field} rows={3} maxLength={2000} placeholder={t('What would you like?')} value={f.message} onChange={(e) => setF({ ...f, message: e.target.value })} />
       {save.error && <p className="text-xs text-amber-900">{(save.error as Error).message}</p>}
@@ -214,8 +214,8 @@ function BookingCheck({ slug, bg }: { slug: string; bg: React.CSSProperties }) {
           <p className="text-sm font-semibold">{b.product}</p>
           <p>{t('Reference')}: <b dir="ltr">{b.reference}</b></p>
           <p>{t('Status')}: <b data-site-chat-booking-status>{statusText(b.status)}</b>{b.paid ? ` · ${t('Paid')}` : ''}</p>
-          {b.travelDate && <p>{t('Travel date')}: {new Date(b.travelDate).toLocaleDateString()}</p>}
-          <p>{t('Travellers')}: {b.quantity} · {t('Total')}: {b.currency} {Math.round(b.total).toLocaleString()}</p>
+          {b.travelDate && <p>{t('Event date')}: {new Date(b.travelDate).toLocaleDateString()}</p>}
+          <p>{t('Guests')}: {b.quantity} · {t('Total')}: {b.currency} {Math.round(b.total).toLocaleString()}</p>
           {b.voucherLink && <a href={b.voucherLink} target="_blank" rel="noreferrer" className="inline-block pt-1 font-semibold underline">{t('Open your voucher')}</a>}
         </div>
       )}

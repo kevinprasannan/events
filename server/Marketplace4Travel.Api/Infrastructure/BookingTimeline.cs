@@ -105,7 +105,7 @@ public class BookingTimelineService(AppDbContext db, EscalationService escalatio
                 Add(a.At, "ticket", "Ticket / PNR issued", New("SupplierReference") is { } pnr ? $"PNR / confirmation no.: {pnr}" : null, who);
             else if (seen.Contains("ticket") && (ch.ContainsKey("SupplierReference") || ch.ContainsKey("TicketDetails")))
                 Add(a.At, "ticket-upd", "Ticket details updated", New("SupplierReference") is { } pnr2 ? $"PNR / confirmation no.: {pnr2}" : null, who, "info", once: false);
-            if (ch.TryGetValue("TravelDate", out var td) && td.Old != null) Add(a.At, "date", $"Travel date changed: {td.Old} → {td.New}", null, who, "info", once: false);
+            if (ch.TryGetValue("TravelDate", out var td) && td.Old != null) Add(a.At, "date", $"Event date changed: {td.Old} → {td.New}", null, who, "info", once: false);
             if (Set("OfflineCompletedAt")) Add(a.At, "offline", "Marked completed offline", New("OfflineNote"), who);
             if (Set("RefundedAt")) Add(a.At, "refunded", "Refund marked", New("RefundReference") is { } rr ? $"Reference: {rr}" : null, who);
             if (Set("RefundDisputedAt")) Add(a.At, "refund-dispute", "Refund disputed", New("RefundDisputeNote"), who, "warn");
@@ -157,7 +157,7 @@ public class BookingTimelineService(AppDbContext db, EscalationService escalatio
         try { checklist = await tripChecks.ForBookingAsync(bookingId, isAdmin ? b.SellerId : viewerId, false); } catch (AppException) { }
         if (checklist != null)
             foreach (var c in checklist.Items.Where(i => i.State == "done" && i.DoneAt != null))
-                Add(c.DoneAt!.Value, $"chk-{c.Side}-{c.Key}", $"Before travel: {c.Label}", c.Value, c.Auto || c.By == "Sent automatically" ? ("Automatic", "system") : c.Side == "seller" ? SellerSide : BuyerSide);
+                Add(c.DoneAt!.Value, $"chk-{c.Side}-{c.Key}", $"Before the event: {c.Label}", c.Value, c.Auto || c.By == "Sent automatically" ? ("Automatic", "system") : c.Side == "seller" ? SellerSide : BuyerSide);
 
         ev = ev.OrderBy(e => e.At).ToList();
 
@@ -195,7 +195,7 @@ public class BookingTimelineService(AppDbContext db, EscalationService escalatio
             if (await db.BookingChanges.AnyAsync(c => c.BookingId == bookingId && c.Status == BookingChangeStatus.Pending && c.ActionRequired))
                 Next("Change to answer", null, BuyerSide, await db.BookingChanges.Where(c => c.BookingId == bookingId && c.Status == BookingChangeStatus.Pending && c.ActionRequired).MinAsync(c => c.RespondBy));
             if (checklist?.Items.Where(i => i.State != "done").OrderBy(i => i.Due).FirstOrDefault() is { } open)
-                Next($"Before travel: {open.Label}", $"Due D-{open.Days}", open.Side == "seller" ? SellerSide : BuyerSide, open.Due);
+                Next($"Before the event: {open.Label}", $"Due D-{open.Days}", open.Side == "seller" ? SellerSide : BuyerSide, open.Due);
             if (next.Count == 0 && b.TravelDate is { } tdate && tdate.Date >= now.Date) Next($"Travel on {tdate:dd MMM yyyy}", null, ("All set", "system"), null);
         }
 

@@ -143,7 +143,7 @@ public class ListingExpiryService(AppDbContext db, IMemoryCache cache, Notificat
         var zone = await ZoneAsync(stock.SellerId);
         var closes = ClosesAt(stock, day, hours, zone);
         if (DateTime.UtcNow >= closes)
-            throw new AppException($"Sales for {day:dd MMM yyyy} closed on {AgencyTime.Format(closes, zone)} {AgencyTime.Short(zone)} time: this listing stops selling {Hours(hours)} before travel. Choose a later date.");
+            throw new AppException($"Sales for {day:dd MMM yyyy} closed on {AgencyTime.Format(closes, zone)} {AgencyTime.Short(zone)} time: this listing stops selling {Hours(hours)} before the event. Choose a later date.");
     }
 
     public static string Hours(int h) => h % 24 == 0 && h >= 24 ? (h == 24 ? "1 day" : $"{h / 24} days") : h == 1 ? "1 hour" : $"{h} hours";
@@ -270,7 +270,7 @@ public class ListingExpiryService(AppDbContext db, IMemoryCache cache, Notificat
                     var days = Math.Max(0, (int)Math.Floor(left.TotalDays));
                     var unsold = inv.UseRateCalendar ? "" : $" {inv.AvailableQuantity} {inv.Unit}(s) still unsold.";
                     await notify.NotifyAsync(inv.SellerId, "stock.expiring", days == 0 ? $"Stops selling today: {inv.Title}" : $"Stops selling in {days} day(s): {inv.Title}",
-                        $"\"{inv.Title}\" stops selling on {when} (last date {r.LastDate:dd MMM yyyy}, cut-off {(r.CutoffHours > 0 ? Hours(r.CutoffHours) + " before travel" : "none")}).{unsold} Extend the dates to keep selling; otherwise it goes off sale then.", link);
+                        $"\"{inv.Title}\" stops selling on {when} (last date {r.LastDate:dd MMM yyyy}, cut-off {(r.CutoffHours > 0 ? Hours(r.CutoffHours) + " before the event" : "none")}).{unsold} Extend the dates to keep selling; otherwise it goes off sale then.", link);
                 }
             }
             if (step == null) continue;

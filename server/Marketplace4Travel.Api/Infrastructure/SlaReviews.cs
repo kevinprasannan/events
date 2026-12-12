@@ -96,7 +96,7 @@ public class SlaReviewService(AppDbContext db, NotificationService notify, Messa
         if (all.offPct is < 80) tips.Add($"Add the ticket / PNR within {ts.DefaultTicketHours} hours of confirming (Sales → the booking → Ticket details).");
         if (all.instPct is < 80) tips.Add($"Instant bookings need the ticket / PNR within {Math.Min(ts.DefaultTicketHours, ts.InstantTicketHours)} hours.");
         if (breaches.Count(b => b.Kind == BreachKind.Expired) > 0) tips.Add("Requests expired without an answer: confirm, counter or decline before the deadline.");
-        if (ratings.Count == 0 && all.asked > 0) tips.Add($"No reviews yet: ask your buyers to rate you after travel (they get a reminder from {Brand.Name}).");
+        if (ratings.Count == 0 && all.asked > 0) tips.Add($"No reviews yet: ask your buyers to rate you after the event (they get a reminder from {Brand.Name}).");
         return new SlaReportDto(days, es.AckMinutes, ts.DefaultTicketHours, Math.Min(ts.DefaultTicketHours, ts.InstantTicketHours), all.req, all.ackPct, all.median, all.instant,
             all.instPct, all.offPct, breaches.Count, ratings.Count > 0 ? Math.Round((decimal)ratings.Average(r => r.Stars), 1) : null, ratings.Count, all.asked,
             RatePct(all.asked, ratings.Select(r => r.BookingId), allAsked), travellers.Count > 0 ? Math.Round((decimal)travellers.Average(t => t.Stars), 1) : null, travellers.Count,
@@ -154,7 +154,7 @@ public class SlaReviewService(AppDbContext db, NotificationService notify, Messa
                 o.ReviewToken ??= Convert.ToHexString(RandomNumberGenerator.GetBytes(16)).ToLowerInvariant();
                 o.ReviewRequestedAt = DateTime.UtcNow;
                 var link = $"{BaseUrl}/review/{o.ReviewToken}";
-                var text = $"Thank you for travelling with {o.Owner.AgencyName}. How was {o.Inventory.Title}? Please rate us: {link}";
+                var text = $"Thank you for attending with {o.Owner.AgencyName}. How was {o.Inventory.Title}? Please rate us: {link}";
                 if (!string.IsNullOrWhiteSpace(o.CustomerEmail)) queue.Enqueue(new OutgoingMessage("email", o.CustomerEmail!, $"How was your trip? | {o.Owner.AgencyName}", $"Hello {o.CustomerName},\n\n{text}\n\n{o.Owner.AgencyName}", null, false, o.OwnerId));
                 if (!string.IsNullOrWhiteSpace(o.CustomerPhone)) queue.Enqueue(new OutgoingMessage("whatsapp", o.CustomerPhone!, "How was your trip?", text));
                 trav++;
@@ -203,7 +203,7 @@ public class SlaReviewService(AppDbContext db, NotificationService notify, Messa
         var comment = string.IsNullOrWhiteSpace(r.Comment) ? null : r.Comment.Trim()[..Math.Min(1000, r.Comment.Trim().Length)];
         var name = (o.CustomerName ?? "").Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault();
         db.TravellerReviews.Add(new TravellerReview { ChannelOrderId = o.Id, OwnerId = o.OwnerId, SupplierId = supplier, PortalId = o.PortalId, InventoryId = o.InventoryId, Name = name, Stars = r.Stars, Comment = comment });
-        await notify.NotifyAsync(o.OwnerId, "review.traveller", $"New traveller review: {r.Stars}★", $"{name ?? "A traveller"} rated {o.Inventory.Title} {r.Stars}/5{(comment != null ? $": \"{comment}\"" : "")}.", "/app/trust", email: false);
+        await notify.NotifyAsync(o.OwnerId, "review.traveller", $"New guest review: {r.Stars}★", $"{name ?? "A guest"} rated {o.Inventory.Title} {r.Stars}/5{(comment != null ? $": \"{comment}\"" : "")}.", "/app/trust", email: false);
         await db.SaveChangesAsync();
     }
 

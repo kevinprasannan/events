@@ -98,7 +98,7 @@ export function BookForBanner() {
   if (!b) return null
   return (
     <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-brand/30 bg-brand-light/50 px-3 py-2 text-sm" data-book-for={b.leadId}>
-      <Plane className="size-4 text-brand" /><span>Booking for <b>{b.name || b.email || b.phone}</b> from CRM lead <Link className="font-semibold text-brand underline" to={`/app/crm?lead=${b.leadId}`}>{b.title}</Link>. The booking form fills the customer{b.travellers.length ? ' and offers the travellers' : ''}.</span>
+      <Plane className="size-4 text-brand" /><span>Booking for <b>{b.name || b.email || b.phone}</b> from CRM lead <Link className="font-semibold text-brand underline" to={`/app/crm?lead=${b.leadId}`}>{b.title}</Link>. The booking form fills the customer{b.travellers.length ? ' and offers the guests' : ''}.</span>
       <button type="button" className="ml-auto text-muted hover:text-ink" aria-label="Stop booking for this customer" onClick={() => { clearBookFor(); setB(null) }}><X className="size-4" /></button>
     </div>
   )
@@ -129,7 +129,7 @@ export function LeadAvailability({ lead }: LeadAvailProps) {
       </button>
       {open && (q.isLoading ? <Spinner /> : !q.data ? <ErrorNote error={q.error} /> : (
         <div className="mt-2 space-y-3">
-          <p className="text-xs text-muted">{q.data.place ? `${date(q.data.date)} · ${q.data.pax} traveller${q.data.pax === 1 ? '' : 's'} · cheapest first` : ''}</p>
+          <p className="text-xs text-muted">{q.data.place ? `${date(q.data.date)} · ${q.data.pax} guest${q.data.pax === 1 ? '' : 's'} · cheapest first` : ''}</p>
           {q.data.note && <p className="text-sm text-muted">{q.data.note}</p>}
           {q.data.groups.map((g) => (
             <div key={g.category} data-avail-group={g.category}>

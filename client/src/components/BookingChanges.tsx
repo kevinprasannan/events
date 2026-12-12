@@ -14,11 +14,11 @@ export interface BookingChange {
   respondedAt?: string | null; postedBy: string; createdAt: string; fromSupplier: boolean; canRespond: boolean; customerNotified: boolean; buyer?: string | null; seller?: string | null; travelDate?: string | null
 }
 export const CHANGE_LABEL: Record<ChangeKind, string> = {
-  Schedule: 'Schedule change', Terminal: 'Terminal change', FlightNumber: 'Flight number change', Date: 'Date change', Cancellation: 'Cancelled by airline / supplier', Hotel: 'Hotel change', Other: 'Other change',
+  Schedule: 'Show time change', Terminal: 'Gate / entry change', FlightNumber: 'Line-up change', Date: 'Date change', Cancellation: 'Cancelled by the organiser', Hotel: 'Venue change', Other: 'Other change',
 }
 const OLD_NEW: Record<ChangeKind, [string, string]> = {
-  Schedule: ['Old time', 'New time (e.g. dep 06:40 / arr 09:05)'], Terminal: ['Old terminal', 'New terminal'], FlightNumber: ['Old flight no.', 'New flight no.'],
-  Date: ['Old date', 'New date'], Cancellation: ['What was cancelled', 'Alternative offered (optional)'], Hotel: ['Old hotel / room', 'New hotel / room'], Other: ['Before', 'After'],
+  Schedule: ['Old time', 'New time (e.g. doors 18:00 / show 19:30)'], Terminal: ['Old gate / entry', 'New gate / entry'], FlightNumber: ['Old line-up', 'New line-up'],
+  Date: ['Old date', 'New date'], Cancellation: ['What was cancelled', 'Alternative offered (optional)'], Hotel: ['Old venue', 'New venue'], Other: ['Before', 'After'],
 }
 export const STATUS_TONE: Record<string, 'amber' | 'green' | 'red' | 'gray' | 'blue'> = { Pending: 'amber', Accepted: 'green', Rejected: 'red', NoAnswer: 'red', Info: 'blue' }
 export const STATUS_LABEL: Record<string, string> = { Pending: 'Waiting for answer', Accepted: 'Accepted', Rejected: 'Rejected', NoAnswer: 'No answer', Info: 'For information' }
@@ -71,7 +71,7 @@ export function ChangesBox({ b }: { b: Booking }) {
       <div className="flex items-center justify-between"><h4 className="label mb-0">Changes after booking</h4>
         {b.isSeller && live && <Button size="sm" variant="outline" onClick={() => setPosting(true)}><BellRing className="size-4" /> Send a change</Button>}</div>
       {q.data?.map((c) => <ChangeCard key={c.id} c={c} onDone={() => void q.refetch()} />)}
-      {!q.data?.length && <p className="text-xs text-muted">Schedule, terminal or flight changes, or a cancellation by the airline: send it here. The buyer, every agency down a resale chain and the customers are alerted.</p>}
+      {!q.data?.length && <p className="text-xs text-muted">Show time, gate or venue changes, line-up changes, or a cancellation by the organiser: send it here. The buyer, every agency down a resale chain and the customers are alerted.</p>}
       {posting && <ChangeModal title={`Send a change on ${b.reference}`} path={`/bookings/${b.id}/changes`} onClose={() => setPosting(false)} onDone={() => { setPosting(false); void q.refetch() }} />}
     </div>
   )
@@ -95,7 +95,7 @@ export function ChangeModal({ title, path, onClose, onDone, listing }: { title: 
           <Input label={newL} value={f.newValue} onChange={(e) => setF({ ...f, newValue: e.target.value })} />
         </div>
         <Textarea label="Note" rows={3} value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} placeholder={f.kind === 'Cancellation' ? 'Why, and what you offer: refund, next flight...' : 'Anything the buyer and customer should know'} />
-        {listing && <Input label="Only bookings travelling on" type="date" value={f.travelDate} onChange={(e) => setF({ ...f, travelDate: e.target.value })} hint="Empty = every live booking on this listing" />}
+        {listing && <Input label="Only bookings attending on" type="date" value={f.travelDate} onChange={(e) => setF({ ...f, travelDate: e.target.value })} hint="Empty = every live booking on this listing" />}
         <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1 accent-brand" checked={f.actionRequired} onChange={(e) => setF({ ...f, actionRequired: e.target.checked })} />
           <span><b>Buyer must accept or reject</b><span className="block text-xs text-muted">Off: for information only (e.g. a gate or small time change).</span></span></label>
         <p className="rounded-lg bg-paper p-2 text-xs text-muted">Alerts go to the buyer agency (in-app, email, WhatsApp), every agency down a resale chain, and the customers (WhatsApp / email) as admin has set.</p>

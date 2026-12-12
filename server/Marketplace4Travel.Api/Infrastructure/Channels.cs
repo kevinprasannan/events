@@ -282,7 +282,7 @@ public class ChannelService(AppDbContext db, MarketService market, NotificationS
     public async Task<ChannelOrder> PlaceOrderAsync(ChannelContext ctx, ChannelOrderRequest req, bool onlinePaymentAvailable)
     {
         if (req.Quantity < 1) throw new AppException("Quantity must be at least 1.");
-        if (string.IsNullOrWhiteSpace(req.CustomerName)) throw new AppException("Enter the lead traveller's name.");
+        if (string.IsNullOrWhiteSpace(req.CustomerName)) throw new AppException("Enter the lead guest's name.");
         if (ctx.Channel == ChannelKind.PortalB2C && (string.IsNullOrWhiteSpace(req.CustomerEmail) || string.IsNullOrWhiteSpace(req.CustomerPhone)))
             throw new AppException("Enter your email and mobile number so the agency can reach you.");
         var e = await FindAsync(ctx, req.InventoryId);
@@ -341,7 +341,7 @@ public class ChannelService(AppDbContext db, MarketService market, NotificationS
             ChannelKind.Api when ctx.OwnKey => "your own API key",
             ChannelKind.Api => $"API partner {ctx.Partner!.Name}",
             ChannelKind.PortalB2B => $"sub-agent {ctx.Customer!.Name}{(ctx.Customer.Company != null ? $" ({ctx.Customer.Company})" : "")}",
-            _ => $"traveller {order.CustomerName}",
+            _ => $"guest {order.CustomerName}",
         };
         await notify.NotifyAsync(ctx.OwnerId, "channel.order", $"New {Label(ctx.Channel)} order",
             $"{order.Reference}: {who} booked {qty} × {e.Inv.Title} for {order.Currency} {order.TotalAmount:N0} " +
@@ -362,7 +362,7 @@ public class ChannelService(AppDbContext db, MarketService market, NotificationS
         return order;
     }
 
-    public static string Label(ChannelKind k) => k switch { ChannelKind.Api => "API", ChannelKind.PortalB2B => "portal (agent)", _ => "portal (traveller)" };
+    public static string Label(ChannelKind k) => k switch { ChannelKind.Api => "API", ChannelKind.PortalB2B => "portal (agent)", _ => "portal (guest)" };
     private static string? Clean(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
 
     public static string StatusOf(ChannelOrder o)
@@ -390,7 +390,7 @@ public class ChannelService(AppDbContext db, MarketService market, NotificationS
             {
                 ChannelKind.Api => o.ApiPartner?.Name ?? (o.ApiPartnerId == null ? "Your API key" : null),
                 ChannelKind.PortalB2B => o.PortalCustomer == null ? null : $"{o.PortalCustomer.Name}{(o.PortalCustomer.Company != null ? $" · {o.PortalCustomer.Company}" : "")}",
-                _ => "Traveller",
+                _ => "Guest",
             } : null,
             forOwner && b != null && b.SellerId != o.OwnerId, b?.ServiceDetails);
     }

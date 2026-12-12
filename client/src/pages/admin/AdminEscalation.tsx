@@ -119,7 +119,7 @@ function Chats() {
   const linked = sp.get('chat')
   useEffect(() => { if (linked && q.data && !open) { const r = q.data.find((x) => `${x.kind}-${x.id}` === linked); if (r) setOpen(r) } }, [linked, q.data, open])
   if (q.isLoading) return <Spinner />
-  if (!q.data?.length) return <Empty title="No conversations yet">Booking (PNR), complaint and support chats appear here.</Empty>
+  if (!q.data?.length) return <Empty title="No conversations yet">Booking, complaint and support chats appear here.</Empty>
   return (
     <div className="grid gap-4 lg:grid-cols-[360px_1fr]">
       <div className="card divide-y divide-line">

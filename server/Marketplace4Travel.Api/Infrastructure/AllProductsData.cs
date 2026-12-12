@@ -61,7 +61,7 @@ public class AllProductsData(AppDbContext db, MarketService market)
         TotalQuantity = qty, AvailableQuantity = qty, NetPrice = net, Currency = "INR", Visibility = Visibility.Marketplace, BookingMode = mode, AllMarkets = true,
         AttributesJson = attrs.ToJsonString(), ImagesJson = Json.Serialize(images.ToList()), Unit = CategoryFields.UnitFor(cat),
         Description = description + " (Test listing for checking every scenario. Not a real offer.)", Inclusions = incl, Exclusions = excl,
-        CancellationPolicy = cancel ?? "Free cancellation up to 7 days before travel, no refund after.",
+        CancellationPolicy = cancel ?? "Free cancellation up to 7 days before the event, no refund after.",
         Terms = "Test listing. Rates are net to agent.", AllowResale = true, AllowPartnerChannels = true, AdvertiseDeal = true,
         AgentMarkupType = MarkupType.Percent, AgentMarkup = 3, HandshakeMarkupType = MarkupType.Percent, HandshakeMarkup = 5, OpenMarkupType = MarkupType.Percent, OpenMarkup = 8,
         GstPercent = 5, PurchaseCost = Math.Round(net * 0.9m),

@@ -331,19 +331,19 @@ function ItemPage() {
               {!eventInfo && <Input label={tx(`${i.unit}s`)} type="number" min={1} max={Math.max(1, i.available)} value={qty} onChange={(e) => setQty(Math.max(1, Number(e.target.value)))} />}
             </div>
             <div>
-              <p className="label">{t('Travellers')}</p>
+              <p className="label">{t('Guests')}</p>
               <div className="space-y-2">
                 {travellers.map((tr, k) => (
                   <div key={k} className="flex gap-2">
-                    <input className="input" placeholder={t('Traveller {n} full name', { n: k + 1 })} value={tr.name} onChange={(e) => setTravellers((ts) => ts.map((x, j) => j === k ? { ...x, name: e.target.value } : x))} required={k === 0} />
+                    <input className="input" placeholder={t('Guest {n} full name', { n: k + 1 })} value={tr.name} onChange={(e) => setTravellers((ts) => ts.map((x, j) => j === k ? { ...x, name: e.target.value } : x))} required={k === 0} />
                     {travellers.length > 1 && <button type="button" className="text-muted" onClick={() => setTravellers((ts) => ts.filter((_, j) => j !== k))}><Trash2 className="size-4" /></button>}
                   </div>
                 ))}
-                {!eventInfo && travellers.length < qty * 2 && <button type="button" className="inline-flex items-center gap-1 text-xs font-semibold" style={{ color: 'var(--pc)' }} onClick={() => setTravellers((t) => [...t, { name: '' }])}><Plus className="size-3" /> {t('Add traveller')}</button>}
+                {!eventInfo && travellers.length < qty * 2 && <button type="button" className="inline-flex items-center gap-1 text-xs font-semibold" style={{ color: 'var(--pc)' }} onClick={() => setTravellers((t) => [...t, { name: '' }])}><Plus className="size-3" /> {t('Add guest')}</button>}
               </div>
             </div>
             {!customer && <>
-              <Input label={t('Your name')} value={lead.name} onChange={(e) => setLead({ ...lead, name: e.target.value })} placeholder={travellers[0]?.name || t('Lead traveller')} />
+              <Input label={t('Your name')} value={lead.name} onChange={(e) => setLead({ ...lead, name: e.target.value })} placeholder={travellers[0]?.name || t('Lead guest')} />
               <div className="grid grid-cols-2 gap-3">
                 <Input label={t('Email')} type="email" value={lead.email} onChange={(e) => setLead({ ...lead, email: e.target.value })} required />
                 <PhoneInput label={t('Mobile')} value={lead.phone} onChange={(v) => setLead((s) => ({ ...s, phone: v }))} required />
@@ -461,7 +461,7 @@ function BookingPage() {
         <div className="mt-4 grid gap-2 text-sm sm:grid-cols-2">
           <p><span className="text-xs text-muted">{t('Product')}</span><br /><b>{tc(b.title)}</b>{b.serviceDetails && <><br /><span className="text-xs">{b.serviceDetails}</span></>}</p>
           <p><span className="text-xs text-muted">{t('Date')}</span><br />{b.travelDate ? date(b.travelDate) : '—'}</p>
-          <p><span className="text-xs text-muted">{t('Travellers')}</span><br />{b.travellers.map((x) => x.name).join(', ') || b.customerName}</p>
+          <p><span className="text-xs text-muted">{t('Guests')}</span><br />{b.travellers.map((x) => x.name).join(', ') || b.customerName}</p>
           <p><span className="text-xs text-muted">{t('Total')}</span><br /><b>{money(b.totalAmount, b.currency)}</b> · {b.paid ? <span className="text-emerald-700">{t('paid')}</span> : b.payment === 'Credit' ? t('on credit') : <span className="text-amber-700">{t('payment due')}</span>}</p>
         </div>
         {open && <AdBanner placement="Ticket" slug={slug} inventory={b.inventoryId} className="mt-4" />}
@@ -646,7 +646,7 @@ function EnquiryPage() {
         <PhoneInput label={t('Mobile')} value={f.phone} onChange={(v) => set('phone')({ target: { value: v } })} />
         <Input className="sm:col-span-2" label={t('Email')} type="email" value={f.email} onChange={set('email')} />
         <Input label={t('Where to?')} value={f.destination} onChange={set('destination')} placeholder={item ? t('This package') : t('e.g. Kerala, Dubai')} />
-        <div className="grid grid-cols-2 gap-2"><Input label={t('When?')} type="date" value={f.travelDate} onChange={set('travelDate')} /><Input label={t('Travellers')} type="number" min={1} value={f.pax} onChange={set('pax')} /></div>
+        <div className="grid grid-cols-2 gap-2"><Input label={t('When?')} type="date" value={f.travelDate} onChange={set('travelDate')} /><Input label={t('Guests')} type="number" min={1} value={f.pax} onChange={set('pax')} /></div>
         <Textarea className="sm:col-span-2" label={t('Anything else?')} rows={3} value={f.message} onChange={set('message')} placeholder={t('Budget, hotel preference, special requests')} />
       </div>
       <ErrorNote error={m.error} />

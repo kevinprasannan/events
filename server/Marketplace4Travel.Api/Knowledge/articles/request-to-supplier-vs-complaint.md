@@ -6,7 +6,7 @@ keywords: complaint, technical complaint, request to supplier, booking problem, 
 It depends on what the problem is about.
 
 **A problem with a booking** (ticket not received, delay, event issue, change, refund): send a **Request to supplier**.
-1. Open the booking from My Trips.
+1. Open the booking from My Tickets.
 2. Press **Request to supplier**, pick the category and describe it.
 3. Follow it on **My bookings → Requests to suppliers** (tabs Sent by me / Sent to me).
 4. The supplier marks it in progress or resolved; you close it as solved or not solved, or reopen it.

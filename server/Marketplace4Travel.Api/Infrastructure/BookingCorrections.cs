@@ -57,7 +57,7 @@ public class BookingCorrectionService(AppDbContext db, NotificationService notif
     private static readonly Dictionary<string, (string Label, string Kind)> Labels = new()
     {
         ["customerName"] = ("Lead customer name", "text"), ["customerPhone"] = ("Customer phone", "tel"), ["customerEmail"] = ("Customer email", "email"),
-        ["travelDate"] = ("Travel date", "date"), ["supplierReference"] = ("PNR / confirmation no.", "text"), ["ticketDetails"] = ("Ticket details", "textarea"), ["notes"] = ("Booking notes", "textarea"),
+        ["travelDate"] = ("Event date", "date"), ["supplierReference"] = ("PNR / confirmation no.", "text"), ["ticketDetails"] = ("Ticket details", "textarea"), ["notes"] = ("Booking notes", "textarea"),
     };
     private static readonly string[] TravellerParts = ["name", "age", "gender", "doc"];
     private static string PartLabel(string p) => p switch { "name" => "name", "age" => "age", "gender" => "gender", _ => "passport / ID no." };
@@ -71,7 +71,7 @@ public class BookingCorrectionService(AppDbContext db, NotificationService notif
         var t = Travellers(b);
         for (var i = 0; i < t.Count; i++)
             foreach (var p in TravellerParts)
-                list.Add(new($"traveller:{i}:{p}", $"Traveller {i + 1} {PartLabel(p)}", Get(b, $"traveller:{i}:{p}"), p == "age" ? "number" : p == "gender" ? "gender" : "text"));
+                list.Add(new($"traveller:{i}:{p}", $"Guest {i + 1} {PartLabel(p)}", Get(b, $"traveller:{i}:{p}"), p == "age" ? "number" : p == "gender" ? "gender" : "text"));
         return list;
     }
 
@@ -89,7 +89,7 @@ public class BookingCorrectionService(AppDbContext db, NotificationService notif
         }
         if (Traveller(field) is not { } tp) throw new AppException("This field can't be corrected.");
         var t = Travellers(b);
-        if (tp.Index >= t.Count) throw new AppException("That traveller isn't on the booking.");
+        if (tp.Index >= t.Count) throw new AppException("That guest isn't on the booking.");
         var x = t[tp.Index];
         return tp.Part switch { "name" => x.Name, "age" => x.Age?.ToString(CultureInfo.InvariantCulture), "gender" => x.Gender, _ => x.DocumentNumber };
     }
@@ -101,7 +101,7 @@ public class BookingCorrectionService(AppDbContext db, NotificationService notif
     }
 
     public static string Label(Booking b, string field) =>
-        Labels.TryGetValue(field, out var l) ? l.Label : Traveller(field) is { } tp ? $"Traveller {tp.Index + 1} {PartLabel(tp.Part)}" : field;
+        Labels.TryGetValue(field, out var l) ? l.Label : Traveller(field) is { } tp ? $"Guest {tp.Index + 1} {PartLabel(tp.Part)}" : field;
 
     /// <summary>Checks and tidies a new value (same rules for admin edits and requests).</summary>
     public static string? Clean(Booking b, string field, string? value)
@@ -110,14 +110,14 @@ public class BookingCorrectionService(AppDbContext db, NotificationService notif
         _ = Get(b, field); // the field exists
         if (field == "travelDate")
         {
-            if (!DateTime.TryParseExact(v, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var d)) throw new AppException("Enter the travel date as a date.");
+            if (!DateTime.TryParseExact(v, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var d)) throw new AppException("Enter the event date as a date.");
             return d.ToString("yyyy-MM-dd");
         }
         if (field == "customerEmail" && v.Length > 0 && (!v.Contains('@') || v.Length > 200)) throw new AppException("Enter a valid email.");
         if (field == "customerPhone" && v.Length > 40) throw new AppException("The phone number is too long.");
         if (Traveller(field) is { } tp)
         {
-            if (tp.Part == "name" && v.Length < 2) throw new AppException("Enter the traveller's name.");
+            if (tp.Part == "name" && v.Length < 2) throw new AppException("Enter the guest's name.");
             if (tp.Part == "age" && v.Length > 0 && !(int.TryParse(v, out var a) && a is >= 0 and <= 120)) throw new AppException("Enter an age from 0 to 120.");
             if (tp.Part == "gender" && v.Length > 0 && v is not ("Male" or "Female" or "Other")) throw new AppException("Choose Male, Female or Other.");
         }
@@ -189,7 +189,7 @@ public class BookingCorrectionService(AppDbContext db, NotificationService notif
         var changes = new List<AuditChange>();
         foreach (var f in e.Changes ?? [])
         {
-            if (f.Field == "travelDate" && !own) throw new AppException("A new travel date is a booking change: send it with \"Send a change\" so the buyer can accept it.");
+            if (f.Field == "travelDate" && !own) throw new AppException("A new event date is a booking change: send it with \"Send a change\" so the buyer can accept it.");
             var v = Clean(b, f.Field, f.Value);
             var old = Get(b, f.Field);
             if (old == v) continue;

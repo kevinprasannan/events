@@ -21,7 +21,7 @@ export default function AdminTripTracker() {
   const save = useMutation({ mutationFn: () => api.put('/admin/trip-tracker', s), onSuccess: () => { setD(null); void q.refetch() } })
   return (
     <div data-admin-trip-tracker>
-      <PageHeader title="Trip & payment tracker" subtitle="A separate tool for holidays after booking: payment collection, traveller details before the trip, vouchers, live tracking, guidance and support for the whole trip. Switch it on here; each agency then turns it on for itself." />
+      <PageHeader title="Trip & payment tracker" subtitle="A separate tool for bookings after they are made: payment collection, guest details before the event, vouchers, live updates and support on the day. Switch it on here; each agency then turns it on for itself." />
       {!s ? <Spinner /> : (
         <div className="grid gap-4 lg:grid-cols-2">
           <Card title="Settings">
@@ -47,7 +47,7 @@ export default function AdminTripTracker() {
                 <p className="text-xs font-bold">Payment (from the agency's Wallet & Services)</p>
                 <div className="grid gap-2 sm:grid-cols-2">
                   <Select label="How agencies pay" value={s.pricing} onChange={(e) => set({ pricing: e.target.value as S['pricing'] })} data-tt-pricing>
-                    <option value="free">Free</option><option value="per_booking">Per booking tracked</option><option value="per_traveller">Per traveller</option><option value="per_month">Per month</option>
+                    <option value="free">Free</option><option value="per_booking">Per booking tracked</option><option value="per_traveller">Per guest</option><option value="per_month">Per month</option>
                   </Select>
                   {s.pricing !== 'free' && <Input label="Price (INR)" type="number" min={0} step="0.5" value={s.price} onChange={(e) => set({ price: Number(e.target.value) })} data-tt-price />}
                 </div>

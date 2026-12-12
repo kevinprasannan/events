@@ -429,7 +429,7 @@ export default function InventoryForm() {
             {/* Travellers' documents (26 Nov 2026): the seller's own setting; resale listings follow the supplier's listing. */}
             <div className="mt-4 border-t border-line pt-4">
               {f.isResale
-                ? <p className="text-xs text-muted" data-doc-setting="resale">Travellers' documents follow your supplier's listing.</p>
+                ? <p className="text-xs text-muted" data-doc-setting="resale">Guests' documents follow your supplier's listing.</p>
                 : <DocRuleEditor category={f.category} origin={f.origin} destination={f.destination}
                     value={(f.attributes.docRule as string | undefined) ?? ''} onChange={(v) => setAttr('docRule', v)} />}
             </div>

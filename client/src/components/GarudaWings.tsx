@@ -90,7 +90,7 @@ export function GarudaWings() {
           </div>
         </div>
         <p className="absolute bottom-[2%] left-1/2 -translate-x-1/2 rounded-full bg-deep px-4 py-1.5 text-xs font-bold whitespace-nowrap text-white shadow-float">
-          <span className="text-accent">{CATEGORIES.length}</span> {t('travel products, one wing span')}
+          <span className="text-accent">{CATEGORIES.length}</span> {t('products, one wing span')}
         </p>
       </div>
     </div>

@@ -50,7 +50,7 @@ export function EmailEnquiriesPanel({ onOpenLead }: { onOpenLead: (id: number) =
           <div className="min-w-0 max-w-xl">
             <p className="flex items-center gap-2 text-xs font-semibold tracking-wide text-white/75 uppercase"><Sparkles className="size-3.5" /> Email to lead, automatically</p>
             <h3 className="mt-1 text-xl font-extrabold">Every client email becomes a lead</h3>
-            <p className="mt-1 text-sm text-white/85">Forward to your address below. The AI reads the destination, dates, travellers and budget; replies join the same lead, and you answer right from the CRM.</p>
+            <p className="mt-1 text-sm text-white/85">Forward to your address below. The AI reads the destination, dates, guests and budget; replies join the same lead, and you answer right from the CRM.</p>
           </div>
           <button type="button" role="switch" aria-checked={d.enabled} disabled={save.isPending} onClick={() => save.mutate(!d.enabled)} data-mailin-on
             className={cx('flex items-center gap-3 rounded-2xl px-3 py-2 text-sm font-semibold backdrop-blur transition', d.enabled ? 'bg-white text-brand' : 'bg-white/15 text-white')}>

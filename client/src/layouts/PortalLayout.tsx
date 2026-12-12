@@ -133,12 +133,12 @@ export default function PortalLayout({ admin = false }: { admin?: boolean }) {
       { to: '/app/search', label: 'Search', icon: Search },
       { to: '/app/product-requests', label: 'Product requests', icon: MessageSquarePlus },
       { to: '/app/suppliers', label: 'Suppliers', icon: Users },
-      { to: '/app/tickets', label: 'Movie & Event Tickets', icon: Ticket },
+      { to: '/app/tickets', label: 'Ticket resale', icon: Ticket },
     ] },
     { section: 'My bookings', items: [
-      { to: '/app/trips', label: 'My Trips', icon: Plane },
-      { to: '/app/upcoming', label: 'Upcoming Trips', icon: CalendarClock },
-      { to: '/app/before-travel', label: 'Before travel', icon: ClipboardCheck },
+      { to: '/app/trips', label: 'My Tickets', icon: Plane },
+      { to: '/app/upcoming', label: 'Upcoming Events', icon: CalendarClock },
+      { to: '/app/before-travel', label: 'Before the event', icon: ClipboardCheck },
       { to: '/app/cancellations', label: 'My Cancellations', icon: XCircle, badge: dash?.cancellationRequests },
       { to: '/app/customers', label: 'Customers', icon: UsersRound },
       { to: '/app/supplier-requests', label: 'Requests to suppliers', icon: MessageSquareReply },
@@ -211,7 +211,7 @@ export default function PortalLayout({ admin = false }: { admin?: boolean }) {
       { to: '/admin/inventory', label: 'Inventory', icon: Package },
       { to: '/admin/bookings', label: 'Bookings', icon: BookOpen },
       { to: '/admin/corrections', label: 'Booking corrections', icon: PencilLine },
-      { to: '/admin/before-travel', label: 'Before travel', icon: ClipboardCheck },
+      { to: '/admin/before-travel', label: 'Before the event', icon: ClipboardCheck },
       { to: '/admin/product-requests', label: 'Product requests', icon: MessageSquarePlus },
       { to: '/admin/insurance', label: 'Insurance licences', icon: ShieldCheck },
       { to: '/admin/tickets', label: 'Ticket Resale', icon: Ticket },
@@ -271,7 +271,7 @@ export default function PortalLayout({ admin = false }: { admin?: boolean }) {
   const tabs: NavItem[] = admin
     ? [{ to: '/admin', label: 'Overview', icon: BarChart3, end: true }, { to: '/admin/live-monitor', label: 'Live', icon: Radar }, { to: '/admin/agents', label: 'Agents', icon: Users }, { to: '/admin/bookings', label: 'Bookings', icon: BookOpen }]
     : [{ to: '/app', label: 'Home', icon: LayoutDashboard, end: true }, { to: '/app/search', label: 'Search', icon: Search }, { to: '/app/marketplace', label: 'Explore', icon: Store },
-      planRank(user.plan) >= planRank('BasicPlus') ? { to: '/app/sales', label: 'Sales', icon: ReceiptText, badge: dash?.pendingSales } : { to: '/app/trips', label: 'Trips', icon: Plane }]
+      planRank(user.plan) >= planRank('BasicPlus') ? { to: '/app/sales', label: 'Sales', icon: ReceiptText, badge: dash?.pendingSales } : { to: '/app/trips', label: 'Tickets', icon: Plane }]
   if (access?.custom) tabs.splice(0, tabs.length, ...tabs.filter((t) => levelOfRoute(access, t.to) !== 'Off'))
   const menuBadge = allItems.filter((it) => !tabs.some((t) => t.to === it.to)).reduce((n, it) => n + (it.badge ?? 0), 0)
 

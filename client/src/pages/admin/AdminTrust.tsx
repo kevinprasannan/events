@@ -171,13 +171,13 @@ function SettingsForm() {
             <Input label="Default refund time (days)" type="number" min={1} value={s.defaultRefundDays} onChange={(e) => set({ defaultRefundDays: n(e.target.value) })} />
             <Input label="Grace before overdue (days)" type="number" min={0} value={s.refundGraceDays} onChange={(e) => set({ refundGraceDays: n(e.target.value) })} />
           </div>
-          <div className="mt-3"><T k="ratings" label="Buyers rate suppliers after travel" /></div>
-          <div className="mt-3"><T k="reviewRequests" label="Ask buyers to rate (alert + WhatsApp after travel)" hint="So reviews are collected, not just allowed." /></div>
+          <div className="mt-3"><T k="ratings" label="Buyers rate suppliers after the event" /></div>
+          <div className="mt-3"><T k="reviewRequests" label="Ask buyers to rate (alert + WhatsApp after the event)" hint="So reviews are collected, not just allowed." /></div>
           <div className="mt-2 grid grid-cols-2 gap-3">
-            <Input label="Ask after travel (days)" type="number" min={0} max={30} value={s.reviewAfterDays} onChange={(e) => set({ reviewAfterDays: n(e.target.value) })} />
+            <Input label="Ask after the event (days)" type="number" min={0} max={30} value={s.reviewAfterDays} onChange={(e) => set({ reviewAfterDays: n(e.target.value) })} />
             <Input label="Remind after (days, 0 = no)" type="number" min={0} max={30} value={s.reviewReminderDays} onChange={(e) => set({ reviewReminderDays: n(e.target.value) })} />
           </div>
-          <div className="mt-3"><T k="travellerReviews" label="Travellers who booked on an agency portal review too" hint="They get a private review link by email / WhatsApp after travel." /></div>
+          <div className="mt-3"><T k="travellerReviews" label="Guests who booked on an agency portal review too" hint="They get a private review link by email / WhatsApp after the event." /></div>
         </Card>
       </div>
       <Card title="Documents needed for verification (per market)">

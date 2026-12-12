@@ -55,7 +55,7 @@ public static class UploadAreas
     public const string Pictures = "pictures", Travellers = "travellers", Visa = "visa", Payments = "payments", Kyc = "kyc", Tickets = "tickets", Import = "import", Ocr = "ocr", Knowledge = "knowledge";
     public static readonly UploadArea[] All =
     [
-        new(Pictures, "Pictures (listings, CMS, logo, ads, website)"), new(Travellers, "Travellers' documents"), new(Visa, "Visa documents"),
+        new(Pictures, "Pictures (listings, CMS, logo, ads, website)"), new(Travellers, "Guests' documents"), new(Visa, "Visa documents"),
         new(Payments, "Payment proofs"), new(Kyc, "Company documents (KYC)"), new(Tickets, "Ticket resale files"), new(Import, "Bulk import (Excel / CSV)"),
         new(Ocr, "Document scanner (not kept)"), new(Knowledge, "Help documents for AI answers (PDF / Word, not kept)"),
     ];

@@ -28,8 +28,8 @@ public class TripTrackerService(AppDbContext db)
     public const string Key = "triptrack.settings";
     public static string AgencyKey(int id) => $"triptrack.on.{id}";
     public static readonly string[] Features =
-        ["Payment collection after booking (instalments, reminders, paid / due)", "Traveller details before the trip (passports, rooming, preferences)",
-         "Vouchers and trip documents in one place", "Live trip tracking and day-by-day guidance", "Support for the traveller during the whole trip"];
+        ["Payment collection after booking (instalments, reminders, paid / due)", "Guest details before the trip (passports, rooming, preferences)",
+         "Vouchers and trip documents in one place", "Live trip tracking and day-by-day guidance", "Support for the guest during the whole trip"];
 
     public async Task<TripTrackSettings> SettingsAsync()
     {
@@ -41,7 +41,7 @@ public class TripTrackerService(AppDbContext db)
     public static string PriceText(TripTrackSettings s, int free)
     {
         if (s.Pricing == "free" || s.Price <= 0) return "Free";
-        var unit = s.Pricing switch { "per_traveller" => "per traveller", "per_month" => "a month", _ => "per booking" };
+        var unit = s.Pricing switch { "per_traveller" => "per guest", "per_month" => "a month", _ => "per booking" };
         var f = free > 0 ? (s.Pricing == "per_month" ? "Included in your plan, then " : $"{free} free bookings a month, then ") : "";
         return free > 0 && s.Pricing == "per_month" ? "Included in your plan" : $"{f}₹{s.Price:0.##} {unit}";
     }

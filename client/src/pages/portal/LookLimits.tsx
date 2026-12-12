@@ -89,7 +89,7 @@ export function LimitsTab({ hasPortal }: { hasPortal: boolean }) {
           <form className="grid gap-3 sm:grid-cols-3" onSubmit={(e) => { e.preventDefault(); setSaved(false); save.mutate() }}>
             <Input label="Sub-agent searches a day" type="number" min={0} value={f.sub} onChange={(e) => setF({ ...f, sub: e.target.value })} placeholder={`Default ${lim(d.defaultSubAgentDailyLooks)}`} hint="Each agent; you can change one agent in Agents (B2B)" />
             <Input label="Sub-agent searches per booking" type="number" min={0} value={f.ratio} onChange={(e) => setF({ ...f, ratio: e.target.value })} placeholder={`Default ${lim(d.defaultSubAgentMaxRatio)}`} hint="After a few free searches" />
-            <Input label="Visitor searches a day (per device)" type="number" min={0} value={f.visitor} onChange={(e) => setF({ ...f, visitor: e.target.value })} placeholder={`Default ${lim(d.defaultVisitorDailyLooks)}`} hint="Travellers who aren't logged in" />
+            <Input label="Visitor searches a day (per device)" type="number" min={0} value={f.visitor} onChange={(e) => setF({ ...f, visitor: e.target.value })} placeholder={`Default ${lim(d.defaultVisitorDailyLooks)}`} hint="Guests who aren't logged in" />
             <div className="sm:col-span-3 flex flex-wrap items-center gap-3">
               <Button type="submit" loading={save.isPending}>Save limits</Button>
               <span className="text-xs text-muted">Leave empty to use the default. API partners: set each partner's limit on the Partner API page (default {lim(d.defaultPartnerDailyLooks)} a day).</span>

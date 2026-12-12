@@ -124,7 +124,7 @@ public class OcrService(AppDbContext db, IOptions<OcrOptions> options, IHttpClie
     public async Task<OcrResultDto> ScanAsync(int userId, string docType, string context, IFormFile file)
     {
         if (!DocTypes.Contains(docType)) throw new AppException("Choose Passport or PAN card.");
-        if (context != "booking") throw new AppException("The scanner is only for booking travellers.");
+        if (context != "booking") throw new AppException("The scanner is only for booking guests.");
         var status = await StatusAsync(userId);
         if (!status.Available) throw new AppException(status.Reason!);
         // Size (admin), limits, type + content, risky PDFs (UploadGuard); the scan isn't kept, so the picture is sent as it is.

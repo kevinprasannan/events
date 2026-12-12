@@ -23,10 +23,10 @@ export function SiteFaqTab({ url }: { url: string | null }) {
     <div className="space-y-4" data-site-faq>
       <ChatAddonCard />
       <Card title="Chat on your website">
-        <p className="text-sm text-muted">Travellers on your website can chat and get answers at once: your packages, activities and other listings (with their details and your website prices, as cards to open and book), your About and contact details, and the questions you add below. It never names your suppliers or {brandName()}.{url && <> Try it on <a href={url} target="_blank" rel="noreferrer" className="font-semibold text-brand">your website</a> (bottom-left).</>}</p>
+        <p className="text-sm text-muted">Guests on your website can chat and get answers at once: your packages, activities and other listings (with their details and your website prices, as cards to open and book), your About and contact details, and the questions you add below. It never names your suppliers or {brandName()}.{url && <> Try it on <a href={url} target="_blank" rel="noreferrer" className="font-semibold text-brand">your website</a> (bottom-left).</>}</p>
       </Card>
       <Card title={`Your questions and answers · ${q.data?.length ?? 0}`} action={<Button size="sm" onClick={() => setEdit({ active: true })} data-site-faq-add><Plus className="h-4 w-4" /> Add a question</Button>}>
-        {!q.data ? <Spinner /> : q.data.length === 0 ? <p className="py-4 text-sm text-muted">No questions yet. Add the ones travellers ask you most: visa help, how to pay, cancellation, office hours, pick-up…</p> : (
+        {!q.data ? <Spinner /> : q.data.length === 0 ? <p className="py-4 text-sm text-muted">No questions yet. Add the ones guests ask you most: visa help, how to pay, cancellation, office hours, pick-up…</p> : (
           <ul className="divide-y divide-line-soft">
             {q.data.map((r) => (
               <li key={r.id} className={`flex flex-wrap items-start justify-between gap-2 py-2 ${r.active ? '' : 'opacity-50'}`}>
@@ -52,7 +52,7 @@ function EditFaq({ r, onClose, onSaved }: { r: Partial<Row>; onClose: () => void
   return (
     <Modal open onClose={onClose} title={r.id ? 'Edit question' : 'Add a question'} size="lg">
       <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); save.mutate() }} data-site-faq-edit>
-        <Input label="Question a traveller asks" value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder="Do you help with the visa?" required />
+        <Input label="Question a guest asks" value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder="Do you help with the visa?" required />
         <Textarea label="Your answer" rows={6} value={f.body} onChange={(e) => setF({ ...f, body: e.target.value })} required />
         <ErrorNote error={save.error} />
         <Button type="submit" loading={save.isPending}>Save</Button>

@@ -19,7 +19,7 @@ export interface AdServe { campaignId: number; headline: string; text?: string |
 export interface AdReport { campaigns: number; active: number; impressions: number; clicks: number; ctr: number; spent: number; paid: number; byPlacement: Record<string, number>; daily: { day: string; impressions: number; clicks: number; cost: number }[]; topLocations: { key: string; impressions: number; clicks: number }[] }
 
 export const PLACEMENTS: { key: Placement; label: string; hint: string }[] = [
-  { key: 'Ticket', label: 'E-tickets & vouchers', hint: 'Ticket pages, vouchers and printed tickets travellers keep' },
+  { key: 'Ticket', label: 'E-tickets & vouchers', hint: 'Ticket pages, vouchers and printed tickets guests keep' },
   { key: 'Message', label: 'Confirmation messages', hint: 'A sponsored line in booking confirmations (WhatsApp / email)' },
   { key: 'Website', label: 'Agency websites', hint: 'Home and product pages of agencies’ own websites (B2C)' },
   { key: 'Public', label: `${brandName()} website`, hint: 'Home page, public search and flights on the network4travel.com' },

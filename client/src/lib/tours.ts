@@ -59,7 +59,7 @@ export const TOURS: Tour[] = [
       { target: menu('/app/search', 'Search & book'), title: 'Search', text: 'Every product in one place: flights, hotels, holidays, buses, transfers, cruises, visas and more. It opens on the product you used last.' },
       { target: menu('/app/marketplace', 'Search & book'), title: 'Explore', text: 'Browse every listing with filters, or type what your client wants in "Ask AI".' },
       { target: menu('/app/product-requests', 'Search & book'), title: 'Product requests', text: "Can't find it? Describe what you need and suppliers send you offers. Pick one and it becomes a booking." },
-      { target: menu('/app/trips', 'My bookings'), title: 'My Trips', text: 'Every booking you make, with its status, payment, documents and a chat with the supplier.' },
+      { target: menu('/app/trips', 'My bookings'), title: 'My Tickets', text: 'Every booking you make, with its status, payment, documents and a chat with the supplier.' },
       { target: menu('/app/payments', 'Money'), title: 'Payments follow-up', text: 'What you owe and when. Pay online or send the payment proof.' },
       ROLE, TODO, BELL, GUIDE,
     ],
@@ -118,11 +118,11 @@ export const TOURS: Tour[] = [
     ],
   },
   {
-    id: 'page-trips', title: 'My Trips', summary: 'Follow what you bought.', audience: 'agent', page: '/app/trips',
+    id: 'page-trips', title: 'My Tickets', summary: 'Follow what you bought.', audience: 'agent', page: '/app/trips',
     steps: [
-      { target: MAIN_H1, title: 'My Trips (buying)', text: 'Every booking you made, newest first. Blue = you are buying.' },
+      { target: MAIN_H1, title: 'My Tickets (buying)', text: 'Every booking you made, newest first. Blue = you are buying.' },
       { target: ['main input[placeholder^="Search reference"]'], title: 'Find a booking', text: 'Search by reference, product or customer.' },
-      { title: 'Inside a booking', text: 'Open a booking for status, payment, travellers, documents and the chat with the supplier. Something wrong? "Request a correction" or "Request to supplier": the supplier decides.' },
+      { title: 'Inside a booking', text: 'Open a booking for status, payment, guests, documents and the chat with the supplier. Something wrong? "Request a correction" or "Request to supplier": the supplier decides.' },
     ],
   },
   {

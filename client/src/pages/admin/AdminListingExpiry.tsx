@@ -36,7 +36,7 @@ export default function AdminListingExpiry() {
 
   return (
     <div className="space-y-4" data-admin-expiry>
-      <PageHeader title="Listing expiry & stop sale" subtitle="How long before travel bookings close, per product (sellers may set their own on each listing); sellers are alerted before their listing's last sale time, then it goes off sale until they extend the dates." />
+      <PageHeader title="Listing expiry & stop sale" subtitle="How long before the event bookings close, per product (sellers may set their own on each listing); sellers are alerted before their listing's last sale time, then it goes off sale until they extend the dates." />
       {v.configOff && <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">Switched off on this server by the setting <code>ListingExpiry:Enabled=false</code>.</p>}
 
       <Card title="Settings">
@@ -52,8 +52,8 @@ export default function AdminListingExpiry() {
             <Input label="Longest cut-off a seller may set (hours)" type="number" min={0} max={2160} value={f.maxSellerHours} onChange={(e) => setF({ ...f, maxSellerHours: Number(e.target.value) })} hint={hoursLabel(f.maxSellerHours)} />
           </div>
           <div>
-            <h3 className="mb-1 text-sm font-semibold">Stop sale before travel, per product (default for every listing)</h3>
-            <p className="mb-2 text-xs text-muted">Counted back from the travel date's departure time (flights, buses), check-in time (hotels), else 00:00 of the travel date, on the seller's clock. "No cut-off" = bookable until the date has passed.</p>
+            <h3 className="mb-1 text-sm font-semibold">Stop sale before the event, per product (default for every listing)</h3>
+            <p className="mb-2 text-xs text-muted">Counted back from the event's start time (else 00:00 of the event date), on the seller's clock. "No cut-off" = bookable until the date has passed.</p>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {CATEGORIES.map((c) => (
                 <label key={c.key} className="block text-sm"><span className="label">{c.label}</span>

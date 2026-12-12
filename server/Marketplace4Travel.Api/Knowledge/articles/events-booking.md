@@ -20,4 +20,4 @@ For organisers (sellers):
 - Build the venue with seated, tables or standing sections on **Sell → My Inventory**, with ready-made shapes and per-show prices.
 - Scan tickets at the gate on **Settings → All settings → Event check-in**.
 
-Resold movie and event tickets are a separate area: **Buy → Movie & Event Tickets**.
+Resold movie and event tickets are a separate area: **Buy → Ticket resale**.

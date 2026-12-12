@@ -149,7 +149,7 @@ public class PaymentFulfilment(AppDbContext db, MarketService market, Notificati
             await notify.NotifyAsync(o.OwnerId, "channel.paid", "Portal order paid online",
                 $"{o.CustomerName} paid {o.Currency} {o.TotalAmount:N0} for {o.Reference} ({o.Inventory.Title}). {Brand.Name} will transfer it to you.", "/app/my-portal?tab=orders", sms: true);
             await notify.NotifyAdminsAsync("payment.portal", "Payout due to portal owner",
-                $"Traveller paid INR {p.Amount:N0} for portal order {o.Reference} ({payer.AgencyName}). Transfer it and mark the payout as settled.", "/admin/payments");
+                $"Guest paid INR {p.Amount:N0} for portal order {o.Reference} ({payer.AgencyName}). Transfer it and mark the payout as settled.", "/admin/payments");
         }
         else if (p.Purpose == PaymentPurpose.TicketResale && p.TicketSaleId.HasValue)
         {

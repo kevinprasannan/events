@@ -25,7 +25,7 @@ export default function AdminMailIn() {
     onSuccess: (v) => { setF(v); setPass(''); void q.refetch() },
   })
   const check = useMutation({ mutationFn: () => api.post<{ ok: boolean; message: string }>('/admin/mail-in/check'), onSuccess: () => { void q.refetch(); void logs.refetch() } })
-  const [t, setT] = useState({ agencyId: '', fromAddress: 'priya.sharma@example.com', fromName: 'Priya Sharma', subject: 'Goa trip in December', body: 'Hi, we are 2 adults and 1 child looking for a 4 night Goa holiday from 20 Dec, budget around 60,000. Please call me on 98450 11223.' })
+  const [t, setT] = useState({ agencyId: '', fromAddress: 'priya.sharma@example.com', fromName: 'Priya Sharma', subject: 'Concert tickets for December', body: 'Hi, we are 2 adults and 1 child looking for a 4 night Goa holiday from 20 Dec, budget around 60,000. Please call me on 98450 11223.' })
   const test = useMutation({ mutationFn: () => api.post<{ status: string }>('/admin/mail-in/test', { ...t, agencyId: Number(t.agencyId) }), onSuccess: () => void logs.refetch() })
   if (!f) return <Spinner />
   const set = (p: Partial<View>) => setF({ ...f, ...p })
@@ -43,7 +43,7 @@ export default function AdminMailIn() {
             ))}</div>
           </div>
           <div className="flex flex-wrap gap-4 text-sm">
-            <label className="flex items-center gap-2"><input type="checkbox" className="accent-brand" checked={f.useAi} onChange={(e) => set({ useAi: e.target.checked })} /> Read new enquiries with the AI (destination, dates, travellers, budget)</label>
+            <label className="flex items-center gap-2"><input type="checkbox" className="accent-brand" checked={f.useAi} onChange={(e) => set({ useAi: e.target.checked })} /> Read new enquiries with the AI (destination, dates, guests, budget)</label>
             <label className="flex items-center gap-2"><input type="checkbox" className="accent-brand" checked={f.replyFromCrm} onChange={(e) => set({ replyFromCrm: e.target.checked })} /> Agencies can reply by email from the CRM</label>
           </div>
           <div>

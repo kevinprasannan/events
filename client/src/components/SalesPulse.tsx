@@ -439,7 +439,7 @@ function Fulfilment({ periods, scope }: { periods: Period[]; scope: 'admin' | 's
   if (!p) return null
   const cols: [keyof ModeStat, string, string][] = [
     ['made', 'Made', 'Bookings and requests made in the period'], ['instant', 'Instant', 'Confirmed at once, no seller action'], ['confirmed', 'Confirmed', 'Confirmed (at once or by the seller)'],
-    ['ticketed', 'Ticket given', 'PNR / ticket / voucher given'], ['waiting', 'Waiting', 'Still waiting for the seller'], ['rejected', 'Rejected', 'Declined by the seller'],
+    ['ticketed', 'Ticket given', 'Ticket / voucher given'], ['waiting', 'Waiting', 'Still waiting for the seller'], ['rejected', 'Rejected', 'Declined by the seller'],
     ['expired', 'Expired', 'Not answered in time'], ['cancelled', 'Cancelled', 'Cancelled after booking'],
   ]
   const row = (m: ModeStat, total = false) => (

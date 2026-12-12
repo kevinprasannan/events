@@ -96,7 +96,7 @@ export function ScannerCard() {
     <Card title="Document scanner" className="my-4" action={<Badge tone={s.available ? 'green' : 'gray'}>{s.available ? 'Ready' : 'Unavailable'}</Badge>}>
       <div className="grid gap-4 md:grid-cols-2">
         <div className="space-y-1 text-sm">
-          <p>Scan passports and PAN cards on booking travellers and visa applications: the details fill themselves in.</p>
+          <p>Scan passports and PAN cards on booking guests and visa applications: the details fill themselves in.</p>
           <p className="text-muted">{s.ownKey ? `Scans run on your own Gemini key: ${brandName()} does not charge them.` : `${s.freeLeft} free scan(s) left this month, then ${money(s.pricePerScan)} per scan from your wallet (${money(s.walletBalance)}).`}</p>
           <p className="text-muted">Today: {s.usedToday} of {s.dailyLimit} scans.</p>
           {!s.available && s.reason && <p className="font-semibold text-amber-800">{s.reason}</p>}

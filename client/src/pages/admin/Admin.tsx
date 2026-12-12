@@ -657,7 +657,7 @@ function OcrCard() {
   const list = (agents.data?.items ?? []).filter((a) => a.role !== 'Admin')
   return (
     <Card title="Document scanner (OCR) add-on" className="mb-5">
-      <p className="mb-3 text-sm">Engine: <b>{q.data?.provider || 'not set up'}</b> (key in Admin → Keys & Gateways). Reads passports and PAN cards, only on visa applications and booking travellers. Images are not stored. Successful scans are charged from the agency's prepaid wallet after its free scans.</p>
+      <p className="mb-3 text-sm">Engine: <b>{q.data?.provider || 'not set up'}</b> (key in Admin → Keys & Gateways). Reads passports and PAN cards, only on visa applications and booking guests. Images are not stored. Successful scans are charged from the agency's prepaid wallet after its free scans.</p>
       <div className="grid gap-4 md:grid-cols-3">
         <div className="space-y-3">
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="accent-brand" checked={v.enabled} onChange={(e) => set({ enabled: e.target.checked })} /><b>Scanner switched on</b></label>

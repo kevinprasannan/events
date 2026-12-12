@@ -219,7 +219,7 @@ function SiteChatAdmin() {
       </div>
       <Card title="Agency website chat (add-on)">
         <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); save.mutate(s) }}>
-          <p className="text-sm text-muted">Travellers chat on an agency's own website: its listings as cards, a date check, an enquiry in the chat and “check my booking”. A conversation = one visitor on one day. Over the plan's free conversations each new one is taken from the agency's Wallet & Services wallet; when the wallet is empty the chat only takes enquiries. Each agency switches it on / off on My Portal → Website chat (on by default when its plan has free conversations). Prices are placeholders until set.</p>
+          <p className="text-sm text-muted">Guests chat on an agency's own website: its listings as cards, a date check, an enquiry in the chat and “check my booking”. A conversation = one visitor on one day. Over the plan's free conversations each new one is taken from the agency's Wallet & Services wallet; when the wallet is empty the chat only takes enquiries. Each agency switches it on / off on My Portal → Website chat (on by default when its plan has free conversations). Prices are placeholders until set.</p>
           {tick('Website chat on (platform)', 'enabled')}
           <div>
             <p className="mb-1 text-sm font-semibold">Plans and free conversations a month</p>

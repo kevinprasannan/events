@@ -11,7 +11,7 @@ Badges next to an agency's name show {brand}'s premium customers.
 | Gold crown: **VIP** | Marked VIP by {brand} |
 | Blue **Top buyer** / green **Top seller** | Many confirmed bookings between agencies in recent months |
 
-Where you see them: on Sales and My Trips rows, the booking window, Handshakes and the supplier tag on search results, when {brand} lets agencies see each other's badges.
+Where you see them: on Sales and My Tickets rows, the booking window, Handshakes and the supplier tag on search results, when {brand} lets agencies see each other's badges.
 
 What a badge gives you:
 - **Support first**: support tickets and technical complaints from premium agencies go to the top of {brand}'s support list with a shorter answer target.

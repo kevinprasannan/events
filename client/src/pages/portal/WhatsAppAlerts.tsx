@@ -44,13 +44,13 @@ export default function WhatsAppAlerts() {
             ))}</div>
           </Card>
           <Card title="WhatsApp to your customers">
-            <p className="mb-2 text-sm text-muted">Your traveller gets a WhatsApp on the <b>customer mobile</b> of the booking, with a secure link to their ticket / voucher (no prices) and your agency's name and phone. Sent on {brandName()}'s number; counted with your alerts ({f.customerSentThisMonth} this month).</p>
+            <p className="mb-2 text-sm text-muted">Your guest gets a WhatsApp on the <b>customer mobile</b> of the booking, with a secure link to their ticket / voucher (no prices) and your agency's name and phone. Sent on {brandName()}'s number; counted with your alerts ({f.customerSentThisMonth} this month).</p>
             <div className="space-y-2" data-wa-customers>
               <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1 accent-brand" checked={f.customerTicket} onChange={(e) => set({ customerTicket: e.target.checked })} data-wa-cust-ticket />
                 <span><b>Ticket / voucher copy</b> when a booking you bought is confirmed (again when the ticket or PNR is added later)
                   {!f.ticketTemplateReady && <span className="block text-xs text-amber-800">{brandName()} is still setting up this message: it starts once ready.</span>}</span></label>
               <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1 accent-brand" checked={f.customerReminder} onChange={(e) => set({ customerReminder: e.target.checked })} data-wa-cust-reminder />
-                <span><b>Travel reminder</b> the day before travel (from 09:00 your time)
+                <span><b>Travel reminder</b> the day before the event (from 09:00 your time)
                   {!f.reminderTemplateReady && <span className="block text-xs text-amber-800">{brandName()} is still setting up this message: it starts once ready.</span>}</span></label>
               <p className="text-xs text-muted">Starts with bookings confirmed from now on. Needs "Send me alerts on WhatsApp" on.</p>
             </div>

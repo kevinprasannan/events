@@ -99,7 +99,7 @@ export default function Dashboard() {
             <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
               <Stat label="Marketplace listings" value={data.marketplaceListings} icon={<Store className="size-5" />} to="/app/marketplace" />
               <Stat label="Connected suppliers" value={data.suppliers} icon={<Handshake className="size-5" />} to="/app/network" />
-              <Stat label="Upcoming trips" value={data.upcomingTrips} icon={<CalendarClock className="size-5" />} to="/app/upcoming" />
+              <Stat label="Upcoming events" value={data.upcomingTrips} icon={<CalendarClock className="size-5" />} to="/app/upcoming" />
               <Stat label="Credit available" value={money(data.creditAvailable)} hint={`Used ${money(data.creditUsed)}`} icon={<CreditCard className="size-5" />} />
             </div>
           </div>

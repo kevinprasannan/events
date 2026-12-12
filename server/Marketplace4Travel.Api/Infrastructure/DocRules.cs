@@ -146,7 +146,7 @@ public static class DocRules
         if (need == "none") mode = "optional";
         var reason = need switch
         {
-            "none" => "No travellers' documents needed",
+            "none" => "No guests' documents needed",
             "passport" => intl ? "International guests: passport needed" : "Passport needed",
             _ => "Any government ID",
         };
@@ -154,7 +154,7 @@ public static class DocRules
             reason += mode switch
             {
                 "required" => " · required before booking",
-                "later" => $" · upload later, due {days} day{(days == 1 ? "" : "s")} before travel",
+                "later" => $" · upload later, due {days} day{(days == 1 ? "" : "s")} before the event",
                 _ => " (optional)",
             };
         return new DocRuleDto(need, mode, days, need != "none" && mode == "required", intl, source, reason, TypesFor(buyerMarket, need, aadhaarAllowed), dNeed, dMode);
@@ -265,17 +265,17 @@ public class DocsDueService(AppDbContext db, NotificationService notify)
             if (step == null || done.Contains(step)) continue;
             if (step == "over")
             {
-                await notify.NotifyAsync(b.BuyerId, "docs.due", $"Travellers' documents overdue: {b.Reference}",
-                    $"{r.Missing} of {r.Travellers} traveller(s) on {b.Reference} ({b.Inventory.Title}) still need their {what}. They were due by {r.Due:dd MMM yyyy}. Upload them on the booking.", link);
+                await notify.NotifyAsync(b.BuyerId, "docs.due", $"Guests' documents overdue: {b.Reference}",
+                    $"{r.Missing} of {r.Travellers} guest(s) on {b.Reference} ({b.Inventory.Title}) still need their {what}. They were due by {r.Due:dd MMM yyyy}. Upload them on the booking.", link);
                 await notify.NotifyAsync(b.SellerId, "docs.due", $"Documents missing: {b.Reference}",
-                    $"{b.Buyer.AgencyName} has not uploaded the travellers' documents for {b.Reference} ({b.Inventory.Title}): {r.Missing} traveller(s) missing, due by {r.Due:dd MMM yyyy}.", $"/app/sales?booking={b.Id}");
+                    $"{b.Buyer.AgencyName} has not uploaded the guests' documents for {b.Reference} ({b.Inventory.Title}): {r.Missing} guest(s) missing, due by {r.Due:dd MMM yyyy}.", $"/app/sales?booking={b.Id}");
                 if (r.Root.Id != b.Id && r.Root.SellerId != b.SellerId)
                     await notify.NotifyAsync(r.Root.SellerId, "docs.due", $"Documents missing: {r.Root.Reference}",
-                        $"Travellers' documents for {r.Root.Reference} ({r.Root.Inventory.Title}) are overdue: {r.Missing} traveller(s) missing.", $"/app/sales?booking={r.Root.Id}");
+                        $"Guests' documents for {r.Root.Reference} ({r.Root.Inventory.Title}) are overdue: {r.Missing} guest(s) missing.", $"/app/sales?booking={r.Root.Id}");
             }
             else
-                await notify.NotifyAsync(b.BuyerId, "docs.due", step == "due" ? $"Travellers' documents due today: {b.Reference}" : $"Travellers' documents due by {r.Due:dd MMM yyyy}: {b.Reference}",
-                    $"Upload the {what} for {r.Missing} traveller(s) on {b.Reference} ({b.Inventory.Title}) by {r.Due:dd MMM yyyy}.", link);
+                await notify.NotifyAsync(b.BuyerId, "docs.due", step == "due" ? $"Guests' documents due today: {b.Reference}" : $"Guests' documents due by {r.Due:dd MMM yyyy}: {b.Reference}",
+                    $"Upload the {what} for {r.Missing} guest(s) on {b.Reference} ({b.Inventory.Title}) by {r.Due:dd MMM yyyy}.", link);
             done.Add(step);
             if (step == "over") done.Add("due");
             if (row == null) db.SiteSettings.Add(new SiteSetting { Key = key, Value = string.Join(',', done) }); else row.Value = string.Join(',', done);

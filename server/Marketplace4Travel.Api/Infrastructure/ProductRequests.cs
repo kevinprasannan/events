@@ -259,7 +259,7 @@ public class ProductRequestService(AppDbContext db, NotificationService notify, 
         var title = (c.Title ?? "").Trim();
         if (title.Length < 3) throw new AppException("Say what you need (a short title).");
         var today = AgencyTime.EarliestToday;
-        if (c.TravelDate is { } td && td.Date < today) throw new AppException("The travel date can't be in the past.");
+        if (c.TravelDate is { } td && td.Date < today) throw new AppException("The event date can't be in the past.");
         if (c.EndDate is { } ed && c.TravelDate is { } st && ed.Date < st.Date) throw new AppException("The end date can't be before the start date.");
         if (c.FromInventoryId is { } fromId && !await db.Inventories.AnyAsync(i => i.Id == fromId)) throw new AppException("That product was not found.");
         var hours = Math.Clamp(c.ExpiryHours ?? s.ExpiryHours, 1, s.MaxExpiryHours);
@@ -339,7 +339,7 @@ public class ProductRequestService(AppDbContext db, NotificationService notify, 
         Booking booking;
         try
         {
-            var travellers = Enumerable.Range(0, Math.Max(0, Math.Min(r.Adults + r.Children, r.Quantity * 10))).Select(i => new TravellerDto($"Traveller {i + 1}", null, null, null)).ToList();
+            var travellers = Enumerable.Range(0, Math.Max(0, Math.Min(r.Adults + r.Children, r.Quantity * 10))).Select(i => new TravellerDto($"Guest {i + 1}", null, null, null)).ToList();
             booking = await market.CreateBookingAsync(buyerId, new CreateBookingRequest(inv.Id, r.Quantity, r.TravelDate ?? (inv.StartDate > DateTime.UtcNow.Date ? inv.StartDate : DateTime.UtcNow.Date), travellers.Count > 0 ? travellers : null, null, null,
                 $"Product request {Ref(r.Id)}: {r.Title}", null, false, new RateSelection($"preq:{o.Id}")));
         }

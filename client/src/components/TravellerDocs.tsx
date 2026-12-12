@@ -103,7 +103,7 @@ export function TravellerDocsBox({ bookingId }: { bookingId: number }) {
   const hasDocs = t.travellers.some((p) => p.documents.length > 0)
   // No documents asked and none uploaded: a small link only (documents stay possible).
   if (none && !hasDocs && !open) {
-    return t.canUpload ? <button type="button" className="text-xs font-semibold text-brand underline" data-docs-add onClick={() => setOpen(true)}>Add a traveller's document</button> : null
+    return t.canUpload ? <button type="button" className="text-xs font-semibold text-brand underline" data-docs-add onClick={() => setOpen(true)}>Add a guest's document</button> : null
   }
   const types: DocIdType[] = rule && rule.types.length ? rule.types : OLD_TYPES
   const up = async (i: number, docType: TDocType, part: string, file: File, isMasked = false) => {
@@ -130,9 +130,9 @@ export function TravellerDocsBox({ bookingId }: { bookingId: number }) {
   const due = t.dueBy && t.missing > 0
   return (
     <div className="space-y-2" data-traveller-docs>
-      <h4 className="label mb-0">Travellers' documents <span className="font-normal normal-case text-muted">({rule && !none ? rule.reason : 'optional'} · private to this booking's agencies)</span></h4>
-      {due && !t.isSeller && <p data-docs-due className={cx('rounded-lg px-3 py-2 text-xs font-semibold', t.overdue ? 'bg-red-50 text-red-800' : 'bg-amber-50 text-amber-900')}>Documents due by {date(t.dueBy)}{t.overdue ? ' (overdue)' : ''}: {t.missing} traveller{t.missing === 1 ? '' : 's'} still to upload.</p>}
-      {t.isSeller && t.missing > 0 && rule?.mode !== 'optional' && <p data-docs-missing className={cx('rounded-lg px-3 py-2 text-xs font-semibold', t.overdue ? 'bg-red-50 text-red-800' : 'bg-amber-50 text-amber-900')}>Documents missing ({t.missing} traveller{t.missing === 1 ? '' : 's'}){t.dueBy ? ` · due by ${date(t.dueBy)}` : ''}</p>}
+      <h4 className="label mb-0">Guests' documents <span className="font-normal normal-case text-muted">({rule && !none ? rule.reason : 'optional'} · private to this booking's agencies)</span></h4>
+      {due && !t.isSeller && <p data-docs-due className={cx('rounded-lg px-3 py-2 text-xs font-semibold', t.overdue ? 'bg-red-50 text-red-800' : 'bg-amber-50 text-amber-900')}>Documents due by {date(t.dueBy)}{t.overdue ? ' (overdue)' : ''}: {t.missing} guest{t.missing === 1 ? '' : 's'} still to upload.</p>}
+      {t.isSeller && t.missing > 0 && rule?.mode !== 'optional' && <p data-docs-missing className={cx('rounded-lg px-3 py-2 text-xs font-semibold', t.overdue ? 'bg-red-50 text-red-800' : 'bg-amber-50 text-amber-900')}>Documents missing ({t.missing} guest{t.missing === 1 ? '' : 's'}){t.dueBy ? ` · due by ${date(t.dueBy)}` : ''}</p>}
       {t.travellers.map((p) => {
         const uploaded = [...new Set(p.documents.filter((x) => x.docType !== 'Other').map((x) => x.docType))]
         const chosen = pick[p.index] ?? (uploaded.find((c) => types.some((x) => x.code === c)) as TDocType | undefined) ?? types[0].code
@@ -204,7 +204,7 @@ export function DocRuleEditor({ category, origin, destination, packageType, plac
   const need = s.need === 'default' ? def?.need : s.need
   return (
     <div className="space-y-2" data-doc-setting>
-      <p className="label mb-0">Documents from travellers</p>
+      <p className="label mb-0">Documents from guests</p>
       <div className="grid gap-3 sm:grid-cols-3">
         <label className="block text-sm"><span className="label">Ask for</span>
           <select className="input" data-doc-need value={s.need} onChange={(e) => set({ need: e.target.value as DocRuleSetting['need'] })}>
@@ -217,7 +217,7 @@ export function DocRuleEditor({ category, origin, destination, packageType, plac
             <option value="required">Required at booking</option><option value="optional">Optional</option><option value="later">Upload later</option>
           </select></label>
         {s.mode === 'later' && need !== 'none' && (
-          <label className="block text-sm"><span className="label">Due before travel (days)</span>
+          <label className="block text-sm"><span className="label">Due before the event (days)</span>
             <input className="input" inputMode="numeric" data-doc-days value={s.daysBefore} onChange={(e) => set({ daysBefore: Math.min(60, Number(e.target.value.replace(/\D/g, '')) || 0) })} /></label>
         )}
       </div>

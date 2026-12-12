@@ -83,7 +83,7 @@ GET  ${base}/catalog/{id}            one product
 GET  ${base}/catalog/{id}/rates      prices by date (date-wise products)
 POST ${base}/quote                   { inventoryId, quantity, travelDate, nights }
 POST ${base}/bookings                { inventoryId, quantity, travelDate, nights, customerName,
-                                       customerPhone, travellers:[{name,age,gender}], externalReference }
+                                       customerPhone, guests:[{name,age,gender}], externalReference }
 GET  ${base}/bookings                their bookings (status, PNR when confirmed)
 GET  ${base}/bookings/{reference}
 POST ${base}/bookings/{reference}/cancel   { reason }`}</pre>

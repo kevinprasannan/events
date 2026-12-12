@@ -83,7 +83,7 @@ function OfflineModal({ b, onClose, onDone }: { b: Booking; onClose: () => void;
 /** Record a booking made outside the platform (alone, or replacing a stuck request when `booking` is given). */
 export function ManualBookingModal({ title, intro, booking, onClose, onDone }: { title: string; intro?: string; booking?: Booking; onClose: () => void; onDone: () => void }) {
   const [f, setF] = useState({
-    category: (booking?.category ?? 'Holidays') as InventoryCategory, title: booking?.inventoryTitle ?? '', supplierName: '', supplierContact: '', reference: '',
+    category: (booking?.category ?? 'Event') as InventoryCategory, title: booking?.inventoryTitle ?? '', supplierName: '', supplierContact: '', reference: '',
     travelDate: booking?.travelDate?.slice(0, 10) ?? '', amount: '', currency: booking?.currency ?? 'INR', paidVia: 'Bank transfer',
     customerName: booking?.customerName ?? '', travellers: booking?.travellers?.map((t) => t.name).join(', ') ?? '', notes: '',
   })
@@ -109,7 +109,7 @@ export function ManualBookingModal({ title, intro, booking, onClose, onDone }: {
         </div>
         <div className="grid gap-3 sm:grid-cols-4">
           <Input label="Reference / PNR" value={f.reference} onChange={(e) => setF({ ...f, reference: e.target.value })} />
-          <Input label="Travel date" type="date" value={f.travelDate} onChange={(e) => setF({ ...f, travelDate: e.target.value })} />
+          <Input label="Event date" type="date" value={f.travelDate} onChange={(e) => setF({ ...f, travelDate: e.target.value })} />
           <Input label="Amount" type="number" min={0} step="0.01" required value={f.amount} onChange={(e) => setF({ ...f, amount: e.target.value })} />
           <Select label="Currency" value={f.currency} onChange={(e) => setF({ ...f, currency: e.target.value })}>{[...new Set([f.currency, ...CURRENCIES])].map((c) => <option key={c}>{c}</option>)}</Select>
         </div>
@@ -118,7 +118,7 @@ export function ManualBookingModal({ title, intro, booking, onClose, onDone }: {
           <CustomerInput label="Customer" value={f.customerName} onChange={(v) => setF({ ...f, customerName: v })} placeholder="Name or phone to find your customer"
             onPick={(c) => setF({ ...f, customerName: c.name || f.customerName, travellers: f.travellers.trim() ? f.travellers : c.travellers.map((t) => t.name).join(', ') })} />
         </div>
-        <Input label="Travellers" value={f.travellers} onChange={(e) => setF({ ...f, travellers: e.target.value })} placeholder="Names, comma separated" />
+        <Input label="Guests" value={f.travellers} onChange={(e) => setF({ ...f, travellers: e.target.value })} placeholder="Names, comma separated" />
         <Textarea label="Notes" rows={2} value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} />
         <ErrorNote error={m.error} />
         <Button type="submit" className="w-full" loading={m.isPending}>{booking ? 'Withdraw the request and save' : 'Save booking'}</Button>
@@ -135,10 +135,10 @@ export function ManualBookingsCard() {
   const del = useMutation({ mutationFn: (id: number) => api.del(`/manual-bookings/${id}`), onSuccess: () => void qc.invalidateQueries({ queryKey: ['manual-bookings'] }) })
   return (
     <Card title={`Bookings made outside ${brandName()}`} className="mt-6" action={<Button size="sm" variant="outline" onClick={() => setAdding(true)}><Plus className="size-4" /> Record one</Button>}>
-      {!q.data?.length ? <p className="text-sm text-muted">Booked something directly with a supplier or on your own account? Record it here to keep all your trips in one place.</p> : (
+      {!q.data?.length ? <p className="text-sm text-muted">Booked something directly with a supplier or on your own account? Record it here to keep all your bookings in one place.</p> : (
         <div className="-m-5 overflow-x-auto">
           <table className="table">
-            <thead><tr><th>Reference</th><th>What</th><th>Booked with</th><th>Travel</th><th className="text-right">Amount</th><th /></tr></thead>
+            <thead><tr><th>Reference</th><th>What</th><th>Booked with</th><th>Event date</th><th className="text-right">Amount</th><th /></tr></thead>
             <tbody>{q.data.map((m) => (
               <tr key={m.id}>
                 <td className="font-mono text-xs font-semibold">{m.ourReference}{m.reference && <span className="block font-normal text-muted">{m.reference}</span>}</td>

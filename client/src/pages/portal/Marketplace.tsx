@@ -124,7 +124,7 @@ export default function Marketplace() {
           <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
             <PlaceInput mode="city" placeholder="From / city" value={origin} onChange={(v) => { setOrigin(v); setPage(1) }} />
             <PlaceInput mode="city" placeholder="To / destination" value={destination} onChange={(v) => { setDestination(v); setPage(1) }} />
-            <input className="input" type="date" min={new Date().toISOString().slice(0, 10)} value={travelDate} onChange={(e) => { setTravelDate(e.target.value); setPage(1) }} aria-label="Travel date" />
+            <input className="input" type="date" min={new Date().toISOString().slice(0, 10)} value={travelDate} onChange={(e) => { setTravelDate(e.target.value); setPage(1) }} aria-label="Event date" />
             <label className="flex items-center gap-2 rounded-lg border border-line px-3 text-sm">
               <input type="checkbox" className="size-4 accent-brand" checked={connectedOnly} onChange={(e) => { setConnectedOnly(e.target.checked); setPage(1) }} />
               Handshake suppliers only

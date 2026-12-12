@@ -66,7 +66,7 @@ export default function AdminChannels() {
               <Input label="Main domain" value={s.baseDomain} onChange={(e) => set('baseDomain', e.target.value)} />
               <label className="flex items-start gap-2"><input type="checkbox" className="mt-1 accent-brand" checked={s.allowSubdomains} onChange={(e) => set('allowSubdomains', e.target.checked)} /><span>Allow subdomains <span className="text-xs text-muted">(agency.{s.baseDomain}; needs a wildcard DNS record and SSL certificate)</span></span></label>
               <label className="flex items-start gap-2"><input type="checkbox" className="mt-1 accent-brand" checked={s.allowCustomDomains} onChange={(e) => set('allowCustomDomains', e.target.checked)} /><span>Allow agents' own domains <span className="text-xs text-muted">(you approve each after DNS + SSL)</span></span></label>
-              <label className="flex items-start gap-2"><input type="checkbox" className="mt-1 accent-brand" checked={s.b2COnlinePaymentsAllowed} onChange={(e) => set('b2COnlinePaymentsAllowed', e.target.checked)} /><span>Travellers can pay online <span className="text-xs text-muted">(collected by the platform, paid out to the agent)</span></span></label>
+              <label className="flex items-start gap-2"><input type="checkbox" className="mt-1 accent-brand" checked={s.b2COnlinePaymentsAllowed} onChange={(e) => set('b2COnlinePaymentsAllowed', e.target.checked)} /><span>Guests can pay online <span className="text-xs text-muted">(collected by the platform, paid out to the agent)</span></span></label>
               <label className="flex items-start gap-2"><input type="checkbox" className="mt-1 accent-brand" checked={s.allowInstallableApp ?? true} onChange={(e) => set('allowInstallableApp', e.target.checked)} /><span>Agency websites can be installed as an app <span className="text-xs text-muted">(their name, icon and colours on the home screen: Android, iPhone, desktop)</span></span></label>
             </div>
           </Card>
@@ -92,7 +92,7 @@ function EventChannelsCard() {
     <Card title="Event tickets: where they can be sold" className="mb-5">
       <p className="mb-3 text-sm text-muted">Sellers choose per event; switching a channel off here stops event sales there for everyone.</p>
       <div className="flex flex-wrap gap-5 text-sm">
-        {([['marketplace', 'Agent Marketplace'], ['portalB2C', 'Websites: travellers (B2C)'], ['portalB2B', 'Websites: sub-agents (B2B)'], ['api', 'Partner API']] as const).map(([k, l]) => (
+        {([['marketplace', 'Agent Marketplace'], ['portalB2C', 'Websites: guests (B2C)'], ['portalB2B', 'Websites: sub-agents (B2B)'], ['api', 'Partner API']] as const).map(([k, l]) => (
           <label key={k} className="flex items-center gap-2"><input type="checkbox" className="size-4 accent-brand" checked={v[k]} onChange={(e) => { save.reset(); setV({ ...v, [k]: e.target.checked }) }} /> {l}</label>
         ))}
       </div>

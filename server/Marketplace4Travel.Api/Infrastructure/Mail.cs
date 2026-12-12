@@ -309,7 +309,7 @@ public class MailService(AppDbContext db, IDataProtectionProvider protection, IO
             "payment" => ("payment.reminder", "Payment due", "Hello Priya,\n\nPayment reminder from Coastal Holidays: INR 12,500 (2nd instalment) for BK00123 (Goa Beach Holiday 4N).\n\nBooking: BK00123\nProduct: Goa Beach Holiday 4N\nAmount: INR 12,500 (2nd instalment)\nDue date: Tue, 15 Dec 2026 (today)\nPay to: Coastal Holidays\n\nOpen: " + link + $"/app/payments?tab=pay\n\nTeam {Brand.Name}", null),
             "report" => ("pulse.daily", "Sales report 27 Nov: INR 1,25,000", "Hello Priya,\n\nToday INR 1,25,000 from 14 sales (usual full day INR 98,000): Good. Top product: Flights INR 80,000.\n\nSales today: INR 1,25,000 (14 confirmed)\nBookings made today: 17 (INR 1,52,000)\nUsual full day: INR 98,000\nHow today went: Good\nYesterday: INR 91,000 (11)\n30-day average: INR 96,500\nTop product today: Flights: INR 80,000\n\nOpen: " + link + $"/app/sales-pulse\n\nTeam {Brand.Name}", null),
             "agency" => ("", "Your booking with Skyline Travels", "Dear Ravi,\n\nThank you for booking with us. Your Goa Beach Holiday 4N is confirmed for Sat, 12 Dec 2026.\n\nReference: WEB00045\nTravellers: 2 adults\n\nView: " + link + "/p/skyline\n\nRegards,\nSkyline Travels", "Skyline Travels"),
-            _ => ("stock.expiring", "Stops selling in 6 day(s): Dubai Desert Safari", "Hello Priya,\n\n\"Dubai Desert Safari\" stops selling on 03 Dec, 00:00 Dubai time (last date 05 Dec 2026, cut-off 2 days before travel). 12 pax still unsold. Extend the dates to keep selling; otherwise it goes off sale then.\n\nOpen: " + link + $"/app/inventory/42\n\nTeam {Brand.Name}", null),
+            _ => ("stock.expiring", "Stops selling in 6 day(s): Dubai Desert Safari", "Hello Priya,\n\n\"Dubai Desert Safari\" stops selling on 03 Dec, 00:00 Dubai time (last date 05 Dec 2026, cut-off 2 days before the event). 12 pax still unsold. Extend the dates to keep selling; otherwise it goes off sale then.\n\nOpen: " + link + $"/app/inventory/42\n\nTeam {Brand.Name}", null),
         };
         var m = new OutgoingMessage("email", "preview@example.com", $"{subject} | {Brand.Name}", body, SenderAgencyId: agency != null ? 1 : null, Kind: type);
         return EmailLayout.For(m, baseUrl, agency);
@@ -335,7 +335,7 @@ public class MailService(AppDbContext db, IDataProtectionProvider protection, IO
     // ---------------- Agency's own email ----------------
 
     public static readonly List<string> OwnUsedFor =
-        ["Booking change notices to your customers", "Review links to travellers", "Order emails to travellers and sub-agents on your website", "CRM alerts to your staff logins"];
+        ["Booking change notices to your customers", "Review links to guests", "Order emails to guests and sub-agents on your website", "CRM alerts to your staff logins"];
 
     private async Task<(bool Ok, string? Why)> AllowedAsync(int userId)
     {

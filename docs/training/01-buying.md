@@ -43,7 +43,7 @@ What happens next depends on the listing's **booking mode**:
 | **Request only** | The supplier accepts, sends a counter offer or declines. |
 | **Offline** | The supplier confirms and sends a payment link. |
 
-Follow every booking on **My bookings → My Trips** and **Upcoming Trips**.
+Follow every booking on **My bookings → My Tickets** and **Upcoming Events**.
 
 ## Can't find it? Ask suppliers
 
@@ -57,7 +57,7 @@ You can also press **"Need it customised?"** on any event to start a request wit
 
 ## Movie & event tickets (resale)
 
-**Buy → Movie & Event Tickets** lists resold tickets.
+**Buy → Ticket resale** lists resold tickets.
 - A ticket is never sold above its printed price.
 - The money is held until the show.
 - Cricket and IPL tickets are blocked.
@@ -66,4 +66,4 @@ You can also press **"Need it customised?"** on any event to start a request wit
 
 1. Log in as **Test Agency - Basic**.
 2. Search for any **"ALL - …"** listing and book it.
-3. Watch it appear on My Trips.
+3. Watch it appear on My Tickets.

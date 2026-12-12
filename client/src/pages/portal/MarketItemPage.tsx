@@ -554,7 +554,7 @@ function BookModal({ item, initialDate, initialQty = 1, rates, onClose, initialS
           {fromTopup && <span className="block text-[11px] font-semibold text-emerald-700">Paid from your top-up balance</span>}
         </div>
         <Button type="button" variant="outline" onClick={onClose} className="max-sm:hidden">Cancel</Button>
-        {missingPassport && <span className="w-full text-xs font-semibold text-amber-800 sm:order-first sm:w-auto" data-docs-missing-form>{`Add each traveller's ${docRule.need === 'passport' ? 'passport' : 'ID'}${docRule.types.some((x) => x.code === 'Aadhaar') ? ' (Aadhaar: tick masked)' : ''}.`}</span>}
+        {missingPassport && <span className="w-full text-xs font-semibold text-amber-800 sm:order-first sm:w-auto" data-docs-missing-form>{`Add each guest's ${docRule.need === 'passport' ? 'passport' : 'ID'}${docRule.types.some((x) => x.code === 'Aadhaar') ? ' (Aadhaar: tick masked)' : ''}.`}</span>}
         <Button type="submit" form={formId} variant="accent" loading={m.isPending} disabled={!quote.data || missingPassport}>
           {isRequest ? 'Send booking request' : 'Confirm booking'}
         </Button>
@@ -589,14 +589,14 @@ function BookModal({ item, initialDate, initialQty = 1, rates, onClose, initialS
             <Input label={`Quantity (${item.unit}s)`} type="number" min={1} max={item.useRateCalendar ? undefined : item.availableQuantity} value={quantity} onChange={(e) => setQuantity(Math.max(1, Number(e.target.value)))} required />
           )}
           {eventInfo ? <div><span className="label">Show</span><p className="py-2 text-sm">{eventShow ? new Date(eventShow.start).toLocaleString('en-IN', { weekday: 'short', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Pick below'}</p></div> : item.useRateCalendar && rates?.length ? (
-            <Select label="Travel date" value={travelDate} onChange={(e) => setTravelDate(e.target.value)} required>
+            <Select label="Event date" value={travelDate} onChange={(e) => setTravelDate(e.target.value)} required>
               <option value="">Select date</option>
               {rates.filter((r) => r.available > 0).map((r) => (
                 <option key={r.date} value={r.date.slice(0, 10)}>{new Date(r.date).toLocaleDateString('en-IN', { weekday: 'short', day: '2-digit', month: 'short' })}{r.price != null ? ` · ${money(r.price, item.currency)}` : ''} · {r.available} left</option>
               ))}
             </Select>
           ) : (
-            <Input label="Travel date" type="date" value={travelDate} onChange={(e) => setTravelDate(e.target.value)}
+            <Input label="Event date" type="date" value={travelDate} onChange={(e) => setTravelDate(e.target.value)}
               min={bookableRange(item.startDate, item.endDate).min} max={bookableRange(item.startDate, item.endDate).max} hint={item.endDate ? `Bookable ${date(bookableRange(item.startDate, item.endDate).min)} – ${date(item.endDate)}` : undefined} />
           )}
           <StopSaleNote inventoryId={item.id} />
@@ -642,7 +642,7 @@ function BookModal({ item, initialDate, initialQty = 1, rates, onClose, initialS
           <CustomerInput label="Customer email" type="email" value={customerEmail} onChange={setCustomerEmail} onPick={pickCustomer} />
           {lastTravellers.length > 0 && (
             <p className="text-xs sm:col-span-2">
-              <button type="button" className="font-semibold text-brand underline" onClick={() => { setTravellers((ts) => fillTravellers(ts, lastTravellers)); setLastTravellers([]) }}>Use the travellers from their last booking</button>
+              <button type="button" className="font-semibold text-brand underline" onClick={() => { setTravellers((ts) => fillTravellers(ts, lastTravellers)); setLastTravellers([]) }}>Use the guests from their last booking</button>
               <span className="text-muted"> ({lastTravellers.map((t) => t.name).join(', ')})</span>
             </p>
           )}
@@ -650,8 +650,8 @@ function BookModal({ item, initialDate, initialQty = 1, rates, onClose, initialS
 
         <div>
           <div className="mb-2 flex items-center justify-between">
-            <BookStep title="Travellers" bare />
-            <button type="button" className="flex items-center gap-1 text-xs font-semibold text-brand" onClick={() => setTravellers((t) => [...t, { name: '', age: null, gender: '', documentNumber: '' }])}><Plus className="size-3.5" /> Add traveller</button>
+            <BookStep title="Guests" bare />
+            <button type="button" className="flex items-center gap-1 text-xs font-semibold text-brand" onClick={() => setTravellers((t) => [...t, { name: '', age: null, gender: '', documentNumber: '' }])}><Plus className="size-3.5" /> Add guest</button>
           </div>
           {docsAsked && (
             <p className={cx('mb-2 rounded-lg px-3 py-1.5 text-xs', docRule.required ? 'bg-amber-50 font-semibold text-amber-900' : 'bg-paper text-muted')} data-doc-rule={docRule.need} data-doc-mode={docRule.mode}>
@@ -668,7 +668,7 @@ function BookModal({ item, initialDate, initialQty = 1, rates, onClose, initialS
                   <option value="">Gender</option><option>Male</option><option>Female</option><option>Other</option>
                 </Select>
                 {docsAsked && <input className="input" placeholder={docRule.need === 'passport' ? 'Passport no.' : 'ID no.'} value={t.documentNumber ?? ''} onChange={(e) => setT(i, { documentNumber: e.target.value })} />}
-                <button type="button" className="rounded p-2 text-muted hover:text-red-600 disabled:opacity-30" disabled={travellers.length === 1} onClick={() => setTravellers((ts) => ts.filter((_, j) => j !== i))} aria-label="Remove traveller"><Trash2 className="size-4" /></button>
+                <button type="button" className="rounded p-2 text-muted hover:text-red-600 disabled:opacity-30" disabled={travellers.length === 1} onClick={() => setTravellers((ts) => ts.filter((_, j) => j !== i))} aria-label="Remove guest"><Trash2 className="size-4" /></button>
                 {docsAsked && <div className="col-span-full -mt-1 flex flex-wrap items-center gap-2">
                   <IdDocPicker rule={docRule} value={idDocs[i]} onChange={(v) => setIdDocs((p) => ({ ...p, [i]: v }))} />
                   {['Passport', 'PanCard'].includes(idDocs[i]?.type ?? docRule.types[0]?.code ?? 'Passport') &&

@@ -83,7 +83,7 @@ export function TypeForm({ base, type, onDone, mp4, issuerName }: { base: string
     onSuccess: () => { void qc.invalidateQueries({ queryKey: ['gift'] }); onDone() },
   })
   const set = (p: Partial<typeof f>) => setF({ ...f, ...p })
-  const presets: [GiftKind, string, string, string][] = [['FoodCoupon', 'Uses', 'Meal coupon', '1, 5, 10'], ['ServiceVoucher', 'Uses', 'Airport transfer voucher', '1, 2'], ['GiftCard', 'Money', 'Holiday gift card', '2000, 5000, 10000']]
+  const presets: [GiftKind, string, string, string][] = [['FoodCoupon', 'Uses', 'Meal coupon', '1, 5, 10'], ['ServiceVoucher', 'Uses', 'Airport transfer voucher', '1, 2'], ['GiftCard', 'Money', 'Event gift card', '2000, 5000, 10000']]
   return (
     <form className="grid gap-4 lg:grid-cols-[1fr_auto]" onSubmit={(e) => { e.preventDefault(); save.mutate() }} data-gift-typeform>
       <div className="space-y-3">
@@ -96,7 +96,7 @@ export function TypeForm({ base, type, onDone, mp4, issuerName }: { base: string
           </div>
         )}
         <div className="grid gap-3 sm:grid-cols-2">
-          <Input label="Name" required value={f.title ?? ''} onChange={(e) => set({ title: e.target.value })} placeholder="e.g. Lunch coupon, Airport transfer voucher, Holiday gift card" />
+          <Input label="Name" required value={f.title ?? ''} onChange={(e) => set({ title: e.target.value })} placeholder="e.g. Lunch coupon, Airport transfer voucher, Event gift card" />
           <Select label="What it holds" value={f.unit} onChange={(e) => set({ unit: e.target.value as 'Money' | 'Uses' })}>
             <option value="Money">An amount of money (used in parts)</option>
             <option value="Uses">A number of uses (meals, transfers…)</option>
@@ -110,7 +110,7 @@ export function TypeForm({ base, type, onDone, mp4, issuerName }: { base: string
           <Input label="Valid for (days)" type="number" min={0} value={String(f.validDays ?? 365)} onChange={(e) => set({ validDays: Math.max(0, Number(e.target.value) || 0) })} hint="0 = no end date" />
           {!mp4 && (
             <Select label="Sold to" value={f.audience} onChange={(e) => set({ audience: e.target.value as 'Customers' | 'Agencies' })}>
-              <option value="Customers">My customers (travellers)</option>
+              <option value="Customers">My customers (guests)</option>
               <option value="Agencies">Other agencies on {brandName()}</option>
             </Select>
           )}

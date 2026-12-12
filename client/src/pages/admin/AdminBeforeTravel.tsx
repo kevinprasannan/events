@@ -32,8 +32,8 @@ export default function AdminBeforeTravel() {
   const rows = (d?.rows ?? []).filter((r) => !onlyLate || r.late > 0)
   return (
     <div data-admin-before-travel>
-      <PageHeader title="Before-travel checklist" subtitle={`Confirmations before each trip (hotel confirmation numbers, airline name lists, vouchers, web check-in). Agencies tick them; ${brandName()} watches and sets the items per product.`} />
-      <Tabs value={tab} onChange={setTab} tabs={[{ value: 'trips', label: 'Trips coming up' }, { value: 'lists', label: 'Checklists per product' }, { value: 'rules', label: 'Rules' }]} />
+      <PageHeader title="Before-the-event checklist" subtitle={`Confirmations before each event (venue and entry details, guest lists, e-tickets, reminders). Agencies tick them; ${brandName()} watches and sets the items per product.`} />
+      <Tabs value={tab} onChange={setTab} tabs={[{ value: 'trips', label: 'Events coming up' }, { value: 'lists', label: 'Checklists per product' }, { value: 'rules', label: 'Rules' }]} />
       {q.error ? <ErrorNote error={q.error} /> : !d || !s ? <Spinner /> : tab === 'trips' ? (
         <div className="mt-4 space-y-3">
           <Notice>{brandName()} is the technical provider: this is a read-only view. The supplier and the buying agency are alerted about their own late items.</Notice>
@@ -44,11 +44,11 @@ export default function AdminBeforeTravel() {
             <select className="input w-auto" value={days} onChange={(e) => setDays(Number(e.target.value))}>{[3, 7, 14, 30].map((n) => <option key={n} value={n}>{n} days</option>)}</select>
             {isSuper && <Button size="sm" variant="outline" onClick={() => run.mutate()} disabled={run.isPending}>Check and alert now</Button>}
           </div>
-          {rows.length === 0 ? <Empty title="No trips">No confirmed trips with a checklist in this view.</Empty> : (
+          {rows.length === 0 ? <Empty title="No events">No confirmed bookings with a checklist in this view.</Empty> : (
             <div className="space-y-2" data-abt-rows>
               {rows.map((r) => (
                 <div key={r.bookingId} className={cx('card flex flex-wrap items-center gap-3 p-3 sm:flex-nowrap', r.late > 0 && 'border-red-200')}>
-                  <div className="w-20 shrink-0 text-center"><p className="text-xs text-muted">Travel</p><p className="font-bold">{r.travelDate ? date(r.travelDate) : '-'}</p></div>
+                  <div className="w-20 shrink-0 text-center"><p className="text-xs text-muted">Event date</p><p className="font-bold">{r.travelDate ? date(r.travelDate) : '-'}</p></div>
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-semibold">{r.title}</p>
                     <p className="truncate text-xs text-muted">{r.reference} · {r.seller} → {r.buyer}</p>
@@ -79,7 +79,7 @@ export default function AdminBeforeTravel() {
         <Card className="mt-4 max-w-2xl" title="Rules">
           <fieldset disabled={!isSuper} className="space-y-3" data-abt-rules>
             {!isSuper && <p className="text-xs text-muted">Only a Super admin can change these.</p>}
-            <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" className="accent-brand" checked={s.enabled} onChange={(e) => setS({ ...s, enabled: e.target.checked })} /> Before-travel checklist on</label>
+            <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" className="accent-brand" checked={s.enabled} onChange={(e) => setS({ ...s, enabled: e.target.checked })} /> Before-the-event checklist on</label>
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="accent-brand" checked={s.sellerMaySet} onChange={(e) => setS({ ...s, sellerMaySet: e.target.checked })} /> Sellers may set their own items on a listing</label>
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="accent-brand" checked={s.tellBuyer} onChange={(e) => setS({ ...s, tellBuyer: e.target.checked })} /> Tell the buying agency when the supplier's item is late</label>
             <div className="grid gap-3 sm:grid-cols-3">

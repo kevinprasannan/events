@@ -39,8 +39,8 @@ export function SlaTiles({ r }: { r: SlaReport }) {
     ['Tickets on time: offline', <Level pct={r.offlineTicketPct} />, `Within ${r.ticketHours} h of confirming`],
     ['Tickets on time: instant', <Level pct={r.instantTicketPct} />, `Within ${r.instantTicketHours} h · ${r.instant} instant booking${r.instant === 1 ? '' : 's'}`],
     ['SLA breaches', <span className={cx('tabular-nums', r.breaches > 0 && 'text-red-700')}>{r.breaches}</span>, 'Not excused'],
-    ['Agent rating', <span className="tabular-nums">{stars(r.rating, r.ratings)}</span>, r.reviewRatePct != null ? `${r.reviewRatePct}% of asked buyers rated` : 'Buyers are asked after travel'],
-    ['Traveller rating', <span className="tabular-nums">{stars(r.travellerRating, r.travellerReviews)}</span>, 'From portal travellers'],
+    ['Agent rating', <span className="tabular-nums">{stars(r.rating, r.ratings)}</span>, r.reviewRatePct != null ? `${r.reviewRatePct}% of asked buyers rated` : 'Buyers are asked after the event'],
+    ['Guest rating', <span className="tabular-nums">{stars(r.travellerRating, r.travellerReviews)}</span>, 'From portal guests'],
   ]
   return (
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-7">
@@ -77,9 +77,9 @@ export function MySla() {
       )}
       {!!tr.data?.length && (
         <div className="mt-4">
-          <p className="label">What travellers say (portal bookings)</p>
+          <p className="label">What guests say (portal bookings)</p>
           <ul className="space-y-2">{tr.data.map((r, i) => (
-            <li key={i} className="rounded-lg bg-paper p-3 text-sm"><b className="text-amber-600">{'★'.repeat(r.stars)}{'☆'.repeat(5 - r.stars)}</b> · {r.name ?? 'Traveller'}{r.agency ? ` (via ${r.agency})` : ''} · <span className="text-muted">{r.title} · {date(r.createdAt)}</span>{r.comment && <p className="mt-1">{r.comment}</p>}</li>
+            <li key={i} className="rounded-lg bg-paper p-3 text-sm"><b className="text-amber-600">{'★'.repeat(r.stars)}{'☆'.repeat(5 - r.stars)}</b> · {r.name ?? 'Guest'}{r.agency ? ` (via ${r.agency})` : ''} · <span className="text-muted">{r.title} · {date(r.createdAt)}</span>{r.comment && <p className="mt-1">{r.comment}</p>}</li>
           ))}</ul>
         </div>
       )}
@@ -101,7 +101,7 @@ export function ToRateCard() {
   return (
     <div ref={ref}>
       <Card className="mb-4 border-amber-300" title={<span className="flex items-center gap-2"><Star className="size-4 text-amber-500" /> Rate your suppliers ({q.data.length})</span>}>
-        <p className="-mt-1 mb-3 text-xs text-muted">Your rating builds each supplier's score: it helps every agent choose reliable suppliers. 10 seconds per trip.</p>
+        <p className="-mt-1 mb-3 text-xs text-muted">Your rating builds each supplier's score: it helps every agent choose reliable suppliers. 10 seconds per booking.</p>
         <ul className="divide-y divide-line">
           {q.data.map((t) => <RateRow key={t.bookingId} t={t} highlight={t.bookingId === focus} onDone={() => { void qc.invalidateQueries({ queryKey: ['to-rate'] }); void qc.invalidateQueries({ queryKey: ['bookings'] }) }} />)}
         </ul>

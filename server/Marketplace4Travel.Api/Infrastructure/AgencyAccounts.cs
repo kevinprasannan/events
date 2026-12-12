@@ -67,7 +67,7 @@ public record AccountTerms
     {
         if (t.Kind == "Statement")
             return $"{t.Cycle} statement, " + (t.Days > 0 ? $"pay within {t.Days} day{(t.Days == 1 ? "" : "s")}" : "pay on the statement date");
-        if (t.From == "BeforeTravel") return t.Days > 0 ? $"Pay {t.Days} day{(t.Days == 1 ? "" : "s")} before travel" : "Pay by the travel date";
+        if (t.From == "BeforeTravel") return t.Days > 0 ? $"Pay {t.Days} day{(t.Days == 1 ? "" : "s")} before the event" : "Pay by the event date";
         if (t.Days <= 0) return null;
         return $"Pay within {t.Days} day{(t.Days == 1 ? "" : "s")} of {(t.From == "Confirmed" ? "confirmation" : "booking")}";
     }

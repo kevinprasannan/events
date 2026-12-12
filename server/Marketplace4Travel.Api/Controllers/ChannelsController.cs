@@ -99,11 +99,11 @@ public class SitesController(AppDbContext db, ChannelService channels, PaymentGa
     {
         if (Mini is { } mh)
         {
-            HttpContext.SetAuditActor(new AuditActor("Traveller", $"Visitor on {p.BrandName} (mini-site)", null, null, null));
+            HttpContext.SetAuditActor(new AuditActor("Guest", $"Visitor on {p.BrandName} (mini-site)", null, null, null));
             return new ChannelContext(p.OwnerId, ChannelKind.PortalB2C, p, null, null, Only: MiniSiteService.Listings(mh.Site).Select(l => l.Id).ToHashSet(), MiniSiteId: mh.Site.Id);
         }
         var c = p.B2BEnabled ? await CustomerAsync(p) : null;
-        HttpContext.SetAuditActor(c != null ? new AuditActor("Sub-agent", $"{c.Name} ({p.BrandName})", null, c.Id, p.Id) : new AuditActor("Traveller", $"Visitor on {p.BrandName}", null, null, p.Id));
+        HttpContext.SetAuditActor(c != null ? new AuditActor("Sub-agent", $"{c.Name} ({p.BrandName})", null, c.Id, p.Id) : new AuditActor("Guest", $"Visitor on {p.BrandName}", null, null, p.Id));
         if (c != null) return new ChannelContext(p.OwnerId, ChannelKind.PortalB2B, p, c, null);
         if (p.B2CEnabled) return new ChannelContext(p.OwnerId, ChannelKind.PortalB2C, p, null, null);
         // Agents-only portal and nobody logged in: products are visible, prices and booking need a login.
@@ -520,7 +520,7 @@ public class MyPortalController(AppDbContext db, ChannelService channels) : Cont
         if (string.IsNullOrWhiteSpace(r.BrandName)) throw new AppException("Enter your brand name.");
         if (!ColorRx.IsMatch(r.PrimaryColor) || !ColorRx.IsMatch(r.AccentColor)) throw new AppException("Colours must look like #124e78.");
         if (r.B2BMarkup < 0 || r.B2CMarkup < 0) throw new AppException("Markups can't be negative.");
-        if (!r.B2BEnabled && !r.B2CEnabled) throw new AppException("Switch on agents (B2B), travellers (B2C) or both.");
+        if (!r.B2BEnabled && !r.B2CEnabled) throw new AppException("Switch on agents (B2B), guests (B2C) or both.");
 
         string? sub = null;
         if (!string.IsNullOrWhiteSpace(r.Subdomain))

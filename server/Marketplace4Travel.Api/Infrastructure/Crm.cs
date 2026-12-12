@@ -543,7 +543,7 @@ public class CrmService(AppDbContext db, NotificationService notify, MessageQueu
     {
         var rows = await ListAsync(ownerId, null, null, null, null, null);
         static string E(object? v) => CsvText.Cell(v);
-        var sb = new StringBuilder("Id,Kind,Stage,Title,Contact,Phone,Email,Company,Destination,Travel date,Pax,Value,Currency,Priority,Tags,Assigned to,Source,Next follow-up,Lost reason,Created,Last activity,Reference\n");
+        var sb = new StringBuilder("Id,Kind,Stage,Title,Contact,Phone,Email,Company,Destination,Event date,Pax,Value,Currency,Priority,Tags,Assigned to,Source,Next follow-up,Lost reason,Created,Last activity,Reference\n");
         foreach (var l in rows)
             sb.AppendLine(string.Join(",", new object?[] { l.Id, l.Kind, l.Stage, l.Title, l.ContactName, l.ContactPhone, l.ContactEmail, l.Company, l.Destination, l.TravelDate?.ToString("yyyy-MM-dd"), l.Pax, l.Value, l.Currency,
                 l.Priority switch { 3 => "High", 1 => "Low", _ => "Normal" }, string.Join(" ", l.Tags), l.AssignedTo, l.Source, l.NextFollowUpAt?.ToString("yyyy-MM-dd HH:mm"), l.LostReason,

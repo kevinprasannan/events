@@ -204,7 +204,7 @@ GET  /catalog/{id}                 one product with details
 GET  /catalog/{id}/rates           availability: price and stock by date
 GET  /catalog/{id}/event-seats?show= seats taken · /tour-slots?date=
 POST /quote                        select: the exact price { inventoryId, quantity, travelDate, nights, rate }
-POST /bookings                     book: + customerName, customerPhone, travellers, externalReference
+POST /bookings                     book: + customerName, customerPhone, guests, externalReference
 GET  /bookings                     my bookings (latest 200)
 GET  /bookings/{reference}         one booking (status, PNR / ticket when confirmed)
 POST /bookings/{reference}/cancel  { reason }`}</pre>

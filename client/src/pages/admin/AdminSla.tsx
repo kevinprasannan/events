@@ -4,7 +4,8 @@ import { Download, Send } from 'lucide-react'
 import { api } from '../../lib/api'
 import { csvCell } from '../../lib/csv'
 import { BREACH_LABEL, Level, SlaTiles, minutes, stars, type SlaReport, type SlaSupplierRow } from '../../components/Sla'
-import { Button, Card, Notice, PageHeader, Spinner, cx } from '../../components/ui'
+import { Button, Card, Notice, PageHeader, Spinner, cx } from '../../components/ui'
+
 import { plural } from '../../lib/format'
 
 type SortKey = 'slaScore' | 'ackOnTimePct' | 'medianAckMin' | 'offlineTicketPct' | 'instantTicketPct' | 'breaches' | 'rating' | 'reviewRatePct' | 'travellerRating' | 'requests' | 'name'
@@ -35,19 +36,19 @@ export default function AdminSla() {
     <th className={cx(right && 'text-right')}><button type="button" className="uppercase" onClick={() => setSort((s) => ({ k, asc: s.k === k ? !s.asc : k !== 'breaches' && k !== 'medianAckMin' ? true : false }))}>{label}{sort.k === k ? (sort.asc ? ' ▲' : ' ▼') : ''}</button></th>
   )
   const csv = () => {
-    const head = ['Supplier', 'Plan', 'Market', 'Requests', 'Answered on time %', 'Median answer (min)', 'Instant bookings', 'Instant tickets on time %', 'Offline tickets on time %', 'Breaches', 'SLA score', 'Agent rating', 'Ratings', 'Asked to rate', 'Review rate %', 'Traveller rating', 'Traveller reviews']
+    const head = ['Supplier', 'Plan', 'Market', 'Requests', 'Answered on time %', 'Median answer (min)', 'Instant bookings', 'Instant tickets on time %', 'Offline tickets on time %', 'Breaches', 'SLA score', 'Agent rating', 'Ratings', 'Asked to rate', 'Review rate %', 'Guest rating', 'Guest reviews']
     const lines = [head.join(',')].concat(rows.map((r) => [csvCell(r.name), r.plan, r.market, r.requests, r.ackOnTimePct ?? '', r.medianAckMin ?? '', r.instant, r.instantTicketPct ?? '', r.offlineTicketPct ?? '', r.breaches, r.slaScore ?? '', r.rating ?? '', r.ratings, r.reviewsAsked, r.reviewRatePct ?? '', r.travellerRating ?? '', r.travellerReviews].join(',')))
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' })); a.download = `sla-${days}-days.csv`; a.click(); URL.revokeObjectURL(a.href)
   }
 
   return (
     <>
-      <PageHeader title="SLA & reviews" subtitle="SLA is the key indicator: how fast suppliers answer, tickets on time (offline and instant), breaches, and what buyers and travellers say."
+      <PageHeader title="SLA & reviews" subtitle="SLA is the key indicator: how fast suppliers answer, tickets on time (offline and instant), breaches, and what buyers and guests say."
         action={<div className="flex items-center gap-2">
           <select className="input w-auto py-1.5 text-sm" value={days} onChange={(e) => setDays(Number(e.target.value))} aria-label="Period">{[30, 90, 180, 365].map((d) => <option key={d} value={d}>Last {d} days</option>)}</select>
           <Button size="sm" variant="outline" onClick={() => run.mutate()} loading={run.isPending} title="Normally sent every hour"><Send className="size-4" /> Send review requests now</Button>
         </div>} />
-      {run.data && <div className="mb-3"><Notice tone="green">Review requests: {plural(run.data.asked, 'buyer')} asked, {run.data.reminded} reminded, {plural(run.data.travellers, 'traveller')} sent a link.</Notice></div>}
+      {run.data && <div className="mb-3"><Notice tone="green">Review requests: {plural(run.data.asked, 'buyer')} asked, {run.data.reminded} reminded, {plural(run.data.travellers, 'guest')} sent a link.</Notice></div>}
       <SlaTiles r={data} />
       <p className="mt-2 text-xs text-muted">
         Offline and request bookings run on the SLA from the start (acknowledge within {data.ackMinutes} min, ticket within {data.ticketHours} h). Instant (online) bookings have no answer timer;
@@ -61,7 +62,7 @@ export default function AdminSla() {
           <thead><tr>
             {th('name', 'Supplier', false)}{th('requests', 'Requests')}{th('ackOnTimePct', 'Answered on time')}{th('medianAckMin', 'Typical answer')}
             {th('offlineTicketPct', 'Tickets: offline')}{th('instantTicketPct', 'Tickets: instant')}{th('breaches', 'Breaches')}{th('slaScore', 'SLA score')}
-            {th('rating', 'Agent rating')}{th('reviewRatePct', 'Review rate')}{th('travellerRating', 'Traveller rating')}
+            {th('rating', 'Agent rating')}{th('reviewRatePct', 'Review rate')}{th('travellerRating', 'Guest rating')}
           </tr></thead>
           <tbody>
             {rows.map((r) => (

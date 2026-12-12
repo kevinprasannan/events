@@ -838,7 +838,7 @@ export function EventDesigner({ value: e, onChange, currency }: { value: EventIn
 
       <Box title="Where to sell" hint="Explore follows the listing's visibility below. Websites and the partner API also need &quot;Allow in partner portals & API&quot;.">
         <div className="flex flex-wrap gap-4 text-sm">
-          {([['portalB2C', 'Travellers on websites (B2C)'], ['portalB2B', 'Sub-agents on websites (B2B)'], ['api', 'Partner API']] as const).map(([k, l]) => (
+          {([['portalB2C', 'Guests on websites (B2C)'], ['portalB2B', 'Sub-agents on websites (B2B)'], ['api', 'Partner API']] as const).map(([k, l]) => (
             <label key={k} className="flex items-center gap-2"><input type="checkbox" className="accent-brand" checked={ch[k]} onChange={(x) => set({ channels: { ...ch, [k]: x.target.checked } })} /> {l}</label>
           ))}
         </div>

@@ -13,11 +13,11 @@ The voucher page shows:
 - event e-ticket links, if any;
 - your agency's contact details.
 
-It never shows prices. Press **Print** to save it as a PDF. The link works until 60 days after travel.
+It never shows prices. Press **Print** to save it as a PDF. The link works until 60 days after the event.
 
 You may also get:
 - an **event reminder** the day before the event;
 - an **event e-ticket** link with a QR code to show at the gate;
-- a private **review link** after travel, to rate your trip.
+- a private **review link** after the event, to rate your trip.
 
 For any question about your booking (changes, refunds, a problem at the event), contact whoever sold you the ticket: it is the seller and the organiser who handle the booking, not {brand}.

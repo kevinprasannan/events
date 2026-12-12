@@ -234,7 +234,7 @@ public class RewardService(AppDbContext db, NotificationService notify, MessageQ
         {
             var t = r.CouponTypeId is { } tid ? await db.GiftCardTypes.AsNoTracking().FirstOrDefaultAsync(x => x.Id == tid && x.IssuerId == ownerId && x.Active) : null;
             if (t == null) throw new AppException("Pick one of your coupon types.");
-            if (ownerId != 0 && t.Audience != "Customers") throw new AppException("Pick a coupon type sold to customers (travellers).");
+            if (ownerId != 0 && t.Audience != "Customers") throw new AppException("Pick a coupon type sold to customers (guests).");
             var v = r.CouponValue ?? GiftCardService.ParseValues(t.Values).FirstOrDefault();
             if (v <= 0 || (!t.AllowCustom && !GiftCardService.ParseValues(t.Values).Contains(v))) throw new AppException($"Pick one of the values of \"{t.Title}\".");
             rule.CouponTypeId = t.Id; rule.CouponValue = v; rule.PoolId = null;
@@ -376,20 +376,20 @@ public class RewardService(AppDbContext db, NotificationService notify, MessageQ
         }
         var link = $"{BaseUrl}/reward/{g.Token}";
         if (g.Source == "Pool" && g.ToEmail != null) { SendEmail(g, owner, link); g.SentAt = DateTime.UtcNow; await db.SaveChangesAsync(); }
-        var forWhom = g.ToAgencyId is { } aid ? await OwnerNameAsync(aid) : g.ToName ?? g.ToEmail ?? "the traveller";
+        var forWhom = g.ToAgencyId is { } aid ? await OwnerNameAsync(aid) : g.ToName ?? g.ToEmail ?? "the guest";
         if (g.OwnerId > 0)
             await notify.NotifyAsync(g.OwnerId, "reward.given", "Reward given", $"{what} given to {forWhom}{(b != null ? $" for booking {b.Reference}" : "")}.{(g.ToEmail == null && g.ToAgencyId == null ? " No email on the booking: share the link with the customer." : "")}",
                 "/app/gift-cards?tab=given", email: false);
         if (g.ToAgencyId is { } toAgency)
             await notify.NotifyAsync(toAgency, "reward.received", $"A reward from {owner}", $"{owner} gave you a {what}{(b != null ? $" for booking {b.Reference}" : "")}. Open it: {link}", g.Source == "Pool" ? link : "/app/gift-cards?tab=held");
         else if (b != null && b.BuyerId != g.OwnerId)
-            await notify.NotifyAsync(b.BuyerId, "reward.received", $"A reward for your traveller from {owner}", $"{owner} gave {forWhom} a {what} with booking {b.Reference}.{(g.ToEmail == null ? $" Share it with your customer: {link}" : " It was emailed to them.")}",
+            await notify.NotifyAsync(b.BuyerId, "reward.received", $"A reward for your guest from {owner}", $"{owner} gave {forWhom} a {what} with booking {b.Reference}.{(g.ToEmail == null ? $" Share it with your customer: {link}" : " It was emailed to them.")}",
                 link, email: g.ToEmail == null);
     }
 
     private void SendEmail(RewardGrant g, string owner, string link)
     {
-        var body = $"Hello {g.ToName ?? ""},\n\nThank you for travelling with {owner}! Here is a gift for you.\n\nOpen: {link}\n\n" +
+        var body = $"Hello {g.ToName ?? ""},\n\nThank you for attending with {owner}! Here is a gift for you.\n\nOpen: {link}\n\n" +
                    "Your voucher code is on that page. Keep it safe: anyone with the code can use it.\n\n" + owner;
         queue.Enqueue(new OutgoingMessage("email", g.ToEmail!, $"A gift for you from {owner}", body, null, false, g.OwnerId == 0 ? null : g.OwnerId, Kind: "reward.sent", Link: link));
     }

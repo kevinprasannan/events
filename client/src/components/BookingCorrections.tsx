@@ -53,9 +53,9 @@ export function CorrectionRequestBox({ bookingId }: { bookingId: number }) {
     <div className="rounded-lg border border-line p-4" data-corrections data-role={d.role}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         {d.canRequest ? (
-          <div><p className="label">Something wrong in this booking?</p><p className="text-xs text-muted">Name spelling, passport no., travel date, PNR or contact: send a correction request to {d.seller}. The supplier approves or rejects it; nothing changes until then.</p></div>
+          <div><p className="label">Something wrong in this booking?</p><p className="text-xs text-muted">Name spelling, passport no., event date, ticket no. or contact: send a correction request to {d.seller}. The supplier approves or rejects it; nothing changes until then.</p></div>
         ) : (
-          <div><p className="label">Booking details</p><p className="text-xs text-muted">{seller ? `Correct names, passport no., PNR, ticket details or contact. ${d.buyer} is told what changed. A new travel date is a booking change ("Send a change").` : 'Correct names, passport no., dates, PNR or contact on your own booking.'}</p></div>
+          <div><p className="label">Booking details</p><p className="text-xs text-muted">{seller ? `Correct names, passport no., PNR, ticket details or contact. ${d.buyer} is told what changed. A new event date is a booking change ("Send a change").` : 'Correct names, passport no., dates, PNR or contact on your own booking.'}</p></div>
         )}
         {d.canRequest && <Button size="sm" variant="outline" onClick={() => setOpen(true)}><PencilLine className="size-3.5" /> Request a correction</Button>}
         {d.canEdit && <Button size="sm" variant="outline" onClick={() => setEditing(true)}><PencilLine className="size-3.5" /> Correct booking details</Button>}

@@ -28,8 +28,8 @@ import { brandName } from '../../lib/brand'
 type Scope = 'trips' | 'upcoming' | 'sales' | 'cancellations'
 
 const META: Record<Scope, { title: string; subtitle: string; empty: string }> = {
-  trips: { title: 'My Trips', subtitle: 'Everything you have booked: from connected suppliers and in-house.', empty: 'No trips yet. Book from the network or your own inventory.' },
-  upcoming: { title: 'Upcoming Trips', subtitle: 'Confirmed bookings with a travel date ahead.', empty: 'No upcoming trips.' },
+  trips: { title: 'My Tickets', subtitle: 'Everything you have booked: from connected suppliers and in-house.', empty: 'No events yet. Book from the network or your own inventory.' },
+  upcoming: { title: 'Upcoming Events', subtitle: 'Confirmed bookings with an event date ahead.', empty: 'No upcoming events.' },
   sales: { title: 'Sales', subtitle: 'Bookings other agents made on your inventory, and orders from your own websites and API. Confirm offline requests here.', empty: 'No sales yet. Share your inventory with agents to start selling.' },
   cancellations: { title: 'My Cancellations', subtitle: 'Cancelled, rejected and cancellation-requested bookings, for purchases and sales.', empty: 'No cancellations.' },
 }
@@ -448,7 +448,7 @@ export function BookingDetail({ booking: b, onClose, onChange }: { booking: Book
         </div>
 
         <dl className="grid grid-cols-2 gap-4 text-sm sm:grid-cols-4">
-          <div><dt className="label">Travel date</dt><dd>{date(b.travelDate)}</dd></div>
+          <div><dt className="label">Event date</dt><dd>{date(b.travelDate)}</dd></div>
           <div><dt className="label">Quantity</dt><dd>{b.quantity}</dd></div>
           <div><dt className="label">Unit price</dt><dd>{money(b.unitPrice, b.currency)}</dd></div>
           <div><dt className="label">Total</dt><dd className="font-bold">{money(b.totalAmount, b.currency)}</dd>
@@ -514,7 +514,7 @@ export function BookingDetail({ booking: b, onClose, onChange }: { booking: Book
 
         {(b.customerName || b.travellers.length > 0) && (
           <div>
-            <h4 className="label">Travellers</h4>
+            <h4 className="label">Guests</h4>
             {b.customerName && <p className="text-sm">Lead: <b>{b.customerName}</b> {b.customerPhone && <span className="text-muted">· {b.customerPhone}</span>}</p>}
             {b.travellers.length > 0 && (
               <ul className="mt-2 divide-y divide-line rounded-lg border border-line text-sm">

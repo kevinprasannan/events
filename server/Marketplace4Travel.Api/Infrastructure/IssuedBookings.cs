@@ -68,14 +68,14 @@ public class IssuedBookingService(AppDbContext db, MarketService market, ManualP
         var cur = (r.Currency ?? "").Trim().ToUpperInvariant();
         if (!Currencies(seller).Contains(cur)) throw new AppException($"Price it in one of your trade currencies ({string.Join(", ", Currencies(seller))}).");
         var day = r.TravelDate.Date;
-        if (day < DateTime.UtcNow.Date.AddDays(-1)) throw new AppException("The travel date is in the past.");
+        if (day < DateTime.UtcNow.Date.AddDays(-1)) throw new AppException("The event date is in the past.");
         var end = r.EndDate?.Date is { } e && e >= day ? e : day;
         var pay = (r.Payment ?? "").Trim().ToLowerInvariant();
         if (pay is not ("credit" or "separately" or "paid")) throw new AppException("Choose how the agency pays.");
         var phone = Phones.RequiredOnBookings ? Phones.Require(r.CustomerPhone, buyer.MarketCode) : Phones.Normalise(r.CustomerPhone, buyer.MarketCode) ?? C(r.CustomerPhone, 30);
         var travellers = (r.Travellers ?? []).Where(t => !string.IsNullOrWhiteSpace(t.Name))
             .Select(t => new TravellerDto(C(t.Name, 100)!, t.Age, C(t.Gender, 20), C(t.DocumentNumber, 40))).Take(100).ToList();
-        if (travellers.Count == 0) throw new AppException("Enter at least one traveller's name.");
+        if (travellers.Count == 0) throw new AppException("Enter at least one guest's name.");
 
         var total = Math.Round(r.Total, 2);
         var conn = await db.Connections.FirstOrDefaultAsync(c => c.SellerId == sellerId && c.BuyerId == buyer.Id);

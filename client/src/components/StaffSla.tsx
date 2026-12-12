@@ -205,7 +205,7 @@ export function SlaSettingsForm({ initial, canEdit, zone, onSaved }: { initial: 
         </Card>
         <Card title="Booking requests you sell">
           {tick('bookingOn', 'Count booking requests')}
-          <div className="mt-3 grid gap-3 sm:grid-cols-2">{lim('bookingAnswerMins', 'Answer a request within', 'min')}{lim('ticketMins', 'Ticket / PNR within (after confirming)')}</div>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">{lim('bookingAnswerMins', 'Answer a request within', 'min')}{lim('ticketMins', 'Ticket within (after confirming)')}</div>
           <p className="mt-2 text-xs text-muted">Acknowledge, accept, counter or reject. Credited to the staff login who did it, else to the person it was handed to.</p>
         </Card>
         <Card title="Supplier requests & visas">
@@ -213,10 +213,10 @@ export function SlaSettingsForm({ initial, canEdit, zone, onSaved }: { initial: 
           <div className="mt-3 grid gap-3 sm:grid-cols-3">{lim('supplierAnswerMins', 'Answer a request to supplier')}{lim('visaStepMins', 'Next visa step')}{lim('preqOfferMins', 'Offer / decline a product request')}</div>
           <p className="mt-2 text-xs text-muted">Visa steps count while it is your turn (documents received, visa approved), not while the embassy is working.</p>
         </Card>
-        <Card title="Before-travel checklist">
+        <Card title="Before-the-event checklist">
           {tick('tripOn', 'Count before-travel checklist items (hotel confirmation no., name lists, vouchers …)')}
           <div className="mt-3 grid gap-3 sm:grid-cols-2">{lim('tripGraceMins', "Done by the item's due time (D-N) +", 'min')}</div>
-          <p className="mt-2 text-xs text-muted">Each item is due a set number of days before travel. Credited to the staff login who ticked it, else to the person the booking was handed to.</p>
+          <p className="mt-2 text-xs text-muted">Each item is due a set number of days before the event. Credited to the staff login who ticked it, else to the person the booking was handed to.</p>
         </Card>
       </div>
       <Card title="Alerts">

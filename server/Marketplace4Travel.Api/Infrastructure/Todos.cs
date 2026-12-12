@@ -129,7 +129,7 @@ public class TodoService(AppDbContext db, EscalationService escalation, TrustSer
             var acked = b.AcknowledgedAt != null;
             var due = b.CreatedAt.AddMinutes(esc.AckMinutes);
             list.Add(new($"req:{b.Id}", "Booking request", "Selling", acked ? "Answer the request" : "Acknowledge the request",
-                b.Inventory.Title, $"{b.Quantity} × · {(b.TravelDate is { } d ? $"travel {d:dd MMM yyyy}" : "no travel date")}{(acked ? " · acknowledged" : "")}",
+                b.Inventory.Title, $"{b.Quantity} × · {(b.TravelDate is { } d ? $"travel {d:dd MMM yyyy}" : "no event date")}{(acked ? " · acknowledged" : "")}",
                 b.Reference, b.Buyer.AgencyName, acked ? null : due, b.SlaDelayed || (!acked && now > due), true, b.CreatedAt, $"/app/sales?q={b.Reference}"));
         }
 
@@ -272,8 +272,8 @@ public class TodoService(AppDbContext db, EscalationService escalation, TrustSer
 
         // ---- Buying: travellers' documents to upload later (26 Nov 2026) ----
         foreach (var r in await docsDue.PendingAsync(me))
-            list.Add(new($"docs:{r.Leaf.Id}", "Travellers' documents", "Buying", $"Upload travellers' documents for {r.Leaf.Reference} by {r.Due:dd MMM yyyy}", r.Leaf.Inventory.Title,
-                $"{r.Missing} of {r.Travellers} traveller(s) still need their {(r.Rule.Need == "passport" ? "passport" : "ID")}", r.Leaf.Reference, r.Leaf.Seller.AgencyName,
+            list.Add(new($"docs:{r.Leaf.Id}", "Guests' documents", "Buying", $"Upload guests' documents for {r.Leaf.Reference} by {r.Due:dd MMM yyyy}", r.Leaf.Inventory.Title,
+                $"{r.Missing} of {r.Travellers} guest(s) still need their {(r.Rule.Need == "passport" ? "passport" : "ID")}", r.Leaf.Reference, r.Leaf.Seller.AgencyName,
                 r.Due.AddDays(1).AddSeconds(-1), now.Date > r.Due, now.Date >= r.Due.AddDays(-3), r.Leaf.CreatedAt, $"/app/trips?booking={r.Leaf.Id}"));
 
         // ---- Before travel (3 Dec 2026): this agency's checklist items due within 2 days or late, one line per booking ----
@@ -281,7 +281,7 @@ public class TodoService(AppDbContext db, EscalationService escalation, TrustSer
         {
             var selling = bk.SellerId == me && open.Any(r => r.Item.Side == "seller");
             var first = open[0];
-            list.Add(new($"trip:{bk.Id}", "Before travel", selling && bk.BuyerId != me ? "Selling" : "Buying",
+            list.Add(new($"trip:{bk.Id}", "Before the event", selling && bk.BuyerId != me ? "Selling" : "Buying",
                 open.Count == 1 ? $"{first.Item.Label} for {bk.Reference}" : $"{open.Count} before-travel items for {bk.Reference}",
                 $"{bk.Inventory.Title} · travel {bk.TravelDate:dd MMM yyyy}", string.Join("; ", open.Select(r => r.Item.Label)), bk.Reference,
                 selling ? bk.Buyer.AgencyName : bk.Seller.AgencyName, first.Due, first.Due < now, first.Due < now.AddHours(24), bk.ConfirmedAt ?? bk.CreatedAt,
@@ -293,7 +293,7 @@ public class TodoService(AppDbContext db, EscalationService escalation, TrustSer
             foreach (var r in await expiry.ExpiringAsync(me))
                 list.Add(new($"expiry:{r.Id}", "Listing expiry", "Selling",
                     r.State == "Closed" ? "Sales closed: extend the dates or take it off sale" : "Extend the dates or let it expire",
-                    r.Title, $"Last date {r.LastDate:dd MMM yyyy}; {(r.CutoffHours > 0 ? $"sales close {ListingExpiryService.Hours(r.CutoffHours)} before travel" : "no stop-sale time")}", null, null,
+                    r.Title, $"Last date {r.LastDate:dd MMM yyyy}; {(r.CutoffHours > 0 ? $"sales close {ListingExpiryService.Hours(r.CutoffHours)} before the event" : "no stop-sale time")}", null, null,
                     r.ClosesAt, r.State == "Closed", r.ClosesAt is { } c && c < now.AddDays(2), now, $"/app/inventory/{r.Id}"));
 
         // Overdue first, then urgent, then the nearest due date, then the oldest.

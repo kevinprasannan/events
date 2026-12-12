@@ -106,12 +106,12 @@ public class StaffSlaService(AppDbContext db, NotificationService notify, Messag
     public static readonly string[] ItemKinds = [KCrm, KTodo, KBooking, KComplaint, KVisa, KPreq];
     public static readonly Dictionary<string, string> Ops = new()
     {
-        ["crm"] = "CRM leads", ["todo"] = "To-do tasks", ["booking"] = "Booking requests", ["supplier"] = "Supplier requests & visas", ["trip"] = "Before-travel checklist",
+        ["crm"] = "CRM leads", ["todo"] = "To-do tasks", ["booking"] = "Booking requests", ["supplier"] = "Supplier requests & visas", ["trip"] = "Before-the-event checklist",
     };
     public static readonly Dictionary<string, string> Measures = new()
     {
         ["crm-first"] = "First contact with a new lead", ["crm-follow"] = "CRM follow-up", ["todo"] = "To-do task", ["bk-answer"] = "Answer a booking request",
-        ["bk-ticket"] = "Ticket / PNR after confirming", ["sup-request"] = "Answer a request to supplier", ["visa-step"] = "Next visa step", ["preq-offer"] = "Offer on a product request", ["trip-check"] = "Before-travel checklist item",
+        ["bk-ticket"] = "Ticket / PNR after confirming", ["sup-request"] = "Answer a request to supplier", ["visa-step"] = "Next visa step", ["preq-offer"] = "Offer on a product request", ["trip-check"] = "Before-the-event checklist item",
     };
     public const int Team = -1, Owner = 0;
     private static readonly string[] CrmActTypes = CrmService.Types;
@@ -741,7 +741,7 @@ public class StaffSlaService(AppDbContext db, NotificationService notify, Messag
             db.TodoTasks.AddRange(
                 new TodoTask { UserId = ag.Id, Title = "SLA sample: send the Goa quote", AssignedStaffId = s1.Id, AssignedTo = s1.Name, CreatedAt = now.AddDays(-2), DueAt = now.AddDays(-1), DoneAt = now.AddDays(-1).AddHours(-3) },
                 new TodoTask { UserId = ag.Id, Title = "SLA sample: collect passport copies", AssignedStaffId = s2.Id, AssignedTo = s2.Name, CreatedAt = now.AddDays(-3), DueAt = now.AddDays(-2), DoneAt = now.AddDays(-1) },
-                new TodoTask { UserId = ag.Id, Title = "SLA sample: call the hotel about the late check-in", AssignedStaffId = s2.Id, AssignedTo = s2.Name, CreatedAt = now.AddHours(-10), DueAt = now.AddHours(-2) },
+                new TodoTask { UserId = ag.Id, Title = "SLA sample: call the venue about the late gate opening", AssignedStaffId = s2.Id, AssignedTo = s2.Name, CreatedAt = now.AddHours(-10), DueAt = now.AddHours(-2) },
                 new TodoTask { UserId = ag.Id, Title = "SLA sample: renew the bus permit copy", AssignedStaffId = s1.Id, AssignedTo = s1.Name, CreatedAt = now.AddHours(-1), DueAt = now.AddHours(6) });
             // Booking requests waiting on this agency: the first one goes to a staff member.
             var pending = await db.Bookings.Where(b => b.SellerId == ag.Id && b.BuyerId != ag.Id && b.Source == BookingSource.Network && b.Status == BookingStatus.Pending).OrderBy(b => b.Id).Select(b => b.Id).FirstOrDefaultAsync();

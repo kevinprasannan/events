@@ -46,7 +46,7 @@ A handshake is a **credit account** between a supplier and a buyer agency who tr
 
 ## How to read the colours
 
-- **Blue** means you are buying (My Trips, the Buy menu).
+- **Blue** means you are buying (My Tickets, the Buy menu).
 - **Green** means you are selling (Sales, the Sell menu).
 - **Orange** means you are paying.
 - **Teal** means you are receiving money.
@@ -58,8 +58,8 @@ You can change these colours on **Settings → Appearance**.
 | Menu | What's there |
 |---|---|
 | Overview | Dashboard, CRM |
-| Buy | Marketplace, Search, Product requests, Suppliers, Movie & Event Tickets |
-| My bookings | My Trips, Upcoming Trips, Cancellations, Customers, Requests to suppliers |
+| Buy | Marketplace, Search, Product requests, Suppliers, Ticket resale |
+| My bookings | My Tickets, Upcoming Events, Cancellations, Customers, Requests to suppliers |
 | Sell | My Inventory, Sales, Stock risk, Offers & vouchers, Event check-in |
 | Network & channels | Handshakes, My Portal, Partner API, Supplier APIs, API Access |
 | Money | Payments follow-up, Receive payments, Platform fees, Wallet & Services |

@@ -55,7 +55,7 @@ export default function IssueBookingPage() {
       <PageHeader title="Manual booking" />
       <Card>
         <div className="space-y-3" data-issued-done>
-          <Notice tone="green"><b>{done.reference}</b> is confirmed and in {done.buyer.agencyName}'s My Trips. They have been told (in the app, WhatsApp).</Notice>
+          <Notice tone="green"><b>{done.reference}</b> is confirmed and in {done.buyer.agencyName}'s My Tickets. They have been told (in the app, WhatsApp).</Notice>
           <p className="text-sm">{done.inventoryTitle} · {money(done.totalAmount, done.currency)}</p>
           <div className="flex flex-wrap gap-2">
             <ButtonLink to={`/app/sales?booking=${done.id}`}>Open it in Sales</ButtonLink>
@@ -68,7 +68,7 @@ export default function IssueBookingPage() {
 
   return (
     <div>
-      <PageHeader title="Manual booking" subtitle="Booked something that isn't on the platform for an agency? Enter it here: it becomes a normal confirmed booking in their My Trips, with ticket, invoice, chat and changes." />
+      <PageHeader title="Manual booking" subtitle="Booked something that isn't on the platform for an agency? Enter it here: it becomes a normal confirmed booking in their My Tickets, with ticket, invoice, chat and changes." />
       {setup.data && !setup.data.allowed && <Notice tone="amber">Manual bookings need the {planName('BasicPlus')} plan or higher (selling). <Link className="underline" to="/app/plans">See plans</Link></Notice>}
       <form className="space-y-4" onSubmit={submit} data-issue-form>
         <Card title="1. The agency">
@@ -101,13 +101,13 @@ export default function IssueBookingPage() {
             <Input label="What was booked" required placeholder={f.category === 'Airline' ? 'e.g. Emirates EK 543 MAA → DXB' : f.category === 'Hotel' ? 'e.g. Hilton Dubai, 2 deluxe rooms' : 'e.g. Kerala 4N/5D package'} value={f.title} onChange={set('title')} />
             <Input label={cat?.origin?.label ?? 'From'} value={f.origin} onChange={set('origin')} />
             <Input label={cat?.destination?.label ?? 'To / place'} value={f.destination} onChange={set('destination')} />
-            <Input label={cat?.startLabel ?? 'Travel date'} type="date" required min={today()} value={f.travelDate} onChange={set('travelDate')} />
+            <Input label={cat?.startLabel ?? 'Event date'} type="date" required min={today()} value={f.travelDate} onChange={set('travelDate')} />
             <Input label={cat?.endLabel ?? 'End date (optional)'} type="date" min={f.travelDate || today()} value={f.endDate} onChange={set('endDate')} />
           </div>
           <Textarea className="mt-3" label="Details for the agency" rows={3} placeholder="Times, terminal, class, baggage, room type, meals, inclusions…" value={f.details} onChange={set('details')} />
         </Card>
 
-        <Card title="3. Travellers">
+        <Card title="3. Guests">
           <div className="space-y-2">
             {pax.map((p, i) => (
               <div key={i} className="grid grid-cols-2 gap-2 sm:grid-cols-[2fr_1fr_1fr_1.5fr_auto]">
@@ -115,13 +115,13 @@ export default function IssueBookingPage() {
                 <Input label={i === 0 ? 'Age' : undefined} type="number" min={0} max={120} value={p.age} onChange={(e) => setPax(pax.map((x, k) => k === i ? { ...x, age: e.target.value } : x))} />
                 <Select label={i === 0 ? 'Gender' : undefined} value={p.gender} onChange={(e) => setPax(pax.map((x, k) => k === i ? { ...x, gender: e.target.value } : x))}><option value="">-</option><option>Male</option><option>Female</option><option>Other</option></Select>
                 <Input label={i === 0 ? 'Passport / ID no.' : undefined} value={p.documentNumber} onChange={(e) => setPax(pax.map((x, k) => k === i ? { ...x, documentNumber: e.target.value } : x))} />
-                <div className={cx('flex items-end', i === 0 && 'sm:pt-6')}>{pax.length > 1 && <Button type="button" size="sm" variant="ghost" aria-label="Remove traveller" onClick={() => setPax(pax.filter((_, k) => k !== i))}><Trash2 className="size-4" /></Button>}</div>
+                <div className={cx('flex items-end', i === 0 && 'sm:pt-6')}>{pax.length > 1 && <Button type="button" size="sm" variant="ghost" aria-label="Remove guest" onClick={() => setPax(pax.filter((_, k) => k !== i))}><Trash2 className="size-4" /></Button>}</div>
               </div>
             ))}
-            <Button type="button" size="sm" variant="outline" onClick={() => setPax([...pax, blank()])}><Plus className="size-4" /> Add traveller</Button>
+            <Button type="button" size="sm" variant="outline" onClick={() => setPax([...pax, blank()])}><Plus className="size-4" /> Add guest</Button>
           </div>
           <div className="mt-3 grid gap-3 sm:grid-cols-3">
-            <Input label="Lead customer" placeholder="Defaults to the first traveller" value={f.customerName} onChange={set('customerName')} />
+            <Input label="Lead customer" placeholder="Defaults to the first guest" value={f.customerName} onChange={set('customerName')} />
             <PhoneInput label="Customer mobile" market={buyer?.marketCode} value={f.customerPhone} onChange={(v) => setF({ ...f, customerPhone: v })} />
             <Input label="Customer email" type="email" value={f.customerEmail} onChange={set('customerEmail')} />
           </div>
@@ -133,7 +133,7 @@ export default function IssueBookingPage() {
             <Input label="Total price for the agency" type="number" min={0} step="0.01" required value={f.total} onChange={set('total')} data-issue-total />
             <Select label="Currency" value={cur} onChange={set('currency')}>{(setup.data?.currencies ?? ['INR']).map((c) => <option key={c}>{c}</option>)}</Select>
             <Input label="Your buying cost (only you see it)" type="number" min={0} step="0.01" value={f.cost} onChange={set('cost')} hint={f.cost && total ? `Profit ${money(total - Number(f.cost), cur)}` : undefined} />
-            <Input label="PNR / confirmation no." value={f.pnr} onChange={set('pnr')} />
+            <Input label="confirmation no." value={f.pnr} onChange={set('pnr')} />
             <Textarea className="sm:col-span-3" label="Ticket details (optional)" rows={2} placeholder="E-ticket numbers, voucher no., hotel confirmation…" value={f.ticketDetails} onChange={set('ticketDetails')} />
           </div>
           <p className="label mt-4">How does the agency pay?</p>

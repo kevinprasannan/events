@@ -78,7 +78,7 @@ function Ribbon({ text }: { text: string }) {
 /** The gate: two doors open and a traveller with a suitcase walks in. */
 export function GateScene({ place, play = 0, label = 'NEW TRAVEL ARRIVAL' }: { place: string; play?: number; label?: string }) {
   return (
-    <svg key={play} viewBox="0 0 320 200" className="m4t-gt w-full" role="img" aria-label={`New travel arrival: the gate opens for a new traveller from ${place}`}>
+    <svg key={play} viewBox="0 0 320 200" className="m4t-gt w-full" role="img" aria-label={`New buyer arrival: the gate opens for a new guest from ${place}`}>
       <rect width="320" height="200" fill="#eef6ff" />
       <Ribbon text={label} />
       <path d="M0 176 H320 V200 H0Z" fill="#cfe3f7" />

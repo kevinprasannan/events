@@ -28,7 +28,7 @@ export default function CustomersPage() {
       {q.isLoading ? <Spinner /> : !q.data?.length ? <Empty title="No customers yet">They are added from every booking you make with a customer phone or email, or add one now.</Empty> : (
         <div className="table-wrap">
           <table className="table">
-            <thead><tr><th>Customer</th><th>Contact</th><th>Travellers</th><th>Bookings</th><th /></tr></thead>
+            <thead><tr><th>Customer</th><th>Contact</th><th>Guests</th><th>Bookings</th><th /></tr></thead>
             <tbody>
               {q.data.map((c) => (
                 <tr key={c.id}>
@@ -64,17 +64,17 @@ function CustomerForm({ c, onClose, onSaved }: { c: Customer | null; onClose: ()
           <Input label="Email" type="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} />
         </div>
         <div>
-          <p className="label">Travellers (filled into bookings; no passport details)</p>
+          <p className="label">Guests (filled into bookings; no passport details)</p>
           <div className="space-y-2">
             {ts.map((t, k) => (
               <div key={k} className="grid grid-cols-[1fr_80px_110px_auto] gap-2">
-                <input className="input" placeholder="Name" value={t.name} onChange={(e) => setTs(ts.map((x, j) => (j === k ? { ...x, name: e.target.value } : x)))} aria-label="Traveller name" />
+                <input className="input" placeholder="Name" value={t.name} onChange={(e) => setTs(ts.map((x, j) => (j === k ? { ...x, name: e.target.value } : x)))} aria-label="Guest name" />
                 <input className="input" type="number" min={0} max={120} placeholder="Age" value={t.age ?? ''} onChange={(e) => setTs(ts.map((x, j) => (j === k ? { ...x, age: e.target.value ? Number(e.target.value) : null } : x)))} aria-label="Age" />
                 <select className="input" value={t.gender ?? ''} onChange={(e) => setTs(ts.map((x, j) => (j === k ? { ...x, gender: e.target.value || null } : x)))} aria-label="Gender"><option value="">Gender</option><option>Male</option><option>Female</option><option>Other</option></select>
-                <button type="button" className="p-2 text-muted hover:text-red-600" onClick={() => setTs(ts.filter((_, j) => j !== k))} aria-label="Remove traveller"><Trash2 className="size-4" /></button>
+                <button type="button" className="p-2 text-muted hover:text-red-600" onClick={() => setTs(ts.filter((_, j) => j !== k))} aria-label="Remove guest"><Trash2 className="size-4" /></button>
               </div>
             ))}
-            {ts.length < 20 && <button type="button" className="inline-flex items-center gap-1 text-xs font-semibold text-brand" onClick={() => setTs([...ts, { name: '', age: null, gender: null }])}><Plus className="size-3.5" /> Add traveller</button>}
+            {ts.length < 20 && <button type="button" className="inline-flex items-center gap-1 text-xs font-semibold text-brand" onClick={() => setTs([...ts, { name: '', age: null, gender: null }])}><Plus className="size-3.5" /> Add guest</button>}
           </div>
         </div>
         <Textarea label="Notes (only your agency sees them)" value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} />

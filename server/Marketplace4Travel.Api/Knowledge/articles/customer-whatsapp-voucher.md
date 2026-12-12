@@ -15,6 +15,6 @@ What your customer gets, on the booking's customer mobile:
 
 Each is sent once per booking, only for bookings confirmed after you switched it on. Messages go on {brand}'s number and count with your WhatsApp alerts (free per plan, then from your wallet).
 
-**Voucher link**: every booking has a voucher page you can share. It opens without a login and shows the product, date, guests, ticket details, inclusions, e-ticket links and your agency's contact, never prices. The customer can print it or save it as a PDF. It works until 60 days after travel.
+**Voucher link**: every booking has a voucher page you can share. It opens without a login and shows the product, date, guests, ticket details, inclusions, e-ticket links and your agency's contact, never prices. The customer can print it or save it as a PDF. It works until 60 days after the event.
 
 A PDF attachment on WhatsApp is not available yet; the message carries the link.

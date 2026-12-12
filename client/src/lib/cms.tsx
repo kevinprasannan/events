@@ -172,7 +172,7 @@ export const BLOCKS: BlockDef[] = [
     fields: [t('chipsTitle', 'Text before the product links')], make: () => ({ chipsTitle: 'Search across the network:' }) },
   { type: 'ad', label: 'Advert space', group: 'Live', description: 'Adverts for the public website (Advertising → Public placement).', fields: [], make: () => ({}) },
   { type: 'deals', label: 'Best deals', group: 'Live', description: 'Lowest fares from suppliers (Home page showcase).', fields: intro, make: () => ({ eyebrow: 'Lowest fares', title: "Today's best deals from our suppliers", text: '' }) },
-  { type: 'packages', label: 'Premium packages', group: 'Live', description: 'Packages from premium suppliers (Home page showcase).', fields: intro, make: () => ({ eyebrow: 'Premium suppliers', title: 'Holiday packages and experiences', text: '' }) },
+  { type: 'packages', label: 'Premium packages', group: 'Live', description: 'Packages from premium suppliers (Home page showcase).', fields: intro, make: () => ({ eyebrow: 'Premium suppliers', title: 'Upcoming events', text: '' }) },
   { type: 'networkMap', label: 'Network map', group: 'Live', description: 'World map of the network\'s products (Home page showcase).', fields: intro, make: () => ({ eyebrow: 'Our network', title: '', text: '' }) },
   { type: 'contact', label: 'Contact details + form', group: 'Form', description: 'Phone, email, WhatsApp and address (from Header & footer) and the contact form.',
     fields: [t('title', 'Title'), ta('text', 'Text'), { key: 'showForm', label: 'Show the contact form', kind: 'toggle' }, t('formButton', 'Form button')],

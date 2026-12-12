@@ -8,7 +8,7 @@ The supplier. {brand} is the technical provider only. Problems with a booking ar
 This covers: complaints about a booking, PNR or ticket problems, late answers, booking changes, refunds and disputes about a manual payment.
 
 What to do with a booking problem:
-1. Open the booking from **My bookings → My Trips**.
+1. Open the booking from **My bookings → My Tickets**.
 2. Use the booking chat with the supplier.
 3. Press **Request to supplier**, choose what is wrong and describe it.
 4. Follow it on **My bookings → Requests to suppliers**.

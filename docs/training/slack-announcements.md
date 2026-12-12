@@ -10,7 +10,7 @@ New to a screen? Press the **compass** at the top of any page for a short guide 
 ---
 
 **🆕 Booking corrections now go to the supplier**
-Something wrong in a booking (a name, ID number or ticket number)? The buyer sends **Request a correction** on the booking, and the **supplier** approves it (and can adjust it) or rejects it with a reason. Suppliers can also correct their own bookings directly with **Correct booking details**. A new travel date is a booking change, not a correction. {brand} admin only views corrections; it can't change booking details.
+Something wrong in a booking (a name, ID number or ticket number)? The buyer sends **Request a correction** on the booking, and the **supplier** approves it (and can adjust it) or rejects it with a reason. Suppliers can also correct their own bookings directly with **Correct booking details**. A new event date is a booking change, not a correction. {brand} admin only views corrections; it can't change booking details.
 📖 Guide: After the booking
 
 ---

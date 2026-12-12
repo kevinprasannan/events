@@ -166,7 +166,7 @@ export function AuditLogView({ endpoint, admin }: { endpoint: string; admin?: bo
           {admin && (
             <label><span className="label">Who did it</span>
               <select className="input" value={get('who')} onChange={(e) => set({ who: e.target.value || null })}>
-                <option value="">Anyone</option>{['Admin', 'Agent', 'Staff', 'Sub-agent', 'Traveller', 'API partner', 'System', 'Visitor'].map((r) => <option key={r}>{r}</option>)}
+                <option value="">Anyone</option>{['Admin', 'Agent', 'Staff', 'Sub-agent', 'Guest', 'API partner', 'System', 'Visitor'].map((r) => <option key={r}>{r}</option>)}
               </select></label>
           )}
           <label><span className="label">Importance</span>

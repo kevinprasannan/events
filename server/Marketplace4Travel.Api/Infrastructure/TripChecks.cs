@@ -277,7 +277,7 @@ public class TripCheckService(AppDbContext db, IMemoryCache cache, NotificationS
         var s = await SettingsAsync();
         var now = at ?? DateTime.UtcNow;
         if (!s.Enabled) return new TripChecklistDto(b.Id, b.Reference, b.TravelDate, false, 0, 0, 0, [], "The before-travel checklist is switched off.", false);
-        if (b.TravelDate == null) return new TripChecklistDto(b.Id, b.Reference, null, false, 0, 0, 0, [], "No travel date on this booking.", false);
+        if (b.TravelDate == null) return new TripChecklistDto(b.Id, b.Reference, null, false, 0, 0, 0, [], "No event date on this booking.", false);
         var (root, leaf) = await ChainAsync(b);
         var rows = (await RowsAsync([root], s)).Where(r => r.Item.Side == "seller").ToList();
         if (leaf.Id == b.Id) rows.AddRange((await RowsAsync([leaf], s)).Where(r => r.Item.Side == "buyer"));
@@ -487,13 +487,13 @@ public class TripCheckService(AppDbContext db, IMemoryCache cache, NotificationS
                 var so = soon.Where(r => r.Item.Side == side).ToList();
                 if (l.Count > 0)
                 {
-                    await notify.NotifyAsync(who, "booking.checklist_late", $"Before travel: {l.Count} item(s) late on {b.Reference}",
+                    await notify.NotifyAsync(who, "booking.checklist_late", $"Before the event: {l.Count} item(s) late on {b.Reference}",
                         $"{title}. Not done yet: {string.Join("; ", l.Select(r => $"{r.Item.Label} (due {AgencyTime.Format(r.Due, zone)})"))}. Tick them on the booking's checklist.", link);
                     sent++;
                 }
                 if (so.Count > 0)
                 {
-                    await notify.NotifyAsync(who, "booking.checklist_due", $"Before travel: {so.Count} item(s) due soon on {b.Reference}",
+                    await notify.NotifyAsync(who, "booking.checklist_due", $"Before the event: {so.Count} item(s) due soon on {b.Reference}",
                         $"{title}. Due: {string.Join("; ", so.Select(r => $"{r.Item.Label} by {AgencyTime.Format(r.Due, zone)} {AgencyTime.Short(zone)} time"))}.", link);
                     sent++;
                 }
@@ -570,7 +570,7 @@ public class TripCheckService(AppDbContext db, IMemoryCache cache, NotificationS
         var check = await db.Set<TripCheck>().FirstOrDefaultAsync(c => c.BookingId == b.Id && c.ItemKey == r.Item.Key && c.Side == "buyer", ct);
         if (check == null) db.Add(check = new TripCheck { BookingId = b.Id, ItemKey = r.Item.Key, Label = r.Item.Label, Side = "buyer" });
         check.DoneAt = now; check.ByUserId = b.BuyerId; check.ByName = "Sent automatically"; check.Automatic = true;
-        check.Value = $"Sent to the traveller by {string.Join(" + ", how)}";
+        check.Value = $"Sent to the guest by {string.Join(" + ", how)}";
         await db.SaveChangesAsync(ct);
         return string.Join("+", how);
     }
@@ -584,9 +584,9 @@ public class TripCheckJob(IServiceScopeFactory scopes, ILogger<TripCheckJob> log
         try { await Task.Delay(TimeSpan.FromSeconds(140), ct); } catch (OperationCanceledException) { return; }
         while (!ct.IsCancellationRequested)
         {
-            try { using var scope = scopes.CreateScope(); var n = await scope.ServiceProvider.GetRequiredService<TripCheckService>().RunAsync(ct: ct); if (n > 0) log.LogInformation("Before-travel checklist: {Count} alert(s) / message(s)", n); }
+            try { using var scope = scopes.CreateScope(); var n = await scope.ServiceProvider.GetRequiredService<TripCheckService>().RunAsync(ct: ct); if (n > 0) log.LogInformation("Before-the-event checklist: {Count} alert(s) / message(s)", n); }
             catch (OperationCanceledException) { return; }
-            catch (Exception ex) { log.LogWarning(ex, "Before-travel checklist failed"); }
+            catch (Exception ex) { log.LogWarning(ex, "Before-the-event checklist failed"); }
             try { await Task.Delay(TimeSpan.FromMinutes(30), ct); } catch (OperationCanceledException) { return; }
         }
     }
@@ -617,7 +617,7 @@ public class TripChecksController(TripCheckService svc, AppDbContext db, AuditSe
     {
         if (!OwnerOrManager) throw new AppException("Only the agency owner or a Manager can change this.", 403);
         var saved = await svc.SaveAgencyAsync(User.UserId(), s);
-        return Ok(new { message = saved.Traveller ? "Traveller messages switched on." : "Saved.", settings = saved });
+        return Ok(new { message = saved.Traveller ? "Guest messages switched on." : "Saved.", settings = saved });
     }
 
     /// <summary>The listing form: the product's default items (seller and buyer side).</summary>
@@ -637,8 +637,8 @@ public class TripChecksController(TripCheckService svc, AppDbContext db, AuditSe
     {
         await SuperAdminOnly.CheckAsync(db, User);
         var saved = await svc.SaveAsync(s);
-        await audit.LogAsync(AuditCategory.Settings, TripCheckService.SettingsKey, "Before-travel checklist settings changed", null, AuditSeverity.Warning, actorRole: "Admin", actorUserId: User.UserId());
-        return Ok(new { message = "Before-travel checklist settings saved.", settings = saved });
+        await audit.LogAsync(AuditCategory.Settings, TripCheckService.SettingsKey, "Before-the-event checklist settings changed", null, AuditSeverity.Warning, actorRole: "Admin", actorUserId: User.UserId());
+        return Ok(new { message = "Before-the-event checklist settings saved.", settings = saved });
     }
 
     /// <summary>Runs the reminders now (admin; tests pass a time).</summary>

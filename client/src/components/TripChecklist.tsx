@@ -18,7 +18,7 @@ export interface TripCheckRow {
 export interface TripChecklist { bookingId: number; reference: string; travelDate?: string | null; active: boolean; done: number; total: number; late: number; items: TripCheckRow[]; message?: string | null; travellerOn: boolean }
 
 const ms = (s: string) => new Date(/[zZ]|[+-]\d\d:\d\d$/.test(s) ? s : `${s}Z`).getTime()
-export const TRAVELLER_LABEL: Record<string, string> = { webcheckin: 'Web check-in reminder to the traveller', voucher: 'Voucher link to the traveller' }
+export const TRAVELLER_LABEL: Record<string, string> = { webcheckin: 'Web check-in reminder to the guest', voucher: 'Voucher link to the guest' }
 
 export function CheckState({ state }: { state: TripCheckRow['state'] }) {
   if (state === 'done') return <Badge tone="green"><Check className="size-3" /> Done</Badge>
@@ -56,9 +56,9 @@ export function BookingChecklist({ bookingId, stamp }: { bookingId: number; stam
   return (
     <section className="rounded-xl border border-line p-4" data-booking-checklist>
       <div className="flex flex-wrap items-center gap-3">
-        <h4 className="label mb-0 flex items-center gap-1.5"><ClipboardCheck className="size-4" /> Before travel</h4>
+        <h4 className="label mb-0 flex items-center gap-1.5"><ClipboardCheck className="size-4" /> Before the event</h4>
         <ReadyBar done={c.done} total={c.total} late={c.late} />
-        {c.travellerOn && <Badge tone="blue"><Send className="size-3" /> Traveller messages on</Badge>}
+        {c.travellerOn && <Badge tone="blue"><Send className="size-3" /> Guest messages on</Badge>}
       </div>
       {c.message && <p className="mt-2 text-xs text-muted">{c.message}</p>}
       {groups.map((g) => {
@@ -98,7 +98,7 @@ export function BookingChecklist({ bookingId, stamp }: { bookingId: number; stam
                         ) : (
                           <p className={cx('text-xs', r.state === 'late' ? 'font-semibold text-red-700' : r.state === 'soon' ? 'text-amber-800' : 'text-muted')}>
                             Due by {dateTime(r.due)}{r.state === 'late' ? ` · late` : due - now < 86_400_000 ? ' · less than a day left' : ''}
-                            {r.traveller && c.travellerOn && r.mine ? ' · sent to the traveller automatically when it is time' : ''}
+                            {r.traveller && c.travellerOn && r.mine ? ' · sent to the guest automatically when it is time' : ''}
                           </p>
                         )}
                         {r.hint && r.state !== 'done' && <p className="text-xs text-muted">{r.hint}</p>}
@@ -135,8 +135,8 @@ export function ItemsEditor({ items, onChange, sides, disabled }: { items: TripC
       {items.map((it, i) => (
         <div key={i} className="grid gap-2 rounded-lg border border-line p-2 sm:grid-cols-[1fr_auto_auto_auto] sm:items-end" data-items-row>
           <label className="block text-sm"><span className="label">Item</span>
-            <input className="input" value={it.label} disabled={disabled} maxLength={120} onChange={(e) => set(i, { label: e.target.value })} placeholder="e.g. Hotel confirmation number" /></label>
-          <label className="block text-sm"><span className="label">Due (days before travel)</span>
+            <input className="input" value={it.label} disabled={disabled} maxLength={120} onChange={(e) => set(i, { label: e.target.value })} placeholder="e.g. Venue confirmation number" /></label>
+          <label className="block text-sm"><span className="label">Due (days before the event)</span>
             <input type="number" min={0} max={60} className="input w-24" value={it.days} disabled={disabled} onChange={(e) => set(i, { days: Math.max(0, Math.min(60, Number(e.target.value) || 0)) })} data-items-days /></label>
           {sides ? (
             <label className="block text-sm"><span className="label">Who</span>
@@ -150,11 +150,11 @@ export function ItemsEditor({ items, onChange, sides, disabled }: { items: TripC
               <label className="flex items-center gap-1.5"><input type="checkbox" className="accent-brand" checked={it.value} disabled={disabled} onChange={(e) => set(i, { value: e.target.checked })} /> Asks for a number / detail</label>
               <label className="flex items-center gap-1.5">Ticks itself when
                 <select className="rounded border border-line bg-white px-1 py-0.5" value={it.auto ?? ''} disabled={disabled} onChange={(e) => set(i, { auto: e.target.value || null })}>
-                  <option value="">never (by hand)</option><option value="pnr">a PNR / confirmation no. is on the booking</option><option value="ticket">the ticket / voucher is issued</option>
+                  <option value="">never (by hand)</option><option value="pnr">a confirmation no. is on the booking</option><option value="ticket">the ticket / voucher is issued</option>
                 </select></label>
             </>}
             {it.side === 'buyer' && sides && (
-              <label className="flex items-center gap-1.5">Traveller message
+              <label className="flex items-center gap-1.5">Guest message
                 <select className="rounded border border-line bg-white px-1 py-0.5" value={it.traveller ?? ''} disabled={disabled} onChange={(e) => set(i, { traveller: e.target.value || null })}>
                   <option value="">none (ticked by hand)</option><option value="webcheckin">web check-in reminder</option><option value="voucher">voucher link</option>
                 </select></label>
@@ -186,8 +186,8 @@ export function TripCheckEditor({ category, value, onChange }: { category: strin
   }
   return (
     <div className="space-y-2" data-trip-check-editor>
-      <p className="label mb-0">Before travel checklist</p>
-      <p className="text-xs text-muted">What you confirm before each traveller's trip (e.g. hotel confirmation no. 3 days before). Due at {String(def.dueHour).padStart(2, '0')}:00 on that day; you get a reminder and the buying agency sees what is done.</p>
+      <p className="label mb-0">Before the event checklist</p>
+      <p className="text-xs text-muted">What you confirm before each guest's event (e.g. venue confirmation 3 days before). Due at {String(def.dueHour).padStart(2, '0')}:00 on that day; you get a reminder and the buying agency sees what is done.</p>
       {!def.sellerMaySet ? <List items={def.seller} /> : <>
         <div className="flex flex-wrap gap-2 text-sm">
           {([['default', 'Product default'], ['own', 'My own items'], ['none', 'No checklist']] as const).map(([k, l]) => (

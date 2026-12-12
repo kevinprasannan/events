@@ -21,7 +21,7 @@ export function PayFollowSettings() {
     <Card title={<span className="flex items-center gap-2"><BellRing className="size-4" /> Automatic payment reminders</span>} className="mb-6">
       <div className="space-y-4 p-5">
         <label className="flex items-start gap-3"><input type="checkbox" className="mt-1 accent-brand" checked={s.auto} onChange={(e) => set({ auto: e.target.checked })} />
-          <span className="text-sm"><b>Send reminders automatically</b><span className="block text-xs text-muted">Buyers are reminded of unpaid bookings and holiday instalments (alert + email{s.whatsApp ? ' + WhatsApp' : ''}). Suppliers can always remind by hand on Payments follow-up.</span></span></label>
+          <span className="text-sm"><b>Send reminders automatically</b><span className="block text-xs text-muted">Buyers are reminded of unpaid bookings and instalments (alert + email{s.whatsApp ? ' + WhatsApp' : ''}). Suppliers can always remind by hand on Payments follow-up.</span></span></label>
         <div className="grid gap-3 sm:grid-cols-4">
           <Input label="Days before the due date" type="number" min={0} max={30} value={s.daysBefore} onChange={(e) => set({ daysBefore: n(e.target.value) })} hint="0 = no early reminder; always on the day" disabled={!s.auto} />
           <Input label="Overdue: remind every (days)" type="number" min={1} max={30} value={s.overdueEvery} onChange={(e) => set({ overdueEvery: Math.max(1, n(e.target.value)) })} disabled={!s.auto} />

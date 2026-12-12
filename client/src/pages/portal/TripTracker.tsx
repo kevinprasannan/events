@@ -13,10 +13,10 @@ interface View { available: boolean; whyNot?: string | null; on: boolean; appUrl
 
 export const TRIP_TRACKER_FEATURES = [
   { icon: Wallet, title: 'Payment collection after booking', text: 'Instalments and balance due, reminders, what is paid and what is still due for each holiday booking.' },
-  { icon: CalendarCheck, title: 'Traveller details before the trip', text: 'Passports, rooming, meal and other preferences collected from travellers before departure.' },
-  { icon: FileText, title: 'Vouchers and trip documents', text: 'Hotel, transfer and activity vouchers and the day-by-day plan, in one place for the traveller.' },
+  { icon: CalendarCheck, title: 'Guest details before the trip', text: 'Passports, rooming, meal and other preferences collected from guests before departure.' },
+  { icon: FileText, title: 'Vouchers and trip documents', text: 'Hotel, transfer and activity vouchers and the day-by-day plan, in one place for the guest.' },
   { icon: MapPinned, title: 'Live trip tracking and guidance', text: 'Where the trip is today, what comes next, pick-up times and guidance on the way.' },
-  { icon: Headset, title: 'Support during the whole trip', text: 'The traveller reaches your team quickly while travelling; you see who needs help.' },
+  { icon: Headset, title: 'Support during the whole trip', text: 'The guest reaches your team quickly while attending; you see who needs help.' },
 ]
 
 export default function TripTrackerPage() {
@@ -26,7 +26,7 @@ export default function TripTrackerPage() {
   const v = q.data
   return (
     <div data-trip-tracker>
-      <PageHeader title="Trip & payment tracker" subtitle="For holidays after booking: collect payments, get traveller details before the trip, share vouchers, and guide and support travellers through the whole trip." />
+      <PageHeader title="Trip & payment tracker" subtitle="For holidays after booking: collect payments, get guest details before the trip, share vouchers, and guide and support guests through the whole trip." />
       {!v ? <Spinner /> : (
         <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
           <Card title="What it does">

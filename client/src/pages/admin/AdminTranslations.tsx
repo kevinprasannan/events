@@ -111,7 +111,7 @@ export default function AdminTranslations() {
   const c = d?.counts[lang]
   return (
     <div data-admin-translations>
-      <PageHeader title="Translations" subtitle="The public website, agency websites and traveller pages in Arabic, Chinese (Simplified) and Hindi. AI writes a draft; your reviewer corrects it and marks it reviewed. Visitors see the AI draft until then, and English where a text has no translation yet." />
+      <PageHeader title="Translations" subtitle="The public website, agency websites and guest pages in Arabic, Chinese (Simplified) and Hindi. AI writes a draft; your reviewer corrects it and marks it reviewed. Visitors see the AI draft until then, and English where a text has no translation yet." />
       <div className="mb-4 flex flex-wrap gap-2" data-i18n-langs>
         {LANGS.map((l) => {
           const n = d?.counts[l.code]

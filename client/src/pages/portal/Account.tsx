@@ -315,7 +315,7 @@ export function Support() {
           </form>
         </Card>
         <Card title={`${brandName()} technical support`} className="lg:col-span-2 lg:order-first">
-          <p className="mb-2 text-sm text-muted">Questions about using the platform (logins, screens, settings, errors) go here. Problems with a booking, PNR, ticket or delay are handled with the other agency: use the chat on the booking, or send a <Link to="/app/supplier-requests" className="text-brand underline">request to the supplier</Link>. <Link to="/app/complaints" className="text-brand underline">Complaints</Link> are only for technical problems.</p>
+          <p className="mb-2 text-sm text-muted">Questions about using the platform (logins, screens, settings, errors) go here. Problems with a booking, ticket or delay are handled with the other agency: use the chat on the booking, or send a <Link to="/app/supplier-requests" className="text-brand underline">request to the supplier</Link>. <Link to="/app/complaints" className="text-brand underline">Complaints</Link> are only for technical problems.</p>
           <ChatPanel kind="Support" id={0} height="h-64" />
         </Card>
         <div className="space-y-3">

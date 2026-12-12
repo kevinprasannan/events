@@ -76,7 +76,7 @@ public class TrustService(AppDbContext db, NotificationService notify, MarketSer
             throw new AppException("Check the numbers (ticket hours and refund days at least 1, window 7 to 365 days).");
         if (s.RemindAtPercent is < 10 or > 95) throw new AppException("Reminder must be at 10% to 95% of the turnaround.");
         if (s.InstantTicketHours is < 1 or > 72) throw new AppException("Instant bookings: ticket within 1 to 72 hours.");
-        if (s.ReviewAfterDays is < 0 or > 30 || s.ReviewReminderDays is < 0 or > 30) throw new AppException("Review request: 0 to 30 days after travel, reminder 0 to 30 days later.");
+        if (s.ReviewAfterDays is < 0 or > 30 || s.ReviewReminderDays is < 0 or > 30) throw new AppException("Review request: 0 to 30 days after the event, reminder 0 to 30 days later.");
         var row = await db.SiteSettings.FirstOrDefaultAsync(x => x.Key == Key);
         var json = Json.Serialize(s);
         if (row == null) db.SiteSettings.Add(new SiteSetting { Key = Key, Value = json }); else row.Value = json;
@@ -312,7 +312,7 @@ public class TrustService(AppDbContext db, NotificationService notify, MarketSer
                 $"Your policy: refund within {RefundDays(t, s)} day(s) of a cancellation. {(t.RefundScore != null ? $"{t.RefundScore}% on time." : "")} The platform does not hold the money."),
         };
         if (s.Ratings) checks.Add(new("ratings", "Ratings", t.RatingCount == 0 ? "Not enough data" : "Pass", false,
-            t.RatingCount == 0 ? "Buyers can rate you after travel." : $"{t.Rating:0.0}★ from {t.RatingCount} rating(s)."));
+            t.RatingCount == 0 ? "Buyers can rate you after the event." : $"{t.Rating:0.0}★ from {t.RatingCount} rating(s)."));
         var badges = (await BadgesAsync([sellerId]))[sellerId];
         return new TrustCardDto(s.Enabled, t.Status.ToString(), t.LegalName, t.RegistrationType, t.RegistrationNumber, t.Memberships, t.AdminNote, t.SubmittedAt, t.ReviewedAt,
             Turnaround(t, s), TicketHours(t, s), RefundDays(t, s), s.MaxTurnaroundHours, t.TrustScore, checks, badges, docs,
@@ -480,7 +480,7 @@ public class TrustService(AppDbContext db, NotificationService notify, MarketSer
         if (b.BuyerId != buyerId || b.Source != BookingSource.Network) throw new AppException("Not found", 404);
         if (b.Status != BookingStatus.Confirmed) throw new AppException("You can rate confirmed bookings only.");
         var travelled = (b.TravelDate ?? b.ConfirmedAt ?? b.CreatedAt).Date < DateTime.UtcNow.Date;
-        if (!travelled) throw new AppException("You can rate the supplier after the travel date.");
+        if (!travelled) throw new AppException("You can rate the supplier after the event date.");
         if (stars is < 1 or > 5) throw new AppException("Choose 1 to 5 stars.");
         if (await db.SupplierRatings.AnyAsync(r => r.BookingId == b.Id)) throw new AppException("You already rated this booking.");
         db.SupplierRatings.Add(new SupplierRating { BookingId = b.Id, SellerId = b.SellerId, BuyerId = buyerId, Stars = stars, Comment = string.IsNullOrWhiteSpace(comment) ? null : comment.Trim().Length > 1000 ? comment.Trim()[..1000] : comment.Trim() });
@@ -522,7 +522,7 @@ public class TrustJobs(IServiceScopeFactory scopes, ILogger<TrustJobs> log) : Ba
                 {
                     await trust.RecomputeAllAsync(ct);
                     var (a, rm, tv) = await scope.ServiceProvider.GetRequiredService<SlaReviewService>().RunAsync(ct);
-                    if (a + rm + tv > 0) log.LogInformation("Reviews: {A} asked, {R} reminded, {T} travellers", a, rm, tv);
+                    if (a + rm + tv > 0) log.LogInformation("Reviews: {A} asked, {R} reminded, {T} guests", a, rm, tv);
                 }
             }
             catch (OperationCanceledException) { return; }

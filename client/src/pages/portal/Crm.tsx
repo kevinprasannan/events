@@ -157,7 +157,7 @@ export default function Crm() {
                   <td><Badge tone={KIND[l.kind].tone}>{KIND[l.kind].label}</Badge></td>
                   <td><span className={cx('rounded-full border px-2 py-0.5 text-xs font-semibold', STAGE_TONE[l.stage])}>{l.stage}</span></td>
                   <td className="text-sm">{l.contactName}<br /><span className="text-xs text-muted">{l.contactPhone}</span></td>
-                  <td className="text-sm">{l.destination}<br /><span className="text-xs text-muted">{l.travelDate ? date(l.travelDate) : ''}{l.pax ? ` · ${l.pax} pax` : ''}</span></td>
+                  <td className="text-sm">{l.destination}<br /><span className="text-xs text-muted">{l.travelDate ? date(l.travelDate) : ''}{l.pax ? ` · ${l.pax} guests` : ''}</span></td>
                   <td className="text-right tabular-nums">{l.value != null ? money(l.value, l.currency) : '—'}</td>
                   <td className={cx('text-xs', l.overdue && 'font-semibold text-red-600')}>{when(l.nextFollowUpAt)}</td>
                   <td className="text-sm">{l.assignedTo}{l.archivedAt && <span className="block text-[11px] text-muted">archived {date(l.archivedAt)}</span>}</td>
@@ -273,7 +273,7 @@ function LeadFields({ v, set, people }: { v: Partial<Lead>; set: (p: Partial<Lea
       <CustomerInput label="Email" type="email" value={v.contactEmail ?? ''} onChange={(x) => set({ contactEmail: x })} onPick={pick} />
       <Input label="Company / agency" value={v.company ?? ''} onChange={(e) => set({ company: e.target.value })} />
       <Input label="Destination" value={v.destination ?? ''} onChange={(e) => set({ destination: e.target.value })} />
-      <div className="grid grid-cols-2 gap-2"><Input label="Travel date" type="date" value={v.travelDate?.slice(0, 10) ?? ''} onChange={(e) => set({ travelDate: e.target.value || null })} /><Input label="Pax" type="number" min={1} value={v.pax ?? ''} onChange={(e) => set({ pax: e.target.value ? Number(e.target.value) : null })} /></div>
+      <div className="grid grid-cols-2 gap-2"><Input label="Event date" type="date" value={v.travelDate?.slice(0, 10) ?? ''} onChange={(e) => set({ travelDate: e.target.value || null })} /><Input label="Pax" type="number" min={1} value={v.pax ?? ''} onChange={(e) => set({ pax: e.target.value ? Number(e.target.value) : null })} /></div>
       <div className="grid grid-cols-[1fr_80px] gap-2"><Input label="Expected value" type="number" min={0} value={v.value ?? ''} onChange={(e) => set({ value: e.target.value ? Number(e.target.value) : null })} /><Input label="Cur." value={v.currency ?? 'INR'} maxLength={3} onChange={(e) => set({ currency: e.target.value.toUpperCase() })} /></div>
       <Select label="Priority" value={v.priority ?? 2} onChange={(e) => set({ priority: Number(e.target.value) })}><option value={4}>Critical</option><option value={3}>High (hot)</option><option value={2}>Normal</option><option value={1}>Low</option></Select>
       <Select label="Source" value={v.source ?? 'Phone'} onChange={(e) => set({ source: e.target.value })}>{SOURCES.map((s) => <option key={s}>{s}</option>)}</Select>
@@ -401,7 +401,7 @@ function LeadBody({ id, people, onClose, onSwitch, pane }: { id: number; people:
                     {wa(l.contactPhone) && <a className="mr-2 font-semibold text-emerald-700" href={wa(l.contactPhone)!} target="_blank" rel="noreferrer"><MessageCircle className="mr-0.5 inline size-3.5" />WhatsApp</a>}
                     {l.contactEmail && <a className="font-semibold text-brand" href={`mailto:${l.contactEmail}`}><Mail className="mr-0.5 inline size-3.5" />Email</a>}
                   </p>
-                  <p><span className="text-xs text-muted">Trip</span><br />{l.destination ?? '—'}{l.travelDate ? ` · ${date(l.travelDate)}` : ''}{l.pax ? ` · ${l.pax} pax` : ''}</p>
+                  <p><span className="text-xs text-muted">Event</span><br />{l.destination ?? '—'}{l.travelDate ? ` · ${date(l.travelDate)}` : ''}{l.pax ? ` · ${l.pax} guests` : ''}</p>
                   <p><span className="text-xs text-muted">Value</span><br /><b>{l.value != null ? money(l.value, l.currency) : '—'}</b> · {l.priority >= 4 ? 'Critical' : l.priority === 3 ? 'High priority' : l.priority === 1 ? 'Low priority' : 'Normal'}</p>
                   <p><span className="text-xs text-muted">Assigned to</span><br />{l.assignedTo ?? 'Nobody yet'}</p>
                   <p><span className="text-xs text-muted">Next follow-up ({workShort()})</span><br /><span className={cx(l.overdue && 'font-semibold text-red-600')}>{l.nextFollowUpAt ? when(l.nextFollowUpAt) : '—'}</span>{l.nextFollowUpAt && <CustomerTime lead={l} at={l.nextFollowUpAt} block />}</p>

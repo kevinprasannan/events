@@ -12,7 +12,7 @@ interface Settings { enabled: boolean; forAdmins: boolean; forAgencies: boolean;
 
 const DEMO: Record<string, Celebration[]> = {
   kingdom: [{ id: 'demo-k', kind: 'newSupplier', title: 'A new kingdom!', text: 'Sample Travels is the first supplier from Kochi, Kerala (a new state).', at: new Date().toISOString(), agency: 'Sample Travels', region: { level: 'state', name: 'Kerala', city: 'Kochi', state: 'Kerala', country: 'India' } }],
-  gate: [{ id: 'demo-g', kind: 'newBuyer', title: 'A new traveller arrives!', text: `Sample Holidays is the first buyer from Muscat, Oman (a new country for ${brandName()}).`, at: new Date().toISOString(), agency: 'Sample Holidays', region: { level: 'country', name: 'Oman', city: 'Muscat', country: 'Oman' } }],
+  gate: [{ id: 'demo-g', kind: 'newBuyer', title: 'A new guest arrives!', text: `Sample Events Co. is the first buyer from Muscat, Oman (a new country for ${brandName()}).`, at: new Date().toISOString(), agency: 'Sample Events Co.', region: { level: 'country', name: 'Oman', city: 'Muscat', country: 'Oman' } }],
   sales: [{ id: 'demo-s', kind: 'record', title: 'Record day!', text: '₹4,20,000 confirmed today: the best day so far.', at: new Date().toISOString() },
     { id: 'demo-b', kind: 'big', title: 'Big booking!', text: '₹1,80,000 confirmed: Kerala group tour.', at: new Date().toISOString() }],
 }

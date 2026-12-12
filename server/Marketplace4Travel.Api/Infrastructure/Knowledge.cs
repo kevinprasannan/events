@@ -337,7 +337,7 @@ public class KnowledgeService(AppDbContext db, AiService ai, IMemoryCache cache,
             $"Never mention {Brand.Name}, other agencies or suppliers. Be warm and short (under 110 words). When listings match, invite them to open one and book it, or to send an enquiry. " +
             "If the extracts don't answer, say the team will help and suggest the enquiry form or contact details, and set confident to false. " +
             "Answer only JSON: {\"answer\":\"…\",\"confident\":true|false}.";
-        var user = new StringBuilder($"Traveller's question: {qText}\n\nAbout the agency: {Cut(about, 1500)}\n\n");
+        var user = new StringBuilder($"Guest's question: {qText}\n\nAbout the agency: {Cut(about, 1500)}\n\n");
         foreach (var (h, n) in hits.Select((h, i) => (h, i + 1))) user.Append($"FAQ [{n}] {h.Doc.Text}\n\n");
         if (products.Count > 0) user.Append("The agency's matching listings (shown as cards):\n" + productDetails);
         string answer; bool confident = false, usedAi = false;

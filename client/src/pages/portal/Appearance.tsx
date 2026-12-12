@@ -88,7 +88,7 @@ function SiteTemplateCard() {
   const cur = q.data.template
   const name = (k: string) => (k === '2' ? 'Template 2 · Showcase' : 'Template 1 · Classic')
   return (
-    <Card title={<span className="flex items-center gap-2"><LayoutTemplate className="size-4 text-brand" /> Trip pages on my website</span>} className="mb-6">
+    <Card title={<span className="flex items-center gap-2"><LayoutTemplate className="size-4 text-brand" /> Event pages on my website</span>} className="mb-6">
       <div className="flex flex-wrap items-center gap-2 p-5" data-site-template>
         <Opt on={cur == null} onClick={() => save.mutate(null)}>Platform default ({name(q.data.default)})</Opt>
         {(['1', '2'] as const).map((k) => <Opt key={k} on={cur === k} onClick={() => save.mutate(k)}>{name(k)}</Opt>)}
@@ -193,7 +193,7 @@ function Controls({ value, onChange, defaults }: { value: Appearance; onChange: 
         ))}
       </Row>
       {(['Purchase / Sale', 'Paying / Receiving'] as const).map((pair) => (
-        <Row key={pair} title={pair} hint={pair === 'Purchase / Sale' ? 'Your trips and search & book screens / your sales and inventory screens.' : 'Money you pay (bills, plans, to pay) / money you collect.'}>
+        <Row key={pair} title={pair} hint={pair === 'Purchase / Sale' ? 'Your tickets and search & book screens / your sales and inventory screens.' : 'Money you pay (bills, plans, to pay) / money you collect.'}>
           <div className="w-full space-y-2">
             {SIDE_ROLES.filter((r) => r.pair === pair).map((r) => (
               <div key={r.key} className="flex flex-wrap items-center gap-2" data-side-role={r.key}>
@@ -222,7 +222,7 @@ function Controls({ value, onChange, defaults }: { value: Appearance; onChange: 
       <Row title="Buttons in these colours" hint="On search & book screens the main buttons and the selected tab are in the Purchase colour, on inventory screens in the Sale colour. Off: buttons keep the main colour.">
         {(['on', 'off'] as const).map((k) => <Opt key={k} on={(value.sideButtons ?? 'on') === k} onClick={() => onChange({ sideButtons: k })}>{k === 'on' ? 'On' : 'Off'}{tag('sideButtons', k)}</Opt>)}
       </Row>
-      <Row title="Trip pages" hint="Holidays, sightseeing and activities. Template 1 is the classic page; Template 2 (Showcase) has a big photo hero, section tabs and light animation.">
+      <Row title="Event pages" hint="Holidays, sightseeing and activities. Template 1 is the classic page; Template 2 (Showcase) has a big photo hero, section tabs and light animation.">
         {(['1', '2'] as const).map((k) => <Opt key={k} on={(value.tripTemplate ?? '1') === k} onClick={() => onChange({ tripTemplate: k })}>{k === '1' ? 'Template 1 · Classic' : 'Template 2 · Showcase'}{tag('tripTemplate', k)}</Opt>)}
       </Row>
       <Row title="Search results" hint="Every product on Search. Classic is the list as it was; Showcase shows photo cards and results that rise in and lift on hover.">

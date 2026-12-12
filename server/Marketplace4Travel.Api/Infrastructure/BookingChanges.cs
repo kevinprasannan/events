@@ -32,8 +32,8 @@ public class BookingChangeService(AppDbContext db, NotificationService notify, M
 
     public static string KindLabel(BookingChangeKind k) => k switch
     {
-        BookingChangeKind.Schedule => "Schedule change", BookingChangeKind.Terminal => "Terminal change", BookingChangeKind.FlightNumber => "Flight number change",
-        BookingChangeKind.Date => "Date change", BookingChangeKind.Cancellation => "Cancelled by the airline / supplier", BookingChangeKind.Hotel => "Hotel change", _ => "Change",
+        BookingChangeKind.Schedule => "Show time change", BookingChangeKind.Terminal => "Gate / entry change", BookingChangeKind.FlightNumber => "Line-up change",
+        BookingChangeKind.Date => "Date change", BookingChangeKind.Cancellation => "Cancelled by the airline / supplier", BookingChangeKind.Hotel => "Venue change", _ => "Change",
     };
 
     public async Task<ChangeSettingsDto> GetSettingsAsync() =>
@@ -253,7 +253,7 @@ public class BookingChangeService(AppDbContext db, NotificationService notify, M
             {
                 c.Status = BookingChangeStatus.NoAnswer;
                 await notify.NotifyAsync(b.SellerId, "booking.change.noanswer", $"No answer to the change on {b.Reference}",
-                    $"{b.Buyer.AgencyName} has not answered the {KindLabel(c.Kind).ToLowerInvariant()} on {b.Reference}. Call them before travel.", "/app/sales", sms: true);
+                    $"{b.Buyer.AgencyName} has not answered the {KindLabel(c.Kind).ToLowerInvariant()} on {b.Reference}. Call them before the event.", "/app/sales", sms: true);
                 if (PlatformRole.HandlesServiceIssues) await notify.NotifyAdminsAsync("booking.change.noanswer", "Booking change not answered", $"{b.Reference}: {b.Buyer.AgencyName} hasn't answered: {Describe(c)}.", "/admin/escalation");
                 done++;
             }

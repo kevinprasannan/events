@@ -50,7 +50,7 @@ export default function Tickets() {
   const s = settings.data
   return (
     <>
-      <PageHeader title="Movie & event tickets" subtitle="Can't use a ticket? Resell it to other agents and travellers instead of losing it. Never above the printed price."
+      <PageHeader title="Movie & event tickets" subtitle="Can't use a ticket? Resell it to other agents and guests instead of losing it. Never above the printed price."
         action={s.enabled && s.marketOpen && <Button onClick={() => setSelling(true)}><Plus className="size-4" /> Resell a ticket</Button>} />
       {!s.enabled ? <Notice tone="amber">Ticket resale is switched off.</Notice> : !s.marketOpen ? <Notice tone="amber">Ticket resale isn't open in your market yet.</Notice> : (
         <Notice>

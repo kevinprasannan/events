@@ -86,7 +86,7 @@ public class AddOnService(AppDbContext db, IServiceProvider services)
                 var key = a.Kind switch { "Portal" => "website", "Api" => "api", _ => "price-sub" };
                 var on = a.Status is "Active" or "Included in plan";
                 list.Add(new(key, a.Kind switch { "Portal" => "Own website (portal)", "Api" => "Partner API", _ => "Price Insights subscription" },
-                    a.Kind switch { "Portal" => "Your branded website for sub-agents and travellers, own domain and app.", "Api" => "Your own distribution API and keys for partners who book through it.", _ => "Market price checks on your listings, monthly." },
+                    a.Kind switch { "Portal" => "Your branded website for sub-agents and guests, own domain and app.", "Api" => "Your own distribution API and keys for partners who book through it.", _ => "Market price checks on your listings, monthly." },
                     a.Kind == "PriceService" ? "Selling tools" : "Website & API", on ? "on" : "off",
                     a.Status == "Included in plan" ? "Included in your plan" : a.Status == "Active" && a.DaysLeft is { } d ? $"Active · {d} days left" : a.Status,
                     a.Status == "Included in plan" ? "Included" : a.Price is { } p ? $"₹{p:N0} / {a.PriceUnit}" : "—", null,
@@ -105,7 +105,7 @@ public class AddOnService(AppDbContext db, IServiceProvider services)
         {
             var v = await S<SiteChatAddon>().StatusAsync(id);
             if (v.WhyNot?.StartsWith($"{Brand.Name}") == true) return null;
-            return new("sitechat", "Chat on your website", "Travellers chat on your own website: your packages and activities as cards, availability for a date, an enquiry in the chat and \"check my booking\".", "Website & API",
+            return new("sitechat", "Chat on your website", "Guests chat on your own website: your packages and activities as cards, availability for a date, an enquiry in the chat and \"check my booking\".", "Website & API",
                 !v.Available ? "not_included" : v.On ? "on" : "off", !v.Available ? v.WhyNot : $"{v.FreeLeft} of {v.FreePerMonth} free conversations left this month{(v.Mode == "enquiry" ? " · wallet empty: enquiry only" : "")}",
                 $"{v.FreePerMonth} free a month, then {Inr(v.PricePerChat)} a conversation", v.UsedThisMonth > 0 ? $"{v.UsedThisMonth} conversations this month" : null, C(UsageKind.SiteChat), "/app/my-portal?tab=chat", "Open");
         });
@@ -145,7 +145,7 @@ public class AddOnService(AppDbContext db, IServiceProvider services)
             var v = await S<TripTrackerService>().AgencyAsync(id);
             var s = await S<TripTrackerService>().SettingsAsync();
             if (!s.Enabled) return null;
-            return new("trip-tracker", "Trip & payment tracker", "Holidays after booking: payment collection, traveller details, vouchers, live tracking, guidance and support.", "Selling tools",
+            return new("trip-tracker", "Trip & payment tracker", "Holidays after booking: payment collection, guest details, vouchers, live tracking, guidance and support.", "Selling tools",
                 !v.Available ? "not_included" : v.On ? "on" : "off", v.WhyNot ?? (v.Ready ? null : "Being built"), v.PriceText ?? "Free", null, 0, "/app/trip-tracker", v.On ? "Open" : "Switch on");
         });
 
@@ -246,7 +246,7 @@ public class AddOnService(AppDbContext db, IServiceProvider services)
         {
             var s = await S<SiteChatAddon>().SettingsAsync();
             return new("sitechat", "Chat on agency websites", "Website & API", s.Enabled, string.Join(", ", s.Plans!.Select(PlanName)), $"{Inr(s.PricePerChat)} a conversation", await Users(UsageKind.SiteChat), C(UsageKind.SiteChat), "/admin/knowledge?tab=sitechat",
-                "Travellers chat on an agency's own website: its listings as cards, availability, an enquiry in the chat and check my booking. A conversation = one visitor on one day.",
+                "Guests chat on an agency's own website: its listings as cards, availability, an enquiry in the chat and check my booking. A conversation = one visitor on one day.",
                 [$"Per conversation over the free amount: {Inr(s.PricePerChat)} from Wallet & Services (wallet empty = enquiry only)", $"Free conversations a month: {PerPlan(s.FreePerMonth)}",
                  $"Availability {(s.Availability ? "on" : "off")} · enquiry {(s.Enquiry ? "on" : "off")} · booking check {(s.BookingCheck ? "on" : "off")}"]);
         });
@@ -263,7 +263,7 @@ public class AddOnService(AppDbContext db, IServiceProvider services)
         {
             var v = await S<TripTrackerService>().AdminAsync(); var s = v.Settings;
             return new("trip-tracker", "Trip & payment tracker", "Selling tools", s.Enabled, Plans(s.Plans), TripTrackerService.PriceText(s, 0), v.AgenciesOn, 0, "/admin/trip-tracker",
-                "Holidays after booking: payment collection, traveller details, vouchers, live tracking, guidance and support (separate app).",
+                "Holidays after booking: payment collection, guest details, vouchers, live tracking, guidance and support (separate app).",
                 [$"Products: {string.Join(", ", s.Products ?? [])}", $"Pricing: {TripTrackerService.PriceText(s, 0)}", $"Free a month: {PerPlan(s.FreePerPlan)}", "Charged only once the tracker app is connected"]);
         });
         await Add(list, async () =>
@@ -279,7 +279,7 @@ public class AddOnService(AppDbContext db, IServiceProvider services)
         {
             var s = await S<OcrService>().GetSettingsAsync();
             return new("scanner", "Document scanner", "AI & data", s.Enabled, Plans(s.Plans.Where(x => x.Value).Select(x => x.Key)), $"{Inr(s.PricePerScan)} a scan after the free ones", await Users(UsageKind.Ocr), C(UsageKind.Ocr), "/admin/payments?tab=settings",
-                "Reads passports and PAN cards into booking travellers and visa applications.",
+                "Reads passports and PAN cards into booking guests and visa applications.",
                 [$"Price per scan: {Inr(s.PricePerScan)}", $"Free scans a month: {PerPlan(s.FreeScansPerMonth)}", $"Limits: {s.DailyLimit} a day, {s.MonthlyLimit} a month", s.AllowOwnKey ? "Agencies may use their own key (free)" : "Own keys not allowed"]);
         });
         await Add(list, async () =>

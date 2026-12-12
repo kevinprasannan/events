@@ -18,5 +18,5 @@ Steps:
 
 Good to know:
 - A platform fee may apply to manual bookings (set by {brand}).
-- This is different from **Booked outside** on My Trips, which is a buyer's own record of a booking made elsewhere.
+- This is different from **Booked outside** on My Tickets, which is a buyer's own record of a booking made elsewhere.
 - Available on {plan:BasicPlus} and up.

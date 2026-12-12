@@ -56,10 +56,10 @@ function Register() {
   return (
     <div className="grid gap-8 lg:grid-cols-2">
       <div>
-        <h1 className="text-3xl font-bold">Advertise to travellers at the right place</h1>
-        <p className="mt-3 text-muted">Put your hotel, restaurant, tour, SIM card or forex offer on the e-tickets, vouchers, booking messages and agency websites of travellers heading to your city.</p>
+        <h1 className="text-3xl font-bold">Advertise to guests at the right place</h1>
+        <p className="mt-3 text-muted">Put your hotel, restaurant, tour, SIM card or forex offer on the e-tickets, vouchers, booking messages and agency websites of guests heading to your city.</p>
         <ul className="mt-5 space-y-2 text-sm">
-          <li>• Choose countries, states or cities: travellers to Goa see Goa offers.</li>
+          <li>• Choose countries, states or cities: guests to Goa see Goa offers.</li>
           <li>• Pay per 1,000 views, per click, or a flat weekly price.</li>
           <li>• Pay online, we check your ad, it goes live. Watch views and clicks.</li>
         </ul>

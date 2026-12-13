@@ -68,23 +68,25 @@ public class TourService(AppDbContext db)
     {
         var me = u.Id;
         var seller = u.Plan >= PlanTier.BasicPlus;
-        var items = new List<ChecklistItem>
-        {
-            new("tour", "Take the welcome tour", "A 1-minute walk through the menu.", "/app/tours",
-                progress.Keys.Any(k => k.StartsWith("welcome"))),
-            new("profile", "Complete your agency profile", "Phone, city and address, so suppliers and buyers know who you are.", "/app/profile",
-                !string.IsNullOrWhiteSpace(u.Phone) && !string.IsNullOrWhiteSpace(u.City) && !string.IsNullOrWhiteSpace(u.Address)),
-            new("search", "Search the network", "Find a product on Search or Explore.", "/app/search",
-                await db.LookDetails.AnyAsync(l => l.OwnerUserId == me && l.Actor == "Agent") || await db.Bookings.AnyAsync(b => b.BuyerId == me)),
-            new("book", "Make your first booking", "Book a listing for a customer.", "/app/marketplace",
-                await db.Bookings.AnyAsync(b => b.BuyerId == me && b.SellerId != me)),
-        };
-        if (seller)
-            items.Add(new("listing", "Add your first listing", "Put your own product on My Inventory.", "/app/inventory",
-                await db.Inventories.AnyAsync(i => i.SellerId == me)));
-        if (u.Plan >= PlanTier.Premium)
-            items.Add(new("handshake", "Connect with a handshake", "A trusted buyer or supplier, with credit.", "/app/network",
-                await db.Connections.AnyAsync(c => (c.BuyerId == me || c.SellerId == me) && c.Status == ConnectionStatus.Accepted)));
+        // EventGaruda phase 5: event wording; organisers / venues / promoters start with their events and website, agencies with search and booking.
+        var organiser = u.BusinessType is BusinessType.Organiser or BusinessType.Venue or BusinessType.Promoter;
+        var tour = new ChecklistItem("tour", "Take the welcome tour", "A 1-minute walk through the menu.", "/app/tours",
+            progress.Keys.Any(k => k.StartsWith("welcome")));
+        var profile = new ChecklistItem("profile", "Complete your business profile", "Phone, city and address, so partners and buyers know who you are.", "/app/profile",
+            !string.IsNullOrWhiteSpace(u.Phone) && !string.IsNullOrWhiteSpace(u.City) && !string.IsNullOrWhiteSpace(u.Address));
+        var search = new ChecklistItem("search", "Search the network", "Find an event on Search or Explore.", "/app/search",
+            await db.LookDetails.AnyAsync(l => l.OwnerUserId == me && l.Actor == "Agent") || await db.Bookings.AnyAsync(b => b.BuyerId == me));
+        var book = new ChecklistItem("book", "Book your first tickets", "Book an event for a customer.", "/app/marketplace",
+            await db.Bookings.AnyAsync(b => b.BuyerId == me && b.SellerId != me));
+        ChecklistItem? listing = seller ? new("listing", "Add your first event", "Venue, shows, seats and prices on My events.", "/app/inventory/new",
+            await db.Inventories.AnyAsync(i => i.SellerId == me)) : null;
+        ChecklistItem? website = seller ? new("website", "Set up your event website", "Your own address where the public buys your tickets.", "/app/websites",
+            await db.Portals.AnyAsync(p => p.OwnerId == me)) : null;
+        ChecklistItem? handshake = u.Plan >= PlanTier.Premium ? new("handshake", organiser ? "Connect a reselling partner" : "Connect with a handshake",
+            organiser ? "An agency that sells your tickets, on credit or at its markup." : "A trusted buyer or supplier, with credit.", "/app/network",
+            await db.Connections.AnyAsync(c => (c.BuyerId == me || c.SellerId == me) && c.Status == ConnectionStatus.Accepted)) : null;
+        var order = organiser ? new[] { tour, profile, listing, website, handshake, search, book } : new[] { tour, profile, search, book, listing, website, handshake };
+        var items = order.Where(x => x != null).Select(x => x!).ToList();
         return items;
     }
 

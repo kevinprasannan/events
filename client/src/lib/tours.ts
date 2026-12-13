@@ -53,10 +53,10 @@ const MAIN_H1: Target[] = ['main h1']
 export const TOURS: Tour[] = [
   // ---------- Welcome tours (start on first login) ----------
   {
-    id: 'welcome-buyer', title: 'Welcome tour', summary: 'Find products, book, and follow your trips.', audience: 'agent', maxPlan: 'Basic', page: '/app', welcome: true,
+    id: 'welcome-buyer', title: 'Welcome tour', summary: 'Find events, book tickets and follow your bookings.', audience: 'agent', maxPlan: 'Basic', page: '/app', welcome: true,
     steps: [
       { title: `Welcome to ${brandName()}`, text: 'A 1-minute tour of the main places. Use the arrow keys or the buttons, and close it any time.' },
-      { target: menu('/app/search', 'Search & book'), title: 'Search', text: 'Every product in one place: flights, hotels, holidays, buses, transfers, cruises, visas and more. It opens on the product you used last.' },
+      { target: menu('/app/search', 'Search & book'), title: 'Search', text: 'Every event on the network in one place: concerts, festivals, comedy, sport and conferences, filtered by city, type and month.' },
       { target: menu('/app/marketplace', 'Search & book'), title: 'Explore', text: 'Browse every listing with filters, or type what your client wants in "Ask AI".' },
       { target: menu('/app/product-requests', 'Search & book'), title: 'Product requests', text: "Can't find it? Describe what you need and suppliers send you offers. Pick one and it becomes a booking." },
       { target: menu('/app/trips', 'My bookings'), title: 'My Tickets', text: 'Every booking you make, with its status, payment, documents and a chat with the supplier.' },
@@ -68,8 +68,8 @@ export const TOURS: Tour[] = [
     id: 'welcome-seller', title: 'Welcome tour', summary: 'Buy and sell: search, your listings, sales and payments.', audience: 'agent', minPlan: 'BasicPlus', page: '/app', welcome: true,
     steps: [
       { title: `Welcome to ${brandName()}`, text: 'A 1-minute tour of the main places. Use the arrow keys or the buttons, and close it any time.' },
-      { target: menu('/app/search', 'Search & book'), title: 'Search and buy', text: 'Every product in one place. Book other suppliers\' stock for your customers here (blue screens = purchases).' },
-      { target: menu('/app/inventory', 'My inventory'), title: 'My Inventory', text: 'Your own listings: add one, upload many from Excel, set the four prices and who sees them (green screens = sales).' },
+      { target: menu('/app/search', 'Search & book'), title: 'Search and buy', text: 'Every event on the network. Book other organisers\' tickets for your customers here (blue screens = purchases).' },
+      { target: menu('/app/inventory', 'My inventory'), title: 'My events', text: 'Your own events: add one, upload many from Excel, set the four prices and who sees them (green screens = sales).' },
       { target: menu('/app/sales', 'My inventory'), title: 'Sales', text: 'Requests and bookings from buyers. Answer quickly: your answer time and SLA score are shown to every buyer.' },
       { target: menu('/app/network', 'Network & channels'), title: 'Handshakes', text: 'Your trusted buyers and suppliers: markup and credit limit, instant bookings on credit.' },
       { target: menu('/app/payments', 'Money'), title: 'Payments follow-up', text: 'To collect and To pay: overdue first, reminders, part payments and proofs.' },
@@ -102,9 +102,9 @@ export const TOURS: Tour[] = [
     ],
   },
   {
-    id: 'page-search', title: 'Search', summary: 'One search for every product.', audience: 'agent', page: '/app/search',
+    id: 'page-search', title: 'Search', summary: 'One search for every event.', audience: 'agent', page: '/app/search',
     steps: [
-      { target: ['[data-search-tabs]'], title: 'Pick the product', text: 'Each tile is a product. Search opens on the one you used last.', side: 'bottom' },
+      { target: ['[data-search-tabs]'], title: 'All events or sports', text: 'Switch between all events and sports, then filter by city, type and month.', side: 'bottom' },
       { target: ['main form', 'main .card'], title: 'Search', text: 'Fill in the places and dates. Dates in the past are not offered.' },
       { title: 'Results and booking', text: 'Results show the price for your level and the supplier\'s answer time and rating. Open one to book: customer mobile with the country code is needed, and your saved customers are suggested as you type.' },
     ],
@@ -113,7 +113,7 @@ export const TOURS: Tour[] = [
     id: 'page-marketplace', title: 'Explore', summary: 'Browse every listing, or ask AI.', audience: 'agent', page: '/app/marketplace',
     steps: [
       { target: ['main textarea[aria-label="Ask AI"]'], title: 'Ask AI', text: 'Type what the client wants, or paste their email / WhatsApp. AI fills the filters; it never invents prices or suppliers.' },
-      { target: ['main input[placeholder^="Search product"]'], title: 'Filters', text: 'Search by product, city or supplier, and narrow by place and category.' },
+      { target: ['main input[placeholder^="Search an event"]'], title: 'Search', text: 'Search by event, artist, venue, city or organiser.' },
       { title: 'Prices in your currency', text: 'Prices are shown converted to your currency (≈) for information; you pay in the supplier\'s currency.' },
     ],
   },
@@ -136,7 +136,7 @@ export const TOURS: Tour[] = [
   {
     id: 'page-inventory', title: 'My Inventory', summary: 'Add and manage your listings.', audience: 'agent', minPlan: 'BasicPlus', page: '/app/inventory',
     steps: [
-      { target: ['main a[href="/app/inventory/new"]'], title: 'Add a listing', text: 'Each product has its own form: fare buckets for flights, rooms for hotels, the package builder for holidays, seat maps for buses and events.' },
+      { target: ['main a[href="/app/inventory/new"]'], title: 'Add an event', text: 'Venue, shows, seated / table / standing sections with prices, offers and photos, step by step.' },
       { target: ['main a[href="/app/inventory/import"]'], title: 'Bulk upload', text: 'Many listings at once from Excel or CSV.' },
       { title: 'Prices and visibility', text: 'Every listing has four prices (Mine, My agent, Handshake, Open), a booking mode (Online, Request only, Offline) and who can see it.' },
     ],

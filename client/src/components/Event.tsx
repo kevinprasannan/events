@@ -1,12 +1,12 @@
-import { useEffect, useRef, useState, type PointerEvent as RPointerEvent, type ReactNode } from 'react'
+import { Suspense, lazy, useEffect, useRef, useState, type PointerEvent as RPointerEvent, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import QRCode from 'qrcode'
 import {
-  Accessibility, CalendarDays, Check, ChevronDown, Clock, Copy, Globe, Languages, Mic2, MapPin, Minus, Plus, Sparkles, Tag, Ticket, Timer, Trash2, Upload, Users, X,
+  Accessibility, Box as BoxIcon, CalendarDays, Check, ChevronDown, Clock, Copy, Globe, Languages, Map as MapIcon, Mic2, MapPin, Minus, Plus, Sparkles, Tag, Ticket, Timer, Trash2, Upload, Users, X,
 } from 'lucide-react'
 import { api } from '../lib/api'
 import { date, money } from '../lib/format'
-import { Badge, Input, Select, Textarea, cx } from './ui'
+import { Badge, Input, Modal, Select, Textarea, cx } from './ui'
 import { PlaceInput } from './PlaceInput'
 import { confirmBox } from './Dialogs'
 
@@ -298,13 +298,40 @@ export function VenueMap({ sections, stage, stageBox, taken = [], selected = [],
   )
 }
 
-function Legend() {
+// 3D venue (13 Dec 2026): three.js loads only when the 3D view opens. Default 3D where WebGL works (not in automated browsers, so the
+// older seat tests keep the 2D map); each person's choice is kept in the browser.
+const Venue3D = lazy(() => import('./Venue3D'))
+const VIEW_KEY = 'eg.seatView'
+function hasWebGl() {
+  try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')) } catch { return false }
+}
+function useSeatView(): ['2d' | '3d', (v: '2d' | '3d') => void, boolean] {
+  const [ok] = useState(hasWebGl)
+  const [v, setV] = useState<'2d' | '3d'>(() => {
+    const saved = localStorage.getItem(VIEW_KEY)
+    if (!ok) return '2d'
+    if (saved === '2d' || saved === '3d') return saved
+    return navigator.webdriver ? '2d' : '3d'
+  })
+  return [v, (x) => { localStorage.setItem(VIEW_KEY, x); setV(x) }, ok]
+}
+function ViewSwitch({ value, onChange }: { value: '2d' | '3d'; onChange: (v: '2d' | '3d') => void }) {
+  return (
+    <div className="inline-flex overflow-hidden rounded-lg border border-line text-xs font-semibold" role="group" aria-label="Seat map view" data-seat-view>
+      <button type="button" onClick={() => onChange('3d')} aria-pressed={value === '3d'} className={cx('flex items-center gap-1 px-2.5 py-1.5', value === '3d' ? 'bg-brand text-on-brand' : 'bg-white hover:bg-paper')} data-seat-view-3d><BoxIcon className="size-3.5" /> 3D view</button>
+      <button type="button" onClick={() => onChange('2d')} aria-pressed={value === '2d'} className={cx('flex items-center gap-1 border-l border-line px-2.5 py-1.5', value === '2d' ? 'bg-brand text-on-brand' : 'bg-white hover:bg-paper')} data-seat-view-2d><MapIcon className="size-3.5" /> 2D map</button>
+    </div>
+  )
+}
+const Loading3D = ({ height }: { height: number }) => <div className="flex items-center justify-center rounded-xl border border-line bg-paper text-sm text-muted" style={{ height }}>Loading the 3D venue…</div>
+
+function Legend({ three }: { three?: boolean }) {
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-[11px] text-muted">
-      <span className="flex items-center gap-1"><span className="size-3 rounded-[3px] border border-brand bg-white" /> Available</span>
-      <span className="flex items-center gap-1"><span className="size-3 rounded-[3px] bg-brand" /> Your seat</span>
+      <span className="flex items-center gap-1"><span className="size-3 rounded-[3px] border border-brand bg-white" style={three ? { background: '#124e78' } : undefined} /> Available{three ? ' (section colour)' : ''}</span>
+      <span className="flex items-center gap-1"><span className="size-3 rounded-[3px] bg-brand" style={three ? { background: '#16a34a' } : undefined} /> Your seat</span>
       <span className="flex items-center gap-1"><span className="size-3 rounded-[3px] bg-zinc-200" /> Booked</span>
-      <span className="flex items-center gap-1"><Accessibility className="size-3" /> Wheelchair</span>
+      {!three && <span className="flex items-center gap-1"><Accessibility className="size-3" /> Wheelchair</span>}
     </div>
   )
 }
@@ -327,6 +354,7 @@ export function EventBooker({ ev, currency, value, onChange, loadTaken }: { ev: 
     if (value.seats.some((s) => t.has(s))) onChange({ ...value, seats: value.seats.filter((s) => !t.has(s)) })
   }, [taken.data]) // eslint-disable-line react-hooks/exhaustive-deps
   const standingSections = ev.sections.filter((s) => s.kind === 'Standing')
+  const [view, setView, can3d] = useSeatView()
   return (
     <div className="space-y-4" data-seat-picker>
       <div>
@@ -348,10 +376,17 @@ export function EventBooker({ ev, currency, value, onChange, loadTaken }: { ev: 
         <>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="label mb-0">Choose your seats {taken.data && <span className="font-normal normal-case text-muted">· {taken.data.left} left</span>}</p>
-            <Legend />
+            <div className="flex flex-wrap items-center gap-3">{can3d && <ViewSwitch value={view} onChange={setView} />}<Legend three={view === '3d'} /></div>
           </div>
-          <VenueMap sections={ev.sections} stage={ev.stage} stageBox={{ x: ev.stageX, y: ev.stageY, w: ev.stageW, round: ev.stageRound }} taken={taken.data?.taken} selected={value.seats} standingLeft={taken.data?.standingLeft}
-            prices={prices} currency={currency} onSeat={(id) => toggle(id)} onZone={(s) => setStanding(s.id, (value.standing[s.id] ?? 0) + (full ? 0 : 1))} />
+          {view === '3d' ? (
+            <Suspense fallback={<Loading3D height={460} />}>
+              <Venue3D sections={ev.sections} stage={ev.stage} stageBox={{ x: ev.stageX, y: ev.stageY, w: ev.stageW, round: ev.stageRound }} taken={taken.data?.taken} selected={value.seats} standingLeft={taken.data?.standingLeft}
+                prices={prices} currency={currency} onSeat={(id) => toggle(id)} onZone={(s) => setStanding(s.id, (value.standing[s.id] ?? 0) + (full ? 0 : 1))} />
+            </Suspense>
+          ) : (
+            <VenueMap sections={ev.sections} stage={ev.stage} stageBox={{ x: ev.stageX, y: ev.stageY, w: ev.stageW, round: ev.stageRound }} taken={taken.data?.taken} selected={value.seats} standingLeft={taken.data?.standingLeft}
+              prices={prices} currency={currency} onSeat={(id) => toggle(id)} onZone={(s) => setStanding(s.id, (value.standing[s.id] ?? 0) + (full ? 0 : 1))} />
+          )}
           {standingSections.length > 0 && (
             <div className="grid gap-2 sm:grid-cols-2">
               {standingSections.map((s) => {
@@ -687,6 +722,8 @@ export function EventDesigner({ value: e, onChange, currency }: { value: EventIn
   const perShow = e.sections.reduce((n, s) => n + sellable(s), 0)
   const setShow = (k: number, p: Partial<EventShow>) => set({ shows: e.shows.map((s, j) => (j === k ? { ...s, ...p } : s)) })
   const ch = e.channels ?? { portalB2C: true, portalB2B: true, api: true }
+  const [preview3d, setPreview3d] = useState(false)
+  const [can3d] = useState(hasWebGl)
   return (
     <div className="space-y-4">
       <Box title="Event and venue">
@@ -729,7 +766,17 @@ export function EventDesigner({ value: e, onChange, currency }: { value: EventIn
           <button type="button" onClick={() => add('Tables')} className="flex items-center gap-1 rounded-full bg-brand-light px-3 py-1 text-xs font-semibold text-brand"><Plus className="size-3" /> Tables</button>
           <button type="button" onClick={() => add('Standing')} className="flex items-center gap-1 rounded-full bg-brand-light px-3 py-1 text-xs font-semibold text-brand"><Plus className="size-3" /> Standing zone</button>
           <button type="button" onClick={() => setActive('__stage')} className={cx('rounded-full border px-3 py-1 text-xs font-semibold', active === '__stage' ? 'border-brand bg-brand text-on-brand' : 'border-line')}>Stage position</button>
+          {can3d && e.sections.length > 0 && (
+            <button type="button" onClick={() => setPreview3d(true)} className="ml-auto flex items-center gap-1 rounded-full border border-brand px-3 py-1 text-xs font-semibold text-brand" data-venue-3d-preview><BoxIcon className="size-3.5" /> 3D preview</button>
+          )}
         </div>
+        <Modal open={preview3d} onClose={() => setPreview3d(false)} title="3D preview: how buyers will see the venue" size="xl">
+          {preview3d && (
+            <Suspense fallback={<Loading3D height={520} />}>
+              <Venue3D preview height={520} sections={e.sections} stage={e.stage} stageBox={{ x: e.stageX, y: e.stageY, w: e.stageW, round: e.stageRound }} currency={currency} prices={Object.fromEntries(e.sections.map((s) => [s.id, s.price]))} />
+            </Suspense>
+          )}
+        </Modal>
         <div className="grid gap-4">
           <div>
             {cur && cur.kind !== 'Standing' && (

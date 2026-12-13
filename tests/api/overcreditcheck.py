@@ -3,6 +3,7 @@ the booking is not refused; it goes as a request, paid separately once the selle
 books instantly on credit. Run on a normally started API with sample data: python tests/api/overcreditcheck.py
 """
 import json, sys, urllib.request as u, urllib.error
+import evkit as ev
 sys.stdout.reconfigure(encoding='utf-8')
 B = 'http://localhost:5082/api'
 fails = []
@@ -22,15 +23,13 @@ def check(name, ok, info=None):
 def login(i, pw='Demo@1234'): return call('POST', '/auth/login', b={'identifier': i, 'password': pw})[1]['token']
 
 seller = login('test.premiumplusapi@test.m4t'); buyer = login('test.basic@test.m4t')
-inv = call('GET', '/inventory', seller)[1]
-heli = next(i for i in inv if i['category'] == 'Helicopter' and i['bookingMode'] == 'Online' and i['status'] == 'Active')
+heli = ev.create(seller, 'TEST - Over credit concert')   # Online, open network: the handshake buyer books on credit
 conns = call('GET', '/connections?role=buyers', seller)[1]
 conns = conns if isinstance(conns, list) else conns.get('asSeller') or conns.get('items') or []
 conn = next(c for c in conns if (c.get('buyer') or {}).get('agencyName', '').startswith('Test Agency - Basic') and c.get('status') == 'Accepted')
 
 def book():
-    return call('POST', '/bookings', buyer, {'inventoryId': heli['id'], 'quantity': 1, 'travelDate': heli['startDate'][:10] if heli.get('startDate') else None,
-                                             'travellers': [{'name': 'Ravi Kumar', 'age': 30}], 'customerName': 'Ravi Kumar', 'customerPhone': '+91 90000 00001', 'notes': None})
+    return call('POST', '/bookings', buyer, ev.booking(buyer, heli['id'], 1, ['Ravi Kumar'], phone='+91 90000 00001', customer='Ravi Kumar'))
 
 st, ok = book()
 check('enough credit: Online listing confirms at once on credit', st == 200 and ok['status'] == 'Confirmed' and ok['paymentMethod'] == 'Credit' and not ok.get('overCredit'), (st, ok if st != 200 else None))

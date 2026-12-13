@@ -2,6 +2,7 @@
 no for CRM and booking, auto fetch"). Run on a normally started API with fresh demo data (not run-suites.sh, which switches the booking
 phone rule off): python tests/api/crmstaffcheck.py
 """
+import evkit as ev
 import json, sys, urllib.request as u, urllib.error
 sys.stdout.reconfigure(encoding='utf-8')
 B = 'http://127.0.0.1:5082/api'
@@ -72,14 +73,11 @@ check('removing the mobile from a lead is refused', st == 400, (st, d))
 
 # Bookings: the customer's mobile is compulsory
 coastal = login('coastal@demo.m4t')
-goa = next(i for i in call('GET', '/inventory', coastal)[1] if i['title'].startswith('Goa Beach Escape'))
-bk = {'inventoryId': goa['id'], 'quantity': 1, 'customerName': 'Kavya', 'payDirect': True, 'travellers': [{'name': 'Kavya R', 'age': 30, 'gender': 'Female'}], 'rate': None}
+fest = ev.find(sky, ev.FEST)
+bk = {**ev.booking(sky, fest['id'], 1, names=['Kavya R'], customer='Kavya', payDirect=True), 'travellers': [{'name': 'Kavya R', 'age': 30, 'gender': 'Female'}]}
 st, r = call('POST', '/bookings', sky, {**bk, 'customerPhone': None})
 check('a booking without the customer mobile is refused', st == 400 and 'mobile' in r['message'], (st, r))
 st, r = call('POST', '/bookings', sky, {**bk, 'customerPhone': '98450 12345'})
 check('a booking saves the mobile with +91', st == 200 and r['customerPhone'] == '+91 98450 12345', (st, r.get('customerPhone') if isinstance(r, dict) else r))
-st, r = call('POST', '/flights/book', sky, {'legs': [], 'adults': 1, 'children': 0, 'infants': 0, 'travellers': [], 'customerName': 'X', 'customerPhone': None, 'notes': None, 'payOnCredit': False})
-check('a flight booking without the customer mobile is refused', st == 400 and 'mobile' in r['message'], (st, r))
-
 print('\n' + ('ALL OK' if not fails else f'{len(fails)} FAILED: {fails}'))
 sys.exit(1 if fails else 0)

@@ -4,6 +4,7 @@ accepts, the seller confirms, records a payment and adds the PNR. After each ste
 who did it ("You" for the viewer's own steps, the other agency's name otherwise) and what the booking waits for next (with the SLA time).
 Run on a normally started API with sample data: python tests/api/timelinecheck.py
 """
+import evkit
 import json, sys, datetime as dt, urllib.request as u, urllib.error
 sys.stdout.reconfigure(encoding='utf-8')
 B = 'http://localhost:5082/api'
@@ -25,15 +26,12 @@ def login(i, pw='Demo@1234'): return call('POST', '/auth/login', b={'identifier'
 
 seller = login('test.premiumplusapi@test.m4t'); buyer = login('test.premiumplus@test.m4t'); other = login('test.basic@test.m4t')
 today = dt.date.today()
-mine = [i for i in call('GET', '/inventory', seller)[1] if i['status'] == 'Active' and i['title'].startswith('ALL') and i['bookingMode'] in ('RequestOnly', 'Offline')
-        and i['category'] in ('Visa', 'Holidays', 'Activity', 'Sightseeing', 'Helicopter', 'Hotel', 'Airline') and not i['useRateCalendar']]
+listing = evkit.create(seller, 'TEST - Timeline check concert ' + dt.datetime.now().strftime('%H%M%S'), mode='RequestOnly', event=evkit.event_info(days=5))
+mine = [listing]
 bk = None
-for f in mine:
-    start = (f.get('startDate') or '')[:10]
-    d = max(start, (today + dt.timedelta(days=5)).isoformat()) if start else (today + dt.timedelta(days=5)).isoformat()
-    st, r = call('POST', '/bookings', buyer, {'inventoryId': f['id'], 'quantity': 1, 'travelDate': d, 'customerName': 'Timeline Test', 'customerPhone': '+919000000931',
-                                              'payDirect': True, 'travellers': [{'name': 'Timeline Test', 'age': 30, 'gender': 'Male'}], 'rate': None})
-    if st == 200 and r['status'] == 'Pending': bk, listing = r, f; break
+st, r = call('POST', '/bookings', buyer, evkit.booking(buyer, listing['id'], 1, customer='Timeline Test', phone='+919000000931', payDirect=True,
+                                                   travellers=[{'name': 'Timeline Test', 'age': 30, 'gender': 'Male'}]))
+if st == 200 and r['status'] == 'Pending': bk = r
 check('an unknown agent sends a request', bk is not None, [(f['title'], f['bookingMode']) for f in mine][:6])
 if not bk: print('\nFAILURES:', ', '.join(fails)); sys.exit(1)
 bid = bk['id']; print('   ', bk['reference'], listing['title'], listing['bookingMode'])

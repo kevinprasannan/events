@@ -45,9 +45,9 @@ async function check(name, url) {
   await page.screenshot({ path: `${out}/${name}.png`, fullPage: false })
 }
 await login(null)
-for (const [n, u] of [['pub-home', '/'], ['pub-flights', '/flights'], ['pub-search', '/search'], ['pub-become', '/become-an-agent'], ['site-wander', '/p/wanderlust'], ['pub-planner', '/planner'], ['site-planner', '/p/wanderlust/planner']]) await check(n, u)
+for (const [n, u] of [['pub-home', '/'], ['pub-search', '/search'], ['pub-become', '/become-an-agent'], ['site-wander', '/p/wanderlust']]) await check(n, u)
 await login('coastal@demo.m4t')
-for (const [n, u] of [['a-dash', '/app'], ['a-market', '/app/marketplace'], ['a-item', '/app/marketplace/1'], ['a-search', '/app/search'], ['a-flights', '/app/flights'], ['a-trips', '/app/trips'], ['a-sales', '/app/sales'], ['a-inv', '/app/inventory'], ['a-invnew', '/app/inventory/new'], ['a-crm', '/app/crm'], ['a-visas', '/app/visas'], ['a-net', '/app/network'], ['a-plans', '/app/plans'], ['a-profile', '/app/profile'], ['a-trequests', '/app/transfer-requests'], ['a-complaints', '/app/complaints'], ['a-supreq', '/app/supplier-requests'], ['a-tickets', '/app/tickets'], ['a-portal', '/app/my-portal'], ['a-fees', '/app/platform-fees'], ['a-trust', '/app/trust'], ['a-planner', '/app/planner']]) await check(n, u)
+for (const [n, u] of [['a-dash', '/app'], ['a-market', '/app/marketplace'], ['a-item', '/app/marketplace/1'], ['a-search', '/app/search'], ['a-trips', '/app/trips'], ['a-sales', '/app/sales'], ['a-inv', '/app/inventory'], ['a-invnew', '/app/inventory/new'], ['a-crm', '/app/crm'], ['a-visas', '/app/visas'], ['a-net', '/app/network'], ['a-plans', '/app/plans'], ['a-profile', '/app/profile'], ['a-trequests', '/app/transfer-requests'], ['a-complaints', '/app/complaints'], ['a-supreq', '/app/supplier-requests'], ['a-tickets', '/app/tickets'], ['a-portal', '/app/my-portal'], ['a-fees', '/app/platform-fees'], ['a-trust', '/app/trust'], ['a-planner', '/app/planner']]) await check(n, u)
 await login('admin@marketplace4travel.com', 'Admin@1234')
-for (const [n, u] of [['ad-dash', '/admin'], ['ad-agents', '/admin/agents'], ['ad-eagle', '/admin/live-monitor'], ['ad-sla', '/admin/sla'], ['ad-planner', '/admin/planner']]) await check(n, u)
+for (const [n, u] of [['ad-dash', '/admin'], ['ad-agents', '/admin/agents'], ['ad-eagle', '/admin/live-monitor'], ['ad-sla', '/admin/sla']]) await check(n, u)
 await browser.close()

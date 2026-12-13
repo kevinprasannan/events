@@ -2,6 +2,7 @@
 completed offline (confirmed, paid offline, other side told), the platform fee on offline deals (admin switch), and the agent's own outside bookings.
 Run on fresh demo data with simulated payments: python tests/api/offlinecheck.py
 """
+import evkit as ev
 import json, os, sqlite3, sys, urllib.request as u, urllib.error
 sys.stdout.reconfigure(encoding='utf-8')
 B = 'http://127.0.0.1:5082/api'
@@ -36,10 +37,10 @@ def breaches(): return [b for b in call('GET', '/admin/penalties?days=30', admin
 admin = login('admin@marketplace4travel.com', 'Admin@1234')
 buyer = login('buyer@demo.m4t'); coastal = login('coastal@demo.m4t'); globe = login('globe@demo.m4t')
 st, inv = call('GET', '/inventory', coastal)
-ek = next(i for i in inv if 'EK 511 (Coastal block)' in i['title'])
-REQ = {'inventoryId': ek['id'], 'quantity': 1, 'travelDate': None, 'travellers': [{'name': 'Ravi'}], 'customerName': 'Ravi', 'customerPhone': '9000000001', 'notes': None}
+ek = next(i for i in inv if i['title'].startswith(ev.FEST))   # Coastal's festival: the buyer's handshake is pending, so each booking is a request
+REQ = ev.booking(buyer, ek['id'], 1, ['Ravi'], phone='9000000001', customer='Ravi')   # a standing ticket: the same body books again and again
 def request(): st, b = call('POST', '/bookings', buyer, REQ); assert st == 200, b; return b
-ELSE = {'category': 'Airline', 'title': 'DEL-DXB on EK 511', 'supplierName': 'Akbar Travels', 'supplierContact': '022 1234 5678', 'reference': 'XK7PQ2',
+ELSE = {'category': 'Event', 'title': 'Sunset Beats passes x1', 'supplierName': 'Goa Tickets Hub', 'supplierContact': '022 1234 5678', 'reference': 'XK7PQ2',
         'travelDate': None, 'amount': 19200, 'currency': 'INR', 'paidVia': 'UPI', 'customerName': 'Ravi', 'travellers': 'Ravi', 'notes': 'Coastal did not answer'}
 avail0 = call('GET', f"/inventory/{ek['id']}", coastal)[1]['availableQuantity']
 
@@ -107,7 +108,7 @@ fs = call('GET', '/platform-fees', coastal)[1]
 check('switched off: no fee on the next offline deal', not any(f['bookingReference'] == b5['reference'] for f in fs['recent']), [f['bookingReference'] for f in fs['recent']][:6])
 
 # ---------- Outside bookings on their own ----------
-st, m6 = call('POST', '/manual-bookings', globe, {**ELSE, 'category': 'Hotel', 'title': 'Taj Exotica Goa, 2 nights', 'supplierName': 'Hotel direct', 'currency': 'inr'})
+st, m6 = call('POST', '/manual-bookings', globe, {**ELSE, 'title': 'Comedy club tickets, 2 seats', 'supplierName': 'Box office direct', 'currency': 'inr'})
 check('agent records an outside booking', st == 200 and m6['currency'] == 'INR' and m6['replacesBookingId'] is None, m6)
 st, r = call('POST', '/manual-bookings', globe, {**ELSE, 'currency': 'RUPEES'})
 check('bad currency refused', st == 400, r)

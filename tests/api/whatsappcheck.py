@@ -3,6 +3,7 @@ login codes by WhatsApp + email; agencies pick alert groups; MP4's number = free
 agency's own NEXA key). Uses the NEXA stand-in tests/api/nexa_mock.py on 127.0.0.1:5099 (started by this test).
 Run on a normally started API with demo data: python tests/api/whatsappcheck.py
 """
+import evkit as ev
 import json, sys, time, subprocess, datetime as dt, urllib.request as u, urllib.error, pathlib
 sys.stdout.reconfigure(encoding='utf-8')
 B = 'http://localhost:5082/api'; NEXA = 'http://127.0.0.1:5099'
@@ -74,10 +75,9 @@ try:
     check('agency switches WhatsApp alerts on for bookings', st == 200 and w['on'] and w['groups'] == ['booking'], (st, w))
     call('POST', '/_reset', b={}, base=NEXA)
     globe = login('globe@demo.m4t')
-    listing = next(i for i in call('GET', '/inventory', ag)[1] if i['status'] == 'Active' and i['bookingMode'] != 'Online' and not i.get('useRateCalendar') and i['category'] in ('Holidays', 'Activity', 'Sightseeing') and i['availableQuantity'] > 4)
-    day = max(listing['startDate'][:10], (dt.date.today() + dt.timedelta(days=5)).isoformat())
+    listing = ev.find(globe, ev.FEST)
     def book():
-        return call('POST', '/bookings', globe, {'inventoryId': listing['id'], 'quantity': 1, 'travelDate': day, 'travellers': [{'name': 'Ravi'}], 'customerName': 'Ravi', 'customerPhone': '+91 90000 00001', 'notes': None, 'payDirect': True})
+        return call('POST', '/bookings', globe, ev.booking(globe, listing['id'], 1, names=['Ravi'], customer='Ravi', phone='+91 90000 00001', payDirect=True))
     st, b = book()
     alert = wait_for(lambda: next((x for x in reqs() if x['body'].get('templateName') == 'mp4_alert'), None))
     check('a booking request alert goes to the agency on WhatsApp (3 variables, no line breaks)', st == 200 and alert and set(alert['body']['variables']) == {'1', '2', '3'}

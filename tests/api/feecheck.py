@@ -2,6 +2,7 @@
 Run on fresh demo data with simulated payments: python tests/api/feecheck.py
 """
 import json, sys, datetime as dt, urllib.request as u, urllib.error
+import evkit as ev
 sys.stdout.reconfigure(encoding='utf-8')
 B = 'http://127.0.0.1:5082/api'
 fails = []
@@ -46,12 +47,14 @@ st, prices = call('GET', '/admin/plan-prices', admin)
 check('admin plan prices include monthly', st == 200 and any(p['tier'] == 'Premium' and p['amountPerMonth'] == 999 for p in prices), prices)
 
 # ---------- Monthly plan bought online ----------
-st, p = pay(buyer, '/payments/plan-checkout', {'plan': 'BasicPlus', 'cycle': 'Monthly'})
+# Test Agency - Basic: no add-ons to credit (Wanderlust's website add-on is credited now that every paid plan has a website)
+tb = login('test.basic@test.m4t')
+st, p = pay(tb, '/payments/plan-checkout', {'plan': 'BasicPlus', 'cycle': 'Monthly'})
 check('monthly plan paid online (499)', st == 200 and p['status'] == 'Paid' and p['amount'] == 499, p)
-st, subs = call('GET', '/subscriptions', buyer)
+st, subs = call('GET', '/subscriptions', tb)
 end = dt.datetime.fromisoformat(subs['plan']['endsAt'].replace('Z', '')[:19])
 days = (end - dt.datetime.now(dt.UTC).replace(tzinfo=None)).days
-check('monthly plan runs about one month', subs['plan']['name'] == 'Basic Plus' and 27 <= days <= 31 and subs['cycle'] == 'Monthly' and subs['plan']['priceUnit'] == 'month', (subs['plan'], days, subs['cycle']))
+check('monthly plan runs about one month', subs['plan']['name'] == 'Pro' and 27 <= days <= 31 and subs['cycle'] == 'Monthly' and subs['plan']['priceUnit'] == 'month', (subs['plan'], days, subs['cycle']))
 check('history shows the period as monthly', subs['history'][0]['cycle'] == 'Monthly', subs['history'][0])
 
 # ---------- Offline plan request, monthly ----------
@@ -60,7 +63,7 @@ check('offline monthly plan request', st == 200 and r['cycle'] == 'Monthly', r)
 st, r2 = call('POST', f"/admin/plan-requests/{r['id']}/decide", admin, {'approve': True, 'note': None})
 st, gs = call('GET', '/subscriptions', globe)
 gend = dt.datetime.fromisoformat(gs['plan']['endsAt'].replace('Z', '')[:19])
-check('approved monthly request: one month of Premium', gs['plan']['name'] == 'Premium' and 27 <= (gend - dt.datetime.now(dt.UTC).replace(tzinfo=None)).days <= 31, gs['plan'])
+check('approved monthly request: one month of Premium', gs['plan']['name'] == 'Partner' and 27 <= (gend - dt.datetime.now(dt.UTC).replace(tzinfo=None)).days <= 31, gs['plan'])
 st, r = call('POST', '/account/plan-requests', buyer, {'requestedPlan': 'PremiumPlusApi', 'paymentMode': 'Offline', 'paymentReference': 'x', 'note': None, 'cycle': 'Monthly'})
 check('monthly request allowed only when a monthly price is set (it is)', st == 200, r)
 
@@ -70,7 +73,7 @@ check('demo: platform fees on', st == 200 and s['enabled'] and s['chargeFrom'], 
 rules = [
     {'plan': None, 'category': None, 'percent': 2, 'fixed': 0, 'min': 20, 'max': 2000},
     {'plan': 'PremiumPlus', 'category': None, 'percent': 1.5, 'fixed': 0, 'min': 20, 'max': None},
-    {'plan': None, 'category': 'Airline', 'percent': 0, 'fixed': 75, 'min': None, 'max': None},
+    {'plan': None, 'category': 'Event', 'percent': 0, 'fixed': 75, 'min': None, 'max': None},
 ]
 st, r = call('PUT', '/admin/platform-fees/settings', admin, {**s, 'rules': [{'plan': None, 'category': None, 'percent': 60, 'fixed': 0, 'min': None, 'max': None}]})
 check('percent over 50 refused', st == 400, r)
@@ -82,13 +85,11 @@ st, r = call('GET', '/admin/platform-fees/settings', coastal)
 check('agents cannot read fee settings', st == 403, st)
 
 # ---------- A sale: category rule beats plan rule ----------
-st, mine = call('GET', '/inventory', coastal)
-ek = next(i for i in mine if 'EK 511 (Coastal block)' in i['title'])
+fest = ev.find(buyer, ev.FEST)
 
 
 def sale(qty):
-    st, b = call('POST', '/bookings', buyer, {'inventoryId': ek['id'], 'quantity': qty, 'travelDate': None, 'travellers': [{'name': 'Ravi Kumar'}],
-                                              'customerName': 'Ravi Kumar', 'customerPhone': '9000000001', 'notes': None})
+    st, b = call('POST', '/bookings', buyer, ev.booking(buyer, fest['id'], qty, names=['Ravi Kumar'], customer='Ravi Kumar', phone='9000000001'))
     assert st == 200, b
     if b['status'] == 'Pending':
         st, b = call('POST', f"/bookings/{b['id']}/confirm", coastal, {'note': None, 'supplierReference': 'PNR', 'ticketDetails': None, 'attachmentUrl': None})
@@ -100,10 +101,10 @@ b1 = sale(2)
 st, sm = call('GET', '/platform-fees', coastal)
 f1 = next((f for f in sm['recent'] if f['bookingId'] == b1['id']), None)
 check('fee charged when the sale is confirmed', f1 is not None and f1['status'] == 'Pending', sm['recent'][:2])
-check('airline rule (fixed 75) beats the plan rule', f1 and f1['amount'] == 75 and 'INR 75' in f1['basis'], f1)
-check('summary: this month and to be billed', sm['thisMonth'] >= 75 and sm['unbilled'] >= 75 and 'Airline' in sm['ruleText'], (sm['thisMonth'], sm['unbilled'], sm['ruleText']))
+check('event rule (fixed 75) beats the plan rule', f1 and f1['amount'] == 75 and 'INR 75' in f1['basis'], f1)
+check('summary: this month and to be billed', sm['thisMonth'] >= 75 and sm['unbilled'] >= 75 and 'Event' in sm['ruleText'], (sm['thisMonth'], sm['unbilled'], sm['ruleText']))
 
-# Plan rule (1.5%, min 20) once the airline rule is removed
+# Plan rule (1.5%, min 20) once the event rule is removed
 st, s3 = call('PUT', '/admin/platform-fees/settings', admin, {**s2, 'rules': rules[:2]})
 b2 = sale(1)
 st, sm = call('GET', '/platform-fees', coastal)
@@ -112,7 +113,7 @@ expected = max(20, round(b2['totalAmount'] * 0.015, 2))
 check('plan rule: 1.5% of the sale, min 20', f2 and abs(f2['amount'] - expected) < 0.01, (f2, expected, b2['totalAmount']))
 
 # ---------- Cancelled before billing: fee reversed ----------
-st, r = call('POST', f"/bookings/{b2['id']}/cancel", coastal, {'note': 'Flight change'})
+st, r = call('POST', f"/bookings/{b2['id']}/cancel", coastal, {'note': 'Show change'})
 check('seller cancels the sale', st == 200 and r['status'] == 'Cancelled', r)
 st, sm = call('GET', '/platform-fees', coastal)
 f2 = next(f for f in sm['recent'] if f['bookingId'] == b2['id'])

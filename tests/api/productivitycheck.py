@@ -2,6 +2,7 @@
 Staff log in with their own email and work as the agency; the audit log names them; what each role may change;
 the report per level (admin team, agencies, staff, sub-agents) with access by level; detail; email settings."""
 import json, sys, datetime, urllib.request as u, urllib.error
+import evkit as ev
 sys.stdout.reconfigure(encoding='utf-8')
 B = 'http://127.0.0.1:5082/api'
 fails = []
@@ -49,15 +50,15 @@ check("Staff can't change the account profile", call('PUT', '/account/profile', 
 check("Staff can't add staff", add.__call__ and call('POST', '/staff', samt, {'name': 'X', 'email': f'x.{uid}@staff.test', 'phone': '', 'role': 'Staff', 'active': True, 'note': None, 'password': 'Staff@1234'})[0] == 403)
 check("Manager can't change the owner's password", call('PUT', '/account/password', miat, {'currentPassword': 'x', 'newPassword': 'y'})[0] == 403)
 check("Read-only can't save anything", call('POST', '/todo/tasks', reat, {'title': 'x'})[0] == 403)
-st, res = call('POST', '/flights/search', reat, {'legs': [{'from': 'Chennai (MAA)', 'to': 'Mumbai (BOM)', 'date': (datetime.date.today() + datetime.timedelta(days=20)).isoformat()}], 'adults': 1, 'children': 0, 'infants': 0, 'cabin': 'Economy', 'tripType': 'OneWay'})
+st, res = call('POST', '/search/events', reat, {})
 check('Read-only can still search', st != 403, (st, res if st >= 400 else 'ok'))
 st, lst = call('GET', '/staff', samt)
 check('Staff see only their own login on the staff page', st == 200 and [s['name'] for s in lst['staff']] == ['Sam'], lst)
 
 # ---- Staff do real work: answer and confirm a booking request ----
 st, cinv = call('GET', '/inventory', coastal)
-ek = next(i for i in cinv if 'Coastal block' in i['title'])
-st, bk = call('POST', '/bookings', buyer, {'inventoryId': ek['id'], 'quantity': 1, 'travelDate': None, 'travellers': [{'name': 'Asha'}], 'payDirect': True})
+ek = next(i for i in cinv if i['title'].startswith(ev.FEST))
+st, bk = call('POST', '/bookings', buyer, ev.booking(buyer, ek['id'], 1, names=['Asha'], payDirect=True))
 check('a buyer sends a booking request', st in (200, 201) and bk['status'] == 'Pending', (st, bk))
 if st in (200, 201):
     st, a = call('POST', f"/bookings/{bk['id']}/acknowledge", samt)

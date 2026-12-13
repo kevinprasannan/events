@@ -63,7 +63,7 @@ public class SignupInterestService(AppDbContext db, NotificationService notify)
     private static string Label(InventoryCategory c) => c switch
     {
         InventoryCategory.Airline => "Flights", InventoryCategory.Hotel => "Hotels", InventoryCategory.Holidays => "Holidays", InventoryCategory.AirportService => "Airport services",
-        InventoryCategory.Car => "Car & transfers", InventoryCategory.Mice => "MICE", _ => c.ToString(),
+        InventoryCategory.Car => "Car & transfers", InventoryCategory.Mice => "MICE", InventoryCategory.Event => "Events", _ => c.ToString(),
     };
 
     public async Task<InterestSettings> SettingsAsync()

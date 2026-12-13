@@ -34,52 +34,28 @@ const walk = async () => {
   return titles
 }
 
-// ---- Add listing: Airline ----
+// ---- Add an event (the only product: no Product step) ----
 await as('/app/inventory/new')
 check('form: checklist with required items missing', !!(await p.$('[data-checklist="missing"]')) && !!(await p.$('[data-check="title"][data-done="no"]')))
 check('form: tips under the sections', (await p.$$('[data-form-tip]')).length >= 3)
 check('form: "Guide me" button', !!(await p.$('[data-guide-me]')))
 await click('[data-guide-me]'); await wait(500)
-await p.screenshot({ path: `${out}/guide-airline.png` })
+await p.screenshot({ path: `${out}/guide-event.png` })
 let t = await walk()
-check('Airline guide: starts, walks the form', t.length >= 10 && t[0].includes('Airline'), t)
-check('Airline guide: flight number Fill, fare buckets, series fares, booking mode', ['Flight number → Fill', 'Fare buckets', 'Date-wise rates (series fares)', 'Booking mode'].every((x) => t.includes(x)), t)
+check('Event guide: starts, walks the form', t.length >= 8 && t[0].includes('Event'), t)
+check('Event guide: title, places, seating and shows, booking mode', ['Title', 'Places and dates', 'Seating and shows', 'Booking mode'].every((x) => t.includes(x)), t)
 check('guide closed at the end', !(await p.$('.driver-popover')))
 
 // compass in the header starts the same guide and stays on the form
 await click('[data-tour="guide"]'); await wait(700)
-check('header compass starts the form guide here (no jump to My Inventory)', !!(await p.$('.driver-popover')) && (await p.evaluate(() => location.pathname)) === '/app/inventory/new')
+check('header compass starts the form guide here (no jump to My events)', !!(await p.$('.driver-popover')) && (await p.evaluate(() => location.pathname)) === '/app/inventory/new')
 await p.keyboard.press('Escape'); await wait(300)
 
-// ---- Holidays ----
-await clickText('[data-tour="inv-category"] button', 'Holidays'); await wait(400)
-await click('[data-guide-me]'); await wait(500)
-t = await walk()
-check('Holidays guide: its own words + package page step', t[0].includes('Holidays') && t.includes('Package page'), t)
-await p.evaluate(() => [...document.querySelectorAll('[data-tour="inv-package"] input[type=checkbox]')][0]?.click()); await wait(500)
-check('package page ticked: "Guide: package page" button', !!(await p.$('[data-guide-package]')))
-await click('[data-guide-package]'); await wait(500)
-t = await walk()
-check('package guide: quick facts, day-by-day itinerary, FAQs / payments', t.includes('Quick facts') && t.includes('Day-by-day itinerary') && t.includes('FAQs, payments and cancellation'), t)
-
 // checklist ticks as the form fills
-await p.evaluate(() => { const i = [...document.querySelectorAll('main label')].find((l) => l.textContent.trim().startsWith('Title'))?.parentElement?.querySelector('input'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(i, 'Kerala Backwaters & Munnar | 5N/6D'); i.dispatchEvent(new Event('input', { bubbles: true })) })
+await p.evaluate(() => { const i = [...document.querySelectorAll('main label')].find((l) => l.textContent.trim().startsWith('Title'))?.parentElement?.querySelector('input'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(i, 'Arena Live: Chennai concert night'); i.dispatchEvent(new Event('input', { bubbles: true })) })
 await wait(300)
 check('checklist ticks the title', !!(await p.$('[data-check="title"][data-done="yes"]')))
-check('Holidays checklist: itinerary / room prices / payments items', !!(await p.$('[data-check="pkg"]')) && !!(await p.$('[data-check="pkgfares"]')) && !!(await p.$('[data-check="pkgpay"]')))
 await p.screenshot({ path: `${out}/guide-checklist.png` })
-
-// every product has a guide
-const cats = await p.evaluate(() => [...document.querySelectorAll('[data-tour="inv-category"] button')].map((b) => b.textContent.trim()))
-let okAll = true; const bad = []
-for (const c of cats) {
-  await clickText('[data-tour="inv-category"] button', c); await wait(250)
-  await click('[data-guide-me]'); await wait(400)
-  const first = await p.evaluate(() => document.querySelector('.driver-popover-title')?.textContent ?? '')
-  if (!first.includes(c.replace('Events', 'Events'))) { okAll = false; bad.push([c, first]) }
-  await p.keyboard.press('Escape'); await wait(250)
-}
-check(`every product (${cats.length}) has its own guide`, okAll && cats.length >= 15, bad)
 
 // ---- Seats window from My Inventory ----
 await as('/app/inventory')

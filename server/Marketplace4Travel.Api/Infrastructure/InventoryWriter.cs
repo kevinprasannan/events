@@ -42,8 +42,9 @@ public class InventoryWriter(AppDbContext db, TrustService trust, ListingExpiryS
 
         if (req.NetPrice < 0) throw new AppException("Net price can't be negative.");
         // Price 0 = "no price" (e.g. booked on the seller's own website from a mini-site, 2 Dec 2026): only on a Private listing, so nobody books it free.
-        // Products whose price comes from their own tables (rate card, venue plan, date-wise rates) are not affected.
-        if (req.NetPrice == 0 && req.Visibility != Visibility.Private && !req.UseRateCalendar && req.Event == null)
+        // Products whose price comes from their own tables (date-wise rates, venue plan: every section needs a price) are not affected,
+        // nor resale copies (always 0: their price comes from the chain).
+        if (req.NetPrice == 0 && !resale && req.Visibility != Visibility.Private && !req.UseRateCalendar && req.Event == null)
             throw new AppException("A listing with price 0 can only be Private (Sharing), so it can't be booked for free. Enter a price or make it Private.");
         if (!req.UseRateCalendar && req.TotalQuantity < 1) throw new AppException("Total quantity must be at least 1.");
         if (req.StartDate.HasValue && req.EndDate.HasValue && req.EndDate < req.StartDate)

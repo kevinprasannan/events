@@ -9,7 +9,12 @@ public record EventShowOfferDto(string ShowId, DateTime Start, string? GatesOpen
 public record EventOfferDto(int InventoryId, string Title, string? EventType, string? Organiser, string Venue, string? City, string VenueKind, string? Image,
     List<string> Highlights, List<string> LineUp, List<EventShowOfferDto> Shows, decimal? From, int Left, bool EarlyBird, string Currency, string How, bool Instant,
     string Label, string? SellerName, int? SellerId, TrustBadgesDto? Trust,
-    string? Sport = null, string? Tournament = null, string? HomeTeam = null, string? AwayTeam = null, string? Country = null) { public decimal? CreditAvailable { get; init; } }
+    string? Sport = null, string? Tournament = null, string? HomeTeam = null, string? AwayTeam = null, string? Country = null)
+{
+    public decimal? CreditAvailable { get; init; }
+    /// <summary>The buyer's price type with this seller (Own, MyAgent, Handshake; null = open), for the supplier tag.</summary>
+    public string? Tier { get; init; }
+}
 public record EventSearchResultDto(List<EventOfferDto> Events, bool PricesHidden, bool CanBook, string? Message, int More = 0, bool Teaser = false);
 /// <summary>Event search: the events the viewer may book, at their own price, with upcoming shows.</summary>
 public class ProductSearch(CatalogService flights, MarketService market, IServiceProvider services)
@@ -46,7 +51,7 @@ public class ProductSearch(CatalogService flights, MarketService market, IServic
                 shows.Sum(x => x.Left), Events.EarlyBird(ev), i.Currency, c.How, c.Instant, label, c.SellerName, c.SellerName != null ? c.SellerId : null, null,
                 // Sports events (26 Nov 2026): the same filters as live Sports Events 365 events (sport, tournament, team, country).
                 CatalogService.Attr(i, "sport"), CatalogService.Attr(i, "tournament"), CatalogService.Attr(i, "homeTeam"), CatalogService.Attr(i, "awayTeam"),
-                CatalogService.Attr(i, "country") ?? CountryOf(ev.City)) with { CreditAvailable = c.Credit });
+                CatalogService.Attr(i, "country") ?? CountryOf(ev.City)) with { CreditAvailable = c.Credit, Tier = c.Tier is { } t && t != CustomerTier.Open ? t.ToString() : null });
         }
         var sorted = list.OrderBy(o => o.Shows.Min(s => s.Start)).ToList();
         return new EventSearchResultDto(sorted, hidden, canBook, sorted.Count == 0 ? "No events on sale right now." : null);

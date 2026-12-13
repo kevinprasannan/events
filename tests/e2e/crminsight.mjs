@@ -19,10 +19,10 @@ await j('PUT', '/crm/mail-in', agent, { enabled: true })
 const me = await j('GET', '/auth/me', agent)
 const buyer = await j('GET', '/auth/me', basic)
 // Test Agency - Basic (its handshake buyer with bookings) writes by email.
-await j('POST', '/admin/mail-in/test', admin, { agencyId: me.id, fromAddress: buyer.email, subject: `Group rates for Kerala ${Date.now().toString(36)}`, body: 'Please quote Kerala 5 nights for 12 people in February.' })
+await j('POST', '/admin/mail-in/test', admin, { agencyId: me.id, fromAddress: buyer.email, subject: `Group seats for the Chennai concert ${Date.now().toString(36)}`, body: 'Please quote 12 seats together for the Chennai concert in February.' })
 const lead = (await j('GET', '/crm/leads?folder=email', agent)).find((l) => l.contactEmail === buyer.email.toLowerCase())
 check('lead filled from the MP4 profile (company + mobile)', lead && lead.company === buyer.agencyName && !!lead.contactPhone, lead)
-const listing = (await j('GET', '/marketplace', agent)).items?.find?.((i) => i.category === 'Holidays') ?? (await j('GET', '/marketplace', agent)).find?.((i) => i.category === 'Holidays')
+const listing = (await j('GET', '/marketplace', agent)).items?.find?.((i) => i.category === 'Event') ?? (await j('GET', '/marketplace', agent)).find?.((i) => i.category === 'Event')
 
 const br = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true })
 const p = await br.newPage(); const errors = []
@@ -44,7 +44,7 @@ if (listing) {
   const filled = await p.evaluate((name) => [...document.querySelectorAll('input')].some((i) => i.value === name), lead.contactName)
   check('booking window: the customer is filled in', filled, lead.contactName)
   await p.screenshot({ path: `${out}/crm-bookfor-form.png` })
-} else check('a holiday listing to open', false)
+} else check('an event listing to open', false)
 check('no page errors', errors.length === 0, errors.slice(0, 3))
 await br.close()
 console.log('\n' + (fails.length ? `${fails.length} FAILED: ${fails.join(', ')}` : 'ALL OK'))

@@ -33,7 +33,7 @@ async function login(id, pw) {
   await page.goto(BASE, { waitUntil: 'networkidle0' })
   await page.evaluate(() => localStorage.clear())
   await page.goto(BASE, { waitUntil: 'networkidle0' })
-  await clickText('button', 'Login / Partner Signup')
+  await clickText('button', 'Sign in')
   await page.waitForSelector('[role=dialog] input')
   const inputs = await page.$$('[role=dialog] input')
   await inputs[0].type(id)
@@ -53,7 +53,7 @@ await step('home', async () => {
 
 await step('otp login (buyer)', async () => {
   await page.goto(BASE, { waitUntil: 'networkidle0' })
-  await clickText('button', 'Login / Partner Signup')
+  await clickText('button', 'Sign in')
   await page.waitForSelector('[role=dialog] input')
   await clickText('[role=dialog] button', 'OTP')
   await (await page.$('[role=dialog] input')).type('9811000005')
@@ -73,27 +73,24 @@ await step('marketplace', async () => {
   await shot('04-marketplace')
 })
 
-await step('request access to Coastal', async () => {
-  await page.goto(`${BASE}/app/marketplace?category=Hotel`, { waitUntil: 'networkidle0' })
-  await clickText('a', 'Taj Fort Aguada')
-  await page.waitForFunction(() => document.body.textContent.includes('Supplier'))
+await step('a supplier without a handshake: Coastal festival', async () => {
+  await page.goto(`${BASE}/app/marketplace?category=Event`, { waitUntil: 'networkidle0' })
+  await clickText('a', 'Sunset Beats Festival')
+  await page.waitForFunction(() => document.body.textContent.includes('Ticket prices'))
   await wait(400)
   await shot('05-item-request-only')
   // Seed data already has a pending request from this buyer to Coastal, so the page shows the pending state.
 })
 
-await step('book DEL-DXB online', async () => {
-  await page.goto(`${BASE}/app/marketplace?category=Airline`, { waitUntil: 'networkidle0' })
-  await clickText('a', 'DEL → DXB')
-  await page.waitForFunction(() => document.body.textContent.includes('Book now'))
+await step('handshake supplier: comedy night booking window', async () => {
+  await page.goto(`${BASE}/app/marketplace?category=Event`, { waitUntil: 'networkidle0' })
+  await clickText('a', 'The Big Laugh Tour')
+  await page.waitForFunction(() => /Choose your seats|Choose tickets|Choose a show/.test(document.body.textContent))
   await shot('06-item-connected')
-  await clickText('button', 'Book now')
+  await page.evaluate(() => [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Book now')?.click())
   await page.waitForSelector('[role=dialog]')
-  await page.type('[role=dialog] input[placeholder="Full name"]', 'Meera Iyer')
+  await wait(600)
   await shot('07-book-modal')
-  await clickText('[role=dialog] button[type=submit]', 'Confirm booking')
-  await page.waitForFunction(() => document.querySelector('[role=dialog]')?.textContent.includes('Booking placed'), { timeout: 10000 })
-  await shot('08-booked')
 })
 
 await step('my trips', async () => {
@@ -114,37 +111,7 @@ await step('seller: skyline network & sales', async () => {
   await shot('12-my-buyers')
 })
 
-await step('seller: create hotel inventory', async () => {
-  await page.goto(`${BASE}/app/inventory/new`, { waitUntil: 'networkidle0' })
-  await clickText('button', 'Hotel')
-  await page.type('input[placeholder="Taj Fort Aguada | Sea View Room"]', 'The Leela Palace | Premier Room')
-  await page.type('input[placeholder="Goa"]', 'New Delhi')
-  const dates = await page.$$('input[type=date]')
-  await page.evaluate(() => { const el = document.querySelectorAll('input[type=date]')[0]; Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, '2026-12-25'); el.dispatchEvent(new Event('input', { bubbles: true })) })
-  const labels = await page.$$eval('label.label', (ls) => ls.map((l) => l.textContent))
-  const hotelIdx = labels.findIndex((l) => l.startsWith('Hotel name'))
-  const inputs = await page.$$('label.label + input, label.label + select, label.label + textarea')
-  await inputs[hotelIdx].type('The Leela Palace')
-  await page.evaluate(() => {
-    const set = (label, value) => {
-      const l = [...document.querySelectorAll('label.label')].find((x) => x.textContent.startsWith(label))
-      const el = l.nextElementSibling
-      const proto = el.tagName === 'SELECT' ? HTMLSelectElement.prototype : HTMLInputElement.prototype
-      Object.getOwnPropertyDescriptor(proto, 'value').set.call(el, value)
-      el.dispatchEvent(new Event(el.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true }))
-    }
-    set('Total quantity', '10')
-    set('Net price', '18500')
-    set('Star rating', '5')
-  })
-  await clickText('label', 'Marketplace')
-  await shot('13-inventory-form')
-  await page.screenshot({ path: `${out}/13b-inventory-form-full.png`, fullPage: true })
-  await clickText('button[type=submit]', 'Publish inventory')
-  await page.waitForFunction(() => location.pathname === '/app/inventory', { timeout: 10000 })
-  await wait(500)
-  await shot('14-my-inventory')
-})
+// Creating an event through the form: tests/e2e/eventform.mjs.
 
 await step('admin', async () => {
   await login('admin@marketplace4travel.com', 'Admin@1234')

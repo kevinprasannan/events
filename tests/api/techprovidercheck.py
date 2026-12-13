@@ -1,10 +1,11 @@
 """MP4 is only the technical provider (23 Nov 2026): booking complaints, PNR chats, late requests and manual-payment disputes stay between
 the buyer agency and the supplier. MP4 admins are not alerted, can't post in those chats or decide them (they can read them); complaints not
-about a booking go to MP4 technical support; airline-API fares are hidden. Run on fresh demo data with the API started normally
-(NOT through tests/run-suites.sh, which sets Platform__HandlesServiceIssues=true for the older suites):
+about a booking go to MP4 technical support. Run on fresh demo data on a normally started API (the runner then leaves
+the platform role as it is: older suites are started with the service-issues switch on):
 python tests/api/techprovidercheck.py
 """
 import json, sys, datetime, urllib.request as u, urllib.error
+import evkit as ev
 from datetime import timedelta
 sys.stdout.reconfigure(encoding='utf-8')
 B = 'http://127.0.0.1:5082/api'
@@ -29,8 +30,8 @@ def admin_titles():
     return [x.get('title', '') + ' ' + x.get('message', '') for x in items]
 
 coastal, globe, admin = login('coastal@demo.m4t'), login('globe@demo.m4t'), login('admin@marketplace4travel.com', 'Admin@1234')
-goa = next(i for i in call('GET', '/inventory', coastal)[1] if i['title'].startswith('Goa Beach Escape'))
-st, bk = call('POST', '/bookings', globe, {'inventoryId': goa['id'], 'quantity': 1, 'customerName': 'Tech Check', 'customerPhone': '9000000001', 'payDirect': True, 'travellers': [{'name': 'Tech Check'}], 'rate': None})
+goa = next(i for i in call('GET', '/inventory', coastal)[1] if i['title'].startswith(ev.FEST))
+st, bk = call('POST', '/bookings', globe, ev.booking(globe, goa['id'], 1, names=['Tech Check'], phone='9000000001', customer='Tech Check', payDirect=True))
 assert st == 200, (st, bk)
 bid = bk['id']
 
@@ -77,6 +78,9 @@ check('support chat still reaches MP4', st == 200 and any('TC4' in x for x in ad
 
 # ---------- Manual payment dispute: settled by the agencies ----------
 st, cf = call('POST', f'/bookings/{bid}/confirm', coastal, {'note': None, 'supplierReference': 'GOA-TC', 'ticketDetails': None, 'attachmentUrl': None})
+# This block checks the dispute path of the old flow (supplier, then buyer agency); the default is now "the seller checks twice".
+mp0 = call('GET', '/admin/manual-payments/settings', admin)[1]
+call('PUT', '/admin/manual-payments/settings', admin, {**mp0, 'flow': 'Old'})
 st, rec = call('POST', '/payfollow/received', coastal, {'key': f'b:{bid}', 'amount': 1000, 'via': 'Offline', 'reference': 'UTR-TC-0001', 'note': None, 'reason': 'bank transfer agreed'})
 claims = call('GET', f'/payment-claims?bookingId={bid}', globe)[1]
 cl = next((x for x in claims if x['status'] == 'PendingBuyer'), None)
@@ -92,10 +96,9 @@ if cl:
     st, x = call('POST', f"/manual-payments/{cl['id']}/confirm", globe)
     check('buyer confirms -> verified', st == 200 and x['status'] == 'Approved', (st, x))
 
-# ---------- Airline-API fares hidden; admin to-do without booking complaints ----------
-d20 = (datetime.date.today() + timedelta(days=20)).isoformat()
-st, r = call('POST', '/flights/search', globe, {'tripType': 'OneWay', 'legs': [{'from': 'DEL', 'to': 'DXB', 'date': d20}], 'adults': 1, 'children': 0, 'infants': 0, 'cabin': 'Economy'})
-check('flight search has no airline-API fares (MP4 would have to handle them)', st == 200 and not any(x['source'] == 'Api' for f in r['legs'][0]['flights'] for x in f['offers']), st)
+call('PUT', '/admin/manual-payments/settings', admin, mp0)  # back as it was
+
+# ---------- Admin to-do without booking complaints ----------
 td = call('GET', '/todo', admin)[1]
 keys = [i['key'] for i in td.get('items', td) if isinstance(i, dict)] if isinstance(td, (dict, list)) else []
 check("admin to-do has no booking complaint or late request to chase", not any(k.startswith(('a-sla:', 'a-claim:', 'a-refund:', 'a-visa:', 'a-fare:')) or k == f"a-complaint:{c['id']}" for k in keys), keys[:20])

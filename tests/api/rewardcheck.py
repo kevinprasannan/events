@@ -6,6 +6,7 @@
   them, the public reward page shows the code, nothing is given twice; a give by hand with no stock waits and goes out when codes are added.
 Run on a normally started API with sample data: python tests/api/rewardcheck.py   (it switches its rules off at the end)
 """
+import evkit
 import json, sys, datetime as dt, urllib.request as u, urllib.error
 sys.stdout.reconfigure(encoding='utf-8')
 B = 'http://localhost:5082/api'
@@ -28,8 +29,7 @@ def login(i, pw='Demo@1234'): return call('POST', '/auth/login', b={'identifier'
 admin = login('admin@marketplace4travel.com', 'Admin@1234')
 seller = login('test.premiumplusapi@test.m4t'); buyer = login('test.premiumplus@test.m4t'); other = login('test.basic@test.m4t')
 stamp = dt.datetime.now().strftime('%H%M%S')
-listing = next(i for i in call('GET', '/inventory', seller)[1] if i['status'] == 'Active' and i['title'].startswith('ALL') and i['bookingMode'] == 'RequestOnly'
-               and not i['useRateCalendar'] and i['currency'] == 'INR' and i['category'] in ('Airline', 'Visa', 'Holidays', 'Activity', 'Hotel'))
+listing = evkit.create(seller, f'TEST - Reward check concert {stamp}', mode='RequestOnly', event=evkit.event_info(price=1500))
 cat = listing['category']
 
 # Stock + rules
@@ -57,9 +57,8 @@ st, offers = call('GET', f"/rewards/listing/{listing['id']}", buyer)
 check('the listing shows the seller\'s reward and the buyer\'s own', st == 200 and any("Domino" in o['what'] and not o['yours'] for o in offers) and any('Starbucks' in o['what'] and o['yours'] for o in offers), (st, offers))
 
 # The booking
-day = max((listing.get('startDate') or '')[:10], (dt.date.today() + dt.timedelta(days=6)).isoformat())
-st, bk = call('POST', '/bookings', buyer, {'inventoryId': listing['id'], 'quantity': 1, 'travelDate': day, 'customerName': 'Reward Traveller', 'customerPhone': '+919000000951',
-                                           'customerEmail': 'reward.traveller@example.com', 'payDirect': True, 'travellers': [{'name': 'Reward Traveller', 'age': 40, 'gender': 'Female'}], 'rate': None})
+st, bk = call('POST', '/bookings', buyer, evkit.booking(buyer, listing['id'], 1, customer='Reward Traveller', phone='+919000000951', customerEmail='reward.traveller@example.com',
+                                                     payDirect=True, travellers=[{'name': 'Reward Traveller', 'age': 40, 'gender': 'Female'}]))
 check('request sent', st == 200 and bk['status'] == 'Pending', (st, bk))
 call('POST', '/admin/rewards/run', admin)
 st, g0 = call('GET', f"/rewards/booking/{bk['id']}", buyer)

@@ -5,6 +5,7 @@ Usage: python tests/api/minisitecheck.py   (M4T_API for another address). Puts t
 """
 import json, os, sys, time, urllib.request as u, urllib.error
 from datetime import datetime, timedelta
+import evkit
 sys.stdout.reconfigure(encoding='utf-8')
 B = os.environ.get('M4T_API', 'http://127.0.0.1:5082') + '/api'
 fails = []
@@ -47,30 +48,27 @@ try:
     check('copy: our own server / private addresses are refused', st == 400 and 'public' in (r or {}).get('message', ''), (st, r))
     check('copy: not part of a Basic plan', call('POST', '/mini-sites/copy', buyer, {'url': 'https://example.com', 'kind': 'Product'})[0] == 400)
 
-    # price 0 = "no price" (booked on the seller's own website): only on a Private listing
+    # an event needs a price on every section (a website-only event still shows its own price; "price 0 = Private only" is for other products)
     today = datetime.now().date()
-    zero = {'category': 'Car', 'title': f'TEST - zero price car {stamp}', 'description': None, 'origin': 'Chennai', 'destination': None, 'startDate': today.isoformat(),
-            'endDate': (today + timedelta(days=30)).isoformat(), 'totalQuantity': 1, 'unit': 'vehicle', 'currency': 'INR', 'netPrice': 0, 'visibility': 'Marketplace',
-            'bookingMode': 'RequestOnly', 'apiDistribution': False, 'status': 'Active', 'attributes': {'vehicleType': 'Sedan', 'seats': '4'}, 'images': [], 'inclusions': None,
-            'exclusions': None, 'cancellationPolicy': None, 'terms': None, 'selectedAgentIds': [], 'gstPercent': 0, 'useRateCalendar': False, 'agentMarkupType': 'Percent',
-            'agentMarkup': 0, 'handshakeMarkupType': 'Percent', 'handshakeMarkup': 0, 'openMarkupType': 'Percent', 'openMarkup': 0, 'allMarkets': True, 'markets': [],
-            'allowResale': False, 'advertiseDeal': False, 'allowPartnerChannels': False}
+    zev = evkit.event_info()
+    for sec in zev['sections']: sec['price'] = 0
+    zero = evkit.listing_body(f'TEST - zero price concert {stamp}', event=zev, mode='RequestOnly')
     st, r = call('POST', '/inventory', seller, zero)
-    check('price 0 on a shared listing is refused', st == 400 and 'Private' in (r or {}).get('message', ''), (st, r))
+    check('event section priced 0 is refused', st == 400 and 'ticket price' in (r or {}).get('message', ''), (st, r))
     st, r = call('POST', '/inventory', seller, dict(zero, visibility='Private'))
-    check('price 0 on a Private listing saves', st in (200, 201) and r.get('netPrice') == 0, (st, r))
-    if st in (200, 201): call('DELETE', f"/inventory/{r['id']}", seller)
+    check('also on a Private event', st == 400 and 'ticket price' in (r or {}).get('message', ''), (st, r))
 
     st, picks = call('GET', '/mini-sites/listings', seller)
     cats = {}
     for p in picks:
         if p['status'] == 'Active': cats.setdefault(p['category'], []).append(p)
-    check('own listings to pick from (bus, car, sightseeing / activity)', st == 200 and 'Bus' in cats and 'Car' in cats and ('Sightseeing' in cats or 'Activity' in cats), list(cats))
-    tour = (cats.get('Activity') or cats.get('Sightseeing'))[0]
-    bus = cats['Bus'][0]; car = cats['Car'][0]
+    evs = [p for p in cats.get('Event', []) if p['title'].startswith('ALL - ')]
+    check('own events to pick from (3 or more)', st == 200 and len(evs) >= 3, list(cats))
+    # tour = books on the site, bus = books on the organiser's own website, car = enquiry (names kept from the travel version)
+    tour, bus, car = evs[0], evs[1], evs[2]
 
     slug = f'ooty-cabs-{stamp}'
-    body = {'kind': 'Product', 'template': 'auto', 'slug': slug, 'subdomain': f'ootycabs{stamp}', 'title': 'Ooty Hills Cabs', 'tagline': 'Cabs, tours and buses in the Nilgiris',
+    body = {'kind': 'Product', 'template': 'auto', 'slug': slug, 'subdomain': f'ootycabs{stamp}', 'title': 'Ooty Hills Live', 'tagline': 'Concerts and shows in the Nilgiris',
             'about': 'Local operator since 2005.', 'primaryColor': '#0b6e4f', 'accentColor': '#f59e0b', 'contactPhone': '+91 90000 00001', 'whatsApp': '+91 90000 00001',
             'listings': [{'id': tour['id'], 'mode': 'site'}, {'id': bus['id'], 'mode': 'redirect', 'url': 'https://example.com/book/bus'}, {'id': car['id'], 'mode': 'enquiry'}],
             'notices': [{'title': 'Ghat road closed after 20:00', 'text': 'Plan pickups before 19:00.', 'level': 'urgent'}, {'title': 'Toy train timings changed', 'level': 'info'}],
@@ -98,7 +96,7 @@ try:
     st, pub = call('GET', f'/sites/{slug}')
     m = pub.get('mini') or {}
     check('live: open, B2C only, its own content', pub['available'] and pub['b2CEnabled'] and not pub['b2BEnabled'] and m['kind'] == 'Product' and m['notices'][0]['level'] == 'urgent'
-          and m['content']['hidden'] == ['schedule'] and pub['brandName'] == 'Ooty Hills Cabs', pub)
+          and m['content']['hidden'] == ['schedule'] and pub['brandName'] == 'Ooty Hills Live', pub)
     st, cat = call('GET', f'/sites/{slug}/catalog')
     ids = [i['id'] for i in cat] if st == 200 else []
     check('catalogue = exactly the picked listings, in order', ids == [tour['id'], bus['id'], car['id']], (st, ids))
@@ -113,12 +111,9 @@ try:
 
     # booking on the site
     st, it = call('GET', f'/sites/{slug}/catalog/{tour["id"]}')
-    d = (datetime.now() + timedelta(days=10)).date().isoformat()
-    tpick = None
-    pk = it.get('package') or {}
-    if pk.get('slots'): tpick = {'slotId': pk['slots'][0]['id'], 'tickets': {(pk.get('tickets') or [{'id': 'adult'}])[0]['id']: 2} if pk.get('tickets') else {}}
+    trate, d = evkit.rate(None, tour['id'], 2, item_path=f"/sites/{slug}/catalog/{tour['id']}", seats_path=f"/sites/{slug}/catalog/{tour['id']}/event-seats?show={{show}}")
     order = {'inventoryId': tour['id'], 'quantity': 2, 'travelDate': d, 'travellers': [{'name': 'Asha Rao'}, {'name': 'Ravi Rao'}], 'customerName': 'Asha Rao',
-             'customerEmail': 'asha@example.com', 'customerPhone': '+91 98765 43210', 'rate': {'optionId': '', 'tour': tpick} if tpick else None}
+             'customerEmail': 'asha@example.com', 'customerPhone': '+91 98765 43210', 'rate': trate}
     st, o = call('POST', f'/sites/{slug}/orders', None, order)
     check('traveller books on the mini-site', st == 200 and o['reference'].startswith('WEB'), (st, o))
     if st == 200:
@@ -130,7 +125,7 @@ try:
         check('…and not on another website', st == 404, (st, look2))
     st, r = call('POST', f'/sites/{slug}/orders', None, dict(order, inventoryId=bus['id'], rate=None))
     check('a listing that books on the seller\'s own website can\'t be ordered here', st == 400 and 'own website' in r['message'], (st, r))
-    st, r = call('POST', f'/sites/{slug}/enquiry', None, {'name': 'Kiran', 'phone': '+91 99999 11111', 'inventoryId': car['id'], 'message': 'Need a cab for 3 days'})
+    st, r = call('POST', f'/sites/{slug}/enquiry', None, {'name': 'Kiran', 'phone': '+91 99999 11111', 'inventoryId': car['id'], 'message': 'Need 6 seats together'})
     check('enquiry goes to the seller\'s CRM', st == 200, (st, r))
 
     # admin: take down / back on

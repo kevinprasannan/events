@@ -3,6 +3,7 @@
 // Replay brings it back), the still picture for visitors who ask for less motion, read-only staff can't edit, 390 px, no page errors.
 // Run on a normally started API with sample data. Usage: node tests/e2e/targets.mjs [outDir]   (BASE=http://127.0.0.1:5097 for another copy)
 import puppeteer from 'puppeteer-core'
+import * as ev from './_evkit.mjs'
 const B = process.env.BASE || 'http://127.0.0.1:5082'
 const out = process.argv[2] || '.'
 const fails = []
@@ -13,12 +14,8 @@ const login = async (id, pw = 'Demo@1234') => (await call('POST', '/auth/login',
 const seller = await login('test.premiumplusapi@test.m4t'), buyer = await login('test.basic@test.m4t'), admin = await login('admin@marketplace4travel.com', 'Admin@1234'), neha = await login('neha@staff.m4t')
 
 // a confirmed sale this month, so the agency's "1 booking" target is reached
-const listing = (await call('GET', '/inventory', seller))[1].find((i) => i.status === 'Active' && i.bookingMode === 'Online' && ['Activity', 'Sightseeing'].includes(i.category) && !i.useRateCalendar)
-const it = (await call('GET', `/marketplace/${listing.id}`, buyer))[1]
-const day = new Date(Math.max(Date.parse(listing.startDate.slice(0, 10)), Date.now() + 5 * 864e5)).toISOString().slice(0, 10)
-const pk = it.package
-const rate = pk?.slots?.length ? { optionId: '', tour: { slotId: pk.slots[0].id, tickets: Object.fromEntries((pk.tickets ?? []).slice(0, 1).map((t) => [t.id, 1])) } } : null
-const [bst, bk] = await call('POST', '/bookings', buyer, { inventoryId: listing.id, quantity: 1, travelDate: day, travellers: [{ name: 'Ravi' }], customerName: 'Ravi', customerPhone: '+91 90000 00001', payDirect: false, rate })
+const listing = await ev.create(seller, `TEST - Targets screen concert ${Date.now() % 1e6}`, { event: ev.eventInfo({ days: [5] }) })
+const [bst, bk] = await call('POST', '/bookings', buyer, await ev.booking(buyer, listing.id, 1, { names: ['Ravi'], customer: 'Ravi', phone: '+91 90000 00001' }))
 check('a confirmed sale this month', bst === 200 && bk.status === 'Confirmed', [bst, bk])
 const month = (await call('GET', '/targets', seller))[1].month
 await call('PUT', '/targets', seller, { month, replace: true, items: [{ kind: 'total', refId: 0, currency: 'INR', countTarget: 1, valueTarget: 999999999 }] })
@@ -39,13 +36,13 @@ const wide = () => p.evaluate(() => document.documentElement.scrollWidth)
 await as(admin, '/admin/targets')
 // The editor is an accordion (27 Nov 2026): rows with a target show, the others come in with "+ Add a product / account manager target".
 const has = (k) => p.evaluate((k) => !!document.querySelector(`[data-target-row="${k}"]`) || [...document.querySelectorAll('[data-target-add] option')].some((o) => o.value === k), k)
-check('admin Targets page: the editor with products and account managers', !!(await p.$('[data-target-editor]')) && await has('product:1') && await p.evaluate(() => !!document.querySelector('[data-target-row^="manager:"]') || [...document.querySelectorAll('[data-target-add="people"] option')].some((o) => o.value.startsWith('manager:'))))
-if (!(await p.$('[data-target-row="product:1"]'))) { await p.select('[data-target-add="product"]', 'product:1'); await wait(300) }
-await p.$eval('[data-target-row="product:1"] [data-target-input="value"]', (el) => el.scrollIntoView())
-await p.type('[data-target-row="product:1"] [data-target-input="value"]', '5000000')
-await p.type('[data-target-row="product:1"] [data-target-input="count"]', '200')
+check('admin Targets page: the editor with products and account managers', !!(await p.$('[data-target-editor]')) && await has('product:11') && await p.evaluate(() => !!document.querySelector('[data-target-row^="manager:"]') || [...document.querySelectorAll('[data-target-add="people"] option')].some((o) => o.value.startsWith('manager:'))))
+if (!(await p.$('[data-target-row="product:11"]'))) { await p.select('[data-target-add="product"]', 'product:11'); await wait(300) }
+await p.$eval('[data-target-row="product:11"] [data-target-input="value"]', (el) => el.scrollIntoView())
+await p.type('[data-target-row="product:11"] [data-target-input="value"]', '5000000')
+await p.type('[data-target-row="product:11"] [data-target-input="count"]', '200')
 await p.click('[data-target-save]'); await wait(1500)
-check('admin: saved → a Flights card with sales and bookings pace', await p.evaluate(() => [...document.querySelectorAll('[data-target-card]')].some((c) => /Flights/.test(c.textContent) && c.querySelector('[data-target-pace="value"]') && c.querySelector('[data-target-pace="count"]'))))
+check('admin: saved → an Events card with sales and bookings pace', await p.evaluate(() => [...document.querySelectorAll('[data-target-card]')].some((c) => /Events/.test(c.textContent) && c.querySelector('[data-target-pace="value"]') && c.querySelector('[data-target-pace="count"]'))))
 check('admin: the "where you should be today" marker', !!(await p.$('[data-pace-marker]')))
 check('admin: the rules explained', await p.evaluate(() => /Account manager/.test(document.querySelector('[data-target-rules]')?.textContent ?? '')))
 await p.screenshot({ path: `${out}/targets-admin.png`, fullPage: true })

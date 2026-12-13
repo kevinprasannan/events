@@ -2,6 +2,7 @@
 // page, and Test Agency - Premium Plus paying a booking with the supplier's card in the booking window. Desktop + phone. Cleans up its cards.
 // Usage: node tests/e2e/giftcards.mjs <outDir> [base, default http://localhost:5082]
 import puppeteer from 'puppeteer-core'
+import * as ev from './_evkit.mjs'
 const out = process.argv[2] || '.', base = process.argv[3] || 'http://localhost:5082'
 const fails = []
 const check = (n, ok, info) => { console.log((ok ? 'OK   ' : 'FAIL ') + n + (ok ? '' : `  -> ${JSON.stringify(info)}`)); if (!ok) fails.push(n) }
@@ -15,7 +16,7 @@ const [, [cc]] = await call('POST', '/gift-cards/issue', seller, { typeId: ct.id
 const [, at] = await call('POST', '/gift-cards/types', seller, { kind: 'GiftCard', title: 'Screen partner card', unit: 'Money', values: '25000', currency: 'INR', validDays: 90, audience: 'Agencies', useAtBooking: true })
 const target = (await call('GET', '/gift-cards/agencies?q=Premium%20Plus', seller))[1].find((a) => a.agencyName === 'Test Agency - Premium Plus')
 const [, [ac]] = await call('POST', '/gift-cards/issue', seller, { typeId: at.id, value: 25000, holderAgencyId: target.id, paidHow: 'Free / promotion' })
-const listing = (await call('GET', '/inventory', seller))[1].find((i) => i.status === 'Active' && i.title.startsWith('ALL') && i.bookingMode === 'RequestOnly' && i.currency === 'INR' && i.category === 'Airline')
+const listing = await ev.create(seller, `TEST - Gift card concert ${Date.now() % 1e6}`, { mode: 'RequestOnly' })
 check('cards set up', !!cc?.code && !!ac?.code && !!listing)
 
 const br = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true })
@@ -51,8 +52,10 @@ for (const [w, h, tag] of [[1440, 900, 'desk'], [390, 844, 'phone']]) {
   await go('/app/gift-cards?tab=held', buyer)
   check(`${tag}: buyer holds the supplier card`, !!(await p.waitForSelector('[data-gift-held]', { timeout: 8000 }).catch(() => null)))
   await go(`/app/marketplace/${listing.id}`, buyer)
-  const opened = await p.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /^(Book now|Book & pay now|Send booking request)$/.test(x.textContent?.trim() ?? '') && !x.disabled); b?.click(); return !!b })
+  const opened = await p.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /^(Book now|Book & pay now|Send booking request|Choose your seats|Choose tickets|Choose a show)$/.test(x.textContent?.trim() ?? '') && !x.disabled); b?.click(); return !!b })
   await wait(1500)
+  // Events: the total (and what the card pays) comes once a ticket is picked.
+  await p.evaluate(() => { const d = document.querySelector('[role="dialog"]'); const seat = d && [...d.querySelectorAll('button[data-seat]')].find((x) => !x.disabled); if (seat) seat.click(); else [...(d?.querySelectorAll('button[aria-label^="More "]') ?? [])].find((x) => !x.disabled)?.click() }); await wait(1500)
   const pick = await p.evaluate(() => { const el = document.querySelector('[data-gift-pay]'); return el ? el.textContent : null })
   check(`${tag}: booking window offers the gift card`, opened && !!pick && pick.includes('Screen partner card'), { opened, pick })
   if (pick) {

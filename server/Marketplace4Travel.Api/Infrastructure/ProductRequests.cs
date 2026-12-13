@@ -188,7 +188,7 @@ public class ProductRequestService(AppDbContext db, NotificationService notify, 
         var p = await db.ProductRequestPrefs.FirstOrDefaultAsync(x => x.UserId == userId);
         if (p == null) { p = new ProductRequestPref { UserId = userId }; db.ProductRequestPrefs.Add(p); }
         p.Enabled = dto.Enabled;
-        p.Categories = string.Join(",", dto.Categories.Where(c => Enum.TryParse<InventoryCategory>(c, out _)).Distinct());
+        p.Categories = string.Join(",", dto.Categories.Where(c => Enum.TryParse<InventoryCategory>(c, out var k) && Products.IsOn(k)).Distinct());
         p.Places = Cut(string.Join("|", dto.Places.Select(x => x.Trim()).Where(x => x.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).Take(40)), 1000)!;
         p.UpdatedAt = DateTime.UtcNow;
         await db.SaveChangesAsync();
@@ -256,6 +256,7 @@ public class ProductRequestService(AppDbContext db, NotificationService notify, 
             throw new AppException(max == 0 ? "Your plan can't raise product requests." : $"You already have {max} open requests (your plan's limit). Close or cancel one first.");
         if (s.DailyCap > 0 && await db.ProductRequests.CountAsync(r => r.BuyerId == buyerId && r.CreatedAt >= DateTime.UtcNow.AddHours(-24)) >= s.DailyCap)
             throw new AppException($"You have raised {s.DailyCap} requests in the last 24 hours (the daily limit). Try again later.");
+        if (!Products.IsOn(c.Category)) throw new AppException("This platform takes requests for events only.");
         var title = (c.Title ?? "").Trim();
         if (title.Length < 3) throw new AppException("Say what you need (a short title).");
         var today = AgencyTime.EarliestToday;

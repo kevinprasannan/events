@@ -1,4 +1,5 @@
 // Browser test: what the public sees (Teaser by default): short result lists with the "log in / become an agent" note, admin card, phone width.
+// Run on a normally started API with sample data (6 events, so the teaser keeps some back).
 import puppeteer from 'puppeteer-core'
 const BASE = 'http://localhost:5082'
 const out = process.argv[2] ?? '.'
@@ -22,35 +23,23 @@ async function runSearch() {
     }
   }
   const ok = await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /^Search/.test(x.textContent.trim()) && !x.disabled); b?.click(); return !!b })
-  if (!ok) throw new Error('no search button')
+  // Event search runs as soon as its filters change: no Search button there.
+  await new Promise((r) => setTimeout(r, ok ? 300 : 1500))
 }
 
-await step('public bus search: teaser note', async () => {
-  await page.goto(`${BASE}/search?cat=Bus`, { waitUntil: 'networkidle0' })
+await step('public event search: teaser note', async () => {
+  await page.goto(`${BASE}/search?cat=Event`, { waitUntil: 'networkidle0' })
   await page.evaluate(() => localStorage.clear())
-  const r = await page.evaluate(async (d) => (await fetch('/api/public/search/buses', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ from: 'Bengaluru', to: 'Goa', date: d, seats: 1 }) })).json(), day)
-  if (!r.teaser || r.buses.length > 3) throw new Error('not a teaser: ' + JSON.stringify({ t: r.teaser, n: r.buses.length }))
+  const r = await page.evaluate(async () => (await fetch('/api/public/search/events', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })).json())
+  if (!r.teaser || r.events.length > 3 || !r.more) throw new Error('not a teaser: ' + JSON.stringify({ t: r.teaser, n: r.events.length, more: r.more }))
   // Run the search through the page's own form
   await runSearch()
   await waitText('for registered agents')
-  await shot('v1-bus-teaser', true)
-})
-await step('public sightseeing: teaser note', async () => {
-  await page.goto(`${BASE}/search?cat=Sightseeing`, { waitUntil: 'networkidle0' })
-  await runSearch()
-  await waitText('for registered agents')
-  await shot('v2-tour-teaser', true)
-})
-await step('public flights: teaser note', async () => {
-  const d20 = new Date(Date.now() + 20 * 864e5).toISOString().slice(0, 10)
-  await page.goto(`${BASE}/flights?trip=OneWay&legs=DEL-DXB-${d20}&pax=1-0-0`, { waitUntil: 'networkidle0' })
-  await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /^Search/.test(x.textContent.trim()) && !x.disabled); b?.click() })
-  await waitText('for registered agents')
-  await shot('v3-flight-teaser', true)
+  await shot('v1-event-teaser', true)
 })
 await step('phone: teaser fits', async () => {
   await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true })
-  await page.goto(`${BASE}/search?cat=Sightseeing`, { waitUntil: 'networkidle0' })
+  await page.goto(`${BASE}/search?cat=Event`, { waitUntil: 'networkidle0' })
   await runSearch()
   await waitText('for registered agents')
   const w = await page.evaluate(() => document.documentElement.scrollWidth)

@@ -1,7 +1,8 @@
-"""AI cost: bookings earn free AI (owner, 26 Nov 2026). Needs an API with Ai__Simulated=true and sample data (SampleData__Auto=true: the
+"""AI cost: bookings earn free AI (owner, 26 Nov 2026). Needs an API with Ai__Simulated=true and sample data (SampleData__Auto=true, the
 all-products test pair). Off = unchanged; on: free requests a day → credits from confirmed bookings (buyer and seller) → wallet charge (UsageKind Ai),
 refused when nothing can pay, failed AI calls never charged, staff logins share the agency's balance, agencies can't change the rules.
 Usage: python tests/api/aicreditcheck.py [base url, default http://127.0.0.1:5082]"""
+import evkit as ev
 import json, sys, datetime as dt, urllib.request as u, urllib.error
 sys.stdout.reconfigure(encoding='utf-8')
 B = (sys.argv[1] if len(sys.argv) > 1 else 'http://127.0.0.1:5082').rstrip('/') + '/api'
@@ -19,7 +20,13 @@ def call(m, p, t=None, b=None):
 def check(name, ok, info=None):
     print(('OK   ' if ok else 'FAIL ') + name + ('' if ok else f'  -> {info}'))
     if not ok: fails.append(name)
-def login(i, pw='Demo@1234'): return call('POST', '/auth/login', b={'identifier': i, 'password': pw})[1]['token']
+def login(i, pw='Demo@1234'):
+    import time
+    for _ in range(40):  # sample data (staff logins) may still be seeding
+        c, r = call('POST', '/auth/login', b={'identifier': i, 'password': pw})
+        if isinstance(r, dict) and r.get('token'): return r['token']
+        time.sleep(3)
+    raise SystemExit(f'login {i} failed: {c} {r}')
 
 admin = login('admin@marketplace4travel.com', 'Admin@1234')
 seller = login('test.premiumplusapi@test.m4t'); buyer = login('test.basic@test.m4t'); staff = login('asha@staff.m4t')
@@ -48,6 +55,10 @@ rules = {**c0, 'enabled': True, 'freePerDay': 2, 'creditsPerBooking': 3, 'countI
 st, c1 = call('PUT', '/admin/ai/credits', admin, rules)
 check('admin switches it on (free 2 a day, +3 per booking, ₹1 per request)', st == 200 and c1['enabled'] and c1['freePerDay'] == 2 and c1['creditsPerBooking'] == 3 and c1['pricePerRequest'] == 1, (st, c1))
 
+# The events demo data has no past bookings: one confirmed purchase (handshake credit, instant) earns the buyer its credits.
+row = next((i for i in call('GET', '/marketplace?pageSize=200', buyer)[1]['items'] if i['title'].startswith('ALL - ') and i.get('bookingMode') == 'Online'), None)
+st, bk = call('POST', '/bookings', buyer, ev.booking(buyer, row['id'], 1, names=['Asha Rao'])) if row else (0, None)
+check('buyer has a confirmed purchase from the all-products seller', st == 200 and bk['status'] == 'Confirmed', (st, bk, row and row['title']))
 b = bal(buyer)
 check('on: buyer has 2 free today and credits from earlier confirmed bookings (multiple of 3)', b['enabled'] and b['freeLeft'] == 2 and b['credits'] % 3 == 0, b)
 credits0 = b['credits']
@@ -85,13 +96,8 @@ check('Wallet & Services statement has the AI charge (kind Ai)', row and row['am
 # a confirmed booking earns credits for buyer and seller
 seller_before = bal(seller)['credits']
 today = dt.date.today()
-listing = next(i for i in call('GET', '/inventory', seller)[1] if i['status'] == 'Active' and i['bookingMode'] == 'Online' and i['category'] in ('Activity', 'Sightseeing') and not i.get('useRateCalendar'))
-it = call('GET', f"/marketplace/{listing['id']}", buyer)[1]
-day = max(listing['startDate'][:10], (today + dt.timedelta(days=5)).isoformat())
-rate = None
-if (it.get('package') or {}).get('slots'):
-    pk = it['package']; rate = {'optionId': '', 'tour': {'slotId': pk['slots'][0]['id'], 'tickets': {t['id']: 1 for t in (pk.get('tickets') or [])[:1]} or None}}
-st, bk = call('POST', '/bookings', buyer, {'inventoryId': listing['id'], 'quantity': 1, 'travelDate': day, 'travellers': [{'name': 'Ravi'}], 'customerName': 'Ravi', 'customerPhone': '+91 90000 00001', 'notes': None, 'payDirect': False, 'rate': rate})
+listing = ev.create(seller, 'TEST - AI credit concert')   # Online: the handshake buyer books on credit, confirmed at once
+st, bk = call('POST', '/bookings', buyer, ev.booking(buyer, listing['id'], 1, ['Ravi'], phone='+91 90000 00001', customer='Ravi'))
 check('a confirmed booking on credit', st == 200 and bk['status'] == 'Confirmed', (st, bk))
 check('the buyer earns 3 credits', bal(buyer)['credits'] == 3, bal(buyer))
 check('the seller earns 3 credits too', bal(seller)['credits'] == seller_before + 3, (seller_before, bal(seller)))

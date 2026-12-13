@@ -3,6 +3,7 @@
 // travelling in 2 days and cancels it at the end. Desktop + phone.
 // Usage: node tests/e2e/beforetravel.mjs <outDir> [base, default http://localhost:5082]
 import puppeteer from 'puppeteer-core'
+import * as ev from './_evkit.mjs'
 const out = process.argv[2] || '.', base = process.argv[3] || 'http://localhost:5082'
 const fails = []
 const check = (n, ok, info) => { console.log((ok ? 'OK   ' : 'FAIL ') + n + (ok ? '' : `  -> ${JSON.stringify(info)}`)); if (!ok) fails.push(n) }
@@ -10,13 +11,10 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const call = async (m, p, t, b) => { const r = await fetch(`${base}/api${p}`, { method: m, headers: { 'Content-Type': 'application/json', ...(t ? { Authorization: `Bearer ${t}` } : {}) }, body: b ? JSON.stringify(b) : undefined }); const x = await r.text(); return [r.status, x ? JSON.parse(x) : null] }
 const login = async (i, pw = 'Demo@1234') => (await call('POST', '/auth/login', null, { identifier: i, password: pw }))[1].token
 const seller = await login('test.premiumplusapi@test.m4t'), buyer = await login('test.basic@test.m4t'), admin = await login('admin@marketplace4travel.com', 'Admin@1234')
-const inv = (await call('GET', '/inventory', seller))[1]
-const L = inv.filter((i) => i.status === 'Active' && i.category === 'Hotel' && i.currency === 'INR' && !i.useRateCalendar && i.title.startsWith('ALL')).sort((a, b) => (a.bookingMode !== 'Online') - (b.bookingMode !== 'Online'))[0]
-let day = new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10)
-if (L.startDate && day < L.startDate.slice(0, 10)) day = L.startDate.slice(0, 10)
-const [, b] = await call('POST', '/bookings', buyer, { inventoryId: L.id, quantity: 1, travelDate: day, nights: 1, customerName: 'E2E Guest', customerPhone: '+919000000963', travellers: [{ name: 'E2E Guest', age: 30, gender: 'Male' }], rate: null })
+const L = await ev.create(seller, `TEST - Before the event check ${Date.now() % 1e6}`, { event: ev.eventInfo({ days: [2] }), visibility: 'SelectedAgents', selectedAgentIds: (await call('GET', '/inventory/selectable-agents', seller))[1].map((a) => a.id) })
+const [, b] = await call('POST', '/bookings', buyer, await ev.booking(buyer, L.id, 1, { names: ['E2E Guest'], customer: 'E2E Guest', phone: '+919000000963' }))
 if (b.status === 'Pending') await call('POST', `/bookings/${b.id}/confirm`, seller, {})
-check('setup: confirmed hotel booking', (await call('GET', `/bookings/${b.id}`, seller))[1].status === 'Confirmed')
+check('setup: confirmed event booking', (await call('GET', `/bookings/${b.id}`, seller))[1].status === 'Confirmed')
 
 const br = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true })
 for (const [w, h, tag] of [[1440, 900, 'desk'], [390, 844, 'phone']]) {
@@ -30,11 +28,11 @@ for (const [w, h, tag] of [[1440, 900, 'desk'], [390, 844, 'phone']]) {
   const card = await p.waitForSelector('[data-booking-checklist]', { timeout: 10000 }).catch(() => null)
   check(`${tag}: checklist in the booking window`, !!card)
   if (w > 500) {
-    await p.evaluate(() => document.querySelector('[data-check-item="confno"] [data-check-toggle]')?.click()); await wait(500)
-    await p.type('[data-check-item="confno"] [data-check-input]', 'E2E-HCN-88')
-    await p.evaluate(() => document.querySelector('[data-check-item="confno"] [data-check-save]')?.click()); await wait(1500)
-    const st = await p.evaluate(() => document.querySelector('[data-check-item="confno"]')?.getAttribute('data-check-state'))
-    check(`${tag}: supplier ticks the confirmation number`, st === 'done', st)
+    await p.evaluate(() => document.querySelector('[data-check-item="gate"] [data-check-toggle]')?.click()); await wait(500)
+    await p.type('[data-check-item="gate"] [data-check-input]', 'Gate 3, 18:30')
+    await p.evaluate(() => document.querySelector('[data-check-item="gate"] [data-check-save]')?.click()); await wait(1500)
+    const st = await p.evaluate(() => document.querySelector('[data-check-item="gate"]')?.getAttribute('data-check-state'))
+    check(`${tag}: organiser ticks the entry gate`, st === 'done', st)
   }
   await p.evaluate(() => document.querySelector('[data-booking-checklist]')?.scrollIntoView({ block: 'start' })); await wait(400)
   check(`${tag}: no sideways scroll (booking window)`, !(await wide()))

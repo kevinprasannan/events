@@ -34,27 +34,27 @@ check('admin saves the rules', st == 200 and s['fee'] == 49 and s['maxInTalks'] 
 
 # ---- Suppliers opt in by category + place ----
 prefs = lambda t, cats, places: call('PUT', '/product-requests/prefs', t, {'enabled': True, 'categories': cats, 'places': places, 'canReceive': True, 'why': None})
-check('Coastal opts in: holidays in Goa', prefs(coastal, ['Holidays'], ['Goa'])[0] == 200)
-check('Himalaya opts in: holidays anywhere in India', prefs(himalaya, ['Holidays'], ['India'])[0] == 200)
-check('Liberty (USA) opts in: holidays everywhere', prefs(liberty, ['Holidays'], [])[0] == 200)
-check('City Tours opts in: hotels only', prefs(citytours, ['Hotel'], [])[0] == 200)
-st, e = prefs(buyer, ['Holidays'], [])
+check('Coastal opts in: events in Goa', prefs(coastal, ['Event'], ['Goa'])[0] == 200)
+check('Himalaya opts in: events anywhere in India', prefs(himalaya, ['Event'], ['India'])[0] == 200)
+check('Liberty (USA) opts in: events everywhere', prefs(liberty, ['Event'], [])[0] == 200)
+check('City Tours opts in: events in Kerala only', prefs(citytours, ['Event'], ['Kerala'])[0] == 200)
+st, e = prefs(buyer, ['Event'], [])
 check('a Basic agency can\'t receive requests (plan minimum)', st == 400, (st, e))
 
 # ---- The fee is held from the wallet ----
-req = {'category': 'Holidays', 'title': '4N Goa beach holiday, private villa', 'details': 'Honeymoon couple, sea view, airport transfers', 'origin': 'Chennai', 'destination': 'Goa',
+req = {'category': 'Event', 'title': 'NYE beach party Goa, 2 VIP passes', 'details': 'Couple, VIP deck, table near the stage', 'origin': None, 'destination': 'Goa',
        'travelDate': day, 'endDate': None, 'quantity': 1, 'adults': 2, 'children': 0, 'budget': 60000, 'budgetCurrency': 'INR', 'fromInventoryId': None,
-       'fields': [{'label': 'Meal plan', 'value': 'MAP'}, {'label': 'Hotel', 'value': '5 star'}], 'expiryHours': 24}
+       'fields': [{'label': 'Section', 'value': 'VIP deck'}, {'label': 'Seats', 'value': 'Together'}], 'expiryHours': 24}
 adjust = lambda amt: call('POST', f'/admin/deals/accounts/{buyer_id}/adjust', admin, {'amount': amt, 'note': 'test', 'payLaterLimit': None})
 adjust(round(30 - wallet(), 2))
 st, e = call('POST', '/product-requests', buyer, req)
 check('not enough in the wallet: refused with "top up"', st == 400 and 'top up' in e['message'].lower(), (st, e))
 adjust(470)
 check('wallet ready (500)', abs(wallet() - 500) < 0.01, wallet())
-st, info = call('GET', '/product-requests/new-info?category=Holidays', buyer)
+st, info = call('GET', '/product-requests/new-info?category=Event', buyer)
 check('new request info: fee 49, limits by plan', st == 200 and info['fee'] == 49 and info['maxOpen'] == 2 and info['maxInTalks'] == 2, info)
 st, e = call('POST', '/product-requests', buyer, {**req, 'category': 'Visa', 'title': 'Schengen visa for 3'})
-check('no supplier for the product: refused, no fee taken', st == 400 and 'no supplier' in e['message'].lower() and abs(wallet() - 500) < 0.01, (st, e, wallet()))
+check('a removed product (visa): refused, no fee taken', st == 400 and 'events only' in e['message'].lower() and abs(wallet() - 500) < 0.01, (st, e, wallet()))
 st, r = call('POST', '/product-requests', buyer, req)
 check('request raised: sent to the 3 matching suppliers (Goa, India, everywhere)', st == 200 and r['sentTo'] == 3 and r['status'] == 'Open', (st, r if st != 200 else r['sentTo']))
 check('fee held: wallet 500 → 451', r.get('feeStatus') == 'Held' and abs(wallet() - 451) < 0.01, (r.get('feeStatus'), wallet()))
@@ -63,7 +63,7 @@ rid = r['id']
 # ---- Who sees it ----
 inc = lambda t: [x['id'] for x in call('GET', '/product-requests/incoming', t)[1]]
 check('matching suppliers see it', rid in inc(coastal) and rid in inc(himalaya) and rid in inc(liberty))
-check("hotels-only and not-opted-in suppliers don't", rid not in inc(citytours) and rid not in inc(skyline))
+check("a supplier for another place and not-opted-in suppliers don't", rid not in inc(citytours) and rid not in inc(skyline))
 st, e = call('POST', f'/product-requests/{rid}/offer', citytours, {'price': 1000, 'currency': 'INR', 'validHours': 24, 'note': None, 'inventoryId': None})
 check("a supplier it wasn't sent to can't quote", st == 403, (st, e))
 item = next(x for x in call('GET', '/product-requests/incoming', coastal)[1] if x['id'] == rid)
@@ -72,7 +72,7 @@ check('the supplier sees the request details and the buyer, not the fee', item['
 # ---- Offers and declines ----
 st, e = call('POST', f'/product-requests/{rid}/offer', coastal, {'price': 50000, 'currency': 'USD', 'validHours': 24, 'note': None, 'inventoryId': None})
 check('quote must be in a trade currency', st == 400, (st, e))
-st, o1 = call('POST', f'/product-requests/{rid}/offer', coastal, {'price': 50000, 'currency': 'INR', 'validHours': 24, 'note': 'Villa with pool, MAP, transfers', 'inventoryId': None})
+st, o1 = call('POST', f'/product-requests/{rid}/offer', coastal, {'price': 50000, 'currency': 'INR', 'validHours': 24, 'note': 'VIP deck, table for 2, welcome drinks', 'inventoryId': None})
 check('Coastal sends a price with a validity', st == 200 and o1['myOffer']['price'] == 50000 and o1['myOffer']['valid'], (st, o1))
 st, o2 = call('POST', f'/product-requests/{rid}/offer', himalaya, {'price': 52000, 'currency': 'INR', 'validHours': 24, 'note': None, 'inventoryId': None})
 st, o3 = call('POST', f'/product-requests/{rid}/offer', liberty, {'price': 650, 'currency': 'USD', 'validHours': 24, 'note': None, 'inventoryId': None})
@@ -99,13 +99,13 @@ check("no messages before talks", st == 400)
 call('POST', f'/product-requests/{rid}/offers/{cid}/messages', buyer, {'body': 'Can you add a sunset cruise?'})
 st, x = call('POST', f'/product-requests/{rid}/offers/{cid}/messages', coastal, {'body': 'Yes, included at the same price.'})
 check('buyer and supplier talk', st == 200 and len(x['myOffer']['messages']) == 2, (st, x if st != 200 else x['myOffer']['messages']))
-st, x = call('POST', f'/product-requests/{rid}/decline', himalaya, {'reason': 'Villas sold out on these dates'})
+st, x = call('POST', f'/product-requests/{rid}/decline', himalaya, {'reason': 'VIP deck sold out'})
 mine = next(x for x in call('GET', '/product-requests', buyer)[1] if x['id'] == rid)
 h = next(o for o in mine['offers'] if o['id'] == hid)
-check('a supplier withdraws with a reason; it frees a talk slot', h['status'] == 'Withdrawn' and h['reason'] == 'Villas sold out on these dates' and mine['inTalks'] == 1, (h['status'], h['reason'], mine['inTalks']))
+check('a supplier withdraws with a reason; it frees a talk slot', h['status'] == 'Withdrawn' and h['reason'] == 'VIP deck sold out' and mine['inTalks'] == 1, (h['status'], h['reason'], mine['inTalks']))
 
 # ---- Open requests per plan; cancel releases the fee ----
-st, r2 = call('POST', '/product-requests', buyer, {**req, 'title': 'Kerala backwaters 3N'})
+st, r2 = call('POST', '/product-requests', buyer, {**req, 'title': 'Sunburn day pass x4'})
 check('second open request (fee held again: 402)', st == 200 and abs(wallet() - 402) < 0.01, (st, wallet()))
 st, e = call('POST', '/product-requests', buyer, {**req, 'title': 'Third'})
 check("third open request refused (Basic: 2 open)", st == 400 and 'open requests' in e['message'], (st, e))
@@ -121,7 +121,7 @@ trips = call('GET', '/bookings?scope=trips', buyer)[1]
 bk = next((b for b in (trips if isinstance(trips, list) else trips.get('items', [])) if b['reference'] == d['bookingReference']), None)
 check('the booking is at the agreed price (INR 50,000)', bk and abs(bk['totalAmount'] - 50000) < 1, bk and bk['totalAmount'])
 check('fee still held until the supplier confirms', d['feeStatus'] == 'Held' and abs(wallet() - 451) < 0.01)
-st, cf = call('POST', f"/bookings/{d['bookingId']}/confirm", coastal, {'note': None, 'supplierReference': 'GOA-VILLA', 'ticketDetails': None, 'attachmentUrl': None})
+st, cf = call('POST', f"/bookings/{d['bookingId']}/confirm", coastal, {'note': None, 'supplierReference': 'GOA-VIP', 'ticketDetails': None, 'attachmentUrl': None})
 check('Coastal confirms the booking', st == 200 and cf['status'] == 'Confirmed', (st, cf))
 time.sleep(11)
 mine = next(x for x in call('GET', '/product-requests', buyer)[1] if x['id'] == rid)
@@ -130,7 +130,7 @@ st, e = call('POST', f'/product-requests/{rid}/offer', liberty, {'price': 600, '
 check('closed request: no more offers', st == 400)
 
 # ---- To-do, admin list, blocked agency ----
-st, r3 = call('POST', '/product-requests', buyer, {**req, 'title': 'Andaman 5N'})
+st, r3 = call('POST', '/product-requests', buyer, {**req, 'title': 'Comedy night, 6 seats'})
 todo = call('GET', '/todo', coastal)[1]
 check("supplier's to-do: answer the new request", any(i['key'] == f"preq:{r3['id']}" for i in todo['items']), [i['key'] for i in todo['items']][:8])
 st, al = call('GET', '/admin/product-requests', admin)

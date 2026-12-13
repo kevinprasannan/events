@@ -32,9 +32,9 @@ check('only zones from the list', call('PUT', '/account/timezone', liberty, {'ti
 call('PUT', '/admin/product-requests/settings', admin, {'enabled': True, 'fee': 0, 'feeByCategory': {}, 'expiryHours': 48, 'maxExpiryHours': 168, 'maxInTalks': 3, 'dailyCap': 10,
      'maxOpenByPlan': {'Basic': 5, 'BasicPlus': 5, 'Premium': 10, 'PremiumPlus': 15, 'PremiumPlusApi': 20}, 'minSupplierPlan': 'BasicPlus', 'maxQuoteHours': 168, 'blockedAgencyIds': []})
 for t in (desert, liberty):
-    call('PUT', '/product-requests/prefs', t, {'enabled': True, 'categories': ['Holidays'], 'places': [], 'canReceive': True, 'why': None})
+    call('PUT', '/product-requests/prefs', t, {'enabled': True, 'categories': ['Event'], 'places': [], 'canReceive': True, 'why': None})
 day = (datetime.date.today() + datetime.timedelta(days=30)).isoformat()
-st, pr = call('POST', '/product-requests', buyer, {'category': 'Holidays', 'title': 'Dubai 4N family', 'details': None, 'origin': 'Mumbai', 'destination': 'Dubai', 'travelDate': day, 'endDate': None,
+st, pr = call('POST', '/product-requests', buyer, {'category': 'Event', 'title': 'Dubai concert, 3 tickets', 'details': None, 'origin': 'Mumbai', 'destination': 'Dubai', 'travelDate': day, 'endDate': None,
      'quantity': 1, 'adults': 2, 'children': 1, 'budget': None, 'budgetCurrency': None, 'fromInventoryId': None, 'fields': [], 'expiryHours': 24})
 check('request raised', st == 200, (st, pr))
 msg = lambda t: next((n['message'] for n in call('GET', '/notifications?take=20', t)[1]['items'] if n['type'] == 'preq.new'), '')

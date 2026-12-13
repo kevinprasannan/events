@@ -12,9 +12,10 @@ const check = (n, ok, info) => { console.log((ok ? 'OK   ' : 'FAIL ') + n + (ok 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const tok = async (i, p = 'Demo@1234') => (await (await fetch(BASE + '/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identifier: i, password: p }) })).json()).token
 const buyer = await tok('test.basic@test.m4t')
-const list = await (await fetch(BASE + '/api/marketplace?q=Kerala%20Complete', { headers: { Authorization: `Bearer ${buyer}` } })).json()
-const kerala = (list.items ?? list).find((x) => /Kerala Complete/.test(x.title))
-check('sample listing "ALL - Kerala Complete" found', !!kerala, list.items?.length)
+// EventGaruda: the sample event "ALL - Chennai Live Concert" (Online, Test Agency - Premium Plus API; the buyer has a handshake with it).
+const list = await (await fetch(BASE + '/api/marketplace?pageSize=200', { headers: { Authorization: `Bearer ${buyer}` } })).json()
+const kerala = (list.items ?? list).find((x) => /^ALL - Chennai Live Concert/.test(x.title))
+check('sample event "ALL - Chennai Live Concert" found', !!kerala, list.items?.length)
 // Over the credit: the seller lowers Test Agency - Basic's credit to 100 for this test (put back at the end).
 const seller = await tok('test.premiumplusapi@test.m4t')
 const sj = (p, m = 'GET', b) => fetch(BASE + '/api' + p, { method: m, headers: { Authorization: `Bearer ${seller}`, 'Content-Type': 'application/json' }, body: b ? JSON.stringify(b) : undefined }).then((r) => r.json().catch(() => null))
@@ -63,6 +64,12 @@ await page.screenshot({ path: `${out}/mfix-item-m.png` })
 
 // Booking window
 await page.evaluate(() => [...document.querySelectorAll('.mobile-dock button, .mobile-dock a')].find((b) => /Book/.test(b.textContent))?.click()); await wait(1800)
+// pick one ticket so the window has a total (a free seat on the 2D map, else a standing ticket)
+await page.evaluate(() => {
+  const dlg = [...document.querySelectorAll('[role="dialog"]')].pop(); if (!dlg) return
+  const seat = dlg.querySelector('button[data-seat]:not([disabled])')
+  if (seat) seat.click(); else [...dlg.querySelectorAll('button')].find((b) => /^(More|\+)/.test(b.textContent.trim()) || b.getAttribute('aria-label')?.startsWith('More'))?.click()
+}); await wait(800)
 const bw = await page.evaluate(() => {
   const dlg = [...document.querySelectorAll('[role="dialog"]')].pop(); if (!dlg) return null
   const foot = dlg.querySelector('[data-modal-footer]')?.getBoundingClientRect()
@@ -71,7 +78,7 @@ const bw = await page.evaluate(() => {
   const credit = dlg.querySelector('[data-pay-option="credit"]'); const req = dlg.querySelector('[data-pay-option="request"]')
   return { foot: foot && { top: foot.top, bottom: foot.bottom }, vh: window.innerHeight, close: close && { w: close.width, h: close.height }, labelled: !!dlg.getAttribute('aria-labelledby'),
     font: input ? parseFloat(getComputedStyle(input).fontSize) : null, footBtn: dlg.querySelector('[data-modal-footer] button[type=submit]')?.textContent?.trim(),
-    total: dlg.querySelector('[data-footer-total]')?.textContent, creditShort: credit?.dataset.short === '1', creditText: credit?.textContent, reqSelected: req?.className.includes('bg-brand-light'),
+    total: dlg.querySelector('[data-footer-total]')?.textContent, creditShort: credit?.dataset.short === '1', creditText: credit?.textContent, reqSelected: req?.className.includes('border-accent'),
     fabHidden: (() => { const f = document.querySelector('.pay-fab'); return !f || getComputedStyle(f).display === 'none' })() }
 })
 check('booking window open', !!bw, bw)

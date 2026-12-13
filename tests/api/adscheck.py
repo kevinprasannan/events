@@ -4,6 +4,7 @@ agency opt-out, sponsored line in the traveller confirmation, reports, and agenc
 (once per booking), never per view / click, spent only on Wallet & Services or toward a plan.
 Run on fresh demo data: python tests/api/adscheck.py
 """
+import evkit as ev
 import json, sys, urllib.request as u, urllib.error
 from datetime import date, timedelta
 sys.stdout.reconfigure(encoding='utf-8')
@@ -74,12 +75,12 @@ st, r = call('POST', f"/admin/ads/campaigns/{c['id']}/review", admin, {'approve'
 check('admin approves: live', st == 200 and r['status'] == 'Active', (st, r))
 
 items = call('GET', '/marketplace?pageSize=200', buyer)[1]['items']
-goa = next(i for i in items if i['title'].startswith('Goa Beach Escape'))
-manali = next(i for i in items if 'Manali' in (i['origin'] or '') or 'Manali' in i['title'])
+goa = next(i for i in items if i['title'].startswith(ev.FEST))        # Goa (Vagator) festival
+manali = next(i for i in items if i['title'].startswith(ev.COMEDY))    # Mumbai comedy night: another city
 st, ad = call('GET', f"/ads/serve?placement=Website&slug=wanderlust&inventory={goa['id']}")
 check('a Goa product on an agency website shows the Goa ad', st == 200 and ad and ad['campaignId'] == c['id'] and ad['advertiser'] == 'Baga Beach Shack', (st, ad))
 st, none = call('GET', f"/ads/serve?placement=Website&slug=wanderlust&inventory={manali['id']}")
-check('a Manali product does not (city targeting)', st == 204, (st, none))
+check('a Mumbai event does not (city targeting)', st == 204, (st, none))
 st, none = call('GET', f"/ads/serve?placement=Agent")
 check('agent screens are not in this campaign', st == 204, st)
 call('GET', f"/ads/serve?placement=Website&slug=wanderlust&inventory={goa['id']}")
@@ -111,7 +112,7 @@ call('PUT', '/ads/agency', buyer, {'optedOut': False})
 
 # Sponsored line in the traveller's confirmation (Goa booking confirmed by the supplier)
 coastal = login('coastal@demo.m4t')
-st, bk = call('POST', '/bookings', globe, {'inventoryId': goa['id'], 'quantity': 1, 'customerName': 'Traveller', 'customerPhone': '9000000777', 'payDirect': True, 'travellers': [{'name': 'Traveller'}], 'rate': None})
+st, bk = call('POST', '/bookings', globe, ev.booking(globe, goa['id'], 1, ['Traveller'], phone='9000000777', customer='Traveller', payDirect=True))
 before = next(x for x in call('GET', '/admin/ads/campaigns', admin)[1] if x['id'] == c['id'])['impressions']
 call('POST', f"/bookings/{bk['id']}/confirm", coastal, {'note': None, 'supplierReference': 'GOA1', 'ticketDetails': None, 'attachmentUrl': None})
 after = next(x for x in call('GET', '/admin/ads/campaigns', admin)[1] if x['id'] == c['id'])['impressions']
@@ -125,7 +126,7 @@ check('ticket copy issued with an ad: the issuing agency earns 5 points per tick
 call('GET', f"/ads/serve?placement=Ticket&booking={bk['id']}&place=again", coastal)
 check('a second copy of the same ticket earns nothing more', call('GET', '/ads/agency', coastal)[1]['balance'] == 5)
 check("the buyer's agency earns nothing for the supplier's ticket", call('GET', '/ads/agency', globe)[1]['balance'] == 0)
-st, bk2 = call('POST', '/bookings', globe, {'inventoryId': goa['id'], 'quantity': 1, 'customerName': 'T2', 'customerPhone': '9000000778', 'payDirect': True, 'travellers': [{'name': 'T2'}], 'rate': None})
+st, bk2 = call('POST', '/bookings', globe, ev.booking(globe, goa['id'], 1, ['T2'], phone='9000000778', customer='T2', payDirect=True))
 call('GET', f"/ads/serve?placement=Ticket&booking={bk2['id']}", globe)
 check('no points before the booking is confirmed (no ticket issued)', call('GET', '/ads/agency', coastal)[1]['balance'] == 5)
 st, r = call('POST', '/ads/agency/redeem', coastal, {'points': 5})
@@ -152,7 +153,7 @@ ag = call('GET', '/ads/agency', coastal)[1]
 check('paying for the plan spends the points', ag['balance'] == 0 and ag['history'][0]['kind'] == 'Plan' and ag['history'][0]['value'] == 150, ag['history'][:2])
 
 before_earn = call('GET', '/ads/agency', buyer)[1]['earned']
-st, c5 = call('POST', '/admin/ads/campaigns', admin, {**camp, 'name': 'Insurance', 'headline': 'Travel insurance from Rs 99', 'cities': [], 'placements': ['Public'], 'pricing': 'Flat', 'budget': 20000,
+st, c5 = call('POST', '/admin/ads/campaigns', admin, {**camp, 'name': 'Parking', 'headline': 'Event parking from Rs 99', 'cities': [], 'placements': ['Public'], 'pricing': 'Flat', 'budget': 20000,
                                                         'newAdvertiserName': 'SafeTrip', 'newAdvertiserEmail': 'ads@safetrip.example'})
 st2, ad5 = call('GET', '/ads/serve?placement=Public')
 check("Marketplace4Travel's own website shows ads (public placement)", st == 200 and st2 == 200 and ad5['campaignId'] == c5['id'], (st, st2, ad5))

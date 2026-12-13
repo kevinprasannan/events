@@ -33,11 +33,11 @@ globe = next((a for a in found or [] if 'Globe' in a['agencyName']), None)
 check('any agency can be found by name (no handshake)', globe is not None and not globe['handshake'], found)
 
 def issue(t, buyer_id, pay, total=42000, **kw):
-    body = {'buyerId': buyer_id, 'category': 'Airline', 'title': 'Emirates EK 543 MAA → DXB', 'origin': 'Chennai (MAA)', 'destination': 'Dubai (DXB)',
-            'travelDate': day, 'endDate': None, 'quantity': 2, 'total': total, 'currency': 'INR', 'details': '04:30–07:15, T4, 30 kg', 'cost': 38000,
+    body = {'buyerId': buyer_id, 'category': 'Event', 'title': 'Arena Live: A R Rahman, Chennai', 'origin': 'Chennai', 'destination': 'Nehru Indoor Stadium',
+            'travelDate': day, 'endDate': None, 'quantity': 2, 'total': total, 'currency': 'INR', 'details': 'Gold section, row C, seats 11-12, gates open 18:00', 'cost': 38000,
             'travellers': [{'name': 'Ravi Kumar', 'age': 34, 'gender': 'Male', 'documentNumber': None}, {'name': 'Meera Kumar', 'age': 31, 'gender': 'Female', 'documentNumber': None}],
-            'customerName': None, 'customerPhone': '90000 00001', 'customerEmail': None, 'payment': pay, 'paymentReference': kw.get('ref'), 'pnr': 'EKX9Q2',
-            'ticketDetails': '176-1234567890, 176-1234567891', 'notes': None}
+            'customerName': None, 'customerPhone': '90000 00001', 'customerEmail': None, 'payment': pay, 'paymentReference': kw.get('ref'), 'pnr': 'ARL-C1112',
+            'ticketDetails': 'E-tickets ARL-0001, ARL-0002', 'notes': None}
     return call('POST', '/issued-bookings', t, body)
 
 def credit_used():
@@ -45,7 +45,7 @@ def credit_used():
 before = credit_used()
 st, b = issue(seller, basic['id'], 'credit')
 check('on credit: confirmed at once, credit charged, PNR + ticket on it', st == 200 and b['status'] == 'Confirmed' and b['paymentMethod'] == 'Credit' and abs(credit_used() - before - 42000) < 1
-      and b.get('supplierReference') == 'EKX9Q2', (st, b if st != 200 else (b['status'], b['paymentMethod'], b.get('supplierReference'))))
+      and b.get('supplierReference') == 'ARL-C1112', (st, b if st != 200 else (b['status'], b['paymentMethod'], b.get('supplierReference'))))
 check('the customer mobile gets the country code (+91)', st == 200 and (b.get('customerPhone') or '').startswith('+91'), b.get('customerPhone') if isinstance(b, dict) else b)
 check("seller sees its buying cost (38,000)", st == 200 and b.get('costAmount') == 38000, b.get('costAmount') if isinstance(b, dict) else None)
 trips = call('GET', '/bookings?scope=trips', hs)[1]

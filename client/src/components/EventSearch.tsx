@@ -55,6 +55,7 @@ export default function EventSearch({ cacheKey, search, onBook, onView, bookLabe
   const [sport, setSport] = useState(''); const [tournament, setTournament] = useState(''); const [team, setTeam] = useState('')
   const [sCountry, setSCountry] = useState(''); const [sCity, setSCity] = useState('')
   const [from, setFrom] = useState(''); const [to, setTo] = useState('')
+  const [supplier, setSupplier] = useState('')   // '' = all, 'hs' = handshake suppliers only, else a seller id
   const sportsOn = mode === 'sports'
   const events = useMemo(() => all.data?.events ?? [], [all.data])
   const ownSports = useMemo(() => events.filter(isSports), [events])
@@ -64,9 +65,25 @@ export default function EventSearch({ cacheKey, search, onBook, onView, bookLabe
     type: [...new Set(events.map((e) => e.eventType).filter((x): x is string => !!x))].sort(),
     month: [...new Set(events.flatMap((e) => e.shows.map((s) => s.start.slice(0, 7))))].sort(),
   }), [events])
+  // Supplier filter (owner, 24 Nov 2026: "need a filter supplier and hints of indicator of handshake agents"): agents only, where the
+  // supplier is named (agency websites never name it); handshake suppliers (with a credit account) first, marked 🤝.
+  const suppliers = useMemo(() => {
+    const m = new Map<number, { id: number; name: string; hs: boolean }>()
+    for (const e of events) if (e.sellerId != null && e.sellerName) m.set(e.sellerId, { id: e.sellerId, name: e.sellerName, hs: (m.get(e.sellerId)?.hs ?? false) || e.creditAvailable != null })
+    return [...m.values()].sort((a, b) => Number(b.hs) - Number(a.hs) || a.name.localeCompare(b.name))
+  }, [events])
+  const bySupplier = (e: EventOffer) => !supplier || (supplier === 'hs' ? e.creditAvailable != null : String(e.sellerId) === supplier)
+  const supplierSelect = suppliers.length > 1 ? (
+    <Select label={t('Supplier')} value={supplier} onChange={(e) => setSupplier(e.target.value)} data-supplier-filter>
+      <option value="">{t('All suppliers')}</option>
+      {suppliers.some((x) => x.hs) && <option value="hs">🤝 {t('Handshake suppliers only')}</option>}
+      {suppliers.map((x) => <option key={x.id} value={String(x.id)}>{x.hs ? '🤝 ' : ''}{x.name}</option>)}
+    </Select>
+  ) : null
 
   const inDates = (d: string) => (!from || d.slice(0, 10) >= from) && (!to || d.slice(0, 10) <= to)
   const shown: Item[] = events
+    .filter(bySupplier)
     .filter((e) => sportsOn
       ? isSports(e) && same(e.sport, sport) && same(e.tournament, tournament) && (has(e.homeTeam, team) || has(e.awayTeam, team) || has(e.title, team))
         && same(e.country, sCountry) && same(e.city, sCity)
@@ -99,13 +116,15 @@ export default function EventSearch({ cacheKey, search, onBook, onView, bookLabe
             <Input label={t('From')} type="date" min={todayIso()} value={from} onChange={(e) => setFrom(e.target.value)} />
             <Input label={t('To')} type="date" min={from || todayIso()} value={to} onChange={(e) => setTo(e.target.value)} />
             <Select label={t('Sort')} value={sort} onChange={(e) => setSort(e.target.value as 'date' | 'price')}><option value="date">{t('Soonest')}</option><option value="price">{t('Lowest price')}</option></Select>
+            {supplierSelect}
           </div>
         ) : (
-          <div className="grid gap-3 sm:grid-cols-4">
+          <div className={cx('grid gap-3 sm:grid-cols-2', supplierSelect ? 'lg:grid-cols-5' : 'lg:grid-cols-4')}>
             <Select label={t('City')} value={city} onChange={(e) => setCity(e.target.value)}><option value="">{t('Any city')}</option>{opts.city.map((x) => <option key={x}>{x}</option>)}</Select>
             <Select label={t('Type')} value={type} onChange={(e) => setType(e.target.value)}><option value="">{t('All events')}</option>{opts.type.map((x) => <option key={x}>{x}</option>)}</Select>
             <Select label={t('Month')} value={month} onChange={(e) => setMonth(e.target.value)}><option value="">{t('Any month')}</option>{opts.month.map((x) => <option key={x} value={x}>{monthLabel(x)}</option>)}</Select>
             <Select label={t('Sort')} value={sort} onChange={(e) => setSort(e.target.value as 'date' | 'price')}><option value="date">{t('Soonest')}</option><option value="price">{t('Lowest price')}</option></Select>
+            {supplierSelect}
           </div>
         )}
       </div>

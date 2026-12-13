@@ -2,6 +2,7 @@
 // buyer, and Admin → Payments & payouts → MP4 cash forecast. Desktop + phone. Normal API with sample data.
 // Usage: node tests/e2e/cashflow.mjs <outDir> [base, default http://localhost:5082]
 import puppeteer from 'puppeteer-core'
+import * as ev from './_evkit.mjs'
 const out = process.argv[2] || '.', base = process.argv[3] || 'http://localhost:5082'
 const fails = []
 const check = (n, ok, info) => { console.log((ok ? 'OK   ' : 'FAIL ') + n + (ok ? '' : `  -> ${JSON.stringify(info)}`)); if (!ok) fails.push(n) }
@@ -14,8 +15,8 @@ const call = async (m, path, t, b) => { const r = await fetch(`${base}/api${path
 const conn = (await call('GET', '/connections?role=buyers', seller)).find((c) => c.buyer.agencyName === 'Test Agency - Basic' && c.status === 'Accepted')
 const orig = await call('GET', `/agency-accounts/${conn.id}`, seller)
 await call('PUT', `/agency-accounts/${conn.id}/settings`, seller, { payMode: 'Credit', creditLimit: orig.creditLimit, terms: { ...orig.terms, kind: 'Booking', days: 15, from: 'Booked' } })
-const L = (await call('GET', '/inventory', seller)).filter((i) => i.status === 'Active' && i.category === 'Hotel' && i.currency === 'INR' && !i.useRateCalendar && i.title.startsWith('ALL'))[0]
-const bk = await call('POST', '/bookings', buyer, { inventoryId: L.id, quantity: 1, travelDate: new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10), nights: 1, customerName: 'Cashflow E2E', customerPhone: '+919000000967', travellers: [{ name: 'Cashflow E2E', age: 30, gender: 'Male' }], rate: null })
+const L = await ev.create(seller, `TEST - Cashflow E2E concert ${Date.now() % 1e6}`, { event: ev.eventInfo({ days: [30] }), visibility: 'SelectedAgents', selectedAgentIds: (await call('GET', '/inventory/selectable-agents', seller)).map((a) => a.id) })
+const bk = await call('POST', '/bookings', buyer, await ev.booking(buyer, L.id, 1, { names: ['Cashflow E2E'], customer: 'Cashflow E2E', phone: '+919000000967' }))
 if (bk.status === 'Pending') await call('POST', `/bookings/${bk.id}/confirm`, seller, {})
 const br = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true })
 for (const [w, h, tag] of [[1440, 900, 'desk'], [390, 844, 'phone']]) {

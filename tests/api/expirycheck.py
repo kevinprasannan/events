@@ -1,10 +1,11 @@
 """Listing expiry + stop sale before travel (owner, 27 Nov 2026): the seller's cut-off per listing and the admin default per product refuse
 bookings too close to travel, date-wise listings drop closed dates, alerts N days before the last sale time (once each), then Expired = off sale,
-extending the dates puts it back on sale.
-Run on a normally started API with sample data (Development; not with ListingExpiry__Enabled=false):
+extending the dates puts it back on sale. On events: the listing's dates are its shows' dates.
+Run on a normally started API with sample data (Development; listing expiry left on):
 python tests/api/expirycheck.py [base, default http://127.0.0.1:5082]
 """
 import datetime as dt, json, sys, urllib.request as u, urllib.error
+import evkit as ev
 sys.stdout.reconfigure(encoding='utf-8')
 B = (sys.argv[1] if len(sys.argv) > 1 else 'http://127.0.0.1:5082') + '/api'
 fails = []
@@ -35,39 +36,26 @@ def notes(t): return call('GET', '/notifications?take=100', t)[1]['items']
 
 seller = login('test.premiumplusapi@test.m4t'); buyer = login('test.basic@test.m4t'); admin = login('admin@marketplace4travel.com', 'Admin@1234')
 today = dt.date.today()
-KEYS = ('category', 'title', 'description', 'origin', 'destination', 'startDate', 'endDate', 'totalQuantity', 'unit', 'currency', 'netPrice', 'visibility', 'bookingMode',
-        'apiDistribution', 'status', 'attributes', 'images', 'inclusions', 'exclusions', 'cancellationPolicy', 'terms', 'gstPercent', 'agentMarkupType', 'agentMarkup',
-        'handshakeMarkupType', 'handshakeMarkup', 'openMarkupType', 'openMarkup', 'allMarkets', 'markets', 'allowResale', 'advertiseDeal', 'allowPartnerChannels')
-
 # ---- 0. settings ----
 st, v = call('GET', '/admin/listing-expiry', admin)
 check('admin settings: on, alerts 7 and 1 by default, no product cut-off', st == 200 and v['settings']['enabled'] and (v['settings']['alertDays'] or [7, 1]) == [7, 1]
       and not any((v['settings']['cutoffHours'] or {}).values()), (st, v and v.get('settings')))
 orig = v['settings']
 
-mine = call('GET', '/inventory', seller)[1]
-src = next(i for i in mine if i['category'] == 'Activity' and not i['useRateCalendar'] and i['status'] == 'Active')
-full = call('GET', f"/inventory/{src['id']}", seller)[1]
 agents = [a['id'] for a in call('GET', '/inventory/selectable-agents', seller)[1]]
 
 
-def make(title, attrs, start, end, cal=False):
-    b = {k: full[k] for k in KEYS}
-    a = dict(full['attributes'] or {}); a.pop('stopSaleHours', None); a.update(attrs)
-    b.update({'title': title, 'attributes': a, 'totalQuantity': 0 if cal else 20, 'netPrice': 0 if cal else 900, 'bookingMode': 'Online', 'visibility': 'SelectedAgents',
-              'selectedAgentIds': agents, 'startDate': None if cal else D(start), 'endDate': None if cal else D(end), 'useRateCalendar': cal, 'status': 'Active'})
-    st, inv = call('POST', '/inventory', seller, b)
-    assert st in (200, 201), (st, inv)
-    return inv, b
+def make(title, attrs, show_days):
+    inv = ev.create(seller, title, event=ev.event_info(days=show_days), attributes=attrs, visibility='SelectedAgents', selectedAgentIds=agents)
+    return inv, None
 
 
 def book(i, day):
-    return call('POST', '/bookings', buyer, {'inventoryId': i, 'quantity': 1, 'travelDate': D(day), 'travellers': [{'name': 'Pax One'}],
-                                           'customerName': 'Pax One', 'customerPhone': '+91 90000 00001', 'notes': None, 'payDirect': False})
+    return call('POST', '/bookings', buyer, ev.booking(buyer, i, 1, names=['Pax One'], day=D(day), customer='Pax One', phone='+91 90000 00001'))
 
 
 # ---- 1. the seller's own cut-off: 72 hours ----
-inv, body = make('TEST - Expiry check 72h', {'stopSaleHours': '72'}, today + dt.timedelta(days=1), today + dt.timedelta(days=5))
+inv, body = make('TEST - Expiry check 72h', {'stopSaleHours': '72'}, [1, 2, 3, 4, 5])
 L = inv['id']
 check('listing keeps the seller cut-off 72', str((inv.get('attributes') or {}).get('stopSaleHours')) == '72', inv.get('attributes'))
 st, ss = call('GET', f'/listing-expiry/listing/{L}', buyer)
@@ -78,27 +66,21 @@ check('booking 2 days ahead is refused (sales closed)', st == 400 and 'closed' i
 st, r = book(L, today + dt.timedelta(days=5))
 check('booking 5 days ahead is accepted', st == 200, (st, r))
 
-inv2, _ = make('TEST - Expiry check bad value', {'stopSaleHours': 'abc'}, today + dt.timedelta(days=1), today + dt.timedelta(days=40))
+inv2, _ = make('TEST - Expiry check bad value', {'stopSaleHours': 'abc'}, [1, 40])
 check('a non-number cut-off is dropped (product default)', 'stopSaleHours' not in (inv2.get('attributes') or {}), inv2.get('attributes'))
 
 # ---- 2. admin default per product ----
-st, r = call('PUT', '/admin/listing-expiry', admin, {**orig, 'cutoffHours': {'Activity': 24}})
-check('admin sets Activity 24 h', st == 200 and r['settings']['cutoffHours'].get('Activity') == 24, (st, r))
+st, r = call('PUT', '/admin/listing-expiry', admin, {**orig, 'cutoffHours': {'Event': 24}})
+check('admin sets Event 24 h', st == 200 and r['settings']['cutoffHours'].get('Event') == 24, (st, r))
 st, ss = call('GET', f"/listing-expiry/listing/{inv2['id']}", buyer)
 check('listing without its own cut-off uses the product default 24 h', ss['hours'] == 24 and ss['source'] == 'product', ss)
 st, r = book(inv2['id'], today + dt.timedelta(days=1))
 check('booking for tomorrow refused by the product default', st == 400 and 'closed' in json.dumps(r), (st, r))
 st, d = call('GET', '/listing-expiry/defaults', seller)
-check('form defaults show Activity 24 and seller may set', d['cutoffs']['Activity'] == 24 and d['sellerMaySet'], d)
+check('form defaults show Event 24 and seller may set', d['cutoffs']['Event'] == 24 and d['sellerMaySet'], d)
 call('PUT', '/admin/listing-expiry', admin, orig)
 
-# ---- 3. date-wise: each date closes on its own ----
-cal, _ = make('TEST - Expiry check date-wise', {'stopSaleHours': '48'}, None, None, cal=True)
-C = cal['id']
-call('POST', f'/inventory/{C}/rates/bulk', seller, {'from': D(today + dt.timedelta(days=1)), 'to': D(today + dt.timedelta(days=8)), 'weekdays': None, 'netPrice': 1500, 'quantity': 8, 'closed': False})
-st, rates = call('GET', f'/marketplace/{C}/rates?from={D(today)}&to={D(today + dt.timedelta(days=10))}', buyer)
-days = [x['date'][:10] for x in rates] if st == 200 else []
-check('date-wise: dates within 48 h are not offered, later ones are', st == 200 and D(today + dt.timedelta(days=1)) not in days and D(today + dt.timedelta(days=8)) in days, (st, days))
+# (events have no rate calendar: each show date is checked at booking, as in 1.)
 
 # ---- 4. alerts, then expiry ----
 st, r = call('POST', '/admin/listing-expiry/run', admin)
@@ -121,14 +103,15 @@ st, v = call('GET', '/admin/listing-expiry', admin)
 check('admin page lists it under expired', any(x['id'] == L for x in v['expired']), [x['id'] for x in v['expired']][:10])
 
 # ---- 5. extend the dates = back on sale ----
-eb = {k: inv[k] for k in KEYS}; eb.update({'selectedAgentIds': agents, 'useRateCalendar': False, 'endDate': D(today + dt.timedelta(days=30))})
+evb = dict(inv['event']); evb['shows'] = list(evb['shows']) + [{'id': '', 'start': D(today + dt.timedelta(days=30)) + 'T19:00'}]
+eb = ev.listing_body(inv['title'], event=evb, attributes=inv['attributes'], visibility='SelectedAgents', selectedAgentIds=agents)
 st, r = call('PUT', f'/inventory/{L}', seller, eb)
 inv = call('GET', f'/inventory/{L}', seller)[1]
 check('dates extended: Active again', st == 200 and inv['status'] == 'Active', (st, inv['status'], r if st != 200 else ''))
 st, _ = call('GET', f'/marketplace/{L}', buyer)
 check('back on the marketplace', st == 200, st)
 
-for i in (inv2['id'], C, L):
+for i in (inv2['id'], L):
     call('DELETE', f'/inventory/{i}', seller)
 print('\n' + ('ALL OK' if not fails else f'{len(fails)} FAILED: ' + ', '.join(fails)))
 sys.exit(1 if fails else 0)

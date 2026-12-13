@@ -60,7 +60,7 @@ check('admin switches the scanner on (price 5 / scan)', st == 200 and r['enabled
 st, s = call('GET', '/ocr/status', coastal)
 check('Premium Plus agency: 50 free scans', s['available'] and s['freeLeft'] == 50, s)
 st, r = scan(coastal, ctx='anything')
-check('only for visa applications and booking travellers', st == 400, r)
+check('only for booking guests', st == 400, r)
 st, r = scan(coastal)
 check('passport read: name, number, nationality, birth, sex, expiry', st == 200 and r['fullName'] == 'RAVI KUMAR' and r['documentNumber'] == 'Z1234567' and r['nationality'] == 'IND'
       and r['dateOfBirth'] == '1988-04-12' and r['sex'] == 'M' and r['expiryDate'] and r['coveredBy'] == 'free' and not r['charged'], r)
@@ -83,18 +83,11 @@ check('wallet too low for a third scan: refused', st == 400 and 'wallet' in r['m
 st, use = call('GET', '/ocr/usage', buyer)
 check('agency sees its scans and charges', st == 200 and len(use) == 2 and all(x['amount'] == 5 for x in use), use)
 
-# ---------- Visa application context ----------
-items = call('GET', '/marketplace?category=Visa&pageSize=60', globe)[1]['items']
-uae = next(i for i in items if i['title'].startswith('UAE Tourist e-Visa | 30'))
-st, b = call('POST', '/bookings', coastal, {'inventoryId': uae['id'], 'quantity': 1, 'travelDate': None, 'customerName': 'Ravi', 'customerPhone': None, 'notes': None, 'payDirect': True,
-                                            'travellers': [{'name': 'Ravi Kumar'}], 'rate': {'optionId': 'visa', 'guided': False, 'extras': [], 'visa': {'adults': 1, 'children': 0, 'express': False}}})
-app = call('GET', f"/bookings/{b['id']}/visa", coastal)[1]['applications'][0]['id']
-st, r = scan(coastal, ctx='visa', app=app)
-check('scan for a visa application the agency is on', st == 200 and r['documentNumber'], r)
-st, r = scan(globe, ctx='visa', app=app)
-check('another agency cannot scan on that application', st in (400, 404), r)
-st, r = scan(coastal, ctx='visa', app=None)
-check('visa scan needs the application', st == 404, r)
+# ---------- Only booking guests (visas are gone) ----------
+st, r = scan(coastal, ctx='visa', app=1)
+check('a visa context is refused (scanner is for booking guests only)', st == 400 and 'booking guests' in r['message'], r)
+st, r = scan(coastal)
+check('third booking-guest scan today', st == 200 and r['documentNumber'], r)
 
 # ---------- Controls ----------
 call('PUT', '/admin/ocr/settings', admin, {**settings, 'dailyLimit': 3})

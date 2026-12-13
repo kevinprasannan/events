@@ -1,7 +1,8 @@
 """Travellers' documents on any booking: passport / PAN front and back, other IDs, private files, chain parties only, uploader removes;
-package page visa field (included / not included...). Run on fresh demo data: python tests/api/tdoccheck.py
+on an event booking. Run on fresh demo data: python tests/api/tdoccheck.py
 """
 import json, sys, urllib.request as u, urllib.error, uuid
+import evkit as ev
 sys.stdout.reconfigure(encoding='utf-8')
 B = 'http://127.0.0.1:5082/api'
 PDF = b'%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF'
@@ -37,10 +38,9 @@ def login(i, pw='Demo@1234'): return call('POST', '/auth/login', b={'identifier'
 
 buyer = login('buyer@demo.m4t'); coastal = login('coastal@demo.m4t'); globe = login('globe@demo.m4t')
 inv = call('GET', '/inventory', coastal)[1]
-ek = next(i for i in inv if 'EK 511 (Coastal block)' in i['title'])
-st, b = call('POST', '/bookings', buyer, {'inventoryId': ek['id'], 'quantity': 2, 'travelDate': None, 'customerName': 'Ravi', 'customerPhone': None, 'notes': None,
-                                          'travellers': [{'name': 'Ravi Kumar'}, {'name': 'Mala Kumar'}]})
-check('flight booked for two travellers', st == 200, b)
+ek = next(i for i in inv if i['title'].startswith(ev.FEST))
+st, b = call('POST', '/bookings', buyer, ev.booking(buyer, ek['id'], 2, names=['Ravi Kumar', 'Mala Kumar'], customer='Ravi'))
+check('event booked for two guests', st == 200, b)
 st, d = call('GET', f"/bookings/{b['id']}/traveller-docs", buyer)
 check('two travellers, no documents yet', st == 200 and [t['name'] for t in d['travellers']] == ['Ravi Kumar', 'Mala Kumar'] and d['canUpload'] and not d['travellers'][0]['documents'], d)
 st, r = up(buyer, b['id'], {'travellerIndex': 0, 'docType': 'Passport'})
@@ -63,20 +63,6 @@ check('other agencies cannot see or open them', call('GET', f"/bookings/{b['id']
 check('seller cannot delete the buyer\'s upload', call('DELETE', f"/traveller-docs/{docs0[0]['id']}", coastal)[0] == 404, None)
 st, r = call('DELETE', f"/traveller-docs/{docs0[0]['id']}", buyer)
 check('uploader removes it', st == 204 and len(call('GET', f"/bookings/{b['id']}/traveller-docs", buyer)[1]['travellers'][0]['documents']) == 1, st)
-
-# Package visa field
-goa = next(i for i in inv if i['title'].startswith('Goa Beach Escape'))
-full = call('GET', f"/inventory/{goa['id']}", coastal)[1]
-keys = ('category', 'title', 'description', 'origin', 'destination', 'startDate', 'endDate', 'totalQuantity', 'unit', 'currency', 'netPrice', 'visibility', 'bookingMode',
-        'apiDistribution', 'status', 'attributes', 'images', 'inclusions', 'exclusions', 'cancellationPolicy', 'terms', 'gstPercent', 'agentMarkupType', 'agentMarkup',
-        'handshakeMarkupType', 'handshakeMarkup', 'openMarkupType', 'openMarkup', 'allMarkets', 'markets', 'allowResale', 'advertiseDeal', 'allowPartnerChannels')
-base = {k: full[k] for k in keys}; base['selectedAgentIds'] = []
-st, r = call('PUT', f"/inventory/{goa['id']}", coastal, {**base, 'package': {**full['package'], 'visa': 'Not required', 'visaNote': 'Domestic trip'}})
-check('package saves the visa field', st == 200 and r['package']['visa'] == 'Not required' and r['package']['visaNote'] == 'Domestic trip', r if st != 200 else r['package'].get('visa'))
-st, r = call('PUT', f"/inventory/{goa['id']}", coastal, {**base, 'package': {**full['package'], 'visa': 'Maybe'}})
-check('unknown visa value dropped', st == 200 and r['package']['visa'] is None, r if st != 200 else r['package'].get('visa'))
-item = call('GET', f"/marketplace/{goa['id']}", buyer)[1]
-check('buyers see the visa field on the package', 'visa' in (item.get('package') or {}), list((item.get('package') or {}).keys())[:5])
 
 print('\nFAILURES:', ', '.join(fails) if fails else 'none')
 sys.exit(1 if fails else 0)

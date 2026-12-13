@@ -9,6 +9,7 @@
   5. Cancel with a reason; a cancelled card can't be used; admin sees every card.
 Run on a normally started API with sample data: python tests/api/giftcardcheck.py
 """
+import evkit as ev
 import json, sys, datetime as dt, urllib.request as u, urllib.error
 sys.stdout.reconfigure(encoding='utf-8')
 B = 'http://localhost:5082/api'
@@ -84,13 +85,10 @@ check('card given to the agency', st == 200 and ac['holderAgencyId'] == target['
 st, held = call('GET', '/gift-cards/held', buyer)
 check('the agency holds it', st == 200 and any(h['id'] == ac['id'] for h in held), (st, held))
 sid = None
-for i in call('GET', '/inventory', seller)[1]:
-    if i['status'] == 'Active' and i['title'].startswith('ALL') and i['bookingMode'] == 'RequestOnly' and not i['useRateCalendar'] and i['currency'] == 'INR' and i['category'] in ('Airline', 'Visa', 'Holidays', 'Activity', 'Hotel'):
-        listing = i; break
+listing = ev.create(seller, 'TEST - Gift card concert', mode='RequestOnly')   # a request booking, paid separately with the card
 st, usable = call('GET', f"/gift-cards/usable?sellerId={ac['issuerId']}&currency=INR", buyer)
 check('usable with this supplier in INR', st == 200 and any(x['id'] == ac['id'] for x in usable), (st, usable))
-day = max((listing.get('startDate') or '')[:10], (dt.date.today() + dt.timedelta(days=6)).isoformat())
-body = {'inventoryId': listing['id'], 'quantity': 1, 'travelDate': day, 'customerName': 'Gift Test', 'customerPhone': '+919000000942', 'travellers': [{'name': 'Gift Test', 'age': 30, 'gender': 'Male'}], 'rate': None}
+body = ev.booking(buyer, listing['id'], 1, ['Gift Test'], phone='+919000000942', customer='Gift Test')
 st, bk = call('POST', '/bookings', buyer, dict(body, payDirect=True, giftCardId=ac['id']))
 paid = min(50000, bk['totalAmount']) if st == 200 else 0
 check('the booking is paid with the card', st == 200 and bk['paidAmount'] == paid and (bk['paymentStatus'] == 'Paid') == (paid >= bk['totalAmount']), (st, bk if st != 200 else (bk['paidAmount'], bk['totalAmount'], bk['paymentStatus'])))

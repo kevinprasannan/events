@@ -20,7 +20,7 @@ const p = await br.newPage(); const errors = []
 p.on('pageerror', (e) => errors.push(e.message))
 await p.setViewport({ width: 1366, height: 900 })
 await p.goto(B + '/', { waitUntil: 'networkidle2' })
-await p.evaluate(() => [...document.querySelectorAll('button, a')].find((b) => b.textContent.trim() === 'Login / Partner Signup')?.click()); await wait(800)
+await p.evaluate(() => [...document.querySelectorAll('button, a')].find((b) => b.textContent.trim() === 'Sign in')?.click()); await wait(800)
 await p.type('input[autocomplete="username"]', ID); await p.type('input[type="password"]', PW)
 await p.evaluate(() => [...document.querySelectorAll('[role=dialog] button[type=submit]')][0]?.click()); await wait(1500)
 check('after the password the window asks for the code', await p.evaluate(() => !!document.querySelector('[data-two-step]') && /sent a login code/.test(document.querySelector('[data-two-step]').textContent)))

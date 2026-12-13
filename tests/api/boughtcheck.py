@@ -2,6 +2,7 @@
 ... don't show count ... based on the products slow not to do ... CRM available page also"; chose a level badge without the count, availability in the lead).
 Run on a normally started API with sample data: python tests/api/boughtcheck.py
 """
+import evkit as ev
 import json, sys, time, urllib.request as u, urllib.error
 sys.stdout.reconfigure(encoding='utf-8')
 B = 'http://127.0.0.1:5082/api'
@@ -21,12 +22,17 @@ def check(name, ok, info=None):
 def login(i, pw='Demo@1234'): return call('POST', '/auth/login', b={'identifier': i, 'password': pw})[1]['token']
 
 basic = login('test.basic@test.m4t'); admin = login('admin@marketplace4travel.com', 'Admin@1234')
-seller = call('GET', '/auth/me', login('test.premiumplusapi@test.m4t'))[1]
+sellerTok = login('test.premiumplusapi@test.m4t'); seller = call('GET', '/auth/me', sellerTok)[1]
+# Four confirmed purchases from the seller (Online event, the handshake buyer books on credit) = 5/10.
+bought = ev.create(sellerTok, 'TEST - Bought check concert', event=ev.event_info(city='Kochi'))
+for n in range(4):
+    st, bk = call('POST', '/bookings', basic, ev.booking(basic, bought['id'], 1, phone='+91 90000 33440'))
+    check(f'purchase {n + 1} confirmed on credit', st == 200 and bk['status'] == 'Confirmed', (st, bk))
 t0 = time.time(); st, lv = call('GET', '/purchase-history/levels', basic); ms = (time.time() - t0) * 1000
 mine = lv.get(str(seller['id'])) if st == 200 else None
-check('buyer: a level for the supplier it bought from (sample: 4 confirmed = Regular supplier)', mine and mine['level'] in ('Bought before', 'Regular supplier', 'Top supplier for you') and mine['lastAt'], lv)
+check('buyer: a level for the supplier it bought from (4 confirmed = Regular supplier)', mine and mine['level'] in ('Bought before', 'Regular supplier', 'Top supplier for you') and mine['lastAt'], lv)
 check('levels + a score out of 10 only: no counts are sent', st == 200 and all(set(v.keys()) == {'level', 'lastAt', 'score'} and 1 <= v['score'] <= 10 for v in lv.values()), lv)
-check('sample: 4 recent confirmed purchases = 5/10', mine and mine['score'] == 5, mine)
+check('4 recent confirmed purchases = 5/10', mine and mine['score'] == 5, mine)
 print(f'     (levels call {ms:.0f} ms)')
 check('admin gets no levels', call('GET', '/purchase-history/levels', admin)[1] == {})
 st, b2 = call('GET', '/purchase-history/levels', login('globe@demo.m4t'))
@@ -34,9 +40,9 @@ check('another agency gets its own answer (levels only)', st == 200 and isinstan
 
 # Search results carry the seller id the badge needs (search itself unchanged).
 st, me = call('GET', '/auth/me', basic)
-st, res = call('POST', '/search', basic, {'category': 'Holidays', 'place': 'Kochi', 'date': time.strftime('%Y-%m-%d', time.gmtime(time.time() + 20 * 86400)), 'quantity': 2})
-offers = [o for r in (res.get('results', []) if isinstance(res, dict) else []) for o in r['offers']]
-check('product search offers carry sellerId', st == 200 and any(o.get('sellerId') == seller['id'] for o in offers), (st, [o.get('sellerId') for o in offers][:5]))
+st, res = call('POST', '/search/events', basic, {})
+offers = [o for e in (res.get('events', []) if isinstance(res, dict) else []) for o in ([e] + (e.get('offers') or []))]
+check('event search results carry sellerId', st == 200 and any(o.get('sellerId') == seller['id'] for o in offers), (st, [o.get('sellerId') for o in offers][:5]))
 
 # Availability inside a lead
 st, nl = call('POST', '/crm/leads', basic, {'title': 'Kerala family', 'contactName': 'Leela', 'contactPhone': '+91 90000 33445', 'destination': 'Kochi', 'pax': 2, 'source': 'Phone'})

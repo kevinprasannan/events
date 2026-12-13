@@ -10,6 +10,7 @@ manual payments at level 2):
 Run on a normally started API with sample data: python tests/api/accountcheck.py
 (the online-payment step completes only with Payments__Provider=Simulated)   (puts the account back as it was at the end)
 """
+import evkit as ev
 import json, sys, uuid, struct, zlib, datetime as dt, urllib.request as u, urllib.error
 sys.stdout.reconfigure(encoding='utf-8')
 B = 'http://localhost:5082/api'
@@ -50,16 +51,12 @@ check('seller opens the account', st == 200 and orig['iAmSeller'], (st, orig))
 st, x = call('GET', f'/agency-accounts/{cid}', login('test.premium@test.m4t'))
 check("another agency can't open it", st == 404, (st, x))
 
-inv = call('GET', '/inventory', seller)[1]
-online = sorted([i for i in inv if i['status'] == 'Active' and i['title'].startswith('ALL') and i['bookingMode'] == 'Online' and not i['useRateCalendar'] and i['currency'] == 'INR'
-                 and i['category'] in ('Hotel', 'Visa', 'Airline') and not i.get('rateCard')], key=lambda i: (['Visa', 'Hotel', 'Airline'].index(i['category']), i['netPrice']))
-check('an instant (Online) listing to book', len(online) > 0, [i['title'] for i in inv if i['bookingMode'] == 'Online'][:5])
-L = online[0]
+# A fresh instant (Online) event of the seller with shows spread over the coming months (bookings pick the show near the wanted day).
+L = ev.create(seller, f'TEST - Account check concert {stamp}', event=ev.event_info(days=[2, 10] + list(range(30, 181, 10)), price=2500))
+check('an instant (Online) listing to book', L['bookingMode'] == 'Online', L['bookingMode'])
 def book(day_offset=10, pay_direct=False):
-    day = max((L.get('startDate') or '')[:10], (dt.date.today() + dt.timedelta(days=day_offset)).isoformat())
-    if L.get('endDate') and day > L['endDate'][:10]: day = L['endDate'][:10]
-    return call('POST', '/bookings', buyer, {'inventoryId': L['id'], 'quantity': 1, 'travelDate': day, 'customerName': 'Account Traveller', 'customerPhone': '+919000000961',
-                                            'payDirect': pay_direct, 'travellers': [{'name': 'Account Traveller', 'age': 35, 'gender': 'Male'}], 'rate': None})
+    day = (dt.date.today() + dt.timedelta(days=day_offset)).isoformat()
+    return call('POST', '/bookings', buyer, ev.booking(buyer, L['id'], 1, ['Account Traveller'], phone='+919000000961', customer='Account Traveller', day=day, payDirect=pay_direct))
 def save(mode, terms, limit=None):
     base = {'kind': 'Booking', 'days': 0, 'from': 'Booked', 'cycle': 'Monthly', 'stopWhenOverdue': True, 'remind': True, 'remindBefore': 2, 'remindEvery': 3}
     return call('PUT', f'/agency-accounts/{cid}/settings', seller, {'payMode': mode, 'terms': {**base, **terms}, 'creditLimit': limit})
@@ -100,7 +97,7 @@ check('cancelled: the money is back in the balance', abs(a['advance'] - before) 
 
 # ---------- Credit + pay before travel: overdue stops credit ----------
 st, a = save('Credit', {'kind': 'Booking', 'from': 'BeforeTravel', 'days': 5})
-check('seller sets Credit, pay 5 days before travel', st == 200 and a['termsText'] == 'Pay 5 days before travel', (st, a and a['termsText']))
+check('seller sets Credit, pay 5 days before the event', st == 200 and a['termsText'] == 'Pay 5 days before the event', (st, a and a['termsText']))
 st, x = call('POST', f'/connections/{cid}/payments', seller, {'amount': 10_000_000, 'reference': f'BIG{stamp}', 'reason': 'x'})
 check('a credit-only account refuses more than is owed', st == 400, (st, x))
 st, b3 = book(day_offset=2)

@@ -45,13 +45,13 @@ call('PUT', '/admin/trip-tracker', admin, {'enabled': False, 'plans': all_plans}
 
 # products + payment settings
 check('enabled without products refused', call('PUT', '/admin/trip-tracker', admin, {'enabled': True, 'plans': all_plans, 'products': []})[0] == 400)
-check('paid without a price refused', call('PUT', '/admin/trip-tracker', admin, {'enabled': True, 'plans': all_plans, 'products': ['Holidays'], 'pricing': 'per_booking', 'price': 0})[0] == 400)
-st, v = call('PUT', '/admin/trip-tracker', admin, {'enabled': True, 'plans': all_plans, 'products': ['Holidays', 'Sightseeing'], 'pricing': 'per_booking', 'price': 25, 'freePerPlan': {'PremiumPlusApi': 10}})
-check('admin saves products + per-booking price', st == 200 and v['settings']['products'] == ['Holidays', 'Sightseeing'] and v['settings']['price'] == 25, v)
+check('paid without a price refused', call('PUT', '/admin/trip-tracker', admin, {'enabled': True, 'plans': all_plans, 'products': ['Event'], 'pricing': 'per_booking', 'price': 0})[0] == 400)
+st, v = call('PUT', '/admin/trip-tracker', admin, {'enabled': True, 'plans': all_plans, 'products': ['Event'], 'pricing': 'per_booking', 'price': 25, 'freePerPlan': {'PremiumPlusApi': 10}})
+check('admin saves products + per-booking price', st == 200 and v['settings']['products'] == ['Event'] and v['settings']['price'] == 25, v)
 a = call('GET', '/trip-tracker', ag)[1]
-check('agency sees products and its price (10 free, then 25)', a['products'] == ['Holidays', 'Sightseeing'] and '10 free' in a['priceText'] and '25' in a['priceText'], a)
+check('agency sees products and its price (10 free, then 25)', a['products'] == ['Event'] and '10 free' in a['priceText'] and '25' in a['priceText'], a)
 check('add-ons card shows the tracker price', any(i['key'] == 'trip-tracker' and '25' in i['price'] for i in call('GET', '/addons', ag)[1]['items']))
-call('PUT', '/admin/trip-tracker', admin, {'enabled': False, 'plans': all_plans, 'products': ['Holidays']})
+call('PUT', '/admin/trip-tracker', admin, {'enabled': False, 'plans': all_plans, 'products': ['Event']})
 
 print('\n' + (f'{len(fails)} FAILED: {", ".join(fails)}' if fails else 'ALL OK'))
 sys.exit(1 if fails else 0)

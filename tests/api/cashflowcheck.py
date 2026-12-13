@@ -6,6 +6,7 @@ Seller Test Agency - Premium Plus API, buyer Test Agency - Basic: "pay within 15
   - admin: MP4's forecast answers (fee bills, renewals, pay later in; payouts, refunds, resale out), "maybe" renewals not counted; agencies can't open it.
 Run on a normally started API with sample data: python tests/api/cashflowcheck.py   (cancels its booking, puts the terms back)
 """
+import evkit as ev
 import json, sys, datetime as dt, urllib.request as u, urllib.error
 sys.stdout.reconfigure(encoding='utf-8')
 B = 'http://localhost:5082/api'
@@ -40,11 +41,8 @@ cid = conn['id']
 orig = call('GET', f'/agency-accounts/{cid}', seller)[1]
 call('PUT', f'/agency-accounts/{cid}/settings', seller, {'payMode': 'Credit', 'creditLimit': orig['creditLimit'],
     'terms': {'kind': 'Booking', 'days': 15, 'from': 'Booked', 'cycle': 'Monthly', 'stopWhenOverdue': False, 'remind': False, 'remindBefore': 2, 'remindEvery': 3}})
-inv = call('GET', '/inventory', seller)[1]
-L = sorted([i for i in inv if i['status'] == 'Active' and i['category'] == 'Hotel' and i['currency'] == 'INR' and not i['useRateCalendar'] and i['title'].startswith('ALL')],
-           key=lambda i: i['bookingMode'] != 'Online')[0]
-st, b = call('POST', '/bookings', buyer, {'inventoryId': L['id'], 'quantity': 1, 'travelDate': (dt.date.today() + dt.timedelta(days=40)).isoformat(), 'nights': 1,
-                                         'customerName': 'Cashflow Guest', 'customerPhone': '+919000000966', 'travellers': [{'name': 'Cashflow Guest', 'age': 30, 'gender': 'Male'}], 'rate': None})
+L = ev.create(seller, 'TEST - Cashflow check concert', event=ev.event_info(days=40))
+st, b = call('POST', '/bookings', buyer, ev.booking(buyer, L['id'], 1, ['Cashflow Guest'], phone='+919000000966', customer='Cashflow Guest'))
 check('credit booking made', st == 200 and b.get('paymentMethod') == 'Credit', (st, b))
 bid = b['id']
 if b['status'] == 'Pending': call('POST', f'/bookings/{bid}/confirm', seller, {})

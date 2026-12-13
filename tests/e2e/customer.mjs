@@ -9,7 +9,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const api = async (m, p, t) => { const r = await fetch(BASE + '/api' + p, { method: m, headers: { 'Content-Type': 'application/json', ...(t ? { Authorization: 'Bearer ' + t } : {}) } }); return r.json().catch(() => null) }
 const tok = async (i) => (await (await fetch(BASE + '/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identifier: i, password: 'Demo@1234' }) })).json()).token
 const globe = await tok('globe@demo.m4t'); const coastal = await tok('coastal@demo.m4t')
-const inv = (await api('GET', '/inventory', coastal)).find((i) => i.status === 'Active' && !i.useRateCalendar && i.category === 'Holidays')
+const inv = (await api('GET', '/marketplace?pageSize=200', globe)).items.find((i) => i.title.startsWith('Sunset Beats Festival'))
 
 const browser = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--no-sandbox'] })
 const page = await browser.newPage(); const errors = []
@@ -26,10 +26,10 @@ check('typing part of the phone suggests the customer', hit.some((t) => t.includ
 const btn = (await page.$$('[role=listbox] button'))[0]; if (btn) await btn.click(); await wait(500)
 const vals = await page.evaluate(() => [...document.querySelectorAll('input')].map((i) => i.value))
 check('picking fills name, phone and email', vals.includes('Ravi Menon') && (vals.includes('9845011223') || vals.includes('+91 98450 11223')) && vals.includes('ravi.menon@example.com'), vals.filter(Boolean).slice(0, 8))
-check('offers the travellers of the last booking', await page.evaluate(() => document.body.textContent.includes('Use the travellers from their last booking')))
-for (const b of await page.$$('button')) if ((await b.evaluate((e) => e.textContent)).includes('Use the travellers from their last booking')) { await b.click(); break }
+check('offers the guests of the last booking', await page.evaluate(() => document.body.textContent.includes('Use the guests from their last booking')))
+for (const b of await page.$$('button')) if ((await b.evaluate((e) => e.textContent)).includes('Use the guests from their last booking')) { await b.click(); break }
 await wait(400)
-check('travellers filled', (await page.evaluate(() => [...document.querySelectorAll('input')].filter((i) => i.value === 'Ravi Menon').length)) >= 2)
+check('guests filled', (await page.evaluate(() => [...document.querySelectorAll('input')].filter((i) => i.value === 'Ravi Menon').length)) >= 2)
 await page.screenshot({ path: `${out}/customer-lookup.png` })
 check('no page errors', errors.length === 0, errors)
 await browser.close()

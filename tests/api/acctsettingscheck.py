@@ -3,6 +3,7 @@ which he needs"): the agency's own settings (financial year, tax number, state, 
 what posts automatically) and admin's (per-agency access and exports, country tax rules). Run on a normally started API with sample data.
 Usage: python tests/api/acctsettingscheck.py
 """
+import evkit as ev
 import json, sys, datetime as dt, urllib.request as u, urllib.error
 sys.stdout.reconfigure(encoding='utf-8')
 B = 'http://localhost:5082/api'
@@ -51,13 +52,8 @@ check('a read-only staff login can\'t change the settings', call('PUT', '/accoun
 
 # ---- switch off sales posting, then a new sale is not posted until switched on again ----
 call('PUT', '/accounts/settings', seller, {**saved, 'autoSales': False})
-listing = next(i for i in call('GET', '/inventory', seller)[1] if i['status'] == 'Active' and i['bookingMode'] == 'Online' and i['category'] in ('Activity', 'Sightseeing') and not i.get('useRateCalendar'))
-it = call('GET', f"/marketplace/{listing['id']}", buyer)[1]
-day = max(listing['startDate'][:10], (today + dt.timedelta(days=5)).isoformat())
-rate = None
-if (it.get('package') or {}).get('slots'):
-    pk = it['package']; rate = {'optionId': '', 'tour': {'slotId': pk['slots'][0]['id'], 'tickets': {t['id']: 1 for t in (pk.get('tickets') or [])[:1]} or None}}
-st, b = call('POST', '/bookings', buyer, {'inventoryId': listing['id'], 'quantity': 1, 'travelDate': day, 'travellers': [{'name': 'Ravi'}], 'customerName': 'Ravi', 'customerPhone': '+91 90000 00001', 'notes': None, 'payDirect': False, 'rate': rate})
+listing = ev.create(seller, 'TEST - Accounts settings concert')   # Online: the handshake buyer books on credit, confirmed at once
+st, b = call('POST', '/bookings', buyer, ev.booking(buyer, listing['id'], 1, ['Ravi'], phone='+91 90000 00001', customer='Ravi'))
 ref = b.get('reference') if st == 200 else None
 check('a confirmed sale on credit', st == 200 and b['status'] == 'Confirmed', (st, b))
 day_q = f'/accounts/report/daybook?currency=INR&from=2000-01-01&to={far}&type=Sale'

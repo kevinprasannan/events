@@ -12,7 +12,7 @@ const get = async (path, tok) => (await fetch(B + '/api' + path, { headers: { Au
 const n = Date.now() % 1000000
 const name = `Interest e2e ${n}`
 const [rs] = await post('/auth/register', { title: 'Mr', firstName: 'Arun', lastName: 'K', agencyName: name, email: `inte2e${n}@example.org`, phone: `97${String(n).padStart(8, '0')}`,
-  password: 'Travel#2026x', city: 'Chennai', country: 'India', marketCode: 'IN', heardFrom: 'Google', businessType: 'Promoter', interest: { wants: 'sell', products: ['Hotel', 'Holidays'], plan: 'PremiumPlus', needs: ['website', 'crm'] } })
+  password: 'Travel#2026x', city: 'Chennai', country: 'India', marketCode: 'IN', heardFrom: 'Google', businessType: 'Promoter', interest: { wants: 'sell', products: ['Event'], plan: 'PremiumPlus', needs: ['website', 'crm'] } })
 check('sign-up with interest', rs === 200 || rs === 202, rs)
 const [, a] = await post('/auth/login', { identifier: 'admin@marketplace4travel.com', password: 'Admin@1234' })
 const tok = a.token
@@ -27,14 +27,14 @@ await p.setViewport({ width: 1440, height: 900 })
 await p.goto(B + '/about'); await p.evaluate((x) => localStorage.setItem('m4t.token', x), tok)
 await p.goto(`${B}/admin/agents?q=${encodeURIComponent(name)}`, { waitUntil: 'networkidle2' }); await wait(1200)
 const line = await p.$$eval('[data-interest-line]', (xs) => xs.map((x) => x.textContent)).catch(() => [])
-check('row shows "Wants: Sell · Hotels, Holidays …" + Ready badge', line.some((t) => /Wants:.*Sell.*Hotels, Holidays.*Premium Plus/.test(t) && /Ready/.test(t)), line)
+check('row shows "Wants: Sell · Events …" + Ready badge', line.some((t) => /Wants:.*Sell.*Events.*Network/.test(t) && /Ready/.test(t)), line)
 await p.click(`.table [data-open-agency="${id}"]`); await wait(1200)
 check('click opens the panel', !!(await p.$(`[data-agency-interest="${id}"]`)))
 check('address has ?open=', p.url().includes(`open=${id}`), p.url())
 const wanted = await p.$eval('[data-interest-wanted]', (x) => x.textContent).catch(() => '')
-check('wanted at sign-up: sell, products, plan, needs', /Sell my own products/.test(wanted) && /Hotels, Holidays/.test(wanted) && /Premium Plus/.test(wanted) && /My own booking website/.test(wanted), wanted)
+check('wanted at sign-up: sell, products, plan, needs', /Sell my own products/.test(wanted) && /Events/.test(wanted) && /Network/.test(wanted) && /My own booking website/.test(wanted), wanted)
 const now = await p.$eval('[data-interest-now]', (x) => x.textContent).catch(() => '')
-check('what they are now: plan + trial + status', /Premium Plus/.test(now) && /Free trial/.test(now) && /Active|Pending/.test(now), now)
+check('what they are now: plan + trial + status', /Network/.test(now) && /Free trial/.test(now) && /Active|Pending/.test(now), now)
 check('needs wanted vs using: website wanted, not using', (await p.$eval('[data-need="website"]', (x) => x.getAttribute('data-using') + '|' + x.textContent).catch(() => '')).startsWith('no|'))
 check('products table', !!(await p.$('[data-interest-products]')))
 await p.screenshot({ path: `${out}/agencyinterest.png` })

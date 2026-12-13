@@ -3,6 +3,7 @@
 // for now (the buyer's turn on the counter offer). Desktop + phone; the booking is cancelled at the end.
 // Usage: node tests/e2e/timeline.mjs <outDir> [base, default http://localhost:5082]
 import puppeteer from 'puppeteer-core'
+import * as ev from './_evkit.mjs'
 const out = process.argv[2] || '.', base = process.argv[3] || 'http://localhost:5082'
 const fails = []
 const check = (n, ok, info) => { console.log((ok ? 'OK   ' : 'FAIL ') + n + (ok ? '' : `  -> ${JSON.stringify(info)}`)); if (!ok) fails.push(n) }
@@ -11,13 +12,11 @@ const call = async (m, p, t, b) => { const r = await fetch(`${base}/api${p}`, { 
 const login = async (i) => (await call('POST', '/auth/login', null, { identifier: i, password: 'Demo@1234' }))[1].token
 const seller = await login('test.premiumplusapi@test.m4t'), buyer = await login('test.premiumplus@test.m4t')
 const day = new Date(Date.now() + 5 * 864e5).toISOString().slice(0, 10)
-const mine = (await call('GET', '/inventory', seller))[1].filter((i) => i.status === 'Active' && i.title.startsWith('ALL') && ['RequestOnly', 'Offline'].includes(i.bookingMode) && !i.useRateCalendar
-  && ['Visa', 'Holidays', 'Activity', 'Sightseeing', 'Helicopter', 'Hotel', 'Airline'].includes(i.category))
+const L = await ev.create(seller, `TEST - Timeline screen concert ${Date.now() % 1e6}`, { mode: 'RequestOnly', event: ev.eventInfo({ days: [5] }) })
 let bk = null
-for (const f of mine) {
-  const d = f.startDate && f.startDate.slice(0, 10) > day ? f.startDate.slice(0, 10) : day
-  const [st, r] = await call('POST', '/bookings', buyer, { inventoryId: f.id, quantity: 1, travelDate: d, customerName: 'Timeline Screen', customerPhone: '+919000000932', payDirect: true, travellers: [{ name: 'Timeline Screen', age: 30, gender: 'Male' }], rate: null })
-  if (st === 200 && r.status === 'Pending') { bk = r; break }
+{
+  const [st, r] = await call('POST', '/bookings', buyer, await ev.booking(buyer, L.id, 1, { customer: 'Timeline Screen', phone: '+919000000932', payDirect: true, travellers: [{ name: 'Timeline Screen', age: 30, gender: 'Male' }] }))
+  if (st === 200 && r.status === 'Pending') bk = r
 }
 check('a request to show', !!bk)
 if (bk) {

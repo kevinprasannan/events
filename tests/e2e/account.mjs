@@ -4,6 +4,7 @@
 // run (two people approve it) and puts it back. Desktop + phone.
 // Usage: node tests/e2e/account.mjs <outDir> [base, default http://localhost:5082]
 import puppeteer from 'puppeteer-core'
+import * as ev from './_evkit.mjs'
 const out = process.argv[2] || '.', base = process.argv[3] || 'http://localhost:5082'
 const fails = []
 const check = (n, ok, info) => { console.log((ok ? 'OK   ' : 'FAIL ') + n + (ok ? '' : `  -> ${JSON.stringify(info)}`)); if (!ok) fails.push(n) }
@@ -22,7 +23,7 @@ const claim = (await call('GET', `/payment-claims?connectionId=${cid}`, seller))
 if (claim && claim.status !== 'Approved') await call('POST', `/payment-claims/${claim.id}/approve`, manager, { note: null, amount: orig.creditUsed + 20000 })
 const acct = (await call('GET', `/agency-accounts/${cid}`, buyer))[1]
 check('setup: Both with a top-up balance', acct.payMode === 'Both' && acct.advance >= 20000, [acct.payMode, acct.advance])
-const listing = (await call('GET', '/inventory', seller))[1].filter((i) => i.status === 'Active' && i.title.startsWith('ALL') && i.bookingMode === 'Online' && !i.useRateCalendar && i.currency === 'INR' && i.category === 'Visa' && i.netPrice < 15000)[0]
+const listing = await ev.create(seller, `TEST - Account check concert ${Date.now() % 1e6}`, { visibility: 'SelectedAgents', selectedAgentIds: (await call('GET', '/inventory/selectable-agents', seller))[1].map((a) => a.id) })
 
 const br = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true })
 for (const [w, h, tag] of [[1440, 900, 'desk'], [390, 844, 'phone']]) {
@@ -60,7 +61,9 @@ for (const [w, h, tag] of [[1440, 900, 'desk'], [390, 844, 'phone']]) {
 
   if (listing) {
     await go(`/app/marketplace/${listing.id}`, buyer)
-    await p.evaluate(() => [...document.querySelectorAll('button, a')].filter((b) => b.offsetParent && /^\s*(Book|Book now|Book this)\b/i.test(b.textContent ?? '')).pop()?.click()); await wait(2500)
+    await p.evaluate(() => [...document.querySelectorAll('button, a')].filter((b) => b.offsetParent && /^\s*(Book|Book now|Book this|Choose your seats|Choose tickets|Choose a show)\b/i.test(b.textContent ?? '')).pop()?.click()); await wait(2500)
+    // Events: the total (and the top-up note) comes once a ticket is picked.
+    await p.evaluate(() => { const d = document.querySelector('[role="dialog"]'); const seat = d && [...d.querySelectorAll('button[data-seat]')].find((x) => !x.disabled); if (seat) seat.click(); else [...(d?.querySelectorAll('button[aria-label^="More "]') ?? [])].find((x) => !x.disabled)?.click() }); await wait(2500)
     const note = await p.evaluate(() => document.querySelector('[data-from-topup]')?.textContent ?? '')
     check(`${tag}: booking window: "Paid from your top-up balance"`, /top-up balance/.test(note), note)
     await p.evaluate(() => document.querySelector('[data-from-topup]')?.scrollIntoView({ block: 'center' })); await wait(300)

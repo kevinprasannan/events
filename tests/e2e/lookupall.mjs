@@ -1,4 +1,4 @@
-// Customer look-up on every agent form with a customer (23 Nov 2026): airline fare booking, new visa request, CRM enquiry, booked outside.
+// Customer look-up on every agent form with a customer (23 Nov 2026): the event booking window, CRM enquiry, booked outside.
 // Adds a saved customer for Globe (Kiran Das, 99887 76655, two travellers) and types part of the phone into each form.
 // Usage: node tests/e2e/lookupall.mjs [outDir]
 import puppeteer from 'puppeteer-core'
@@ -49,29 +49,14 @@ if (await lookup('Booked outside', 'Customer')) {
   check('Booked outside: customer and travellers filled', v.includes('Kiran Das') && v.includes('Kiran Das, Lata Das'), v.filter(Boolean))
 }
 
-// 3. New visa request
-await page.goto(BASE + '/app/visas', { waitUntil: 'networkidle2' }); await wait(800)
-await clickText('button', 'New visa request'); await wait(800)
-if (await lookup('New visa request', 'Customer mobile')) {
+// 3. Event booking window (the agent's listing booking form)
+const fest = (await api('GET', '/marketplace?pageSize=200', skyline)).items.find((i) => i.title.startsWith('Sunset Beats Festival'))
+await page.goto(`${BASE}/app/marketplace/${fest.id}?book=1`, { waitUntil: 'networkidle2' }); await wait(1500)
+if (await lookup('Event booking', 'Customer mobile')) {
   const v = await values()
-  check('New visa request: name and phone filled', v.includes('Kiran Das') && v.includes('9988776655'), v.filter(Boolean))
+  check('Event booking: name and phone filled', v.includes('Kiran Das') && (v.includes('9988776655') || v.some((x) => /99887 ?76655/.test(x))), v.filter(Boolean))
 }
-await page.screenshot({ path: `${out}/lookup-visa.png` })
-
-// 4. Airline fare booking (flight search → pick a fare → booking form)
-const fl = (await api('GET', '/inventory', skyline)).find((i) => i.category === 'Airline' && i.status === 'Active' && i.availableQuantity > 2 && /\(([A-Z]{3})\)/.test(i.origin ?? '') && /\(([A-Z]{3})\)/.test(i.destination ?? ''))
-const code = (s) => s.match(/\(([A-Z]{3})\)/)[1]
-const day = (fl.startDate ?? '').slice(0, 10)
-await page.goto(`${BASE}/app/flights?trip=OneWay&legs=${code(fl.origin)}-${code(fl.destination)}-${day}&pax=2-0-0`, { waitUntil: 'networkidle2' }); await wait(1500)
-const picked = await page.evaluate(() => { const b = [...document.querySelectorAll('main button')].find((x) => /^(Book|Select)/.test(x.textContent.trim())); if (b) b.click(); return b?.textContent.trim() })
-await wait(800)
-const cont = await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /^(Continue|Book)/.test(x.textContent.trim()) && !x.disabled); if (b && !document.querySelector('label') ) b.click(); return !!b })
-await wait(800)
-if (await lookup(`Flight booking (${picked}, ${cont})`, 'Customer mobile')) {
-  const v = await values()
-  check('Flight booking: contact and both passengers filled', v.includes('9988776655') && v.filter((x) => x === 'Kiran Das').length >= 2 && v.includes('Lata Das'), v.filter(Boolean))
-}
-await page.screenshot({ path: `${out}/lookup-flight.png` })
+await page.screenshot({ path: `${out}/lookup-event.png` })
 
 check('no page errors', errors.length === 0, errors)
 await browser.close()

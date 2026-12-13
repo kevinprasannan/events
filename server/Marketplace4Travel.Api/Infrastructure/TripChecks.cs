@@ -76,6 +76,7 @@ public class TripCheckService(AppDbContext db, IMemoryCache cache, NotificationS
         InventoryCategory.Event =>
         [
             S("tickets", "E-tickets issued", 2, auto: "ticket"),
+            S("gate", "Entry gate and gates-open time", 2, v: true, hint: "e.g. Gate 3, gates open 18:30"),
             B("sent", "Tickets sent to the guests", 1, "voucher"),
         ],
         _ => [],

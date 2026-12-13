@@ -1,5 +1,6 @@
 """Customer look-up (owner, 23 Nov 2026): typing a phone / email / name finds the agency's own customers (saved list, past bookings, CRM, website
 orders); a booking remembers its customer with the travellers (no passport details); other agencies never see them."""
+import evkit as ev
 import json, sys, urllib.request as u, urllib.error
 sys.stdout.reconfigure(encoding='utf-8')
 B = 'http://127.0.0.1:5082/api'
@@ -20,9 +21,9 @@ def check(name, ok, info=None):
 def login(i, pw='Demo@1234'): return call('POST', '/auth/login', b={'identifier': i, 'password': pw})[1]['token']
 
 globe = login('globe@demo.m4t'); other = login('buyer@demo.m4t'); coastal = login('coastal@demo.m4t')
-inv = next(i for i in call('GET', '/inventory', coastal)[1] if i['status'] == 'Active' and not i['useRateCalendar'] and i['availableQuantity'] > 2 and i['category'] == 'Holidays')
-st, bk = call('POST', '/bookings', globe, {'inventoryId': inv['id'], 'quantity': 2, 'travelDate': (inv.get('startDate') or '')[:10] or None, 'payDirect': True,
-    'customerName': 'Ravi Menon', 'customerPhone': '+91 98450 11223', 'customerEmail': 'RAVI.Menon@Example.com',
+inv = ev.find(globe, ev.FEST)   # Coastal's festival: an open-network request for Global Getaways
+body = ev.booking(globe, inv['id'], 2, payDirect=True)
+st, bk = call('POST', '/bookings', globe, {**body, 'customerName': 'Ravi Menon', 'customerPhone': '+91 98450 11223', 'customerEmail': 'RAVI.Menon@Example.com',
     'travellers': [{'name': 'Ravi Menon', 'age': 34, 'gender': 'Male', 'documentNumber': 'P1234567'}, {'name': 'Meera Menon', 'age': 31, 'gender': 'Female', 'documentNumber': 'P7654321'}]})
 check('a booking with the customer email', st in (200, 201) and bk.get('customerEmail') == 'ravi.menon@example.com', (st, bk if st >= 400 else bk.get('customerEmail')))
 
@@ -39,7 +40,7 @@ check("another agency never sees this agency's customers", st2 == 200 and not an
 check('fewer than 3 characters: no search', call('GET', '/customers/lookup?q=98', globe)[1] == [])
 
 # CRM enquiry as a source
-st, lead = call('POST', '/crm/leads', globe, {'title': 'Kerala trip', 'contactName': 'Anita Rao', 'contactPhone': '9123400099', 'contactEmail': 'anita@example.com', 'company': None, 'destination': 'Kochi',
+st, lead = call('POST', '/crm/leads', globe, {'title': 'Goa festival passes', 'contactName': 'Anita Rao', 'contactPhone': '9123400099', 'contactEmail': 'anita@example.com', 'company': None, 'destination': 'Goa',
     'travelDate': None, 'pax': 2, 'value': None, 'currency': None, 'priority': None, 'tags': [], 'assignedTo': None, 'source': None, 'notes': None, 'nextFollowUpAt': None})
 st, r = call('GET', '/customers/lookup?q=91234', globe)
 check('CRM enquiries are found too', st == 200 and any(x['name'] == 'Anita Rao' and x['source'] == 'CRM' for x in r), r)

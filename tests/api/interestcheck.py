@@ -26,7 +26,7 @@ view = call('GET', '/admin/signup-interest', admin)[1]
 orig = view['settings']
 check('admin saves settings (14-day trial on Premium)', call('PUT', '/admin/signup-interest/settings', admin, {**orig, 'enabled': True, 'wantsRequired': True, 'trialDays': 14, 'trialPlans': ['BasicPlus', 'Premium', 'PremiumPlus']})[0] == 200)
 o = call('GET', '/public/signup-interest')[1]
-check('sign-up form options (16 products, 6 plans)', o['enabled'] and len(o['products']) == 16 and len(o['plans']) == 6 and o['trialDays'] == 14, o)
+check('sign-up form options (events only, 6 plans)', o['enabled'] and [p['value'] for p in o['products']] == ['Event'] and len(o['plans']) == 6 and o['trialDays'] == 14, o)
 
 def register(interest, ref=None):
     n = random.randint(10_000_000, 99_999_999)
@@ -38,7 +38,7 @@ def register(interest, ref=None):
 
 st, r, _ = register(None)
 check('no buy / sell answer = refused', st == 400 and 'buy, sell or both' in str(r), (st, r))
-st, r, email = register({'wants': 'sell', 'products': ['Hotel', 'Holidays', 'Nonsense'], 'plan': 'Premium', 'volume': '11-50', 'staff': '2-5', 'needs': ['website', 'crm']})
+st, r, email = register({'wants': 'sell', 'products': ['Event', 'Hotel', 'Nonsense'], 'plan': 'Premium', 'volume': '11-50', 'staff': '2-5', 'needs': ['website', 'crm']})
 check('sign-up with answers accepted', st in (200, 202), (st, r))
 users = call('GET', f'/admin/users?q={email}', admin)[1]
 u = (users.get('items') if isinstance(users, dict) else users)[0]
@@ -46,8 +46,8 @@ if u.get('emailUnconfirmed'): call('POST', f"/admin/users/{u['id']}/confirm-emai
 check('free trial: the picked plan (Premium) for 14 days', u['plan'] == 'Premium' and u['planExpiresAt'], u)
 leads = call('GET', f'/admin/signup-interest?q={email}', admin)[1]['items']
 lead = leads[0] if leads else {}
-check('admin lead list: answers kept, unknown product dropped', lead and lead['interest']['wants'] == 'sell' and lead['interest']['products'] == ['Hotel', 'Holidays'] and lead['interest']['needs'] == ['website', 'crm'], lead)
-check('…trial active and "ready to upgrade" → Premium Plus (website)', lead.get('trialActive') and lead.get('ready') and lead.get('suggested') == 'PremiumPlus', lead)
+check('admin lead list: answers kept, unknown / removed products dropped', lead and lead['interest']['wants'] == 'sell' and lead['interest']['products'] == ['Event'] and lead['interest']['needs'] == ['website', 'crm'], lead)
+check('…trial active and "ready to upgrade" → their own pick (website comes with every paid plan)', lead.get('trialActive') and lead.get('ready') and lead.get('suggested') == 'Premium', lead)
 check('ready filter includes it', any(x['id'] == lead.get('id') for x in call('GET', '/admin/signup-interest?ready=true', admin)[1]['items']))
 check('buy-only filter excludes it', not any(x['id'] == lead.get('id') for x in call('GET', '/admin/signup-interest?wants=buy', admin)[1]['items']))
 notes = call('GET', '/notifications', admin)[1]
@@ -64,11 +64,11 @@ notes = call('GET', '/notifications', admin)[1]
 items = notes.get('items', notes) if isinstance(notes, dict) else notes
 check('buy-only sign-up: admins get "New sign-up" with what it wants', any(x.get('type') == 'signup.new' and 'buy for my customers' in x.get('message', '') and x.get('link') == f"/admin/agents?open={u2['id']}" for x in items[:40]), [x.get('title') for x in items[:5]])
 br = call('GET', f"/admin/signup-interest/brief?ids={u['id']},{u2['id']}", admin)[1]
-check('Agents line: seller "Sell · Hotels, Holidays …", ready', br.get(str(u['id']), {}).get('text', '').startswith('Sell · Hotels, Holidays') and br[str(u['id'])]['ready'], br)
+check('Agents line: seller "Sell · Events …", ready', br.get(str(u['id']), {}).get('text', '').startswith('Sell · Events') and br[str(u['id'])]['ready'], br)
 check('Agents line: buyer "Buy", not ready', br.get(str(u2['id']), {}).get('text') == 'Buy' and not br[str(u2['id'])]['ready'], br)
 st, ag = call('GET', f"/admin/signup-interest/agency/{u['id']}", admin)
 check('agency panel: wanted + now', st == 200 and ag['interest']['wants'] == 'sell' and ag['now']['plan'] == 'Premium' and ag['trialActive'], ag)
-check('agency panel: website wanted, not using; products wanted listed', any(n['key'] == 'website' and n['wanted'] and n['using'] is False for n in ag.get('needs', [])) and [p['key'] for p in ag.get('products', []) if p['wanted']] == ['Hotel', 'Holidays'], ag.get('needs'))
+check('agency panel: website wanted, not using; products wanted listed', any(n['key'] == 'website' and n['wanted'] and n['using'] is False for n in ag.get('needs', [])) and [p['key'] for p in ag.get('products', []) if p['wanted']] == ['Event'], ag.get('needs'))
 check('agency panel: agencies refused', call('GET', f"/admin/signup-interest/agency/{u['id']}", login('buyer@demo.m4t'))[0] == 403)
 
 # the agency's own view (log in after confirming)
@@ -78,7 +78,7 @@ if st == 200:
     tok = lg['token']
     mine = call('GET', '/account/interest', tok)[1]
     check('agency: dashboard nudge shows its trial', mine['showNudge'] and mine['trialActive'] and mine['trialUntil'], mine)
-    st, s2 = call('PUT', '/account/interest', tok, {'wants': 'both', 'products': ['Visa'], 'plan': 'PremiumPlusApi', 'volume': None, 'staff': None, 'needs': ['api']})
+    st, s2 = call('PUT', '/account/interest', tok, {'wants': 'both', 'products': ['Event'], 'plan': 'PremiumPlusApi', 'volume': None, 'staff': None, 'needs': ['api']})
     check('agency edits its answers', st == 200 and s2['mine']['interest']['wants'] == 'both' and s2['mine']['suggested'] == 'PremiumPlusApi', s2)
 else:
     check('agency can log in to see its nudge', False, (st, lg))

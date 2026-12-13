@@ -21,7 +21,7 @@ def login(i, pw='Demo@1234'): return call('POST', '/auth/login', b={'identifier'
 
 admin = login('admin@marketplace4travel.com', 'Admin@1234'); agent = login('globe@demo.m4t'); other = login('buyer@demo.m4t')
 st, s = call('GET', '/admin/ai/settings', admin)
-check('admin: the AI features (incl. the AI Travel Planner, 27 Nov 2026), test mode on', st == 200 and [f['key'] for f in s['features']] == ['search', 'writer', 'assistant', 'insights', 'planner', 'support', 'translate'] and s['simulated'], (st, s))
+check('admin: the AI features (the trip planner went with the travel products), test mode on', st == 200 and [f['key'] for f in s['features']] == ['search', 'writer', 'assistant', 'insights', 'support', 'translate'] and s['simulated'], (st, s))
 
 st, k = call('PUT', '/admin/ai/settings', admin, {'features': s['features'], 'claudeKey': 'sk-ant-test-123456789abcd', 'clearClaudeKey': False})
 check('Claude key saved encrypted (only the last 4 shown)', st == 200 and k['claudeKeySet'] and k['claudeKeyLast4'] == 'abcd' and 'sk-ant' not in json.dumps(k), k)
@@ -32,20 +32,20 @@ check('per feature: provider Claude, model, limit; the key stays', srch['provide
 
 st, stat = call('GET', '/ai/status', agent)
 check('agent: AI search available', st == 200 and stat['search'] is None, stat)
-st, p = call('POST', '/ai/parse', agent, {'text': 'Goa 4N for 2 adults in Dec under 60k, sea view hotel'})
-check('plain words read into a request: holidays, Goa, 4 nights, 2 adults, budget 60,000', st == 200 and p['category'] == 'Holidays' and p['destination'] == 'Goa'
-      and p['nights'] == 4 and p['adults'] == 2 and p['budget'] == 60000 and p['travelDate'] and p['endDate'], p)
+st, p = call('POST', '/ai/parse', agent, {'text': '4 tickets for the Goa music festival in Dec, under 20k, VIP if possible'})
+check('plain words read into a request: event, Goa, 4 tickets, budget 20,000', st == 200 and p['category'] == 'Event' and p['destination'] == 'Goa'
+      and p['quantity'] == 4 and p['adults'] == 4 and p['budget'] == 20000 and p['travelDate'], p)
 check('a summary to show the agent', 'Goa' in p.get('summary', ''), p.get('summary'))
-st, p2 = call('POST', '/ai/parse', agent, {'text': 'Need hotel rooms in Dubai for 4 people'})
-check('another product: hotel in Dubai', st == 200 and p2['category'] == 'Hotel' and p2['destination'] == 'Dubai', p2)
+st, p2 = call('POST', '/ai/parse', agent, {'text': 'Need comedy show seats in Dubai for 6 people, even a flight or hotel word stays an event'})
+check('only the products on: still an event, in Dubai, 6 guests', st == 200 and p2['category'] == 'Event' and p2['destination'] == 'Dubai' and p2['quantity'] == 6, p2)
 st, e = call('POST', '/ai/parse', agent, {'text': 'x'})
 check('too short: asked for more', st == 400)
-call('POST', '/ai/parse', agent, {'text': 'Kerala 5N family'})
-st, e = call('POST', '/ai/parse', agent, {'text': 'Manali 3N for 4'})
+call('POST', '/ai/parse', agent, {'text': 'Kerala concert, family of 4'})
+st, e = call('POST', '/ai/parse', agent, {'text': 'Mumbai comedy night for 4'})
 check('daily limit per agency (3) reached', st == 409 and '3 AI requests' in e['message'], (st, e))
-st, p3 = call('POST', '/ai/parse', other, {'text': 'Bali 5N honeymoon'})
+st, p3 = call('POST', '/ai/parse', other, {'text': 'Bengaluru stand-up, 2 seats'})
 check('another agency still has its own limit', st == 200, (st, p3))
-st, e = call('POST', '/ai/parse', admin, {'text': 'Goa 4N'})
+st, e = call('POST', '/ai/parse', admin, {'text': 'Goa festival passes'})
 check('admins do not use the agent AI search', st == 403)
 
 st, us = call('GET', '/admin/ai/usage', admin)
@@ -54,7 +54,7 @@ check('every AI call is logged (agency, feature, provider)', st == 200 and len([
 off = [{**f, 'enabled': False} if f['key'] == 'search' else f for f in k['features']]
 call('PUT', '/admin/ai/settings', admin, {'features': off, 'claudeKey': None, 'clearClaudeKey': False})
 st, stat = call('GET', '/ai/status', other)
-st2, e = call('POST', '/ai/parse', other, {'text': 'Goa 4N'})
+st2, e = call('POST', '/ai/parse', other, {'text': 'Goa festival passes'})
 check('switched off: status says why, parse refused', stat['search'] and 'switched off' in stat['search'] and st2 == 409, (stat, st2))
 on = [{**f, 'enabled': True, 'perAgencyDaily': 30} if f['key'] == 'search' else f for f in k['features']]
 st, k = call('PUT', '/admin/ai/settings', admin, {'features': on, 'claudeKey': None, 'clearClaudeKey': True})

@@ -4,6 +4,7 @@ MP4 admin sets targets per product and per account manager, agencies their own (
 for a known day (Super admin ?at=); a confirmed booking moves the actuals; reaching a target stamps it and alerts once; behind-pace alert once
 a day; weekly summary; copy last month. Run on a normally started API with sample data. Usage: python tests/api/targetscheck.py
 (BASE=http://localhost:5097 for another copy)."""
+import evkit
 import json, os, sys, time, calendar, datetime as dt, urllib.request as u, urllib.error
 sys.stdout.reconfigure(encoding='utf-8')
 B = os.environ.get('BASE', 'http://localhost:5082') + '/api'
@@ -48,7 +49,7 @@ buyer_id = call('GET', '/auth/me', buyer)[1]['id']; seller_id = call('GET', '/au
 check('the buying agency gets Fiona as account manager', call('PUT', f'/admin/users/{buyer_id}/manager', admin, {'managerId': fin['id']})[0] == 200)
 
 # ---- the listing to sell ----
-listing = next(i for i in call('GET', '/inventory', seller)[1] if i['status'] == 'Active' and i['bookingMode'] == 'Online' and i['category'] in ('Activity', 'Sightseeing') and not i.get('useRateCalendar'))
+listing = evkit.create(seller, 'TEST - Targets check concert ' + dt.datetime.now().strftime('%H%M%S'), event=evkit.event_info(days=5))
 cat = CAT[listing['category']]
 
 # ---- admin: product + manager + overall targets (value and count) ----
@@ -132,13 +133,8 @@ check('targets updated', call('PUT', '/targets', seller, {'month': month, 'items
 # the manager's bookings target = what Fiona's agency has so far + 1, so this booking reaches it
 call('PUT', '/admin/targets', admin, {'month': month, 'items': [{'kind': 'manager', 'refId': fin['id'], 'currency': 'INR', 'valueTarget': 900000000, 'countTarget': int(mgr['count']['actual']) + 1}], 'replace': False})
 call('POST', '/admin/targets/run', admin)   # stamps anything already reached by sample data, so the next run shows only this booking
-day = max(listing['startDate'][:10], (dt.date.today() + dt.timedelta(days=5)).isoformat())
 def book(tok, extra=None):
-    it = call('GET', f"/marketplace/{listing['id']}", tok, h=extra)[1] or {}
-    rate = None
-    if (it.get('package') or {}).get('slots'):
-        pk = it['package']; rate = {'optionId': '', 'tour': {'slotId': pk['slots'][0]['id'], 'tickets': {t['id']: 1 for t in (pk.get('tickets') or [])[:1]} or None}}
-    return call('POST', '/bookings', tok, {'inventoryId': listing['id'], 'quantity': 1, 'travelDate': day, 'travellers': [{'name': 'Ravi'}], 'customerName': 'Ravi', 'customerPhone': '+91 90000 00001', 'notes': None, 'payDirect': False, 'rate': rate}, h=extra)
+    return call('POST', '/bookings', tok, evkit.booking(tok, listing['id'], 1, names=['Ravi'], customer='Ravi', phone='+91 90000 00001'), h=extra)
 st, bk = book(buyer)
 check('a confirmed marketplace booking (buyer managed by Fiona)', st == 200 and bk['status'] == 'Confirmed', (st, bk))
 amt = bk['totalAmount'] if st == 200 else 0

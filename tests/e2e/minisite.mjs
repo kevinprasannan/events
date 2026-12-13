@@ -1,5 +1,5 @@
-// Mini-sites on screen (2 Dec 2026): a bus-routes product site and an event site made through the API, then opened at /e/{address} on
-// desktop and phone (hero, countdown, notice board, routes / timetable, booking link to the seller's own site, no sideways scroll), the
+// Mini-sites on screen (2 Dec 2026): a product site with three events and an event site made through the API, then opened at /e/{address} on
+// desktop and phone (hero, countdown, notice board, event cards, booking link to the seller's own site, no sideways scroll), the
 // agency's editor and Admin → Mini-sites. Cleans up after itself. Normal API with sample data.
 // Usage: node tests/e2e/minisite.mjs <outDir> [base]
 import puppeteer from 'puppeteer-core'
@@ -17,24 +17,24 @@ const S0 = (await (await fetch(B + '/api/admin/mini-sites', { headers: A })).jso
 await fetch(B + '/api/admin/mini-sites/settings', { method: 'PUT', headers: A, body: JSON.stringify({ ...S0, maxSites: Math.max(S0.maxSites, 20), eventPrice: 0, productMonthly: 0 }) })
 const api = async (m, p, b) => { const r = await fetch(B + '/api' + p, { method: m, headers: S, body: b ? JSON.stringify(b) : undefined }); return { st: r.status, j: await r.json().catch(() => null) } }
 const picks = (await api('GET', '/mini-sites/listings')).j.filter((p) => p.status === 'Active')
-const buses = picks.filter((p) => p.category === 'Bus'), tour = picks.find((p) => p.category === 'Activity' || p.category === 'Sightseeing')
+const buses = picks.filter((p) => p.category === 'Event' && p.title.startsWith('ALL - ')).slice(0, 3), tour = buses[0]  // names kept from the travel version
 const stamp = String(Date.now()).slice(-6)
 const busSite = (await api('POST', '/mini-sites', {
-  kind: 'Product', template: 'auto', slug: `nilgiri-bus-${stamp}`, title: 'Nilgiri Express Buses', tagline: 'Daily AC sleepers across Tamil Nadu and Kerala', primaryColor: '#0b6e4f', accentColor: '#f59e0b',
+  kind: 'Product', template: 'auto', slug: `chennai-shows-${stamp}`, title: 'Chennai Live Shows', tagline: 'Concerts, festivals and matches in Chennai', primaryColor: '#0b6e4f', accentColor: '#f59e0b',
   contactPhone: '+91 90000 00002', whatsApp: '+91 90000 00002',
   listings: [...buses.map((b, i) => ({ id: b.id, mode: i === 0 ? 'site' : 'redirect', url: i === 0 ? null : 'https://example.com/book' }))],
-  notices: [{ title: 'Ghat road closed after 20:00 on 5 Dec', text: 'Night buses leave 1 hour earlier.', level: 'urgent' }, { title: 'New boarding point at Ooty bus stand', level: 'info' }],
-  content: { highlights: [{ icon: '🛏️', title: 'AC sleepers', text: 'Clean, on time' }, { icon: '📍', title: 'Live tracking', text: 'Share with family' }, { icon: '💺', title: 'Pick your seat', text: 'Lower, upper, ladies' }],
-    faqs: [{ q: 'Can I change my seat?', a: 'Yes, up to 6 hours before departure.' }], infos: [{ title: 'Luggage', text: '2 bags per passenger.' }] },
+  notices: [{ title: 'Gate 3 closed after 20:00 on 5 Dec', text: 'Use Gate 1 for late entry.', level: 'urgent' }, { title: 'New parking at the stadium', level: 'info' }],
+  content: { highlights: [{ icon: '🎤', title: 'Live acts', text: 'Every weekend' }, { icon: '🎟️', title: 'E-tickets', text: 'Scan at the gate' }, { icon: '💺', title: 'Pick your seat', text: 'From the venue plan' }],
+    faqs: [{ q: 'Can I change my seat?', a: 'Yes, up to 6 hours before the show.' }], infos: [{ title: 'Bags', text: 'Small bags only.' }] },
 })).j.site
 await api('POST', `/mini-sites/${busSite.id}/status`, { status: 'Live' })
 const start = new Date(Date.now() + 9 * 86400000)
 const evSite = (await api('POST', '/mini-sites', {
-  kind: 'Event', template: 'event', slug: `kumbh-${stamp}`, title: 'Kumbh Mela 2027 · Stays & Transfers', tagline: 'Tent stays, transfers and guided Sangam visits', eventStart: start.toISOString().slice(0, 16), eventEnd: new Date(start.getTime() + 3 * 86400000).toISOString().slice(0, 16),
-  venueName: 'Triveni Sangam', venueAddress: 'Prayagraj, Uttar Pradesh', primaryColor: '#7c2d12', accentColor: '#ea580c', listings: tour ? [{ id: tour.id, mode: 'site' }] : [],
-  notices: [{ title: 'Shahi Snan: roads closed from 03:00', text: 'Walk from Gate 4; shuttles every 10 minutes.', level: 'urgent', pinned: true }],
-  content: { schedule: [{ day: 'Day 1', time: '04:00', title: 'Shahi Snan (royal bath)' }, { day: 'Day 1', time: '18:30', title: 'Ganga aarti' }, { day: 'Day 2', time: '09:00', title: 'Akhara visits' }],
-    infos: [{ title: 'What to carry', text: 'ID card, warm clothes, a torch.' }], faqs: [{ q: 'Is the tent heated?', a: 'Yes, every tent has a heater.' }] },
+  kind: 'Event', template: 'event', slug: `hills-fest-${stamp}`, title: 'Hills Music Fest 2027', tagline: 'Three days of live music by the lake', eventStart: start.toISOString().slice(0, 16), eventEnd: new Date(start.getTime() + 3 * 86400000).toISOString().slice(0, 16),
+  venueName: 'Ooty Lake grounds', venueAddress: 'Ooty, Tamil Nadu', primaryColor: '#7c2d12', accentColor: '#ea580c', listings: tour ? [{ id: tour.id, mode: 'site' }] : [],
+  notices: [{ title: 'Lake road closed from 15:00', text: 'Walk from Gate 4; shuttles every 10 minutes.', level: 'urgent', pinned: true }],
+  content: { schedule: [{ day: 'Day 1', time: '16:00', title: 'Gates open' }, { day: 'Day 1', time: '18:30', title: 'Opening act' }, { day: 'Day 2', time: '17:00', title: 'Headliner' }],
+    infos: [{ title: 'What to carry', text: 'ID card, warm clothes, a torch.' }], faqs: [{ q: 'Is there seating?', a: 'Lawn seating; bring a mat.' }] },
 })).j.site
 await api('POST', `/mini-sites/${evSite.id}/status`, { status: 'Live' })
 
@@ -51,14 +51,11 @@ try {
       redirect: document.querySelectorAll('[data-mini-action="redirect"]').length, site: document.querySelectorAll('[data-mini-action="site"]').length,
       highlights: document.querySelectorAll('[data-mini-highlights] > div').length, wide: document.documentElement.scrollWidth,
     }))
-    check(`${tag}: bus site uses the routes template`, bus.tpl === 'bus' && bus.routes === buses.length, bus)
-    check(`${tag}: urgent notice bar + notice board`, bus.urgent.includes('Ghat road') && bus.notices === 2, bus)
+    check(`${tag}: product site of events uses the event / general template`, ['event', 'general'].includes(bus.tpl), bus)
+    check(`${tag}: urgent notice bar + notice board`, bus.urgent.includes('Gate 3') && bus.notices === 2, bus)
     check(`${tag}: book here + "book on our website" buttons`, bus.site === 1 && bus.redirect === buses.length - 1, bus)
     check(`${tag}: no sideways scroll`, bus.wide <= w + 2, bus.wide)
     await p.screenshot({ path: `${out}/minisite-bus-${tag}.png`, fullPage: true })
-    const [tt] = await p.$$('xpath/.//button[normalize-space(.)="Timetable"]')
-    if (tt) { await tt.click(); await wait(500) }
-    check(`${tag}: timetable view`, !!(await p.$('[data-mini-timetable]')))
 
     await p.goto(`${B}/e/${evSite.slug}`, { waitUntil: 'networkidle2' }); await wait(1500)
     const ev = await p.evaluate(() => ({
@@ -85,7 +82,7 @@ try {
   check('Mini-sites page lists the sites', (await a.$$('[data-mini-row]')).length >= 2)
   await a.screenshot({ path: `${out}/minisite-list.png` })
   await a.goto(`${B}/app/mini-sites/${evSite.id}`, { waitUntil: 'networkidle2' }); await wait(1200)
-  check('editor opens with the templates', (await a.$$('[data-template]')).length === 9)
+  check('editor opens with the templates', (await a.$$('[data-template]')).length === 3)
   const [lt] = await a.$$('xpath/.//*[@role="tab" and starts-with(normalize-space(.), "Notices")] | .//button[starts-with(normalize-space(.), "Notices")]')
   if (lt) { await lt.click(); await wait(400) }
   check('notices editor', !!(await a.$('[data-mini-notices-editor]')))

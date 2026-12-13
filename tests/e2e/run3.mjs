@@ -20,7 +20,7 @@ const step = async (name, fn) => { try { await fn(); console.log('OK  ', name) }
 async function login(id, pw = 'Demo@1234') {
   await page.goto(BASE, { waitUntil: 'networkidle0' }); await page.evaluate(() => localStorage.clear())
   await page.goto(BASE, { waitUntil: 'networkidle0' })
-  await clickText('button', 'Login / Partner Signup'); await page.waitForSelector('[role=dialog] input')
+  await clickText('button', 'Sign in'); await page.waitForSelector('[role=dialog] input')
   const i = await page.$$('[role=dialog] input'); await i[0].type(id); await i[1].type(pw)
   await clickText('[role=dialog] button[type=submit]', 'Login')
   await page.waitForFunction(() => location.pathname.startsWith('/app') || location.pathname.startsWith('/admin'), { timeout: 10000 }); await wait(600)

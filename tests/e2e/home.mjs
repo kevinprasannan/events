@@ -47,7 +47,7 @@ const calm = await visit('reduced', { width: 1440, height: 900 }, true)
 check('less motion: no title or fare-strip animation, everything visible', calm.words === 'none' && calm.marquee === 'none' && calm.hidden === 0, calm)
 
 // ---- Every other public page: the purple page banner, no errors, phone width, everything revealed ----
-for (const path of ['/about', '/contact', '/become-an-agent', '/terms', '/search', '/search?cat=Hotel', '/flights', '/no-such-page']) {
+for (const path of ['/about', '/contact', '/become-an-agent', '/terms', '/search', '/search?cat=Event', '/no-such-page']) {
   for (const [label, vp] of [['desktop', { width: 1440, height: 900 }], ['phone', { width: 390, height: 844, isMobile: true, hasTouch: true }]]) {
     const page = await browser.newPage()
     const errors = []

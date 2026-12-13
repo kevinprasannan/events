@@ -1,6 +1,7 @@
 """Look-to-book limits (admin per plan, agency for its portal / partners, public per IP) and prepaid balances for portal sub-agents.
 Run on fresh demo data: python tests/api/l2bcheck.py
 """
+import evkit as ev
 import json, sys, time, datetime as dt, urllib.request as u, urllib.error
 sys.stdout.reconfigure(encoding='utf-8')
 B = 'http://127.0.0.1:5082/api'
@@ -35,7 +36,7 @@ sky = login('skyline@demo.m4t')
 st, lg = call('POST', '/sites/wanderlust/auth/login', None, {'email': 'subagent@demo.m4t', 'password': 'Demo@1234'})
 sub = lg['token']
 D = (dt.date.today() + dt.timedelta(days=20)).isoformat()
-hotel = {'category': 'Hotel', 'place': 'Goa', 'date': D, 'nights': 1, 'quantity': 1}
+hotel = {}   # event search (POST /search/events) takes no filters
 
 # ---------- Admin settings ----------
 st, s = call('GET', '/admin/look-to-book/settings', admin)
@@ -50,27 +51,27 @@ st, r = call('GET', '/admin/look-to-book/settings', buyer)
 check('agents cannot read admin settings', st == 403, st)
 
 # ---------- Agent: free looks, then ratio, then daily cap ----------
-res = [call('POST', '/search', buyer, hotel)[0] for _ in range(4)]
+res = [call('POST', '/search/events', buyer, hotel)[0] for _ in range(4)]
 check('agent: 3 free searches, 4th blocked (no booking yet)', res == [200, 200, 200, 429], res)
-st, r = call('POST', '/search', buyer, hotel)
+st, r = call('POST', '/search/events', buyer, hotel)
 check('block message asks for a booking', st == 429 and 'booking' in r['message'].lower(), r)
 st, item = call('GET', '/marketplace?pageSize=60', buyer)
 check('listing views count too (blocked)', st == 429, st)
-st, inv = call('GET', '/inventory', login('coastal@demo.m4t'))
-ek = next(i for i in inv if 'EK 511 (Coastal block)' in i['title'])
-st, bk = call('POST', '/bookings', buyer, {'inventoryId': ek['id'], 'quantity': 1, 'travelDate': None, 'travellers': [{'name': 'Ravi'}], 'customerName': 'Ravi', 'customerPhone': '9000000001', 'notes': None})
+# The booking body is read with Skyline's own login (the buyer's looks are blocked): the comedy night, on the buyer's handshake credit.
+ek = next(i for i in call('GET', '/inventory', sky)[1] if i['title'].startswith(ev.COMEDY))
+st, bk = call('POST', '/bookings', buyer, ev.booking(sky, ek['id'], 1, ['Ravi'], phone='9000000001', customer='Ravi'))
 check('agent books', st == 200, (st, bk))
 time.sleep(16)  # booking counts refresh every 15 s
-res = [call('POST', '/search', buyer, hotel)[0] for _ in range(3)]
+res = [call('POST', '/search/events', buyer, hotel)[0] for _ in range(3)]
 check('after a booking: 2 more searches (3 + 2×1 = 5), then the daily cap', res == [200, 200, 429], res)
-st, r = call('POST', '/search', buyer, hotel)
+st, r = call('POST', '/search/events', buyer, hotel)
 check('daily cap message says tomorrow', st == 429 and 'tomorrow' in r['message'].lower(), r)
 
 # Warn only
 plans['Basic']['action'] = 'Warn'
 call('PUT', '/admin/look-to-book/settings', admin, {**s2, 'plans': plans})
 time.sleep(31)  # settings cache
-st, r, h = call('POST', '/search', buyer, hotel, raw=True)
+st, r, h = call('POST', '/search/events', buyer, hotel, raw=True)
 check('warn-only: search works, warning header sent', st == 200 and h.get('X-Look-Warning'), (st, dict(h)))
 
 # Admin report + reset
@@ -88,7 +89,7 @@ call('PUT', '/admin/look-to-book/settings', admin, {**s2, 'plans': plans})
 time.sleep(31)
 st, page = call('GET', '/admin/users?q=wanderlust', admin)
 st, sw = call('POST', f"/admin/switch/{page['items'][0]['id']}", admin)
-res = [call('POST', '/search', sw['token'], hotel)[0] for _ in range(3)]
+res = [call('POST', '/search/events', sw['token'], hotel)[0] for _ in range(3)]
 check('switched-in admin is not limited', res == [200, 200, 200], res)
 
 # ---------- Agency limits for its portal (within the admin cap) ----------
@@ -126,7 +127,7 @@ kinds = {x['kind'] for x in mine['rows']}
 check('agency sees its sub-agents and visitors', st == 200 and {'SubAgent', 'Visitor'} <= kinds and mine['channel']['looks'] >= 7, (kinds, mine.get('channel')))
 
 # Public per IP
-res = [call('POST', '/public/search', None, hotel)[0] for _ in range(4)]
+res = [call('POST', '/public/search/events', None, hotel)[0] for _ in range(4)]
 check('public visitor: 3 searches per IP then blocked', res == [200, 200, 200, 429], res)
 
 # ---------- Prepaid balance ----------
@@ -134,16 +135,16 @@ call('PUT', '/admin/look-to-book/settings', admin, {**s2, 'enabled': False})  # 
 time.sleep(31)
 st, r = call('PUT', f"/my-portal/customers/{c['id']}", buyer, {'status': 'Active', 'creditLimit': 0, 'markupType': None, 'markupValue': None, 'balanceMode': 'Prepaid', 'dailyLooks': None, 'maxRatio': None})
 check('agency switches sub-agent to prepaid', st == 200, r)
-st, r = call('POST', f"/my-portal/customers/{c['id']}/balance", buyer, {'amount': 50000, 'reference': 'UTR-77', 'note': None})
-check('agency tops up 50,000', st == 200 and r['balance'] == 50000 and r['statement'][0]['kind'] == 'TopUp', r)
+st, r = call('POST', f"/my-portal/customers/{c['id']}/balance", buyer, {'amount': 5000, 'reference': 'UTR-77', 'note': None})
+check('agency tops up 5,000', st == 200 and r['balance'] == 5000 and r['statement'][0]['kind'] == 'TopUp', r)
 st, cat = call('GET', '/sites/wanderlust/catalog', sub)
-dxb = next(i for i in cat if i['title'].startswith('DEL → DXB Series'))
-st, big = call('POST', '/sites/wanderlust/orders', sub, {'inventoryId': dxb['id'], 'quantity': 3, 'customerName': 'Big', 'customerPhone': '9000000000'})
+dxb = next(i for i in cat if i['title'].startswith(ev.COMEDY))   # Skyline's comedy night on Wanderlust's website
+st, big = call('POST', '/sites/wanderlust/orders', sub, {**ev.quote_body(sky, dxb['id'], 10), 'customerName': 'Big', 'customerPhone': '9000000000'})
 check('order above the balance refused', st == 400 and 'balance' in big['message'].lower(), big)
-st, o = call('POST', '/sites/wanderlust/orders', sub, {'inventoryId': dxb['id'], 'quantity': 1, 'customerName': 'Arjun K', 'customerPhone': '9000000000'})
+st, o = call('POST', '/sites/wanderlust/orders', sub, {**ev.quote_body(sky, dxb['id'], 1), 'customerName': 'Arjun K', 'customerPhone': '9000000000'})
 check('prepaid order placed and marked paid', st == 200 and o['payment'] == 'Prepaid' and o['paid'], (st, o))
 st, bal = call('GET', '/sites/wanderlust/my/balance', sub)
-check('balance reduced by the order, statement shows it', abs(bal['balance'] - (50000 - o['totalAmount'])) < 0.01 and bal['statement'][0]['kind'] == 'Order', bal)
+check('balance reduced by the order, statement shows it', abs(bal['balance'] - (5000 - o['totalAmount'])) < 0.01 and bal['statement'][0]['kind'] == 'Order', bal)
 # Supplier cancels the booking behind it: the balance comes back
 st, orders = call('GET', '/my-portal/orders', buyer)
 ow = next(x for x in orders if x['reference'] == o['reference'])
@@ -152,8 +153,8 @@ sb = next(x for x in sales if x['reference'] == ow['bookingReference'])
 st, r = call('POST', f"/bookings/{sb['id']}/cancel", sky, {'note': 'Flight cancelled'})
 check('supplier cancels', st == 200, (st, r))
 st, bal = call('GET', '/sites/wanderlust/my/balance', sub)
-check('cancelled prepaid order refunded to the balance', abs(bal['balance'] - 50000) < 0.01 and bal['statement'][0]['kind'] == 'Refund', bal)
-st, r = call('POST', f"/my-portal/customers/{c['id']}/balance", buyer, {'amount': -60000, 'reference': None, 'note': None})
+check('cancelled prepaid order refunded to the balance', abs(bal['balance'] - 5000) < 0.01 and bal['statement'][0]['kind'] == 'Refund', bal)
+st, r = call('POST', f"/my-portal/customers/{c['id']}/balance", buyer, {'amount': -6000, 'reference': None, 'note': None})
 check('balance can\'t go below zero', st == 400, r)
 st, r = call('POST', f"/my-portal/customers/{c['id']}/balance", sky, {'amount': 100, 'reference': None, 'note': None})
 check('another agency cannot top up this sub-agent', st in (400, 404), (st, r))

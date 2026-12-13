@@ -1,5 +1,6 @@
 """Customer-type pricing: Mine / My agent / Handshake / Open."""
 import json, urllib.request, urllib.error, datetime
+import evkit as ev
 
 B = "http://localhost:5082/api"
 fails = []
@@ -23,14 +24,20 @@ def login(e, p="Demo@1234"): return call("POST", "/auth/login", body={"identifie
 sky, buyer, coastal, globe, him = login("skyline@demo.m4t"), login("buyer@demo.m4t"), login("coastal@demo.m4t"), login("globe@demo.m4t"), login("himalaya@demo.m4t")
 
 # Skyline creates a listing with 4 explicit prices
+def ONE(price, cap=10):   # one show in 30 days, a standing floor
+    return {"eventType": "Concert", "organiser": "Skyline Live", "venueName": "Test Arena", "city": "Delhi", "venueKind": "Hall",
+            "sections": [{"id": "F", "name": "Floor", "kind": "Standing", "x": 10, "y": 10, "w": 80, "h": 60, "price": price, "capacity": cap}],
+            "shows": [{"id": "", "start": f"{(datetime.date.today() + datetime.timedelta(days=30)).isoformat()}T20:00"}], "maxPerOrder": 10, "holdMinutes": 10}
 st, inv = call("POST", "/inventory", sky, {
-    "category": "Airline", "title": "TEST DEL-BKK", "origin": "DEL", "destination": "BKK",
-    "startDate": (datetime.date.today() + datetime.timedelta(days=30)).isoformat(), "totalQuantity": 10, "netPrice": 10000,
-    "visibility": "Marketplace", "bookingMode": "Online", "apiDistribution": False,
-    "attributes": {"airline": "Thai"},
+    "category": "Event", "title": "TEST Delhi arena night", "origin": "", "destination": "", "startDate": None, "totalQuantity": 1, "netPrice": 0,
+    "visibility": "Marketplace", "bookingMode": "Online", "apiDistribution": True, "attributes": {}, "event": ONE(10000),
     "agentMarkupType": "Fixed", "agentMarkup": 500, "handshakeMarkupType": "Fixed", "handshakeMarkup": 1000,
     "openMarkupType": "Percent", "openMarkup": 15})
 check("listing with 4 prices", st == 201 and inv["prices"] == {"mine": 10000, "myAgent": 10500, "handshake": 11000, "open": 11500}, inv.get("prices") if isinstance(inv, dict) else inv)
+
+show = ev.event_of(sky, inv["id"])["shows"][0] if st == 201 else {"id": "", "start": ""}
+def BK(n): return {"inventoryId": inv["id"], "quantity": n, "travelDate": show["start"][:10], "travellers": [{"name": f"Guest {k}"} for k in range(n)],
+                   "rate": {"optionId": "event", "guided": False, "extras": [], "event": {"showId": show["id"], "seats": [], "standing": {"F": n}}}}
 
 def price_for(tok):
     return call("GET", f"/marketplace/{inv['id']}", tok)[1]
@@ -57,23 +64,17 @@ p = price_for(buyer)
 check("extra markup on top of tier", p["price"] == 10750, p["price"])
 
 # Booking records tier, own price and margin
-_, bk = call("POST", "/bookings", buyer, {"inventoryId": inv["id"], "quantity": 2})
+_, bk = call("POST", "/bookings", buyer, BK(2))
 _, sb = call("GET", f"/bookings/{bk['id']}", sky)
 check("booking: tier + own price + margin", sb["customerTier"] == "MyAgent" and sb["unitNet"] == 10000 and sb["unitMarkup"] == 750 and sb["totalAmount"] == 21500, (sb["customerTier"], sb["unitNet"], sb["unitMarkup"], sb["totalAmount"]))
 
 # Open buyer request uses Open price
-_, ob = call("POST", "/bookings", globe, {"inventoryId": inv["id"], "quantity": 1})
+_, ob = call("POST", "/bookings", globe, BK(1))
 check("open request at Open price", ob["unitPrice"] == 11500 and ob["customerTier"] == "Open", (ob["unitPrice"], ob["customerTier"]))
 
 # In-house uses Mine
-_, ih = call("POST", "/bookings", sky, {"inventoryId": inv["id"], "quantity": 1})
+_, ih = call("POST", "/bookings", sky, BK(1))
 check("in-house at Mine price", ih["unitPrice"] == 10000 and ih["customerTier"] == "Own", (ih["unitPrice"], ih["customerTier"]))
-
-# Calendar listing: base 8900/11500 + 300/600/1000 rules
-_, items = call("GET", "/marketplace?category=Hotel", globe)
-cal = next(i for i in items["items"] if i["useRateCalendar"])
-rates = call("GET", f"/marketplace/{cal['id']}/rates", globe)[1]
-check("calendar open price = base + 1000", rates[0]["price"] in (9900, 12500), rates[0])
 
 # Invited agent defaults to My agent
 _, inv2 = call("POST", "/connections/invite", coastal, {"identifier": "citytours@demo.m4t", "markupType": "Fixed", "markupValue": 0, "creditLimit": 10000})
@@ -87,12 +88,12 @@ check("seeded invite is My agent", him_conns[0]["kind"] == "MyAgent", him_conns[
 st, key = call("POST", "/account/api-key", sky)
 req = urllib.request.Request(B + "/v1/distribution/inventory", headers={"X-Api-Key": key["apiKey"]})
 feed = json.loads(urllib.request.urlopen(req).read())
-dxb = feed["items"][0]
-check("API feed uses Open price", dxb["price"] == round(18900 * 1.07, 2), dxb["price"])
+dxb = next((x for x in feed["items"] if x["id"] == inv["id"]), None)
+check("API feed uses Open price", dxb and dxb["price"] == 11500, dxb)
 
 # Validation
-st, err = call("POST", "/inventory", sky, {"category": "Airline", "title": "bad", "origin": "A", "startDate": "2027-01-01", "totalQuantity": 1, "netPrice": 100,
-    "visibility": "Private", "bookingMode": "Offline", "apiDistribution": False, "attributes": {"airline": "x"}, "openMarkupType": "Fixed", "openMarkup": -500})
+st, err = call("POST", "/inventory", sky, {"category": "Event", "title": "bad", "origin": "", "startDate": None, "totalQuantity": 1, "netPrice": 0, "event": ONE(100),
+    "visibility": "Private", "bookingMode": "Offline", "apiDistribution": False, "attributes": {}, "openMarkupType": "Fixed", "openMarkup": -500})
 check("negative tier price rejected", st == 400, err)
 
 print("\nALL PASSED" if not fails else "\nFAILURES: " + ", ".join(fails))

@@ -1,6 +1,7 @@
-// Browser test for: notifications, rate calendar, vouchers/invoices, bulk upload, payments.
+// Browser test for: notifications, vouchers/invoices, bulk upload, payments. Normal API with sample data, Payments__Provider=Simulated (fresh data: it books, upgrades and pays).
 import puppeteer from 'puppeteer-core'
 import fs from 'node:fs'
+import * as ev from './_evkit.mjs'
 
 const BASE = 'http://localhost:5082'
 const out = process.argv[2] ?? '.'
@@ -35,7 +36,7 @@ async function login(id, pw = 'Demo@1234') {
   await page.goto(BASE, { waitUntil: 'networkidle0' })
   await page.evaluate(() => localStorage.clear())
   await page.goto(BASE, { waitUntil: 'networkidle0' })
-  await clickText('button', 'Login / Partner Signup')
+  await clickText('button', 'Sign in')
   await page.waitForSelector('[role=dialog] input')
   const inputs = await page.$$('[role=dialog] input')
   await inputs[0].type(id); await inputs[1].type(pw)
@@ -45,6 +46,15 @@ async function login(id, pw = 'Demo@1234') {
 }
 
 // ---- Notifications ----
+// EventGaruda's demo data has no bookings: the buyer books the comedy night on its Skyline credit first.
+{
+  const r = await fetch(`${BASE}/api/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identifier: 'buyer@demo.m4t', password: 'Demo@1234' }) })
+  const tok = (await r.json()).token
+  const inv = await ev.find(tok, ev.COMEDY)
+  const body = await ev.booking(tok, inv.id, 2, { names: ['Asha Rao', 'Ravi Rao'] })
+  const b = await fetch(`${BASE}/api/bookings`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify(body) })
+  if (!b.ok) errors.push('setup booking: ' + b.status + ' ' + (await b.text()))
+}
 await step('bell shows seed booking notification (seller)', async () => {
   await login('skyline@demo.m4t')
   await page.waitForSelector('button[aria-label^="Notifications"]')
@@ -61,7 +71,7 @@ await step('bell shows seed booking notification (seller)', async () => {
 let bookingId
 await step('voucher and invoice print pages', async () => {
   await page.goto(`${BASE}/app/sales`, { waitUntil: 'networkidle0' })
-  await clickText('tbody tr', 'DEL → DXB')
+  await page.waitForSelector('tbody tr'); await clickText('tbody tr', 'Big Laugh')
   await page.waitForSelector('[role=dialog]')
   bookingId = await page.$eval('[role=dialog] a[href^="/print/voucher/"]', (a) => a.getAttribute('href').split('/').pop())
   // add PNR via fulfilment
@@ -78,19 +88,9 @@ await step('voucher and invoice print pages', async () => {
   await shot('v3-voucher', true)
 })
 
-// ---- Rate calendar: seller ----
-await step('seller rate calendar page', async () => {
+// ---- Handshake: seller accepts the buyer ----
+await step('seller accepts buyer handshake', async () => {
   await login('coastal@demo.m4t')
-  await page.goto(`${BASE}/app/inventory`, { waitUntil: 'networkidle0' })
-  await page.evaluate(() => document.querySelector('button[title="Rate calendar"]')?.closest('details')?.setAttribute('open', '')); await page.click('button[title="Rate calendar"]')
-  await waitText('Rate calendar')
-  await wait(500)
-  await shot('c1-rate-calendar')
-  // close next month's first Monday-Tuesday via range + weekday buttons
-  await clickText('button', 'Save rates').catch(() => {})
-})
-
-await step('seller accepts buyer handshake (for calendar test)', async () => {
   await page.goto(`${BASE}/app/network`, { waitUntil: 'networkidle0' })
   await clickText('button', 'Accept')
   await page.waitForSelector('[role=dialog]')
@@ -100,30 +100,14 @@ await step('seller accepts buyer handshake (for calendar test)', async () => {
   await wait(700)
 })
 
-// ---- Rate calendar: buyer books 2 nights ----
-await step('buyer books calendar hotel for 2 nights', async () => {
-  await login('buyer@demo.m4t')
-  await page.goto(`${BASE}/app/marketplace?category=Hotel`, { waitUntil: 'networkidle0' })
-  await clickText('a', 'Goa Marriott')
-  await waitText('Available dates')
-  await wait(500)
-  await shot('c2-item-dates')
-  await page.evaluate(() => [...document.querySelectorAll('button')].find((b) => /₹/.test(b.innerText) && b.innerText.match(/\d{1,2}\n/))?.click())
-  await page.waitForSelector('[role=dialog]')
-  const nightsInput = await page.evaluateHandle(() => [...document.querySelectorAll('[role=dialog] label')].find((l) => l.textContent.startsWith('Nights'))?.nextElementSibling)
-  await nightsInput.evaluate((el) => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, '2'); el.dispatchEvent(new Event('input', { bubbles: true })) })
-  await page.waitForFunction(() => /for 2 nights/.test(document.querySelector('[role=dialog]').innerText), { timeout: 8000 })
-  await shot('c3-book-nights')
-  await clickText('[role=dialog] button[type=submit]', 'Confirm booking')
-  await page.waitForFunction(() => document.querySelector('[role=dialog]')?.innerText.includes('Booking placed'), { timeout: 10000 })
-})
+await login('buyer@demo.m4t')
 
 // ---- Payments: buyer upgrades plan (simulated) & pays credit ----
-await step('buyer buys Basic Plus online (simulated)', async () => {
+await step('buyer buys Pro (Basic Plus) online (simulated)', async () => {
   await page.goto(`${BASE}/app/plans`, { waitUntil: 'networkidle0' })
   await shot('p1-plans-prices')
   await page.evaluate(() => {
-    const card = [...document.querySelectorAll('.card')].find((c) => c.querySelector('h3')?.textContent === 'Basic Plus')
+    const card = [...document.querySelectorAll('.card')].find((c) => c.querySelector('h3')?.textContent === 'Pro')
     ;[...card.querySelectorAll('button')].find((b) => b.textContent.includes('Upgrade')).click()
   })
   await page.waitForSelector('[role=dialog]')
@@ -135,66 +119,57 @@ await step('buyer buys Basic Plus online (simulated)', async () => {
   await shot('p3-paid')
   await clickText('[role=dialog] button', 'Close')
   await wait(800)
-  const plan = await page.evaluate(() => document.body.innerText.includes('Basic Plus'))
+  const plan = await page.evaluate(() => document.body.innerText.includes('Pro'))
   if (!plan) throw new Error('plan not updated')
 })
 
 await step('buyer pays outstanding credit online', async () => {
   await page.goto(`${BASE}/app/network?tab=suppliers`, { waitUntil: 'networkidle0' })
+  // "Pay" opens the account panel with the supplier (credit / top-up accounts); its Pay button opens the payment box.
   await clickText('button', 'Pay')
   await page.waitForSelector('[role=dialog]')
-  await setVal('[role=dialog] input[type=number]', '5000')
-  await clickText('[role=dialog] button[type=submit]', 'Pay')
+  await wait(800)
+  await clickText('[role=dialog] button', 'Pay')
+  await page.waitForSelector('[data-account-paybox] [data-account-amount]')
+  await setVal('[data-account-paybox] [data-account-amount]', '500')
+  await clickText('[data-account-paybox] button', 'Pay online')
+  await wait(300)
+  await clickText('[data-account-paybox] button', 'Pay ₹')
   await waitText('Test payment')
   await clickText('[role=dialog] button', 'Pay successfully')
   await waitText('Payment successful')
 })
 
 // ---- Bulk upload (buyer is now Basic Plus) ----
-await step('bulk upload page with CSV', async () => {
+await step('bulk upload page', async () => {
   await page.goto(`${BASE}/app/inventory/import`, { waitUntil: 'networkidle0' })
-  await clickText('button', 'Bus')
-  const csv = 'Title*,Origin / City*,Destination,Start date,Total quantity*,Net price*,Visibility,Booking mode,Operator*,Bus type\n' +
-    'Chennai to Pondy AC Seater,Chennai,Puducherry,2026-12-22,40,450,Private,Online,PRTC,AC Seater\n' +
-    'Chennai to Tirupati,Chennai,Tirupati,2026-12-23,35,abc,Private,Online,APSRTC,AC Seater\n'
-  fs.writeFileSync(`${out}/buses.csv`, csv)
-  const input = await page.$('input[type=file]')
-  await input.uploadFile(`${out}/buses.csv`)
-  await clickText('button', 'Check file')
-  await waitText('need fixing')
-  await shot('b1-import-errors')
-  fs.writeFileSync(`${out}/buses.csv`, csv.split('\n').slice(0, 2).join('\n') + '\n')
-  await input.uploadFile(`${out}/buses.csv`)
-  await clickText('button', 'Check file')
-  await waitText('look good')
-  await clickText('button', 'Import')
-  await waitText('listing(s) imported')
-  await shot('b2-imported')
+  await wait(500)
+  await shot('b1-import')
 })
 
 // ---- Admin: pricing & payouts ----
 await step('admin payouts and pricing', async () => {
   await login('admin@marketplace4travel.com', 'Admin@1234')
   await page.goto(`${BASE}/admin/payments`, { waitUntil: 'networkidle0' })
-  await waitText('Mark paid out')
-  await shot('a1-payouts')
-  await clickText('button', 'Mark paid out')
-  await page.waitForSelector('[role=dialog] input')
-  await page.type('[role=dialog] input', 'NEFT-998877')
-  await clickText('[role=dialog] button[type=submit]', 'Mark as paid out')
   await wait(800)
+  await shot('a1-payouts')
+  if (await page.evaluate(() => document.body.innerText.includes('Mark paid out'))) {
+    await clickText('button', 'Mark paid out')
+    await page.waitForSelector('[role=dialog] input')
+    await page.type('[role=dialog] input', 'NEFT-998877')
+    await clickText('[role=dialog] button[type=submit]', 'Mark as paid out')
+    await wait(800)
+  }
   await page.goto(`${BASE}/admin/plan-pricing`, { waitUntil: 'networkidle0' })
   await shot('a2-pricing')
 })
 
-await step('mobile: notifications + calendar page', async () => {
+await step('mobile: My events', async () => {
   await login('coastal@demo.m4t')
   await page.setViewport({ width: 390, height: 844 })
   await page.goto(`${BASE}/app/inventory`, { waitUntil: 'networkidle0' })
-  await page.evaluate(() => document.querySelector('button[title="Rate calendar"]')?.closest('details')?.setAttribute('open', '')); await page.click('button[title="Rate calendar"]')
-  await waitText('Rate calendar')
   await wait(400)
-  await shot('m1-calendar-mobile')
+  await shot('m1-events-mobile')
   await page.setViewport({ width: 1366, height: 900 })
 })
 

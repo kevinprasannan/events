@@ -34,18 +34,18 @@ async function search(cat, place) {
 for (const look of ['1', '2']) {
   await setLook(look)
   const name = look === '1' ? 'Classic' : 'Showcase'
-  for (const [cat, place] of [['Hotel', /listing/], ['Holidays', /^Kochi/], ['Cruise'], ['Event'], ['Visa', /^Singapore/]]) {
+  for (const [cat, place] of [['Event']]) {
     await search(cat, place)
     const t = await tags()
     check(`${name} · ${cat}: agency name + symbols on results (${t.length})`, t.length > 0 && t.every((x) => x.name.length > 1 && (x.hs || x.instant || x.confirm || x.own)), t.slice(0, 3))
-    if (cat === 'Holidays' || cat === 'Event') check(`${name} · ${cat}: handshake supplier marked 🤝`, t.some((x) => x.hs), t.slice(0, 3))
-    if (look === '2' && cat === 'Holidays') await p.screenshot({ path: `${out}/tag-search.png` })
+    if (cat === 'Event') check(`${name} · ${cat}: handshake supplier marked 🤝`, t.some((x) => x.hs), t.slice(0, 3))
+    if (look === '2' && cat === 'Event') await p.screenshot({ path: `${out}/tag-search.png` })
   }
 }
 // view page
 const list = await (await fetch(B + '/api/marketplace?pageSize=300', { headers: { Authorization: 'Bearer ' + tok } })).json()
 const items = Array.isArray(list) ? list : list.items ?? []
-const hol = items.find((x) => x.category === 'Holidays' && /Kerala Complete/.test(x.title))
+const hol = items.find((x) => x.category === 'Event' && x.title.startsWith('ALL - ') && x.bookingMode === 'Online') ?? items.find((x) => x.title.startsWith('ALL - '))
 for (const look of ['1', '2']) {
   await setLook(look)
   await p.goto(`${B}/app/marketplace/${hol.id}`, { waitUntil: 'networkidle2' }); await wait(1200)
@@ -57,7 +57,7 @@ for (const look of ['1', '2']) {
 const api = async (m, path, t, body) => (await fetch(B + '/api' + path, { method: m, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t }, body: body ? JSON.stringify(body) : undefined })).json()
 const seller = (await (await fetch(B + '/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identifier: 'test.premiumplusapi@test.m4t', password: 'Demo@1234' }) })).json()).token
 await p.evaluate((t) => { localStorage.setItem('m4t.token', t); localStorage.setItem('m4t.appearance', JSON.stringify({ searchLook: '2' })) }, seller)
-await search('Holidays', /^Kochi/)
+await search('Event')
 let t = await tags()
 check('seller searching: its own listing shows ★ Your stock', t.some((x) => x.own), t.slice(0, 3))
 await p.screenshot({ path: `${out}/tag-own.png` })
@@ -71,7 +71,7 @@ else {
   const put = (kind) => api('PUT', `/connections/${c.id}/terms`, seller, { markupType: c.markupType ?? 'Percent', markupValue: c.markupValue ?? 2, creditLimit: c.creditLimit ?? 1000000, kind })
   await put('MyAgent')
   await p.evaluate((tk) => { localStorage.setItem('m4t.token', tk) }, tok)
-  await search('Holidays', /^Kochi/)
+  await search('Event')
   t = await tags()
   check('buyer marked "My agent": 👤 My agent on the results', await p.evaluate(() => !!document.querySelector('[data-supplier-tag] [data-tag-myagent]')), t.slice(0, 3))
   await p.screenshot({ path: `${out}/tag-myagent.png` })

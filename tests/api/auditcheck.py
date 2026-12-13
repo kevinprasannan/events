@@ -1,4 +1,5 @@
 """Audit log + alerts: every change with old/new values, who sees what (agent / buyer / admin roles / sub-agent), logins, alerts, messages. Run on fresh demo data."""
+import evkit as ev
 import json, sys, time, urllib.parse, urllib.request as u, urllib.error
 sys.stdout.reconfigure(encoding='utf-8')
 B = 'http://localhost:5082/api'
@@ -41,14 +42,12 @@ items = an['items'] if isinstance(an, dict) else an
 check('alert sent to admins', any('Repeated failed logins' in n['title'] for n in items), [n['title'] for n in items[:5]])
 
 # ---- every change with old -> new values ----
-st, inv = call('GET', '/inventory', sky)
-goi = next(i for i in inv if i['title'].startswith('DEL → GOI'))
+goi = ev.create(sky, 'TEST - Audit check concert', event=ev.event_info(price=4100), purchaseCost=3500)
 st, full = call('GET', f"/inventory/{goi['id']}", sky)
-KEYS = ('category', 'title', 'description', 'origin', 'destination', 'startDate', 'endDate', 'totalQuantity', 'unit', 'currency', 'netPrice', 'visibility', 'bookingMode',
-        'apiDistribution', 'status', 'attributes', 'images', 'inclusions', 'exclusions', 'cancellationPolicy', 'terms', 'gstPercent', 'agentMarkupType', 'agentMarkup',
-        'handshakeMarkupType', 'handshakeMarkup', 'openMarkupType', 'openMarkup', 'allMarkets', 'markets', 'allowResale', 'advertiseDeal', 'allowPartnerChannels', 'purchaseCost')
-body = {k: full[k] for k in KEYS}; body['selectedAgentIds'] = []
-st, _ = call('PUT', f"/inventory/{goi['id']}", sky, {**body, 'netPrice': 3000})
+def priced(p):
+    e = dict(full['event']); e['sections'] = [dict(x, price=p if x['kind'] == 'Standing' else p + 500) for x in e['sections']]
+    return ev.listing_body(full['title'], event=e, purchaseCost=3500)
+st, _ = call('PUT', f"/inventory/{goi['id']}", sky, priced(3000))
 rows = activity(sky, category='Change')['items']
 ch = next((r for r in rows if r['entityType'] == 'Inventory' and any(c['field'] == 'NetPrice' for c in r['changes'])), None)
 check('listing change logged with old → new price, by "You"', ch and any(c['field'] == 'NetPrice' and c['old'] == '4100' and c['new'] == '3000' for c in ch['changes']) and ch['actorName'] == 'You', ch)
@@ -57,9 +56,8 @@ items = notes['items'] if isinstance(notes, dict) else notes
 check('alert: price set below purchase cost', any('below purchase cost' in n['title'].lower() for n in items), [n['title'] for n in items[:5]])
 
 # ---- both sides of a booking, without the other side's private figures ----
-st, cinv = call('GET', '/inventory', coastal)
-ek = next(i for i in cinv if 'Coastal block' in i['title'])
-st, bk = call('POST', '/bookings', buyer, {'inventoryId': ek['id'], 'quantity': 1, 'travelDate': None, 'travellers': [{'name': 'Asha'}], 'payDirect': True})
+ek = ev.find(buyer, ev.FEST)
+st, bk = call('POST', '/bookings', buyer, ev.booking(buyer, ek['id'], 1, names=['Asha'], payDirect=True))
 brow = next((r for r in activity(buyer, category='Booking')['items'] if r['entityType'] == 'Booking' and r['action'] == 'booking.created'), None)
 srow = next((r for r in activity(coastal, category='Booking')['items'] if r['entityType'] == 'Booking' and r['action'] == 'booking.created'), None)
 check('booking logged for buyer and seller', brow is not None and srow is not None)

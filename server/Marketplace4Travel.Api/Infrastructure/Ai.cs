@@ -324,7 +324,8 @@ public record AiParsed(InventoryCategory? Category, string? Title, string? Origi
 
 public class AiSearchService(AiService ai)
 {
-    private static readonly string Cats = string.Join(", ", Enum.GetNames<InventoryCategory>());
+    // Only the products this platform sells (Domain/Products.cs: events only), so the AI never answers with a removed product.
+    private static readonly string Cats = string.Join(", ", Products.On.Select(c => c.ToString()));
 
     /// <summary>Reads what an agent typed (or a pasted client message) into search filters / a product request. Never invents prices or suppliers.</summary>
     public async Task<AiParsed> ParseAsync(int userId, string text)
@@ -334,23 +335,23 @@ public class AiSearchService(AiService ai)
         if (text.Length > 4000) text = text[..4000];
         var today = DateTime.UtcNow.AddMinutes(330).Date;
         var system = $$"""
-            You read travel requests written by travel agents (often short, informal, with typos, or a pasted client email / WhatsApp message) for a B2B travel marketplace in India, UAE and USA.
+            You read event ticket requests written by event organisers, venues, promoters and ticket agencies (often short, informal, with typos, or a pasted client email / WhatsApp message) for a B2B event ticketing network in India, UAE and USA.
             Today is {{today:yyyy-MM-dd}} (India time). Reply with only one JSON object, no other text:
             {"category": one of [{{Cats}}] or null, "title": short title of what is needed (max 80 chars),
-             "origin": city/airport the trip starts from or null, "destination": main city/country or null,
-             "travelDate": "yyyy-MM-dd" or null, "endDate": "yyyy-MM-dd" or null, "nights": number or null,
-             "adults": number (default 1), "children": number (default 0), "quantity": units needed (rooms, seats, cars, tickets; default 1),
+             "origin": null unless the guests travel from somewhere, "destination": the city (or venue / country) of the event or null,
+             "travelDate": "yyyy-MM-dd" event date or null, "endDate": "yyyy-MM-dd" last day (festivals, several days) or null, "nights": number or null,
+             "adults": guests (default 1), "children": number (default 0), "quantity": tickets needed (default = adults + children, at least 1),
              "budget": total budget number or null, "currency": "INR"|"AED"|"USD" or null,
              "details": the client's wishes and constraints in one or two plain sentences or null,
-             "fields": [{"label": "...", "value": "..."}] for specific needs such as hotel category, meal plan, room type, cabin class, vehicle (max 8),
-             "keywords": 1-4 words to search listing titles or null,
+             "fields": [{"label": "...", "value": "..."}] for specific needs such as section / seat type (VIP, balcony, standing), seats together, wheelchair access, event type (max 8),
+             "keywords": 1-4 words to search event titles (artist, event, venue) or null,
              "intent": what the message is mainly about, one of ["Enquiry","Booking","Cancellation","Reschedule","Escalation","Payment","Documents"] or null
-               (Booking = asks to book / confirm / go ahead; Reschedule = change dates, flights or names of a booking; Escalation = complaint, anger, threat, refund demand;
-                Payment = paid / invoice / receipt / refund status; Documents = passports, visa papers, tickets / vouchers asked or sent),
-             "urgency": "critical"|"high"|"normal"|"low" or null (critical = travel within a day, stranded, legal threat or serious complaint; low = just thanks / no action),
+               (Booking = asks to book / confirm / go ahead; Reschedule = change the show, date or names on tickets; Escalation = complaint, anger, threat, refund demand;
+                Payment = paid / invoice / receipt / refund status; Documents = IDs, e-tickets / vouchers asked or sent),
+             "urgency": "critical"|"high"|"normal"|"low" or null (critical = the event is within a day, guests stuck at the gate, legal threat or serious complaint; low = just thanks / no action),
              "mood": "happy"|"neutral"|"upset" or null}
-            Rules: dates in the future only (a month without a year means the next such month); "4N" = 4 nights, "5D" = 5 days; "k" = thousand, "L"/"lakh" = 100000;
-            flights are "Airline", packages and tours "Holidays", transfers and cabs "Car"; airports as "City (CODE)" when known. Never invent prices, suppliers or details that are not in the text.
+            Rules: dates in the future only (a month without a year means the next such month; "this weekend" = the coming Saturday); "k" = thousand, "L"/"lakh" = 100000;
+            concerts, comedy, festivals, sports matches, conferences, theatre and shows are all "Event". Never invent prices, organisers or details that are not in the text.
             """;
         var json = await ai.JsonAsync("search", userId, system, text, 800, () => Simulate(text, today));
         if (json == null) throw new AppException("The AI couldn't read that. Try a shorter sentence, or use the normal search.", 422);
@@ -389,19 +390,18 @@ public class AiSearchService(AiService ai)
     {
         var t = text.ToLowerInvariant();
         if (t.Contains("#simulate-failure#")) return null; // tests: a provider call that fails (not charged)
-        var hasNights = Regex.IsMatch(t, @"\d+\s*n\b");
-        string? cat = hasNights && !t.Contains("flight") ? "Holidays" : t.Contains("flight") || t.Contains("air") ? "Airline" : t.Contains("hotel") || t.Contains("room") ? "Hotel" : t.Contains("visa") ? "Visa"
-            : t.Contains("cab") || t.Contains("car") || t.Contains("transfer") ? "Car" : t.Contains("cruise") ? "Cruise" : t.Contains("bus") ? "Bus" : "Holidays";
-        var known = new[] { "Goa", "Kerala", "Dubai", "Manali", "Bali", "Singapore", "Kochi", "Mumbai", "Delhi", "Chennai", "Bengaluru", "Jaipur" };
+        var cat = Products.On[0].ToString(); // events only: every request is for that product
+        var known = new[] { "Goa", "Kerala", "Dubai", "Manali", "Bali", "Singapore", "Kochi", "Mumbai", "Delhi", "Chennai", "Bengaluru", "Hyderabad", "Pune", "Kolkata", "Jaipur", "Abu Dhabi", "New York" };
         var places = known.Where(k => t.Contains(k.ToLowerInvariant())).ToList();
         var nights = Regex.Match(t, @"(\d+)\s*n\b") is { Success: true } m ? int.Parse(m.Groups[1].Value) : (int?)null;
-        var adults = Regex.Match(t, @"(\d+)\s*(adults?|pax|people|persons?)") is { Success: true } a ? int.Parse(a.Groups[1].Value) : (Regex.IsMatch(t, @"\bfor 2\b|couple|honeymoon") ? 2 : 1);
+        var tickets = Regex.Match(t, @"(\d+)\s*(tickets?|seats?|passes?)") is { Success: true } q ? int.Parse(q.Groups[1].Value) : (int?)null;
+        var adults = Regex.Match(t, @"(\d+)\s*(adults?|pax|people|persons?|guests?)") is { Success: true } a ? int.Parse(a.Groups[1].Value) : tickets ?? (Regex.IsMatch(t, @"\bfor 2\b|couple") ? 2 : 1);
         var budget = Regex.Match(t, @"(\d+)\s*k\b") is { Success: true } k ? decimal.Parse(k.Groups[1].Value) * 1000 : (decimal?)null;
         var date = Regex.IsMatch(t, @"\bdec") ? new DateTime(today.Month == 12 ? today.Year + 1 : today.Year, 12, 15) : today.AddDays(30);
         return new JsonObject
         {
             ["category"] = cat, ["title"] = text.Length > 80 ? text[..80] : text, ["origin"] = places.Count > 1 ? places[0] : null, ["destination"] = places.LastOrDefault(),
-            ["travelDate"] = date.ToString("yyyy-MM-dd"), ["nights"] = nights, ["adults"] = adults, ["children"] = 0, ["quantity"] = 1,
+            ["travelDate"] = date.ToString("yyyy-MM-dd"), ["nights"] = nights, ["adults"] = adults, ["children"] = 0, ["quantity"] = tickets ?? Math.Max(1, adults),
             ["budget"] = budget, ["currency"] = budget != null ? "INR" : null, ["details"] = text, ["fields"] = new JsonArray(), ["keywords"] = null,
         };
     }

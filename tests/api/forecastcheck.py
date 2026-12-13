@@ -5,6 +5,7 @@
   - weeks: overdue, this week … 8 weeks, later, no date; totals add up.
 Run on a normally started API with sample data: python tests/api/forecastcheck.py   (cancels its booking, puts the terms back)
 """
+import evkit as ev
 import json, sys, datetime as dt, urllib.request as u, urllib.error
 sys.stdout.reconfigure(encoding='utf-8')
 B = 'http://localhost:5082/api'
@@ -32,13 +33,8 @@ st, x = call('PUT', f'/agency-accounts/{cid}/settings', seller, {'payMode': 'Cre
     'terms': {'kind': 'Booking', 'days': 15, 'from': 'Booked', 'cycle': 'Monthly', 'stopWhenOverdue': False, 'remind': False, 'remindBefore': 2, 'remindEvery': 3}})
 check('terms: pay within 15 days of booking', st == 200, (st, x))
 
-inv = call('GET', '/inventory', seller)[1]
-L = sorted([i for i in inv if i['status'] == 'Active' and i['category'] == 'Hotel' and i['currency'] == 'INR' and not i['useRateCalendar'] and i['title'].startswith('ALL')],
-           key=lambda i: i['bookingMode'] != 'Online')[0]
-day = (dt.date.today() + dt.timedelta(days=40))
-if L.get('endDate') and day.isoformat() > L['endDate'][:10]: day = dt.date.fromisoformat(L['endDate'][:10])
-st, b = call('POST', '/bookings', buyer, {'inventoryId': L['id'], 'quantity': 1, 'travelDate': day.isoformat(), 'nights': 1, 'customerName': 'Forecast Guest',
-                                         'customerPhone': '+919000000964', 'travellers': [{'name': 'Forecast Guest', 'age': 30, 'gender': 'Male'}], 'rate': None})
+L = ev.create(seller, 'TEST - Forecast check concert', event=ev.event_info(days=40))
+st, b = call('POST', '/bookings', buyer, ev.booking(buyer, L['id'], 1, ['Forecast Guest'], phone='+919000000964', customer='Forecast Guest'))
 check('credit booking made', st == 200 and b.get('paymentMethod') == 'Credit', (st, b))
 bid = b['id']
 if b['status'] == 'Pending': call('POST', f'/bookings/{bid}/confirm', seller, {})

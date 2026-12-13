@@ -2,6 +2,7 @@
 bookings, a score and flags; view only for admin except the rare "take off sale" with a remark (the agency is told).
 Run on fresh demo data: python tests/api/healthcheck.py
 """
+import evkit as ev
 import json, sys, time, urllib.request as u, urllib.error
 sys.stdout.reconfigure(encoding='utf-8')
 B = 'http://127.0.0.1:5082/api'
@@ -21,7 +22,7 @@ def check(name, ok, info=None):
 def login(i, pw='Demo@1234'): return call('POST', '/auth/login', b={'identifier': i, 'password': pw})[1]['token']
 
 admin, coastal, globe, buyer = login('admin@marketplace4travel.com', 'Admin@1234'), login('coastal@demo.m4t'), login('globe@demo.m4t'), login('buyer@demo.m4t')
-goa = next(i for i in call('GET', '/inventory', coastal)[1] if i['title'].startswith('Goa Beach Escape'))
+goa = next(i for i in call('GET', '/inventory', coastal)[1] if i['title'].startswith(ev.FEST))
 def row(id_):
     d = call('GET', '/admin/product-health?days=30', admin)[1]
     return d, next((r for r in d['rows'] if r['id'] == id_), None)
@@ -41,8 +42,7 @@ check('3 views by other agents counted (not the seller, not admin)', r1['views']
 check('the price check counted', r1['quotes'] - r0['quotes'] == 1, (r0['quotes'], r1['quotes']))
 
 # A request shows up
-st, bk = call('POST', '/bookings', globe, {'inventoryId': goa['id'], 'quantity': 1, 'customerName': 'Health Check', 'customerPhone': '+91 98450 70707', 'payDirect': True,
-                                            'travellers': [{'name': 'Health Check', 'age': 30, 'gender': 'Male'}], 'rate': None})
+st, bk = call('POST', '/bookings', globe, ev.booking(globe, goa['id'], 1, ['Health Check'], phone='+91 98450 70707', customer='Health Check', payDirect=True))
 _, r2 = row(goa['id'])
 check('the booking request counts, with look-to-book', st == 200 and r2['requests'] == r1['requests'] + 1 and r2['conversion'] is not None, (st, r2['requests'], r2['conversion']))
 _, days = call('GET', f"/admin/product-health/{goa['id']}/days?days=7", admin)
@@ -55,8 +55,8 @@ if flagged:
     f = flagged[0]
     fd = call('GET', f'/admin/product-health?flag={f}', admin)[1]
     check(f'filter by flag ({f})', all(any(x['key'] == f for x in r['flags']) for r in fd['rows']) and len(fd['rows']) == d['summary']['flags'][f])
-hd = call('GET', '/admin/product-health?band=Healthy&category=Holidays', admin)[1]
-check('filter by band and product', all(r['band'] == 'Healthy' and r['category'] == 'Holidays' for r in hd['rows']))
+hd = call('GET', '/admin/product-health?band=Healthy&category=Event', admin)[1]
+check('filter by band and product', all(r['band'] == 'Healthy' and r['category'] == 'Event' for r in hd['rows']))
 
 # The rare action: take off sale with a remark; the agency is told
 check('taking off sale needs a remark', call('PATCH', f"/admin/inventory/{goa['id']}/status", admin, {'status': 'Paused'})[0] == 400)

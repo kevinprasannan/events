@@ -3,6 +3,7 @@ sales report, sales achieve, analysis ... mail alert and mail login plain text, 
 127.0.0.1:5099 (started by this test). Run on a normally started API with sample data (Development): python tests/api/messagingcheck.py
 """
 import json, sys, time, subprocess, datetime as dt, urllib.request as u, urllib.error, pathlib
+import evkit as ev
 sys.stdout.reconfigure(encoding='utf-8')
 B = 'http://127.0.0.1:5082/api'; NEXA = 'http://127.0.0.1:5099'
 fails = []
@@ -77,23 +78,13 @@ try:
     call('PUT', '/account/whatsapp', seller, {'on': True, 'mode': 'Mp4', 'groups': ['pulse'], 'phone': '+91 98450 22003', 'provider': 'Nexa', 'baseUrl': '', 'apiKey': None,
                                               'alertTemplate': '', 'alertVars': 3})
 
-    KEYS = ('category', 'title', 'description', 'origin', 'destination', 'startDate', 'endDate', 'totalQuantity', 'unit', 'currency', 'netPrice', 'visibility', 'bookingMode',
-            'apiDistribution', 'status', 'attributes', 'images', 'inclusions', 'exclusions', 'cancellationPolicy', 'terms', 'gstPercent', 'agentMarkupType', 'agentMarkup',
-            'handshakeMarkupType', 'handshakeMarkup', 'openMarkupType', 'openMarkup', 'allMarkets', 'markets', 'allowResale', 'advertiseDeal', 'allowPartnerChannels')
-    mine = call('GET', '/inventory', seller)[1]
-    src = next(i for i in mine if i['category'] == 'Activity' and not i['useRateCalendar'] and i['status'] == 'Active')
-    full = call('GET', f"/inventory/{src['id']}", seller)[1]
-    body = {k: full[k] for k in KEYS}
     today_ist = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=5, minutes=30)).date()
-    body.update({'title': 'TEST - Messaging check tour', 'totalQuantity': 50, 'netPrice': 1000, 'bookingMode': 'Online', 'visibility': 'SelectedAgents',
-                 'selectedAgentIds': [a['id'] for a in call('GET', '/inventory/selectable-agents', seller)[1]], 'useRateCalendar': False, 'status': 'Active',
-                 'startDate': D(today_ist), 'endDate': D(today_ist + dt.timedelta(days=60))})
-    st, inv = call('POST', '/inventory', seller, body)
+    inv = ev.create(seller, 'TEST - Messaging check concert', event=ev.event_info(days=[1, 6]), visibility='SelectedAgents',
+                    selectedAgentIds=[a['id'] for a in call('GET', '/inventory/selectable-agents', seller)[1]])
     L = inv['id']
 
     def book(day, phone, name):
-        return call('POST', '/bookings', buyer, {'inventoryId': L, 'quantity': 2, 'travelDate': D(day), 'travellers': [{'name': name}, {'name': 'Second Traveller'}],
-                                               'customerName': name, 'customerPhone': phone, 'notes': None, 'payDirect': False})
+        return call('POST', '/bookings', buyer, ev.booking(buyer, L, 2, names=[name, 'Second Traveller'], customer=name, phone=phone, day=D(day)))
     call('POST', '/_reset', b={}, base=NEXA)
     st, bk = book(today_ist + dt.timedelta(days=6), '+91 90000 22077', 'Ravi Kumar')
     check('handshake booking confirmed at once', st == 200 and bk['status'] == 'Confirmed', (st, bk))
@@ -156,7 +147,7 @@ try:
         st, html = call('GET', f'/admin/mail/preview?kind={kind}', admin, raw=True)
         check(f'email design "{kind}": HTML with the brand layout', st == 200 and html.startswith('<!doctype html>') and must in html and '<table' in html, (st, html[:200]))
     st, html = call('GET', '/admin/mail/preview?kind=booking', admin, raw=True)
-    check('booking email: the details lines became a card (PNR row)', 'PNR / confirmation no.' in html and 'ABC123' in html and 'View the booking' in html)
+    check('booking email: the details lines became a card (confirmation no. row)', 'Confirmation no.' in html and 'ABC123' in html and 'View the booking' in html)
     st, html = call('GET', '/admin/mail/preview?kind=agency', admin, raw=True)
     check("agency email: the agency's name, not MP4's logo", 'Sent by Skyline Travels' in html and '<img' not in html)
 

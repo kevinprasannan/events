@@ -25,11 +25,11 @@ p.on('console', (m) => { const t = m.text(); if (/Content Security Policy|Refuse
 p.on('pageerror', (e) => errors.push(`${p.url()} :: ${e.message}`))
 await p.setViewport({ width: 1366, height: 900 })
 const visit = async (url, ms = 1500) => { await p.goto(B + url, { waitUntil: 'networkidle2' }); await wait(ms) }
-for (const u of ['/', '/about', '/contact', '/become-an-agent', '/search', '/flights', '/p/wanderlust']) await visit(u)
+for (const u of ['/', '/about', '/contact', '/become-an-agent', '/search', '/p/wanderlust']) await visit(u)
 const agent = await login('test.premiumplusapi@test.m4t')
 await p.evaluate((t) => { localStorage.setItem('m4t.token', t); localStorage.setItem('m4t.appearance', JSON.stringify({ font: 'poppins' })) }, agent)
 const inv = await (await fetch(B + '/api/inventory', { headers: { Authorization: 'Bearer ' + agent } })).json()
-const holiday = inv.find((i) => i.category === 'Holidays' && i.title.startsWith('ALL'))
+const holiday = inv.find((i) => i.category === 'Event' && i.title.startsWith('ALL'))
 for (const u of ['/app', '/app/marketplace', '/app/search', '/app/crm', '/app/sales', '/app/appearance', `/app/marketplace/${holiday?.id}`, '/app/tours']) await visit(u, 2000)
 check('the chosen Google font loads', await p.evaluate(() => document.fonts.check('16px Poppins')))
 await p.screenshot({ path: `${out}/csp-listing.png` })

@@ -14,7 +14,7 @@ const admin = await tok('admin@marketplace4travel.com', 'Admin@1234')
 const buyer = await tok('globe@demo.m4t'); const coastal = await tok('coastal@demo.m4t')
 const me = (await api('GET', '/auth/me', buyer))[1]
 await api('POST', `/admin/deals/accounts/${me.id}/adjust`, admin, { amount: 300, note: 'e2e', payLaterLimit: null })
-await api('PUT', '/product-requests/prefs', coastal, { enabled: true, categories: ['Holidays'], places: ['India'], canReceive: true, why: null })
+await api('PUT', '/product-requests/prefs', coastal, { enabled: true, categories: ['Event'], places: ['India'], canReceive: true, why: null })
 
 const browser = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--no-sandbox'] })
 async function open(token, path, phone = false) {
@@ -36,27 +36,27 @@ const typeInto = async (page, label, value) => page.evaluate((l, v) => {
 }, label, value)
 
 { // Buyer: start from a listing, edit, send
-  const goa = (await api('GET', '/marketplace?category=Holidays', buyer))[1]
+  const goa = (await api('GET', '/marketplace?category=Event&pageSize=200', buyer))[1]
   const list = Array.isArray(goa) ? goa : goa.items ?? []
-  const item = list.find((x) => (x.destination ?? '').includes('Goa')) ?? list[0]
+  const item = list.find((x) => x.title.startsWith('Sunset Beats Festival')) ?? list[0]
   const { page, errors } = await open(buyer, `/app/marketplace/${item.id}`)
   check('listing page: "Request offers" link', await until(page, 'Need it customised?'))
   await clickText(page, 'a', 'Need it customised?'); await wait(1200)
   check('the form opens filled from the listing', await until(page, 'Started from'), item.title)
-  await typeInto(page, 'What do you need?', 'Goa 4N family trip with pool villa')
-  await typeInto(page, 'Details', 'Two adults, two kids, near the beach')
+  await typeInto(page, 'What do you need?', 'Goa festival: 8 fan-pit passes together')
+  await typeInto(page, 'Details', 'A group of eight, standing together near the stage')
   await page.screenshot({ path: `${out}/preq-new.png` })
   check('the fee and wallet are explained', await has(page, 'charged only if you get a confirmed booking'))
   await clickText(page, 'button', 'Send to suppliers'); await wait(1500)
-  check('request sent: listed under My requests', await until(page, 'Goa 4N family trip with pool villa') && await has(page, 'Sent to'))
+  check('request sent: listed under My requests', await until(page, 'Goa festival: 8 fan-pit passes together') && await has(page, 'Sent to'))
   check('buyer pages: no errors', errors.length === 0, errors)
   await page.close()
 }
 { // Supplier: sees it and sends a price
   const { page, errors } = await open(coastal, '/app/product-requests?tab=incoming')
-  check('supplier: opt-in card and the request', await until(page, 'Receive product requests') && await until(page, 'Goa 4N family trip with pool villa'))
+  check('supplier: opt-in card and the request', await until(page, 'Receive product requests') && await until(page, 'Goa festival: 8 fan-pit passes together'))
   await clickText(page, 'button', 'Send a price'); await wait(500)
-  await typeInto(page, 'Total price', '85000'); await typeInto(page, "What's included", 'Pool villa, breakfast, transfers')
+  await typeInto(page, 'Total price', '85000'); await typeInto(page, "What's included", 'Fan pit, drinks, parking')
   await clickText(page, 'button', 'Send offer'); await wait(1200)
   check('offer sent', await until(page, 'Offer sent'))
   await page.screenshot({ path: `${out}/preq-supplier.png`, fullPage: true })
@@ -65,7 +65,7 @@ const typeInto = async (page, label, value) => page.evaluate((l, v) => {
 }
 { // Buyer: sees the offer, talks, closes the deal
   const { page, errors } = await open(buyer, '/app/product-requests')
-  check('buyer sees the offer', await until(page, 'Coastal Holidays') && await has(page, 'Pool villa, breakfast, transfers'))
+  check('buyer sees the offer', await until(page, 'Coastal Holidays') && await has(page, 'Fan pit, drinks, parking'))
   await clickText(page, 'button', 'Talk'); await wait(800)
   check('talks open a message box', await until(page, 'No messages yet'))
   await page.screenshot({ path: `${out}/preq-buyer.png`, fullPage: true })
@@ -77,7 +77,7 @@ const typeInto = async (page, label, value) => page.evaluate((l, v) => {
 }
 { // Admin + phone
   const { page, errors } = await open(admin, '/admin/product-requests')
-  check('admin: requests list', await until(page, 'Goa 4N family trip with pool villa'))
+  check('admin: requests list', await until(page, 'Goa festival: 8 fan-pit passes together'))
   await clickText(page, '[role=tab]', 'Rules & fee'); await wait(600)
   check('admin: rules and fee per product', await until(page, 'Open requests per plan') && await has(page, 'Fee per product'))
   check('admin page: no errors', errors.length === 0, errors)

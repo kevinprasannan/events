@@ -1,5 +1,6 @@
 """Offers & vouchers, phase 1 (owner, 23 Nov 2026): seller and MP4 voucher codes + automatic offers by category / seller / listing,
 % or fixed, min amount, limits; one discount per booking as a line on the booking; usage freed when a booking is cancelled."""
+import evkit as ev
 import json, sys, datetime, urllib.request as u, urllib.error
 sys.stdout.reconfigure(encoding='utf-8')
 B = 'http://127.0.0.1:5082/api'
@@ -28,15 +29,18 @@ def offer(t, kind, title, dtype, value, **kw):
             'maxUses': kw.get('maxUses'), 'maxUsesPerBuyer': kw.get('perBuyer'), 'firstBookingOnly': kw.get('first', False), 'active': True}
     return call('POST', '/admin/promotions' if t == admin else '/promotions', t, body)
 
+# A second Coastal event for the automatic offer (one discount per booking: the code is tried on the festival).
+hot = ev.create(coastal, 'TEST - Promo auto offer concert')
+
 # ---- Creating offers ----
-st, c10 = offer(coastal, 'Code', 'Coastal holidays 10% off', 'Percent', 10, code='COAST10', categories=['Holidays'], perBuyer=1)
-check('seller creates a voucher code for their holidays', st == 200 and c10['code'] == 'COAST10' and c10['state'] == 'Live', (st, c10))
+st, c10 = offer(coastal, 'Code', 'Coastal events 10% off', 'Percent', 10, code='COAST10', categories=['Event'], perBuyer=1)
+check('seller creates a voucher code for their events', st == 200 and c10['code'] == 'COAST10' and c10['state'] == 'Live', (st, c10))
 st, e = offer(coastal, 'Code', 'Too much', 'Percent', 60, code='COAST60')
 check('a seller may not give more than the admin maximum (50%)', st == 400 and '50' in e['message'], (st, e))
 st, e = offer(sky, 'Code', 'Copy', 'Percent', 5, code='COAST10')
 check('codes are unique', st == 400, (st, e))
-st, auto = offer(coastal, 'Auto', 'Hotels 5% off this week', 'Percent', 5, categories=['Hotel'])
-check('seller creates an automatic offer for hotels', st == 200 and auto['kind'] == 'Auto', (st, auto))
+st, auto = offer(coastal, 'Auto', 'Concert 5% off this week', 'Percent', 5, inventoryIds=[hot['id']])
+check('seller creates an automatic offer for one event', st == 200 and auto['kind'] == 'Auto', (st, auto))
 st, mp4 = offer(admin, 'Code', 'MP4 welcome 500 off', 'Fixed', 500, code='MP4WELCOME', currency='INR', minAmount=2000, perBuyer=1)
 check('admin creates a Marketplace4Travel code (fixed INR 500, min 2,000)', st == 200 and mp4['platform'], (st, mp4))
 st, e = offer(admin, 'Code', 'Bad', 'Fixed', 100, code='NOCUR1')
@@ -44,9 +48,9 @@ check('a fixed amount needs a currency', st == 400, (st, e))
 
 # ---- Listings ----
 inv = call('GET', '/inventory', coastal)[1]
-hol = next(i for i in inv if i['category'] == 'Holidays' and i['status'] == 'Active' and not i['useRateCalendar'] and i['availableQuantity'] > 2)
-hot = next((i for i in inv if i['category'] == 'Hotel' and i['status'] == 'Active'), None)
-skyl = next(i for i in call('GET', '/inventory', sky)[1] if i['status'] == 'Active' and i['currency'] == 'INR' and not i['useRateCalendar'] and i['availableQuantity'] > 2)
+hol = next(i for i in inv if i['title'].startswith(ev.FEST))
+hot = next(i for i in inv if i['id'] == hot['id'])
+skyl = next(i for i in call('GET', '/inventory', sky)[1] if i['title'].startswith(ev.COMEDY))
 def quote(t, i, code=None, qty=1): return call('POST', '/marketplace/quote', t, {'inventoryId': i['id'], 'quantity': qty, 'travelDate': (i.get('startDate') or '')[:10] or None, 'nights': None, 'rate': None, 'promoCode': code})
 
 st, q0 = quote(buyer, hol)
@@ -59,13 +63,12 @@ st, e = quote(buyer, skyl, 'COAST10')
 check("a seller's code doesn't work on another supplier", st == 400 and 'another supplier' in e['message'], (st, e))
 if hot:
     st, qh = quote(buyer, hot)
-    check('automatic offer without a code (hotels 5%)', st == 200 and qh['discount'] > 0 and 'Hotels 5%' in qh['offer'], (st, qh))
+    check('automatic offer without a code (concert 5%)', st == 200 and qh['discount'] > 0 and 'Concert 5%' in qh['offer'], (st, qh))
     st, lo = call('GET', f"/promotions/listing/{hot['id']}", buyer)
     check('the listing page shows the automatic offer', st == 200 and any('5% off' in o['label'] for o in lo), lo)
 
 # ---- Booking with a code ----
-day = (hol.get('startDate') or '')[:10] or None
-st, bk = call('POST', '/bookings', buyer, {'inventoryId': hol['id'], 'quantity': 1, 'travelDate': day, 'travellers': [{'name': 'Asha'}], 'payDirect': True, 'promoCode': 'COAST10'})
+st, bk = call('POST', '/bookings', buyer, ev.booking(buyer, hol['id'], 1, ['Asha'], payDirect=True, promoCode='COAST10'))
 check('booking with the code: discount line on the booking', st in (200, 201) and abs(bk['discount'] - q1['discount']) < 0.02 and 'COAST10' in (bk['offer'] or ''), (st, bk if st >= 400 else (bk['discount'], bk['offer'])))
 check('booking total is after the discount', st in (200, 201) and abs(bk['totalAmount'] - q1['total']) < 0.02, (bk.get('totalAmount'), q1['total']))
 st, e = quote(buyer, hol, 'COAST10')

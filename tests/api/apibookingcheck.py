@@ -1,8 +1,10 @@
 """API booking for both keys + callbacks (26 Nov 2026).
 The agency's own key (v1, /api/v1/distribution) and partner keys (v2, /api/v2/partner) share the same booking calls, shapes and errors;
 callbacks (webhooks) on booking status changes with HMAC signatures, retries, a test ping and the delivery log.
-Run on a normally started API (Development, sample data on, e.g. SampleData__Auto=true). Takes ~2.5 minutes (one automatic retry
+Run on a normally started API (Development, sample data on, e.g. SampleData__Auto=true). Books the test agency's "ALL - " events
+(own key) and Skyline's comedy night (partner key) with seats / standing picked by evkit. Takes ~2.5 minutes (one automatic retry
 after 1 minute and the 120-per-minute rate limit). Base address: env M4T_BASE (default http://localhost:5082/api)."""
+import evkit
 import hashlib, hmac, json, os, secrets, threading, time, urllib.request as u, urllib.error
 from datetime import date, timedelta
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -60,7 +62,7 @@ def signed_ok(x, secret):
 own = login('test.premiumplusapi@test.m4t')
 for _ in range(60):
     st, page = call('GET', '/my-api', own)
-    if st == 200 and any(l['category'] == 'Mice' for l in page['listings']): break
+    if st == 200 and any(l['title'].startswith('ALL - ') for l in page['listings']): break
     time.sleep(2)
 check('API & partners page data', st == 200 and page['canUseOwnKey'] and 'booking.confirmed' in page['events'], page if st != 200 else '')
 st, k = call('POST', '/account/api-key', own)
@@ -69,9 +71,8 @@ K1 = {'X-Api-Key': k['apiKey']}
 L = page['listings']
 def pick(cat, pred=lambda l: True):
     return next((l for l in L if l['category'] == cat and l['status'] == 'Active' and pred(l)), None)
-simple = next((l for l in L if l['category'] in ('Holidays', 'Hotel', 'Airline') and l['status'] == 'Active' and l['available'] > 2), None)
-mice, bus, ins = pick('Mice'), pick('Bus'), pick('Insurance')
-for l in [simple, mice, bus, ins]:
+simple = next((l for l in L if l['category'] == 'Event' and l['status'] == 'Active' and l['title'].startswith('ALL - ')), None)
+for l in [simple]:
     if l: check(f"include listing {l['id']} in own API", call('PUT', f"/my-api/listings/{l['id']}", own, {'included': True})[0] == 200)
 st, cat1 = call('GET', '/v1/distribution/catalog', None, None, K1)
 ids1 = [i['id'] for i in cat1['items']] if st == 200 else []
@@ -82,27 +83,22 @@ st, one = call('GET', f"/v1/distribution/catalog/{simple['id']}", None, None, K1
 check('v1 catalog item', st == 200 and one['id'] == simple['id'])
 st, rates = call('GET', f"/v1/distribution/catalog/{simple['id']}/rates", None, None, K1)
 check('v1 rates (availability)', st == 200 and isinstance(rates, list), rates)
-day = (rates[0]['date'][:10] if rates else (one['startDate'] or '')[:10]) or None
-if one['startDate'] and day and day < date.today().isoformat(): day = date.today().isoformat()
-qbody = {'inventoryId': simple['id'], 'quantity': 1, **({'travelDate': day} if day and (one['useRateCalendar'] or one['startDate']) else {})}
-if one['category'] == 'Hotel': qbody['nights'] = 1
-st, q1 = call('POST', '/v1/distribution/quote', None, {**qbody, 'rate': {}}, K1)
-check('rate without optionId works on a simple product', st == 200 and q1['total'] > 0, (st, q1, qbody))
+def ev_body(token, inv_id):
+    r, d = evkit.rate(token, inv_id, 1)
+    return {'inventoryId': inv_id, 'quantity': 1, 'travelDate': d, 'rate': r}
+qbody = ev_body(own, simple['id'])
+st, q1 = call('POST', '/v1/distribution/quote', None, {**qbody, 'rate': {'event': qbody['rate']['event']}}, K1)
+check('rate without optionId works (event tickets)', st == 200 and q1['total'] > 0, (st, q1, qbody))
 st, q0 = call('POST', '/v1/distribution/quote', None, {**qbody, 'quantity': 0}, K1)
 check('quantity 0 -> 400 {message}', st == 400 and 'at least 1' in q0['message'], q0)
 st, qp = call('POST', '/v1/distribution/quote', None, {**qbody, 'travelDate': '2020-01-01'}, K1)
 check('past date quote -> 400', st == 400 and 'past' in qp['message'].lower(), qp)
-if mice:
-    st, mq = call('POST', '/v1/distribution/quote', None, {'inventoryId': mice['id'], 'quantity': 1}, K1)
-    check('MICE below minimum group -> 400 on quote', st == 400 and 'at least' in mq['message'], (st, mq))
-if bus:
-    st, bs = call('GET', f"/v1/distribution/catalog/{bus['id']}/bus-seats", None, None, K1)
-    check('bus-seats without date -> 400', st == 400 and 'date' in bs['message'], (st, bs))
-    st, bs2 = call('GET', f"/v1/distribution/catalog/{simple['id']}/bus-seats?date={date.today()}", None, None, K1)
-    check('bus-seats on a non-bus -> 400', st == 400 and 'bus' in bs2['message'], (st, bs2))
-if ins:
-    st, iq = call('POST', '/v1/distribution/quote', None, {'inventoryId': ins['id'], 'quantity': 2}, K1)
-    check('insurance without per-traveller details -> 400', st == 400 and 'rate.insurance' in iq['message'], (st, iq))
+st, es = call('GET', f"/v1/distribution/catalog/{simple['id']}/event-seats?show=nope", None, None, K1)
+check('event-seats with an unknown show -> 400', st == 400 and 'message' in es, (st, es))
+st, es2 = call('GET', f"/v1/distribution/catalog/{simple['id']}/event-seats?show={qbody['rate']['event']['showId']}", None, None, K1)
+check('event-seats of a show', st == 200 and 'taken' in es2, (st, es2))
+st, nb = call('POST', '/v1/distribution/bookings', None, {**qbody, 'rate': None, 'customerName': 'No Seats'}, K1)
+check('event booking without tickets chosen -> 400', st == 400 and 'message' in nb, (st, nb))
 st, me = call('POST', '/v1/distribution/quote', None, None, K1, raw='{"inventoryId":"abc","quantity":1}')
 check('model error -> {message}', st == 400 and isinstance(me, dict) and 'message' in me and 'title' not in me, me)
 st, me2 = call('POST', '/v1/distribution/bookings', None, {'inventoryId': simple['id'], 'quantity': 1}, K1)
@@ -122,6 +118,7 @@ check('test button: ping delivered', st == 200 and t['ok'] and t['status'] == 20
 pings = wait_for(lambda x: x['event'] == 'ping')
 check('ping signed with the secret', pings and signed_ok(pings[0], secret1) and json.loads(pings[0]['body'])['type'] == 'ping', pings[:1])
 
+qbody = ev_body(own, simple['id'])
 st, b1 = call('POST', '/v1/distribution/bookings', None, {**qbody, 'customerName': 'Own Key Traveller', 'customerPhone': '+919800000001',
     'travellers': [{'name': 'Own Key Traveller', 'age': 30, 'gender': 'Female'}], 'externalReference': 'OWN-1'}, K1)
 check('v1 booking (own stock, in-house)', st == 200 and b1['reference'].startswith('API') and b1['channel'] == 'Api' and b1['payment'] == 'Offline', (st, b1))
@@ -156,13 +153,14 @@ st, cb2 = call('PUT', f'/my-api/callback?partnerId={pid}', sky, {'url': f'http:/
 secret2 = cb2.get('secret') if st == 200 else None
 check('partner callback saved (chosen events)', st == 200 and secret2 and len(cb2['callback']['events']) == 3, cb2)
 st, pc = call('GET', '/v2/partner/catalog', None, None, K2)
-it = next(i for i in pc['items'] if i['title'].startswith('DEL → GOI'))
+it = next(i for i in pc['items'] if i['title'].startswith(evkit.COMEDY))
 check('same item shape v1 / v2', set(it.keys()) == set(item.keys()), set(it.keys()) ^ set(item.keys()))
-st, q2 = call('POST', '/v2/partner/quote', None, {'inventoryId': it['id'], 'quantity': 1}, K2)
+pq = ev_body(sky, it['id'])
+st, q2 = call('POST', '/v2/partner/quote', None, pq, K2)
 check('same quote shape', st == 200 and set(q2.keys()) == set(q1.keys()), (st, q2))
-st, q20 = call('POST', '/v2/partner/quote', None, {'inventoryId': it['id'], 'quantity': 0}, K2)
+st, q20 = call('POST', '/v2/partner/quote', None, {**pq, 'quantity': 0}, K2)
 check('v2 quantity 0 -> 400', st == 400, q20)
-st, b2 = call('POST', '/v2/partner/bookings', None, {'inventoryId': it['id'], 'quantity': 1, 'customerName': 'Partner Traveller', 'externalReference': 'P-1'}, K2)
+st, b2 = call('POST', '/v2/partner/bookings', None, {**ev_body(sky, it['id']), 'customerName': 'Partner Traveller', 'externalReference': 'P-1'}, K2)
 check('v2 booking', st == 200 and set(b2.keys()) == set(b1.keys()), (st, b2))
 ref2 = b2.get('reference')
 got = wait_for(lambda x: x['path'].startswith('/partner') and x['event'] == 'booking.confirmed' and ref2 in x['body'])

@@ -14,7 +14,7 @@ namespace Marketplace4Travel.Api.Infrastructure;
 /// each agency switches it on for itself. No tracking is done here yet.
 /// SiteSettings: triptrack.settings (admin), triptrack.on.{agencyId} = "true" / "false".
 /// </summary>
-/// <param name="Products">Product categories it works for (default Holidays; owner, 29 Nov 2026: "trip tracker product, payment setting need").</param>
+/// <param name="Products">Product categories it works for (default: the products that are on, i.e. Events; owner, 29 Nov 2026: "trip tracker product, payment setting need").</param>
 /// <param name="Pricing">free | per_booking | per_traveller | per_month — from Wallet &amp; Services once the tracker app is connected (nothing is charged before).</param>
 /// <param name="FreePerPlan">Free bookings (or free months for per_month) per plan each month.</param>
 public record TripTrackSettings(bool Enabled = false, List<string>? Plans = null, string? AppUrl = null, string? Note = null,
@@ -35,7 +35,7 @@ public class TripTrackerService(AppDbContext db)
     {
         var v = await db.SiteSettings.AsNoTracking().Where(x => x.Key == Key).Select(x => x.Value).FirstOrDefaultAsync();
         var s = (v != null ? Json.Deserialize<TripTrackSettings>(v) : null) ?? new TripTrackSettings();
-        return s with { Plans = s.Plans ?? [.. Enum.GetNames<PlanTier>()], Products = s.Products ?? [nameof(InventoryCategory.Holidays)], FreePerPlan = s.FreePerPlan ?? [] };
+        return s with { Plans = s.Plans ?? [.. Enum.GetNames<PlanTier>()], Products = s.Products ?? [.. Domain.Products.On.Select(c => c.ToString())], FreePerPlan = s.FreePerPlan ?? [] };
     }
 
     public static string PriceText(TripTrackSettings s, int free)
@@ -57,7 +57,7 @@ public class TripTrackerService(AppDbContext db)
     public async Task<TripTrackAdminView> AdminAsync()
     {
         var on = await db.SiteSettings.AsNoTracking().CountAsync(x => x.Key.StartsWith("triptrack.on.") && x.Value == "true");
-        return new TripTrackAdminView(await SettingsAsync(), on, [.. Enum.GetNames<PlanTier>()], [.. Enum.GetNames<InventoryCategory>()]);
+        return new TripTrackAdminView(await SettingsAsync(), on, [.. Enum.GetNames<PlanTier>()], [.. Domain.Products.On.Select(c => c.ToString())]);
     }
 
     public async Task<TripTrackAdminView> SaveAsync(TripTrackSettings s)
@@ -68,7 +68,7 @@ public class TripTrackerService(AppDbContext db)
         var plans = (s.Plans ?? []).Where(p => Enum.TryParse<PlanTier>(p, out _)).Distinct().ToList();
         var note = string.IsNullOrWhiteSpace(s.Note) ? null : s.Note.Trim()[..Math.Min(500, s.Note.Trim().Length)];
         // Not sent (older callers) = keep the current products; an empty list is refused while the tracker is on.
-        var products = (s.Products ?? (await SettingsAsync()).Products ?? []).Where(p => Enum.TryParse<InventoryCategory>(p, out _)).Distinct().ToList();
+        var products = (s.Products ?? (await SettingsAsync()).Products ?? []).Where(p => Enum.TryParse<InventoryCategory>(p, out var c) && Domain.Products.IsOn(c)).Distinct().ToList();
         if (s.Enabled && products.Count == 0) throw new AppException("Pick at least one product the tracker works for.");
         var pricing = s.Pricing is "per_booking" or "per_traveller" or "per_month" ? s.Pricing : "free";
         if (pricing != "free" && s.Price <= 0) throw new AppException("Enter the price, or choose Free.");

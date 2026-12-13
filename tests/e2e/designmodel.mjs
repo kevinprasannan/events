@@ -37,7 +37,7 @@ const look = () => p.evaluate(() => {
     route: !!document.querySelector('.m2-route'),
   }
 })
-for (const [name, url] of [['dashboard', '/app'], ['inventory', '/app/inventory'], ['sales', '/app/sales'], ['search', '/app/search?cat=Holidays'], ['crm', '/app/crm'], ['settings', '/app/settings']]) {
+for (const [name, url] of [['dashboard', '/app'], ['inventory', '/app/inventory'], ['sales', '/app/sales'], ['search', '/app/search?cat=Event'], ['crm', '/app/crm'], ['settings', '/app/settings']]) {
   await as(seller, url)
   const l = await look()
   check(`agency · ${name}: Model 2 look`, (await model()) === '2' && /blur\(16px\)/.test(l.header) && (!l.card || parseFloat(l.card) >= 16) && parseFloat(l.btn || '0') > 100 && l.route, l)

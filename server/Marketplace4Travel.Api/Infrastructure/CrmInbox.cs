@@ -48,7 +48,7 @@ public static class CrmInbox
 {
     public static string Key(int ownerId) => $"crm.inbox.{ownerId}";
     public static readonly string[] Colors = ["red", "orange", "amber", "lime", "green", "teal", "sky", "blue", "violet", "pink", "slate"];
-    public static readonly List<CrmLabel> DefaultLabels = [new("Hot", "red"), new("Honeymoon", "pink"), new("Family", "blue"), new("Group", "teal"), new("Corporate", "slate"), new("Follow later", "amber")];
+    public static readonly List<CrmLabel> DefaultLabels = [new("Hot", "red"), new("VIP", "pink"), new("Family", "blue"), new("Group", "teal"), new("Corporate", "slate"), new("Follow later", "amber")];
 
     public static async Task<CrmInboxSettings> SettingsAsync(AppDbContext db, int ownerId)
     {

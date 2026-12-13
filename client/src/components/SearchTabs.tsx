@@ -24,7 +24,7 @@ export function SearchTabs({ value, onChange, allowed, deck }: { value: SearchTa
   const vars = { '--n': tabs.length, '--n6': Math.min(tabs.length, 6) } as CSSProperties
   /** TripGaruda search deck (10 Dec 2026): product pills on the navy banner, the chosen one in gold. */
   if (deck) return (
-    <div role="tablist" data-search-tabs data-deck className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 sm:flex-wrap sm:overflow-visible">
+    <div role="tablist" data-search-tabs data-deck hidden={tabs.length < 2} className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 sm:flex-wrap sm:overflow-visible">
       {tabs.map((tab) => {
         const Icon = categoryIcon(tab.key)
         const on = value === tab.key

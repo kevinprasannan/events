@@ -7,7 +7,7 @@ import { areaOfRoute, levelOfRoute, useAccess } from '../lib/access'
 import { useQuery } from '@tanstack/react-query'
 import {
   BadgePercent, BarChart3, Timer, MapPinned, BookOpen, Globe, Ticket, Wallet, IndianRupee, CalendarClock, Crown, Handshake, Headphones, LayoutDashboard, Lock, LogOut,
-  History, Menu, Package, UserCog, Plane, Receipt, ReceiptText, ShieldCheck, MessageSquareReply, PencilLine, MessageSquareWarning, Store, User as UserIcon, Users, X, XCircle, type LucideIcon,
+  History, Menu, Package, UserCog, Receipt, ReceiptText, ShieldCheck, MessageSquareReply, PencilLine, MessageSquareWarning, Store, User as UserIcon, Users, X, XCircle, type LucideIcon,
   Waypoints, Gift, HandCoins, ChevronDown, Search, KanbanSquare, Radar , Palette , Activity, UsersRound, MessageSquarePlus, Compass, FilePlus2, Settings as SettingsIcon, PanelLeftClose, PanelLeftOpen, Calculator, HeartPulse, ShieldAlert, Coins, TrendingUp, UserRoundCheck, Crosshair, Plug, Eye, Megaphone, LayoutGrid, Puzzle , Rocket, ClipboardCheck } from 'lucide-react'
 import { useAuth } from '../auth/AuthContext'
 import { api } from '../lib/api'
@@ -136,7 +136,7 @@ export default function PortalLayout({ admin = false }: { admin?: boolean }) {
       { to: '/app/tickets', label: 'Ticket resale', icon: Ticket },
     ] },
     { section: 'My bookings', items: [
-      { to: '/app/trips', label: 'My Tickets', icon: Plane },
+      { to: '/app/trips', label: 'My Tickets', icon: Ticket },
       { to: '/app/upcoming', label: 'Upcoming Events', icon: CalendarClock },
       { to: '/app/before-travel', label: 'Before the event', icon: ClipboardCheck },
       { to: '/app/cancellations', label: 'My Cancellations', icon: XCircle, badge: dash?.cancellationRequests },
@@ -144,7 +144,7 @@ export default function PortalLayout({ admin = false }: { admin?: boolean }) {
       { to: '/app/supplier-requests', label: 'Requests to suppliers', icon: MessageSquareReply },
     ] },
     { section: 'My inventory', items: [
-      { to: '/app/inventory', label: 'My Inventory', icon: Package, minPlan: 'BasicPlus' },
+      { to: '/app/inventory', label: 'My events', icon: Package, minPlan: 'BasicPlus' },
       { to: '/app/sales', label: 'Sales', icon: ReceiptText, minPlan: 'BasicPlus', badge: dash?.pendingSales },
       { to: '/app/duty-of-care', label: 'Duty of care', icon: ShieldCheck, minPlan: 'BasicPlus' },
       { to: '/app/manual-booking', label: 'Manual booking', icon: FilePlus2, minPlan: 'BasicPlus' },
@@ -271,7 +271,7 @@ export default function PortalLayout({ admin = false }: { admin?: boolean }) {
   const tabs: NavItem[] = admin
     ? [{ to: '/admin', label: 'Overview', icon: BarChart3, end: true }, { to: '/admin/live-monitor', label: 'Live', icon: Radar }, { to: '/admin/agents', label: 'Agents', icon: Users }, { to: '/admin/bookings', label: 'Bookings', icon: BookOpen }]
     : [{ to: '/app', label: 'Home', icon: LayoutDashboard, end: true }, { to: '/app/search', label: 'Search', icon: Search }, { to: '/app/marketplace', label: 'Explore', icon: Store },
-      planRank(user.plan) >= planRank('BasicPlus') ? { to: '/app/sales', label: 'Sales', icon: ReceiptText, badge: dash?.pendingSales } : { to: '/app/trips', label: 'Tickets', icon: Plane }]
+      planRank(user.plan) >= planRank('BasicPlus') ? { to: '/app/sales', label: 'Sales', icon: ReceiptText, badge: dash?.pendingSales } : { to: '/app/trips', label: 'Tickets', icon: Ticket }]
   if (access?.custom) tabs.splice(0, tabs.length, ...tabs.filter((t) => levelOfRoute(access, t.to) !== 'Off'))
   const menuBadge = allItems.filter((it) => !tabs.some((t) => t.to === it.to)).reduce((n, it) => n + (it.badge ?? 0), 0)
 

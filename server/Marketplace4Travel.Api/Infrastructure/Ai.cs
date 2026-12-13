@@ -330,7 +330,7 @@ public class AiSearchService(AiService ai)
     public async Task<AiParsed> ParseAsync(int userId, string text)
     {
         text = (text ?? "").Trim();
-        if (text.Length < 3) throw new AppException("Type what you need, e.g. \"Goa 4N for 2 adults in Dec under 60k\".");
+        if (text.Length < 3) throw new AppException("Type what you need, e.g. \"4 tickets for a comedy show in Mumbai this weekend\".");
         if (text.Length > 4000) text = text[..4000];
         var today = DateTime.UtcNow.AddMinutes(330).Date;
         var system = $$"""

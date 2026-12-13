@@ -144,7 +144,8 @@ export default function InventoryForm() {
   // One step at a time (owner's boss, 10 Dec 2026: "inventory page looks messy"). Automated browsers and the guide see every step.
   const [showAll, setShowAll] = useState(() => { const v = localStorage.getItem('tg.inv.all'); return v === '1' ? true : v === '0' ? false : !!navigator.webdriver })
   const setAll = (v: boolean) => { localStorage.setItem('tg.inv.all', v ? '1' : '0'); setShowAll(v) }
-  const [cur, setCur] = useState('product')
+  // Only one product on (events): no Product step, the wizard starts at Basics.
+  const [cur, setCur] = useState(CATEGORIES.length < 2 ? 'basics' : 'product')
   const formRef = useRef<HTMLFormElement>(null)
   const startGuide = () => { setShowAll(true); window.setTimeout(() => void runTour(listingTour(f.category, CATEGORY_MAP[f.category].label, isEdit)), 80) }
   usePageGuide(startGuide)
@@ -220,9 +221,9 @@ export default function InventoryForm() {
   const submit = (e: FormEvent) => { e.preventDefault(); save.mutate() }
   const checks = checklist(f, def, { isEdit })
   const steps: WizStep[] = [
-    { id: 'product', label: 'Product', hint: def.label, icon: LayoutGrid },
-    { id: 'basics', label: 'Basics', hint: 'Title, places, dates', icon: FileText },
-    { id: 'details', label: 'Details', hint: `${def.label} facts`, icon: ListChecks },
+    ...(CATEGORIES.length < 2 ? [] : [{ id: 'product', label: 'Product', hint: def.label, icon: LayoutGrid }]),
+    { id: 'basics', label: 'Basics', hint: CATEGORIES.length < 2 ? 'Title, city, venue, date' : 'Title, places, dates', icon: FileText },
+    { id: 'details', label: CATEGORIES.length < 2 ? 'Event details' : 'Details', hint: CATEGORIES.length < 2 ? 'Venue, shows, seats' : `${def.label} facts`, icon: ListChecks },
     { id: 'stock', label: f.isResale ? 'Supply' : 'Stock & price', hint: 'Quantity and net price', icon: Boxes },
     { id: 'prices', label: 'Prices', hint: 'By customer type', icon: Tags },
     { id: 'photos', label: 'Photos', hint: 'Cover first', icon: ImagePlus },
@@ -251,7 +252,7 @@ export default function InventoryForm() {
 
   return (
     <>
-      <ListingHero title={isEdit ? 'Edit inventory' : 'Add inventory'} product={def.label} Icon={def.icon} checks={checks} onGuide={startGuide} />
+      <ListingHero title={CATEGORIES.length < 2 ? (isEdit ? 'Edit event' : 'Add an event') : isEdit ? 'Edit inventory' : 'Add inventory'} product={def.label} Icon={def.icon} checks={checks} onGuide={startGuide} />
       {isEdit && id ? <InvTabs listingId={Number(id)} rates={f.useRateCalendar && !f.isResale} /> : <InvTabs />}
       {isEdit && source.data && (
         <div className={cx('mb-4 rounded-lg border px-4 py-3 text-sm', source.data.trustHold ? 'border-red-200 bg-red-50 text-red-800' : source.data.contentScore >= 70 ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-amber-200 bg-amber-50 text-amber-900')}>
@@ -261,7 +262,7 @@ export default function InventoryForm() {
       )}
       {isEdit && id && (
         <div className="mb-4 flex flex-wrap items-center gap-2 rounded-lg border border-line bg-white px-4 py-3 text-sm">
-          <span className="text-muted">Airline moved the flight, terminal changed or a departure is cancelled?</span>
+          <span className="text-muted">Show time, venue or line-up changed, or the event is cancelled? Tell every buyer:</span>
           <ListingChangeButton inventoryId={Number(id)} />
           {!source.data?.resale && <Button type="button" size="sm" variant="outline" className="ml-auto" onClick={() => setSeatsOpen(true)} data-seats-open-edit>Seats: add / reduce / block</Button>}
         </div>
@@ -272,7 +273,7 @@ export default function InventoryForm() {
         {!showAll && <WizNav steps={steps} cur={cur} onGo={goTo} checks={checks} onAll={() => setAll(true)} />}
         <div className="min-w-0 space-y-6">
           {showAll && <p className="flex flex-wrap items-center gap-2 rounded-xl bg-paper px-4 py-2.5 text-sm text-muted">All steps on one page. <button type="button" className="font-semibold text-brand hover:underline" onClick={() => setAll(false)} data-wizard-steps>Show one step at a time</button></p>}
-          <div data-wiz="product" className={wz('product')}>
+          <div data-wiz="product" className={cx(wz('product'), CATEGORIES.length < 2 && 'hidden')}>
           {/* Category */}
           <StepCard Icon={LayoutGrid} title="Product type" hint="Each product has its own form: pick it first." tour="inv-category">
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">

@@ -42,7 +42,7 @@ export default function Search() {
   const pick = (c: SearchTab) => { try { localStorage.setItem(LAST_TAB, c) } catch { /* private mode */ } setParams({ cat: c }) }
   return (
     <>
-      <InvHero eyebrow="Search & book" title="Where to next?" Icon={SearchIcon}
+      <InvHero eyebrow="Search & book" title="Find an event" Icon={SearchIcon}
         subtitle="Every event from organisers across the network, at your own price. Only what's on sale is offered."
         right={<LookSwitch value={look} onChange={choose} />}>
         <SearchTabs value={cat} onChange={pick} deck />

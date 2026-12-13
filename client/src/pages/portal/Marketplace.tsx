@@ -83,13 +83,13 @@ export default function Marketplace() {
 
   return (
     <>
-      <InvHero eyebrow="Search & book" title="Explore the network" Icon={Compass}
-        subtitle="Inventory shared by agents across the network, at your price level. Book online, on your handshake credit, or send a request to the seller.">
+      <InvHero eyebrow="Search & book" title="Events on the network" Icon={Compass}
+        subtitle="Concerts, festivals, shows and conferences from organisers and agencies across the network, at your price. Book online, on your handshake credit, or send a request to the seller.">
         <div className="relative mb-3 max-w-2xl">
           <Search className="absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted" />
-          <input type="search" enterKeyHint="search" className="w-full rounded-full border-0 bg-white py-3 pr-4 pl-11 text-[15px] text-ink shadow-float outline-none placeholder:text-muted focus:ring-4 focus:ring-accent/40" placeholder="Search product, city or supplier" value={q} onChange={(e) => { setQ(e.target.value); setPage(1) }} data-explore-q />
+          <input type="search" enterKeyHint="search" className="w-full rounded-full border-0 bg-white py-3 pr-4 pl-11 text-[15px] text-ink shadow-float outline-none placeholder:text-muted focus:ring-4 focus:ring-accent/40" placeholder="Search an event, artist, venue, city or organiser" value={q} onChange={(e) => { setQ(e.target.value); setPage(1) }} data-explore-q />
         </div>
-        <div role="tablist" className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 sm:flex-wrap sm:overflow-visible" data-explore-cats>
+        <div role="tablist" hidden={CATEGORIES.length < 2} className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 sm:flex-wrap sm:overflow-visible" data-explore-cats>
           {[{ key: undefined as InventoryCategory | undefined, label: 'All', icon: LayoutGrid }, ...CATEGORIES].map((c) => {
             const on = (category ?? undefined) === c.key
             return (
@@ -122,8 +122,8 @@ export default function Marketplace() {
         </div>
         {showFilters && (
           <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-            <PlaceInput mode="city" placeholder="From / city" value={origin} onChange={(v) => { setOrigin(v); setPage(1) }} />
-            <PlaceInput mode="city" placeholder="To / destination" value={destination} onChange={(v) => { setDestination(v); setPage(1) }} />
+            <PlaceInput mode="city" placeholder="City" value={origin} onChange={(v) => { setOrigin(v); setPage(1) }} />
+            <PlaceInput mode="city" placeholder="Venue" value={destination} onChange={(v) => { setDestination(v); setPage(1) }} />
             <input className="input" type="date" min={new Date().toISOString().slice(0, 10)} value={travelDate} onChange={(e) => { setTravelDate(e.target.value); setPage(1) }} aria-label="Event date" />
             <label className="flex items-center gap-2 rounded-lg border border-line px-3 text-sm">
               <input type="checkbox" className="size-4 accent-brand" checked={connectedOnly} onChange={(e) => { setConnectedOnly(e.target.checked); setPage(1) }} />
@@ -136,7 +136,7 @@ export default function Marketplace() {
         )}
       </div>
 
-      {!sellerId && !q && page === 1 && <DealsStrip category={category} title={category ? `Lowest ${CATEGORY_MAP[category]?.label.toLowerCase()} fares` : 'Lowest fares on the network'} />}
+      {!sellerId && !q && page === 1 && <DealsStrip category={category} title={CATEGORIES.length < 2 ? 'Best prices on the network' : category ? `Lowest ${CATEGORY_MAP[category]?.label.toLowerCase()} prices` : 'Lowest prices on the network'} />}
       <ErrorNote error={error} />
       {isLoading ? <Spinner /> : !data?.items.length ? (
         <Empty title="No inventory found">Try a different category or clear your filters.</Empty>

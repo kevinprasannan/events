@@ -72,11 +72,11 @@ export default function MyInventory() {
 
   return (
     <>
-      <InvHero eyebrow="Sell · your stock" title="My Inventory" Icon={Boxes}
-        subtitle={<>{plural(all.length, 'listing')} · {active} active{low ? <> · <span className="font-semibold text-rose-300">{low} low on stock</span></> : null} · {plural(booked, 'booking')}</>}
+      <InvHero eyebrow="Sale · your events" title="My events" Icon={Boxes}
+        subtitle={<>{plural(all.length, 'event')} · {active} active{low ? <> · <span className="font-semibold text-rose-300">{low} low on stock</span></> : null} · {plural(booked, 'booking')}</>}
         right={<div className="flex flex-wrap gap-2">
           <Link to="/app/inventory/import" className={heroBtn}><FileSpreadsheet className="size-4" /> Bulk upload</Link>
-          <Link to="/app/inventory/new" className={heroBtnGold}><Plus className="size-4" /> Add inventory</Link>
+          <Link to="/app/inventory/new" className={heroBtnGold}><Plus className="size-4" /> Add an event</Link>
         </div>} />
       <InvTabs />
 
@@ -106,8 +106,8 @@ export default function MyInventory() {
       <ErrorNote error={error || setStatusM.error || del.error} />
 
       {isLoading ? <Spinner /> : !rows.length ? (
-        <Empty title={all.length ? 'Nothing matches' : 'No inventory yet'} action={<ButtonLink to="/app/inventory/new" variant="accent">Add your first inventory</ButtonLink>}>
-          Add flights, hotels, holidays, bus, car, visa, activities, sightseeing, helicopter or cruise inventory.
+        <Empty title={all.length ? 'Nothing matches' : 'No events yet'} action={<ButtonLink to="/app/inventory/new" variant="accent">Add your first event</ButtonLink>}>
+          Add your concerts, festivals, shows, sport or conferences: venue, shows, seats and prices.
         </Empty>
       ) : (
         <div className="space-y-2" data-inv-list>

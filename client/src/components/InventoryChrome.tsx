@@ -50,14 +50,14 @@ export const heroBtnGold = 'inline-flex items-center gap-2 rounded-full bg-accen
 export function InvTabs({ listingId, rates }: { listingId?: number; rates?: boolean }) {
   const items = listingId
     ? [
-        { to: `/app/inventory/${listingId}`, label: 'Edit listing', icon: Pencil, end: true },
+        { to: `/app/inventory/${listingId}`, label: 'Edit event', icon: Pencil, end: true },
         ...(rates ? [{ to: `/app/inventory/${listingId}/rates`, label: 'Rate calendar', icon: CalendarDays, end: false }] : []),
         { to: `/app/inventory/${listingId}/performance`, label: 'Sales & break-even', icon: ChartLine, end: false },
-        { to: '/app/inventory', label: 'All listings', icon: LayoutList, end: true },
+        { to: '/app/inventory', label: 'All events', icon: LayoutList, end: true },
       ]
     : [
-        { to: '/app/inventory', label: 'My listings', icon: LayoutList, end: true },
-        { to: '/app/inventory/new', label: 'Add a listing', icon: Plus, end: true },
+        { to: '/app/inventory', label: 'My events', icon: LayoutList, end: true },
+        { to: '/app/inventory/new', label: 'Add an event', icon: Plus, end: true },
         { to: '/app/inventory/import', label: 'Bulk upload', icon: FileSpreadsheet, end: true },
       ]
   return (

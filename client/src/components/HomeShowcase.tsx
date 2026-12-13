@@ -95,7 +95,7 @@ export function HomeNetworkMap({ eyebrow, title, text }: { eyebrow?: string; tit
   const { data } = useHome()
   const { t, tc } = useT()
   eyebrow ??= t('Our network')
-  text ??= t("Where our suppliers' inventory is: flights, hotels, packages and more on the open network. Click a country for its cities.")
+  text ??= t("Where the events on the open network are. Click a country for its cities.")
   const [country, setCountry] = useState<string | null>(null)
   // Day / night (4 Dec 2026): the map shades the night half live; the list and tooltips say who is in daylight now. Hovering a row focuses it.
   const [focus, setFocus] = useState<string | null>(null)

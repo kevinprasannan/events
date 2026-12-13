@@ -403,7 +403,7 @@ function JoinSettingsModal({ s, onClose, onSaved }: { s: JoinSettings; onClose: 
         <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1 accent-brand" checked={approve} onChange={(e) => setApprove(e.target.checked)} />
           <span><b>I approve each agent first</b><span className="block text-xs text-muted">They wait on Handshakes → Requests until you accept. Off: connected at once (safe when the credit below is 0).</span></span></label>
         <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1 accent-brand" checked={shareListings} onChange={(e) => setShareListings(e.target.checked)} data-join-share />
-          <span><b>Show my "Selected agents" listings to agents who join</b><span className="block text-xs text-muted">Every product (flights, hotels, holidays, cars, visas, events…): each agent who joins is ticked on all your listings shared with selected agents. Listings shared with all agents they see anyway.</span></span></label>
+          <span><b>Show my "Selected agents" listings to agents who join</b><span className="block text-xs text-muted">Each agent who joins is ticked on all your events shared with selected agents. Listings shared with all agents they see anyway.</span></span></label>
         <KindPicker kind={kind} setKind={setKind} />
         <TermsFields {...{ markupType, setMarkupType, markupValue, setMarkupValue, creditLimit, setCreditLimit }} />
         <p className="text-xs text-muted">These are the starting terms; change any agent's terms later on My buyers.</p>

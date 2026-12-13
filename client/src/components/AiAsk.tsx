@@ -87,7 +87,7 @@ export function AiAskBox({ onSearch, onFill, className }: { onSearch?: (p: AiPar
         <div className="relative flex-1">
           <Sparkles className="pointer-events-none absolute top-3 left-3 size-4 text-brand" />
           <textarea className="input min-h-11 resize-y pl-9" rows={text.length > 90 ? 3 : 1} value={text} onChange={(e) => setText(e.target.value)} aria-label="Ask AI"
-            placeholder={onFill ? 'Describe it in your words, or paste the client\'s message: the form is filled for you' : 'Ask AI: "Goa 4N for 2 adults in Dec under 60k", or paste a client\'s message'} />
+            placeholder={onFill ? 'Describe it in your words, or paste the client\'s message: the form is filled for you' : 'Ask AI: "4 tickets for a comedy show in Mumbai this weekend under 2,000 each", or paste a client\'s message'} />
         </div>
         <Button type="submit" loading={parse.isPending} disabled={text.trim().length < 3}><Sparkles className="size-4" /> {onFill ? 'Fill with AI' : 'Ask AI'}</Button>
       </form>

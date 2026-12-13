@@ -24,30 +24,28 @@ public class CrmSampleData(AppDbContext db, CrmService crm)
     private static readonly string[] Companies = ["Infosys travel desk", "Sunrise School PTA", "Kumar Textiles", "Apex Pharma HR", "Rotary Club", "TechNova Pvt Ltd", "City Hospital staff club"];
 
     private record Trip(string Destination, string Title, int Pax, decimal ValueInr, string Tag);
+    // EventGaruda phase 5: event enquiries (city, what they want, guests, value in INR, label) instead of holidays.
     private static readonly Trip[] IndiaTrips =
     [
-        new("Goa", "Goa 4N beach holiday for a family", 4, 62000, "Family"), new("Kerala", "Kerala honeymoon: Munnar + houseboat", 2, 78000, "Honeymoon"),
-        new("Kashmir", "Kashmir 6N with Gulmarg and Pahalgam", 4, 115000, "Family"), new("Andaman", "Andaman 5N Havelock and Neil", 2, 84000, "Honeymoon"),
-        new("Dubai", "Dubai 5N with desert safari and Abu Dhabi", 3, 145000, "Family"), new("Singapore", "Singapore + Malaysia 7N", 4, 260000, "Family"),
-        new("Thailand", "Phuket and Krabi 6N group of friends", 6, 210000, "Group"), new("Maldives", "Maldives water villa 4N", 2, 240000, "Honeymoon"),
-        new("Manali", "Manali + Shimla 6N by Volvo", 5, 68000, "Budget"), new("Rajasthan", "Rajasthan heritage 8N Jaipur-Udaipur-Jodhpur", 2, 132000, "VIP"),
-        new("Kedarnath", "Kedarnath helicopter yatra", 4, 96000, "Pilgrimage"), new("Bali", "Bali 6N villa with private pool", 2, 168000, "Honeymoon"),
-        new("Ooty", "Ooty + Kodaikanal school trip, 40 students", 44, 352000, "Group"), new("Dubai", "Corporate offsite in Dubai, 3N", 18, 990000, "Corporate"),
-        new("Schengen", "Schengen visa for a family of four", 4, 36000, "Visa"), new("Goa", "Goa New Year party package", 6, 120000, "Group"),
-        new("Kerala", "Ayurveda retreat in Kovalam, 10N", 1, 95000, "Wellness"), new("Sri Lanka", "Sri Lanka 6N Kandy, Ella and Bentota", 2, 118000, "Couple"),
+        new("Mumbai", "6 tickets for the stand-up comedy night, front rows", 6, 9000, "Group"), new("Chennai", "Couple tickets for the live concert, table seats", 2, 7000, "Couple"),
+        new("Goa", "Sunset Beats festival: 3-day passes for 8 friends", 8, 64000, "Group"), new("Bengaluru", "Corporate block of 40 seats for the tech summit", 40, 320000, "Corporate"),
+        new("Chennai", "T20 final: 12 pavilion tickets for a company", 12, 19000, "Corporate"), new("Hyderabad", "Family of 4 for the music festival, standing", 4, 6000, "Family"),
+        new("Delhi", "VIP passes for a wedding party at the concert", 10, 150000, "VIP"), new("Mumbai", "School group of 40 for the matinee show", 40, 60000, "Group"),
+        new("Kochi", "Ticket block for a cultural festival, 20 guests", 20, 40000, "Group"), new("Pune", "2 tickets, wheelchair access, for the comedy night", 2, 3000, "Access"),
+        new("Jaipur", "Literature festival day passes for 6", 6, 12000, "Family"), new("Chennai", "Music Academy December season: 4 concerts for 2", 2, 16000, "Couple"),
+        new("Goa", "New Year's Eve party tickets for 6", 6, 36000, "Group"), new("Bengaluru", "Product launch at a venue: 150 guests", 150, 900000, "Corporate"),
+        new("Mumbai", "Stand-up special: 2 premium seats", 2, 5000, "Couple"), new("Kolkata", "Durga Puja cultural night, 8 guests", 8, 8000, "Family"),
     ];
     private static readonly Trip[] GulfTrips =
     [
-        new("Kerala", "Kerala family trip from Dubai, 8N", 4, 160000, "Family"), new("Goa", "Goa long weekend from Abu Dhabi", 2, 70000, "Couple"),
-        new("Georgia", "Georgia 5N Tbilisi + Gudauri", 4, 190000, "Family"), new("Baku", "Baku 4N group of friends", 6, 220000, "Group"),
-        new("Switzerland", "Switzerland 7N Lucerne-Interlaken", 2, 420000, "Honeymoon"), new("Maldives", "Maldives Eid break 4N", 2, 260000, "Couple"),
-        new("Turkey", "Istanbul + Cappadocia 6N", 3, 240000, "Family"), new("Thailand", "Bangkok + Pattaya 5N staff trip", 12, 480000, "Corporate"),
+        new("Dubai", "Concert at the arena: 4 golden-circle tickets", 4, 160000, "Family"), new("Abu Dhabi", "F1 weekend grandstand for 2", 2, 190000, "Couple"),
+        new("Dubai", "Comedy festival: 10 tickets for staff", 10, 70000, "Corporate"), new("Dubai", "New Year's Eve gala dinner for 6", 6, 220000, "Group"),
+        new("Sharjah", "Book fair cultural evening, 20 guests", 20, 60000, "Group"), new("Dubai", "Tennis championships: 3 days for 2", 2, 120000, "VIP"),
     ];
     private static readonly Trip[] UsTrips =
     [
-        new("India", "India trip: Delhi, Agra, Jaipur and Goa, 12N", 4, 620000, "Family"), new("Dubai", "Dubai stopover 3N on the way to India", 3, 150000, "Family"),
-        new("Kerala", "Kerala wedding + backwaters, 10N", 6, 540000, "Group"), new("Cancun", "Cancun all-inclusive 5N", 2, 330000, "Couple"),
-        new("Hawaii", "Hawaii 7N Maui + Oahu", 2, 520000, "Honeymoon"), new("Kashmir", "Kashmir 7N for parents visiting from Texas", 2, 180000, "Family"),
+        new("New York", "Broadway show: 4 orchestra seats", 4, 120000, "Family"), new("Las Vegas", "Residency concert: 2 VIP tickets", 2, 180000, "Couple"),
+        new("Chicago", "Music festival weekend passes for 6", 6, 150000, "Group"), new("New York", "Corporate block of 30 for a conference", 30, 600000, "Corporate"),
     ];
     private static readonly (string Source, CrmKind Kind)[] SourceMix =
     [
@@ -98,7 +96,7 @@ public class CrmSampleData(AppDbContext db, CrmService crm)
                     TravelDate = now.Date.AddDays(rnd.Next(10, 120)), Pax = trip.Pax, Value = value, Currency = cur, Stage = stage,
                     Priority = trip.Tag is "VIP" or "Corporate" || value * rate > 300000 ? 3 : rnd.Next(5) == 0 ? 1 : 2,
                     Tags = string.Join(",", tags.Distinct()), AssignedTo = Pick(staff), CreatedAt = created, LastActivityAt = created,
-                    Notes = Pick(new[] { "Wants a hotel close to the beach.", "Vegetarian meals only.", "Prefers morning flights.", "Budget is flexible for the right hotel.", "Needs a child seat in transfers.", "Asked for EMI options.", null, null }),
+                    Notes = Pick(new[] { "Wants seats together, close to the stage.", "One guest needs wheelchair access.", "Prefers the evening show.", "Budget is flexible for better seats.", "Needs a GST invoice for the company.", "Asked for EMI options.", null, null }),
                     LostReason = stage == CrmStage.Lost ? LostReasons[(k + a.Id) % LostReasons.Length] : null,
                 };
                 if (stage != CrmStage.New) l.FirstResponseAt = created.AddMinutes(rnd.Next(8, 300));
@@ -125,20 +123,20 @@ public class CrmSampleData(AppDbContext db, CrmService crm)
                     db.CrmActivities.Add(new CrmActivity { LeadId = l.Id, Type = type, Text = text, ByName = type == "System" ? "System" : by, At = t });
                     l.LastActivityAt = t; acts++;
                 }
-                Act("System", kind == CrmKind.Website ? $"Website enquiry: {trip.Title.ToLowerInvariant()}, {trip.Pax} pax." : $"Lead added ({source}).", 0);
+                Act("System", kind == CrmKind.Website ? $"Website enquiry: {trip.Title.ToLowerInvariant()}, {trip.Pax} guests." : $"Lead added ({source}).", 0);
                 if (stage >= CrmStage.Contacted)
                 {
-                    Act(Pick(new[] { "Call", "WhatsApp" }), Pick(new[] { $"Spoke to {name.Split(' ')[0]}: dates flexible by a week, wants {trip.Destination} options.", $"Sent {trip.Destination} itinerary ideas on WhatsApp.", "Called, asked for a call back in the evening.", "Understood the budget and hotel preference." }), rnd.Next(1, 6));
+                    Act(Pick(new[] { "Call", "WhatsApp" }), Pick(new[] { $"Spoke to {name.Split(' ')[0]}: any show that week works, wants {trip.Destination} options.", $"Sent the {trip.Destination} seat map and show times on WhatsApp.", "Called, asked for a call back in the evening.", "Understood the budget and seating preference." }), rnd.Next(1, 6));
                     Act("Stage", $"New → Contacted", 0.1);
                 }
                 if (stage >= CrmStage.Quoted)
                 {
-                    Act("Email", $"Quote sent: {cur} {value:N0} for {trip.Pax} pax, hotels and transfers included.", rnd.Next(6, 30));
+                    Act("Email", $"Quote sent: {cur} {value:N0} for {trip.Pax} tickets, booking fee included.", rnd.Next(6, 30));
                     Act("Stage", "Contacted → Quoted", 0.1);
                 }
                 if (stage >= CrmStage.Negotiating && stage != CrmStage.Lost)
                 {
-                    Act("Call", Pick(new[] { "Customer asked for 5% off; offered a free airport transfer instead.", "Comparing with another agency; sent a better hotel at the same price.", "Wants to change one hotel to a 5 star; revised quote shared." }), rnd.Next(10, 40));
+                    Act("Call", Pick(new[] { "Customer asked for 5% off; offered the group price instead.", "Comparing with another agency; offered better seats at the same price.", "Wants to move up to the premium section; revised quote shared." }), rnd.Next(10, 40));
                     Act("Stage", "Quoted → Negotiating", 0.1);
                 }
                 if (stage == CrmStage.Won)

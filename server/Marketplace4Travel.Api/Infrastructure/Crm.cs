@@ -331,7 +331,7 @@ public class CrmService(AppDbContext db, NotificationService notify, MessageQueu
 
     private static void Apply(CrmLead l, CrmLeadRequest r)
     {
-        if (r.Title != null) l.Title = C(r.Title, 200) ?? throw new AppException("Give the lead a title, e.g. \"Kerala honeymoon for 2\".");
+        if (r.Title != null) l.Title = C(r.Title, 200) ?? throw new AppException("Give the lead a title, e.g. \"4 tickets for the comedy night\".");
         l.ContactName = C(r.ContactName, 120); l.ContactPhone = C(r.ContactPhone, 40); l.ContactEmail = C(r.ContactEmail, 200); l.Company = C(r.Company, 150);
         l.CustomerTimeZone = AgencyTime.Valid(r.CustomerTimeZone) ? r.CustomerTimeZone : null;
         l.Destination = C(r.Destination, 120); l.TravelDate = r.TravelDate?.Date; l.Pax = r.Pax is > 0 and < 1000 ? r.Pax : null;

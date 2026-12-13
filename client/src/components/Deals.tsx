@@ -78,7 +78,9 @@ export function DealsStrip({ category, title = 'Lowest fares for you', take = 4 
           return (
             <Link key={i.id} to={`/app/marketplace/${i.id}`} className="card group flex flex-col p-4 transition-shadow hover:shadow-lg">
               <span className="flex items-center gap-1 text-xs font-semibold text-accent-ink"><Icon className="size-3.5" /> {CATEGORY_MAP[i.category]?.label}</span>
-              <p className="mt-1 line-clamp-2 text-sm font-semibold group-hover:text-brand">{i.origin && i.destination ? `${i.origin} → ${i.destination}` : i.title}</p>
+              {/* Events (phase 5): the event's name, then venue · city and the date (not a "from → to" route). */}
+              <p className="mt-1 line-clamp-2 text-sm font-semibold group-hover:text-brand">{i.category === 'Event' ? i.title : i.origin && i.destination ? `${i.origin} → ${i.destination}` : i.title}</p>
+              {i.category === 'Event' && (i.destination || i.origin) && <p className="mt-0.5 line-clamp-1 text-xs text-muted">{[i.destination, i.origin].filter(Boolean).join(', ')}</p>}
               {i.startDate && <p className="mt-0.5 flex items-center gap-1 text-xs text-muted"><CalendarDays className="size-3" /> {date(i.startDate)}</p>}
               <div className="mt-auto pt-3">
                 <p className="text-xl font-bold text-brand">{money(i.price, i.currency)}<span className="text-xs font-normal text-muted"> /{i.unit}</span></p>

@@ -3,7 +3,7 @@
 // without names (no suppliers, prices or amounts with other agencies). Buttons: fill from customer data, save to my customers, book for this customer.
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
-import { AlertTriangle, BadgeCheck, Building2, CheckCircle2, Plane, Search, Sparkles, UserPlus, Wand2 } from 'lucide-react'
+import { AlertTriangle, BadgeCheck, Building2, CheckCircle2, Ticket, Search, Sparkles, UserPlus, Wand2 } from 'lucide-react'
 import { SupplierTag } from './Handshake'
 import { SlaLine, type TrustBadges } from './TrustBadges'
 import { api } from '../lib/api'
@@ -84,7 +84,7 @@ export function CustomerInsight({ lead }: { lead: LeadLite }) {
         {x.hasContact && <Button size="sm" variant="outline" loading={fill.isPending} onClick={() => fill.mutate()} data-insight-fill><Wand2 className="size-3.5" /> Fill from customer data</Button>}
         {x.hasContact && (o.savedCustomerId ? <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700" data-insight-saved><CheckCircle2 className="size-3.5" /> In My customers</span>
           : <Button size="sm" variant="outline" loading={save.isPending} onClick={() => save.mutate()} data-insight-save><UserPlus className="size-3.5" /> Save to my customers</Button>)}
-        <Button size="sm" onClick={() => void book()} data-insight-book><Plane className="size-3.5" /> Book for this customer</Button>
+        <Button size="sm" onClick={() => void book()} data-insight-book><Ticket className="size-3.5" /> Book for this customer</Button>
       </div>
       {fill.data && <p className="mt-1 text-xs text-muted">{fill.data.message}</p>}
       <ErrorNote error={fill.error || save.error} />
@@ -98,7 +98,7 @@ export function BookForBanner() {
   if (!b) return null
   return (
     <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-brand/30 bg-brand-light/50 px-3 py-2 text-sm" data-book-for={b.leadId}>
-      <Plane className="size-4 text-brand" /><span>Booking for <b>{b.name || b.email || b.phone}</b> from CRM lead <Link className="font-semibold text-brand underline" to={`/app/crm?lead=${b.leadId}`}>{b.title}</Link>. The booking form fills the customer{b.travellers.length ? ' and offers the guests' : ''}.</span>
+      <Ticket className="size-4 text-brand" /><span>Booking for <b>{b.name || b.email || b.phone}</b> from CRM lead <Link className="font-semibold text-brand underline" to={`/app/crm?lead=${b.leadId}`}>{b.title}</Link>. The booking form fills the customer{b.travellers.length ? ' and offers the guests' : ''}.</span>
       <button type="button" className="ml-auto text-muted hover:text-ink" aria-label="Stop booking for this customer" onClick={() => { clearBookFor(); setB(null) }}><X className="size-4" /></button>
     </div>
   )

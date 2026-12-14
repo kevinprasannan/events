@@ -18,7 +18,9 @@ public record EventFaq(string Question, string Answer);
 public record EventSection(string Id, string Name, string Kind, string? Color, double X, double Y, double W, double H, decimal Price,
     int Rows = 0, int SeatsPerRow = 0, bool Curved = false, string? FirstRow = "A", List<int>? AisleAfter = null,
     List<string>? Blocked = null, List<string>? Wheelchair = null, int Capacity = 0, int Tables = 0, int SeatsPerTable = 0, string? Note = null,
-    double Rotate = 0, double Arc = 0, int Taper = 0, string? Shape = null);
+    double Rotate = 0, double Arc = 0, int Taper = 0, string? Shape = null, decimal? ChildPrice = null);
+// ChildPrice (13 Dec 2026): the seller's own price of a child ticket in this section (null = children pay the full price); it applies to every
+// show and is never more than that show's full price. Children are "under EventInfo.ChildAge years" and still get their own seat and ticket.
 // Shapes (owner, 20 Nov 2026: auditorium layouts fan, horseshoe, U, L, T, Y, V, wedge, bowl, amphitheatre, arena, courtyard, butterfly, dumbbell, crescent, kidney, freeform):
 // Rotate = the section turned by degrees (side wings, angled arms); Arc = seated rows on concentric arcs spanning this many degrees (0 = straight, up to 300 for a bowl);
 // Taper = seats added per row going back (fan / wedge; negative = reverse fan); Shape of a standing zone: Rect, Rounded, Ellipse, Kidney.
@@ -40,10 +42,13 @@ public record EventInfo(
     List<EventFaq>? Faqs = null, string? Banner = null,
     DateTime? EarlyBirdUntil = null, decimal? EarlyBirdPercent = null, int? GroupMin = null, decimal? GroupPercent = null,
     int MaxPerOrder = 10, int HoldMinutes = 10, EventChannels? Channels = null,
-    double? StageX = null, double? StageY = null, double? StageW = null, bool StageRound = false, string? Layout = null);
+    double? StageX = null, double? StageY = null, double? StageW = null, bool StageRound = false, string? Layout = null,
+    int? ChildAge = null, string? Entry = null);
+// ChildAge: child tickets are for children under this age (shown on tickets and at the gate). Entry (13 Dec 2026, owner: "one bar code 5 person, 3 came, 2 late"):
+// how guests enter: "Each" = a QR per person (default), "Group" = one QR for the whole booking, "Both". Gate staff can admit part of a booking either way.
 
 /// <summary>What the buyer picked: the show, exact seats (seated / table sections) and tickets per standing section.</summary>
-public record EventPick(string? ShowId, List<string>? Seats, Dictionary<string, int>? Standing);
+public record EventPick(string? ShowId, List<string>? Seats, Dictionary<string, int>? Standing, List<string>? ChildSeats = null, Dictionary<string, int>? ChildStanding = null);
 /// <summary>What the buyer picked on a booking: the option (an event's "event", a manual booking's "issued", an agreed product request "preq:…") and, for events, the show and tickets.</summary>
 public record RateSelection(string OptionId = "", bool Guided = false, List<string>? Extras = null, EventPick? Event = null);
 /// <summary>Seats taken on a show and tickets left per standing section.</summary>
@@ -54,6 +59,9 @@ public static class Events
     public static readonly string[] Kinds = ["Seated", "Tables", "Standing"];
     public static readonly string[] VenueKinds = ["Auditorium", "Hall", "Open ground", "Stadium", "Theatre", "Club", "Other"];
     public static readonly string[] Types = ["Concert", "Comedy", "Theatre", "Conference", "Sports", "Festival", "Workshop", "Exhibition", "Party", "Other"];
+    public static readonly string[] EntryModes = ["Each", "Group", "Both"];
+    public static string EntryOf(EventInfo e) => EntryModes.Contains(e.Entry) ? e.Entry! : "Each";
+    public static bool HasChildPrices(EventInfo e) => e.Sections.Any(s => s.ChildPrice != null);
 
     public static EventInfo? Parse(string? json) => string.IsNullOrWhiteSpace(json) ? null : Json.Deserialize<EventInfo>(json);
     public static string? Serialize(EventInfo? e) => e == null ? null : Json.Serialize(e);
@@ -108,6 +116,7 @@ public static class Events
             var name = C(s.Name, 60)!;
             var kind = Kinds.Contains(s.Kind) ? s.Kind : "Seated";
             if (s.Price <= 0) throw new AppException($"\"{name}\": enter the ticket price.");
+            if (s.ChildPrice is { } cp && (cp <= 0 || cp > s.Price)) throw new AppException($"\"{name}\": the child price must be above 0 and not more than the ticket price (leave it empty when children pay the full price).");
             var x = new EventSection(id, name, kind, Regex.IsMatch(s.Color ?? "", "^#[0-9a-fA-F]{6}$") ? s.Color : null,
                 Pct(s.X), Pct(s.Y), Math.Max(4, Pct(s.W)), Math.Max(4, Pct(s.H)), Math.Round(s.Price, 2),
                 kind == "Seated" ? Math.Clamp(s.Rows, 1, 60) : 0, kind == "Seated" ? Math.Clamp(s.SeatsPerRow, 1, 80) : 0, kind == "Seated" && s.Curved,
@@ -116,7 +125,8 @@ public static class Events
                 null, null,
                 kind == "Standing" ? s.Capacity : 0, kind == "Tables" ? Math.Clamp(s.Tables, 1, 200) : 0, kind == "Tables" ? Math.Clamp(s.SeatsPerTable, 1, 20) : 0, C(s.Note, 120),
                 double.IsFinite(s.Rotate) ? Math.Round(Math.Clamp(s.Rotate, -180, 180), 1) : 0, kind == "Seated" && double.IsFinite(s.Arc) ? Math.Round(Math.Clamp(s.Arc, 0, 300), 1) : 0,
-                kind == "Seated" ? Math.Clamp(s.Taper, -10, 10) : 0, kind == "Standing" && Shapes.Contains(s.Shape) ? s.Shape : null);
+                kind == "Seated" ? Math.Clamp(s.Taper, -10, 10) : 0, kind == "Standing" && Shapes.Contains(s.Shape) ? s.Shape : null,
+                s.ChildPrice is > 0 and var cpx ? Math.Round(cpx, 2) : null);
             if (kind == "Seated" && s.SeatsPerRow + (s.Rows - 1) * x.Taper < 1) throw new AppException($"\"{name}\": with {x.Taper} seats per row the last rows would be empty. Add seats per row or fewer rows.");
             if (kind == "Standing" && s.Capacity is < 1 or > 100000) throw new AppException($"\"{name}\": capacity must be 1 to 100,000.");
             if (kind == "Seated" && (s.Rows < 1 || s.SeatsPerRow < 1)) throw new AppException($"\"{name}\": enter the rows and seats per row.");
@@ -154,15 +164,23 @@ public static class Events
             (e.GroupPercent ?? 0) > 0 ? e.GroupMin : null, (e.GroupPercent ?? 0) > 0 ? e.GroupPercent : null,
             Math.Clamp(e.MaxPerOrder, 1, 50), Math.Clamp(e.HoldMinutes, 5, 60), e.Channels ?? new EventChannels(),
             e.StageX is { } sx && double.IsFinite(sx) ? Pct(sx) : null, e.StageY is { } sy && double.IsFinite(sy) ? Math.Round(Math.Clamp(sy, 0, 150), 1) : null,
-            e.StageW is { } sw && double.IsFinite(sw) ? Math.Max(6, Pct(sw)) : null, e.StageRound, C(e.Layout, 40));
+            e.StageW is { } sw && double.IsFinite(sw) ? Math.Max(6, Pct(sw)) : null, e.StageRound, C(e.Layout, 40),
+            sections.Any(x => x.ChildPrice != null) ? ChildAgeOf(e.ChildAge) : null, EntryModes.Contains(e.Entry) && e.Entry != "Each" ? e.Entry : null);
+    }
+
+    private static int ChildAgeOf(int? age)
+    {
+        if (age is { } a && (a < 1 || a > 17)) throw new AppException("Child tickets: enter the age limit (1 to 17 years, e.g. under 12).");
+        return age ?? 12;
     }
 
     public static bool EarlyBird(EventInfo e) => e.EarlyBirdPercent is > 0 && e.EarlyBirdUntil is { } until && DateTime.UtcNow.Date <= until.Date;
 
     /// <summary>The seller's own price of one ticket in a section on a show, with the early-bird and group offers.</summary>
-    public static decimal TicketPrice(EventInfo e, EventShow show, EventSection s, int ticketsInOrder)
+    public static decimal TicketPrice(EventInfo e, EventShow show, EventSection s, int ticketsInOrder, bool child = false)
     {
         var p = show.Prices?.GetValueOrDefault(s.Id) is > 0 and var o ? o : s.Price;
+        if (child && s.ChildPrice is { } cp) p = Math.Min(cp, p);
         if (EarlyBird(e)) p *= 1 - e.EarlyBirdPercent!.Value / 100m;
         if (e.GroupMin is { } min && ticketsInOrder >= min && e.GroupPercent is > 0) p *= 1 - e.GroupPercent.Value / 100m;
         return Math.Round(p, 2);
@@ -190,6 +208,13 @@ public static class Events
         if (total != quantity) throw new AppException($"{total} ticket(s) chosen for a booking of {quantity}.");
         if (total > e.MaxPerOrder) throw new AppException($"Up to {e.MaxPerOrder} tickets per booking.");
         if (seats.Distinct().Count() != seats.Count) throw new AppException("The same seat is chosen twice.");
+        var childSeats = (p.ChildSeats ?? []).Select(x => x.Trim().ToUpperInvariant()).Where(x => x.Length > 0).ToHashSet();
+        var childStanding = (p.ChildStanding ?? []).Where(x => x.Value > 0).ToDictionary(x => x.Key.Trim().ToUpperInvariant(), x => x.Value);
+        if (childSeats.Any(x => !seats.Contains(x))) throw new AppException("A child ticket must be one of the seats you chose.");
+        if (childStanding.Any(x => x.Value > standing.GetValueOrDefault(x.Key))) throw new AppException("More child tickets than tickets in a standing area.");
+        bool ChildOk(EventSection sec) => sec.ChildPrice != null;
+        foreach (var id in childSeats) if (e.Sections.FirstOrDefault(x => x.Id == id.Split('-')[0]) is { } cs && !ChildOk(cs)) throw new AppException($"{cs.Name} has no child price: choose an adult ticket there.");
+        foreach (var id in childStanding.Keys) if (e.Sections.FirstOrDefault(x => x.Id == id) is { } cs && !ChildOk(cs)) throw new AppException($"{cs.Name} has no child price: choose an adult ticket there.");
         var result = new List<(string, string, decimal)>();
         var parts = new List<string>();
         foreach (var g in seats.GroupBy(id => id.Split('-')[0]))
@@ -201,17 +226,18 @@ public static class Events
                 if (!all.Contains(id)) throw new AppException($"Seat {id} is not in this venue.");
                 if (sec.Blocked?.Contains(id) == true) throw new AppException($"Seat {SeatLabel(e, id)} is not for sale.");
                 if (taken.Taken.Contains(id)) throw new AppException($"Seat {SeatLabel(e, id)} was just booked by someone else. Please choose another.");
-                result.Add((id, sec.Id, TicketPrice(e, show, sec, total)));
+                result.Add((id, sec.Id, TicketPrice(e, show, sec, total, childSeats.Contains(id))));
             }
-            parts.Add($"{sec.Name}: {string.Join(", ", g.Select(id => id[(id.IndexOf('-') + 1)..]))}");
+            parts.Add($"{sec.Name}: {string.Join(", ", g.Select(id => id[(id.IndexOf('-') + 1)..] + (childSeats.Contains(id) ? " (child)" : "")))}");
         }
         foreach (var (id, n) in standing)
         {
             var sec = e.Sections.FirstOrDefault(x => x.Id == id && x.Kind == "Standing") ?? throw new AppException("A ticket type you chose is no longer offered.");
             var left = taken.StandingLeft.GetValueOrDefault(sec.Id);
             if (left < n) throw new AppException(left == 0 ? $"{sec.Name} is sold out for this show." : $"Only {left} ticket(s) left in {sec.Name}.");
-            for (var k = 0; k < n; k++) result.Add(($"{sec.Id}*1", sec.Id, TicketPrice(e, show, sec, total)));
-            parts.Add($"{sec.Name} × {n}");
+            var kids = childStanding.GetValueOrDefault(sec.Id);
+            for (var k = 0; k < n; k++) result.Add(($"{sec.Id}*1", sec.Id, TicketPrice(e, show, sec, total, k < kids)));
+            parts.Add($"{sec.Name} × {n}{(kids > 0 ? $" ({kids} child{(kids > 1 ? "ren" : "")})" : "")}");
         }
         var offers = new List<string>();
         if (EarlyBird(e)) offers.Add($"early bird {e.EarlyBirdPercent:0.#}% off");
@@ -225,6 +251,16 @@ public static class Events
         (p.Seats ?? []).Select(x => x.Trim().ToUpperInvariant()).Where(x => x.Length > 0)
             .Concat((p.Standing ?? []).Where(x => x.Value > 0).Select(x => $"{x.Key.Trim().ToUpperInvariant()}*{x.Value}")));
 
+    /// <summary>The child tickets kept on the booking, in the same form as <see cref="Stored"/> (null = none).</summary>
+    public static string? ChildStored(EventPick p)
+    {
+        var seats = (p.Seats ?? []).Select(x => x.Trim().ToUpperInvariant()).ToHashSet();
+        var s = string.Join(",",
+            (p.ChildSeats ?? []).Select(x => x.Trim().ToUpperInvariant()).Where(seats.Contains).Distinct()
+                .Concat((p.ChildStanding ?? []).Where(x => x.Value > 0).Select(x => $"{x.Key.Trim().ToUpperInvariant()}*{x.Value}")));
+        return s.Length == 0 ? null : s;
+    }
+
     /// <summary>The event for a viewer: ticket prices at the viewer's level (null when hidden).</summary>
     public static object View(EventInfo e, Func<decimal, decimal>? viewerPrice)
     {
@@ -234,6 +270,8 @@ public static class Events
         {
             s.Id, s.Start, s.GatesOpen, s.Ends,
             Prices = e.Sections.ToDictionary(x => x.Id, x => P(Offer(s.Prices?.GetValueOrDefault(x.Id) is > 0 and var o ? o : x.Price))),
+            ChildPrices = e.Sections.Where(x => x.ChildPrice != null)
+                .ToDictionary(x => x.Id, x => P(Offer(Math.Min(x.ChildPrice!.Value, s.Prices?.GetValueOrDefault(x.Id) is > 0 and var o ? o : x.Price)))),
         }).ToList();
         return new
         {
@@ -243,8 +281,9 @@ public static class Events
             {
                 x.Id, x.Name, x.Kind, x.Color, x.X, x.Y, x.W, x.H, x.Rows, x.SeatsPerRow, x.Curved, x.FirstRow, AisleAfter = x.AisleAfter ?? [], x.Rotate, x.Arc, x.Taper, x.Shape,
                 Blocked = x.Blocked ?? [], Wheelchair = x.Wheelchair ?? [], x.Capacity, x.Tables, x.SeatsPerTable, x.Note,
-                Price = P(Offer(x.Price)), FullPrice = EarlyBird(e) ? P(x.Price) : null,
+                Price = P(Offer(x.Price)), FullPrice = EarlyBird(e) ? P(x.Price) : null, ChildPrice = x.ChildPrice is { } cp ? P(Offer(cp)) : null,
             }).ToList(),
+            e.ChildAge, Entry = EntryOf(e),
             Shows = shows,
             LineUp = e.LineUp ?? [], Schedule = e.Schedule ?? [], Highlights = e.Highlights ?? [], GoodToKnow = e.GoodToKnow ?? [], Faqs = e.Faqs ?? [], e.Banner,
             EarlyBird = EarlyBird(e), EarlyBirdUntil = EarlyBird(e) ? e.EarlyBirdUntil : null, EarlyBirdPercent = EarlyBird(e) ? e.EarlyBirdPercent : null,

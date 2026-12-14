@@ -22,6 +22,9 @@ public static class VoucherLinks
     private const string SecretKey = "voucher.secret";
     private static byte[]? _secret;
 
+    /// <summary>The signing secret (also used for event group codes).</summary>
+    public static Task<byte[]> SecretBytesAsync(AppDbContext db) => SecretAsync(db);
+
     private static async Task<byte[]> SecretAsync(AppDbContext db)
     {
         if (_secret != null) return _secret;

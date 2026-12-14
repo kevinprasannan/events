@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Camera, CameraOff, CheckCircle2, ScanLine, XCircle } from 'lucide-react'
+import { Camera, CameraOff, CheckCircle2, ScanLine, Users, XCircle } from 'lucide-react'
 import { api } from '../../lib/api'
 import { date } from '../../lib/format'
 import { Button, Card, Empty, PageHeader, Select, Spinner } from '../../components/ui'
-import type { EventTicket } from '../../components/Event'
+import { childLabel, type EventGroup, type EventTicket } from '../../components/Event'
 
 interface Mine { id: number; title: string; startDate?: string | null; endDate?: string | null }
-interface Summary { inventoryId: number; title: string; shows: { showId: string; start: string; tickets: number; checkedIn: number }[]; recent: EventTicket[] }
-interface Result { ok: boolean; message: string; ticket?: EventTicket | null }
+interface Summary { inventoryId: number; title: string; shows: { showId: string; start: string; tickets: number; checkedIn: number; children?: number; childrenIn?: number }[]; recent: EventTicket[] }
+/** choose = a group QR was scanned (tick who is here); group = the booking's tickets (13 Dec 2026). */
+interface Result { ok: boolean; message: string; ticket?: EventTicket | null; group?: EventGroup | null; choose?: boolean; admitted?: number }
 
 // The browser's own QR reader (Chrome / Edge / Android); other browsers type the code.
 type Detector = { detect: (src: CanvasImageSource) => Promise<{ rawValue: string }[]> }
@@ -26,18 +27,24 @@ export default function EventCheckIn() {
   const [busy, setBusy] = useState(false)
   const [camera, setCamera] = useState(false)
   const video = useRef<HTMLVideoElement>(null)
+  const box = useRef<HTMLInputElement>(null)
+  const [ticks, setTicks] = useState<string[]>([])
   const last = useRef<{ v: string; at: number }>({ v: '', at: 0 })
 
-  const scan = async (value: string) => {
+  const scan = async (value: string, admit?: string[]) => {
     if (!value.trim() || busy) return
     setBusy(true)
     try {
-      const r = await api.post<Result>('/events/checkin', { code: value.trim(), inventoryId: id })
+      const r = await api.post<Result>('/events/checkin', { code: value.trim(), inventoryId: id, admit: admit ?? null })
       setResult(r)
+      // A group scan ticks everyone not in yet (untick the late ones); after a single scan the others start unticked.
+      setTicks(r.choose && r.group ? r.group.tickets.filter((t) => t.status === 'Valid').map((t) => t.code) : [])
       try { navigator.vibrate?.(r.ok ? 80 : [60, 60, 60]) } catch { /* not supported */ }
       void qc.invalidateQueries({ queryKey: ['event-checkins', id] })
-    } catch (e) { setResult({ ok: false, message: e instanceof Error ? e.message : 'Could not check the ticket.' }) } finally { setBusy(false); setCode('') }
+    } catch (e) { setResult({ ok: false, message: e instanceof Error ? e.message : 'Could not check the ticket.' }) } finally { setBusy(false); setCode(''); setTimeout(() => box.current?.focus(), 50) }
   }
+  const waiting = result?.group?.tickets.filter((t) => t.status === 'Valid') ?? []
+  const tick = (c: string) => setTicks((l) => (l.includes(c) ? l.filter((x) => x !== c) : [...l, c]))
 
   // Camera loop: read a QR every 400 ms; the same code is ignored for 4 seconds.
   useEffect(() => {
@@ -73,7 +80,7 @@ export default function EventCheckIn() {
               {mine.data.map((m) => <option key={m.id} value={m.id}>{m.title}{m.startDate ? ` · ${date(m.startDate)}` : ''}</option>)}
             </Select>
             <form onSubmit={submit} className="mt-4 flex gap-2">
-              <input className="input flex-1 font-mono uppercase" placeholder="Ticket code or scanned link" value={code} onChange={(e) => setCode(e.target.value)} aria-label="Ticket code" autoFocus />
+              <input ref={box} className="input flex-1 font-mono uppercase" placeholder="Ticket code or scanned link" value={code} onChange={(e) => setCode(e.target.value)} aria-label="Ticket code" autoFocus />
               <Button type="submit" loading={busy}><ScanLine className="size-4" /> Check</Button>
             </form>
             {hasDetector ? (
@@ -84,14 +91,38 @@ export default function EventCheckIn() {
             ) : <p className="mt-3 text-xs text-muted">Camera scanning works in Chrome and Edge (also on Android). A handheld QR scanner that types the code works everywhere.</p>}
           </Card>
           {result && (
-            <div className={`flex items-start gap-3 rounded-2xl p-5 text-white ${result.ok ? 'bg-emerald-600' : 'bg-red-600'}`}>
-              {result.ok ? <CheckCircle2 className="size-10 shrink-0" /> : <XCircle className="size-10 shrink-0" />}
+            <div className={`flex items-start gap-3 rounded-2xl p-5 text-white ${result.choose ? 'bg-brand' : result.ok ? 'bg-emerald-600' : 'bg-red-600'}`} data-checkin-result={result.choose ? 'choose' : result.ok ? 'admit' : 'stop'}>
+              {result.choose ? <Users className="size-10 shrink-0" /> : result.ok ? <CheckCircle2 className="size-10 shrink-0" /> : <XCircle className="size-10 shrink-0" />}
               <div>
-                <p className="text-2xl font-bold">{result.ok ? 'ADMIT' : 'STOP'}</p>
+                <p className="text-2xl font-bold">{result.choose ? 'GROUP' : result.ok ? (result.admitted && result.admitted > 1 ? `ADMIT ${result.admitted}` : 'ADMIT') : 'STOP'}</p>
+                {result.ok && result.ticket?.child && <p className="my-1 inline-block rounded-lg bg-white px-2 py-0.5 text-lg font-extrabold text-sky-800 uppercase" data-checkin-child>{childLabel(result.ticket.childAge)}</p>}
                 <p className="font-semibold">{result.message}</p>
                 {result.ticket && <p className="mt-1 text-sm opacity-90">{result.ticket.seatLabel} · {result.ticket.holder} · {result.ticket.reference} · ticket {result.ticket.number}</p>}
+                {!result.ticket && result.group && <p className="mt-1 text-sm opacity-90">{result.group.reference} · {result.group.holder} · {result.group.used} of {result.group.total} in</p>}
               </div>
             </div>
+          )}
+          {result?.group && waiting.length > 0 && result.group.status !== 'Cancelled' && (
+            <div data-checkin-group><Card title={result.choose ? 'Who is here? Tick them and admit' : `${waiting.length} more on this booking`}>
+              <p className="mb-2 text-xs text-muted">{result.choose ? 'Untick anyone who has not arrived: their tickets stay valid and they can come in later with the same QR.' : 'Arriving together? Tick them and admit them too. Anyone left out comes in later.'}</p>
+              <ul className="divide-y divide-line">
+                {waiting.map((t) => (
+                  <li key={t.code}>
+                    <label className="flex cursor-pointer items-center gap-3 py-2 text-sm">
+                      <input type="checkbox" className="size-5" checked={ticks.includes(t.code)} onChange={() => tick(t.code)} data-checkin-tick={t.code} />
+                      <span className="flex-1"><b>{t.seatLabel}</b>{t.holder ? <span className="text-muted"> · {t.holder}</span> : null}</span>
+                      {t.child && <span className="rounded-full bg-sky-100 px-2 py-0.5 text-xs font-bold text-sky-800 uppercase">{childLabel(t.childAge)}</span>}
+                    </label>
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <Button onClick={() => void scan(result.group!.code, ticks)} disabled={!ticks.length} loading={busy} data-checkin-admit>
+                  <CheckCircle2 className="size-4" /> Admit {ticks.length}{ticks.some((c) => waiting.find((t) => t.code === c)?.child) ? ` (${ticks.filter((c) => waiting.find((t) => t.code === c)?.child).length} child)` : ''}
+                </Button>
+                <Button variant="outline" onClick={() => setTicks(ticks.length === waiting.length ? [] : waiting.map((t) => t.code))}>{ticks.length === waiting.length ? 'Untick all' : 'Tick all'}</Button>
+              </div>
+            </Card></div>
           )}
         </div>
         <div className="space-y-4">
@@ -101,6 +132,7 @@ export default function EventCheckIn() {
                 {summary.data.shows.map((s) => (
                   <li key={s.showId}>
                     <div className="flex justify-between text-sm"><span className="font-semibold">{new Date(s.start).toLocaleString('en-IN', { weekday: 'short', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</span><span className="tabular-nums">{s.checkedIn} / {s.tickets}</span></div>
+                    {!!s.children && <p className="text-xs text-muted" data-show-children>Adults {s.checkedIn - (s.childrenIn ?? 0)} / {s.tickets - s.children} · children {s.childrenIn ?? 0} / {s.children}</p>}
                     <div className="mt-1 h-2 overflow-hidden rounded-full bg-paper"><div className="h-full rounded-full bg-emerald-600" style={{ width: `${s.tickets ? (s.checkedIn / s.tickets) * 100 : 0}%` }} /></div>
                   </li>
                 ))}
@@ -109,7 +141,7 @@ export default function EventCheckIn() {
           </Card>
           <Card title="Latest check-ins">
             {summary.data?.recent.length ? (
-              <ul className="divide-y divide-line text-sm">{summary.data.recent.map((t) => <li key={t.code} className="flex justify-between gap-2 py-2"><span><b>{t.seatLabel}</b><br /><span className="text-xs text-muted">{t.holder} · {t.reference}</span></span><span className="text-xs text-muted">{t.checkedInAt ? new Date(t.checkedInAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : ''}</span></li>)}</ul>
+              <ul className="divide-y divide-line text-sm">{summary.data.recent.map((t) => <li key={t.code} className="flex justify-between gap-2 py-2"><span><b>{t.seatLabel}</b>{t.child && <span className="ml-1.5 rounded-full bg-sky-100 px-1.5 text-[11px] font-bold text-sky-800 uppercase">Child</span>}<br /><span className="text-xs text-muted">{t.holder} · {t.reference}</span></span><span className="text-xs text-muted">{t.checkedInAt ? new Date(t.checkedInAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : ''}</span></li>)}</ul>
             ) : <p className="text-sm text-muted">No one checked in yet.</p>}
           </Card>
         </div>

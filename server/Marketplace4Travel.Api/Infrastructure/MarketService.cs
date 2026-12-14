@@ -549,6 +549,7 @@ public class MarketService(AppDbContext db, NotificationService notify, IService
             ServiceDetails = quote.ServiceDetails,
             TimeSlot = quote.Slot,
             Tickets = req.Rate?.Event is { } evPick && quote.StockListing.EventJson != null ? Events.Stored(evPick) : null,
+            ChildTickets = req.Rate?.Event is { } evKids && quote.StockListing.EventJson != null ? Events.ChildStored(evKids) : null,
             Source = inHouse ? BookingSource.InHouse : BookingSource.Network,
             ConnectionId = method == BookingPaymentMethod.Credit ? conn?.Id : null,
             PaymentMethod = method,

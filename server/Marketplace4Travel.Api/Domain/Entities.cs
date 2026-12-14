@@ -486,6 +486,8 @@ public class Booking
     public string? ServiceDetails { get; set; }
     /// <summary>Event: the tickets held on the show (TimeSlot = show id): seat ids, and "S3*4" for 4 standing tickets in section S3.</summary>
     public string? Tickets { get; set; }
+    /// <summary>Event (13 Dec 2026): which of those tickets are child tickets, same form ("S1-A12,S3*2" = seat A12 and 2 of the standing tickets in S3).</summary>
+    public string? ChildTickets { get; set; }
     /// <summary>Tours: the time slot id booked ("s1").</summary>
     public string? TimeSlot { get; set; }
     public string? SellerNotes { get; set; }
@@ -873,6 +875,8 @@ public class EventTicket
     public string Seat { get; set; } = "";
     public int Number { get; set; }
     public string Code { get; set; } = "";
+    /// <summary>A child ticket (13 Dec 2026): shown as CHILD on the ticket and at the gate.</summary>
+    public bool Child { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime? CheckedInAt { get; set; }
     public int? CheckedInById { get; set; }

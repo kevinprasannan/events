@@ -6,7 +6,7 @@ import { toast, toastError } from '../components/Dialogs'
  * DELETE) shows a short toast, the server's own message when it sends one; a failure shows the error. Searches, quotes, look-ups, logins and
  * background calls stay quiet.
  */
-const QUIET = /\/(auth|search|quote|options|recheck|lookup|parse|locate|reverse|notifications|looks?|presence|heartbeat|maps|places|ai|seen|read|preview|track|todo\/count|flights\/routes|flight-master\/journey|customers\/lookup|payassist|fetch|checkout|buy|scan)(\/|\?|$)|\/payments\/verify|\/transfer-limits\/(check|route)|\/mini-sites\/copy|\/sites\/[^/]+\/chat(\/(availability|booking))?(\?|$)|\/tours\/(?!reset)|\/chat\/[^/]+\/[^/]+\/read/i
+const QUIET = /\/(auth|search|quote|options|recheck|lookup|parse|locate|reverse|notifications|looks?|presence|heartbeat|maps|places|ai|seen|read|preview|track|todo\/count|flights\/routes|flight-master\/journey|customers\/lookup|payassist|fetch|checkout|buy|scan)(\/|\?|$)|\/events\/checkin|\/payments\/verify|\/transfer-limits\/(check|route)|\/mini-sites\/copy|\/sites\/[^/]+\/chat(\/(availability|booking))?(\?|$)|\/tours\/(?!reset)|\/chat\/[^/]+\/[^/]+\/read/i
 const DONE: Record<string, string> = {
   confirm: 'Confirmed', cancel: 'Cancelled', approve: 'Approved', reject: 'Rejected', withdraw: 'Withdrawn', accept: 'Accepted', decline: 'Declined',
   messages: 'Message sent', message: 'Message sent', email: 'Email sent', archive: 'Saved', 'mail-in': 'Saved', send: 'Sent', reply: 'Reply sent', remind: 'Reminder sent', publish: 'Published', restore: 'Restored',

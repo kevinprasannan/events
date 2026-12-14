@@ -18,6 +18,8 @@ export interface EventSection {
   capacity: number; tables: number; seatsPerTable: number; note?: string | null
   /** Turned by degrees; seated rows on arcs spanning `arc` degrees; `taper` seats added per row back; standing zone shape. */
   rotate?: number; arc?: number; taper?: number; shape?: string | null
+  /** Child ticket price (13 Dec 2026); empty = children pay the full price. */
+  childPrice?: number | null
 }
 export interface EventShow { id: string; start: string; gatesOpen?: string | null; ends?: string | null; closed?: boolean; prices?: Record<string, number> | null }
 export interface EventArtist { name: string; role?: string | null; photo?: string | null }
@@ -28,21 +30,31 @@ interface EventBase {
   lineUp?: EventArtist[] | null; schedule?: { time: string; title: string }[] | null; highlights?: string[] | null; goodToKnow?: string[] | null
   faqs?: { question: string; answer: string }[] | null; banner?: string | null; groupMin?: number | null; groupPercent?: number | null; maxPerOrder: number; holdMinutes: number
   stageX?: number | null; stageY?: number | null; stageW?: number | null; stageRound?: boolean; layout?: string | null
+  /** Child tickets are for children under this age; entry at the gate: a QR per person, one per booking, or both. */
+  childAge?: number | null; entry?: EntryMode | null
 }
+export type EntryMode = 'Each' | 'Group' | 'Both'
 export interface EventInfo extends EventBase { sections: EventSection[]; shows: EventShow[]; earlyBirdUntil?: string | null; earlyBirdPercent?: number | null; channels?: EventChannels | null }
-export interface EventSectionView extends Omit<EventSection, 'price'> { price: number | null; fullPrice?: number | null }
-export interface EventShowView { id: string; start: string; gatesOpen?: string | null; ends?: string | null; prices: Record<string, number | null> }
+export interface EventSectionView extends Omit<EventSection, 'price' | 'childPrice'> { price: number | null; fullPrice?: number | null; childPrice?: number | null }
+export interface EventShowView { id: string; start: string; gatesOpen?: string | null; ends?: string | null; prices: Record<string, number | null>; childPrices?: Record<string, number | null> }
 export interface EventView extends EventBase {
   sections: EventSectionView[]; shows: EventShowView[]; earlyBird: boolean; earlyBirdUntil?: string | null; earlyBirdPercent?: number | null; from: number | null
 }
-export interface EventPick { showId: string | null; seats: string[]; standing: Record<string, number> }
+export interface EventPick { showId: string | null; seats: string[]; standing: Record<string, number>; childSeats?: string[]; childStanding?: Record<string, number> }
 /** What the buyer picked on a booking: the option ("event", a manual booking's "issued", an agreed request "preq:…") and, for events, the show and tickets. */
 export interface RateSelection { optionId: string; guided: boolean; extras: string[]; event?: EventPick | null }
 export interface EventTaken { showId: string; taken: string[]; standingLeft: Record<string, number>; left: number }
 export interface EventTicket {
   code: string; number: number; seat: string; seatLabel: string; section: string; event: string; show: string; gatesOpen?: string | null
   venue: string; address?: string | null; city?: string | null; reference: string; holder?: string | null; status: 'Valid' | 'Used' | 'Cancelled'; checkedInAt?: string | null; banner?: string | null
+  child?: boolean; childAge?: number | null; groupCode?: string | null; entry?: EntryMode
 }
+/** A whole booking at the gate / on the group ticket page (13 Dec 2026). */
+export interface EventGroup {
+  code: string; reference: string; event: string; show: string; gatesOpen?: string | null; venue: string; city?: string | null; holder?: string | null
+  total: number; used: number; children: number; status: 'Valid' | 'Used' | 'Cancelled'; childAge?: number | null; tickets: EventTicket[]
+}
+export const childLabel = (age?: number | null) => `Child${age ? ` (under ${age})` : ''}`
 
 export const EVENT_TYPES = ['Concert', 'Comedy', 'Theatre', 'Conference', 'Sports', 'Festival', 'Workshop', 'Exhibition', 'Party', 'Other']
 export const VENUE_KINDS = ['Auditorium', 'Hall', 'Open ground', 'Stadium', 'Theatre', 'Club', 'Other']
@@ -343,11 +355,21 @@ export function EventBooker({ ev, currency, value, onChange, loadTaken }: { ev: 
   const prices = show?.prices
   const count = pickCount(value)
   const full = count >= ev.maxPerOrder
+  const kids = value.childSeats ?? []
+  const kidStanding = value.childStanding ?? {}
   const toggle = (id: string) => {
-    if (value.seats.includes(id)) onChange({ ...value, seats: value.seats.filter((x) => x !== id) })
+    if (value.seats.includes(id)) onChange({ ...value, seats: value.seats.filter((x) => x !== id), childSeats: kids.filter((x) => x !== id) })
     else if (!full) onChange({ ...value, seats: [...value.seats, id] })
   }
-  const setStanding = (id: string, n: number) => onChange({ ...value, standing: { ...value.standing, [id]: Math.max(0, n) } })
+  const setStanding = (id: string, n: number) => {
+    const m = Math.max(0, n)
+    onChange({ ...value, standing: { ...value.standing, [id]: m }, childStanding: { ...kidStanding, [id]: Math.min(kidStanding[id] ?? 0, m) } })
+  }
+  // Child tickets (13 Dec 2026): a section with a child price lets each chosen seat be marked Child; standing areas count children.
+  const childOf = (secId: string) => ev.sections.find((x) => x.id === secId)?.childPrice != null
+  const anyChild = ev.sections.some((x) => x.childPrice != null)
+  const toggleKid = (id: string) => onChange({ ...value, childSeats: kids.includes(id) ? kids.filter((x) => x !== id) : [...kids, id] })
+  const setKids = (id: string, n: number) => onChange({ ...value, childStanding: { ...kidStanding, [id]: Math.max(0, Math.min(n, value.standing[id] ?? 0)) } })
   // Drop seats that someone else just took.
   useEffect(() => {
     const t = new Set(taken.data?.taken ?? [])
@@ -363,7 +385,7 @@ export function EventBooker({ ev, currency, value, onChange, loadTaken }: { ev: 
           {ev.shows.map((s) => {
             const from = Object.values(s.prices).filter((x): x is number => x != null)
             return (
-              <button type="button" key={s.id} onClick={() => onChange({ showId: s.id, seats: [], standing: {} })}
+              <button type="button" key={s.id} onClick={() => onChange({ showId: s.id, seats: [], standing: {}, childSeats: [], childStanding: {} })}
                 className={cx('rounded-lg border px-3 py-2 text-left text-sm', value.showId === s.id ? 'border-brand bg-brand-light' : 'border-line hover:border-brand/50')}>
                 <span className="block font-semibold">{showLabel(s.start)}</span>
                 <span className="block text-xs text-muted">{from.length ? `from ${money(Math.min(...from), currency)}` : s.gatesOpen ? `Gates ${s.gatesOpen}` : ''}</span>
@@ -394,11 +416,21 @@ export function EventBooker({ ev, currency, value, onChange, loadTaken }: { ev: 
                 const left = taken.data?.standingLeft[s.id] ?? s.capacity
                 return (
                   <div key={s.id} className="flex items-center justify-between gap-2 rounded-lg border border-line px-3 py-2">
-                    <div className="min-w-0"><p className="truncate text-sm font-semibold" style={{ color: s.color ?? undefined }}>{s.name}</p><p className="text-xs text-muted">{prices?.[s.id] != null ? money(prices[s.id]!, currency) : ''} · {left === 0 ? 'Sold out' : `${left} left`}</p></div>
-                    <div className="flex items-center gap-1.5">
-                      <button type="button" aria-label={`Fewer ${s.name}`} disabled={n <= 0} onClick={() => setStanding(s.id, n - 1)} className="rounded-md border border-line p-1 disabled:opacity-30"><Minus className="size-3.5" /></button>
-                      <span className="w-6 text-center text-sm font-semibold tabular-nums">{n}</span>
-                      <button type="button" aria-label={`More ${s.name}`} disabled={full || n >= left} onClick={() => setStanding(s.id, n + 1)} className="rounded-md border border-line p-1 disabled:opacity-30"><Plus className="size-3.5" /></button>
+                    <div className="min-w-0"><p className="truncate text-sm font-semibold" style={{ color: s.color ?? undefined }}>{s.name}</p><p className="text-xs text-muted">{prices?.[s.id] != null ? money(prices[s.id]!, currency) : ''}{show.childPrices?.[s.id] != null ? ` · child ${money(show.childPrices[s.id]!, currency)}` : ''} · {left === 0 ? 'Sold out' : `${left} left`}</p></div>
+                    <div className="flex flex-col items-end gap-1">
+                      <div className="flex items-center gap-1.5">
+                        <button type="button" aria-label={`Fewer ${s.name}`} disabled={n <= 0} onClick={() => setStanding(s.id, n - 1)} className="rounded-md border border-line p-1 disabled:opacity-30"><Minus className="size-3.5" /></button>
+                        <span className="w-6 text-center text-sm font-semibold tabular-nums">{n}</span>
+                        <button type="button" aria-label={`More ${s.name}`} disabled={full || n >= left} onClick={() => setStanding(s.id, n + 1)} className="rounded-md border border-line p-1 disabled:opacity-30"><Plus className="size-3.5" /></button>
+                      </div>
+                      {childOf(s.id) && n > 0 && (
+                        <div className="flex items-center gap-1.5 text-xs" data-child-standing={s.id}>
+                          <span className="text-muted">of which children</span>
+                          <button type="button" aria-label={`Fewer children in ${s.name}`} disabled={(kidStanding[s.id] ?? 0) <= 0} onClick={() => setKids(s.id, (kidStanding[s.id] ?? 0) - 1)} className="rounded-md border border-line p-0.5 disabled:opacity-30"><Minus className="size-3" /></button>
+                          <span className="w-4 text-center font-semibold tabular-nums">{kidStanding[s.id] ?? 0}</span>
+                          <button type="button" aria-label={`More children in ${s.name}`} disabled={(kidStanding[s.id] ?? 0) >= n} onClick={() => setKids(s.id, (kidStanding[s.id] ?? 0) + 1)} className="rounded-md border border-line p-0.5 disabled:opacity-30"><Plus className="size-3" /></button>
+                        </div>
+                      )}
                     </div>
                   </div>
                 )
@@ -411,11 +443,22 @@ export function EventBooker({ ev, currency, value, onChange, loadTaken }: { ev: 
                 <span className="mr-1 font-semibold">{count} ticket{count > 1 ? 's' : ''}:</span>
                 {value.seats.map((id) => {
                   const sec = ev.sections.find((x) => x.id === id.split('-')[0])
-                  return <button type="button" key={id} onClick={() => toggle(id)} className="flex items-center gap-1 rounded-full border border-line bg-white px-2 py-0.5 text-xs">{sec?.name} {seatShort(id)} <X className="size-3" /></button>
+                  const kid = kids.includes(id)
+                  return (
+                    <span key={id} className={cx('flex items-center gap-1 rounded-full border bg-white px-2 py-0.5 text-xs', kid ? 'border-sky-400' : 'border-line')} data-picked-seat={id}>
+                      {sec?.name} {seatShort(id)}
+                      {childOf(sec?.id ?? '') && (
+                        <button type="button" onClick={() => toggleKid(id)} data-child-toggle={id} aria-pressed={kid} title={kid ? 'Child ticket: tap for adult' : 'Adult ticket: tap for child'}
+                          className={cx('rounded-full px-1.5 font-semibold', kid ? 'bg-sky-100 text-sky-800' : 'bg-paper text-muted')}>{kid ? 'Child' : 'Adult'}</button>
+                      )}
+                      <button type="button" onClick={() => toggle(id)} aria-label={`Remove ${sec?.name} ${seatShort(id)}`}><X className="size-3" /></button>
+                    </span>
+                  )
                 })}
-                {Object.entries(value.standing).filter(([, n]) => n > 0).map(([id, n]) => <span key={id} className="rounded-full border border-line bg-white px-2 py-0.5 text-xs">{ev.sections.find((x) => x.id === id)?.name} × {n}</span>)}
+                {Object.entries(value.standing).filter(([, n]) => n > 0).map(([id, n]) => <span key={id} className="rounded-full border border-line bg-white px-2 py-0.5 text-xs">{ev.sections.find((x) => x.id === id)?.name} × {n}{kidStanding[id] ? ` (${kidStanding[id]} child${kidStanding[id] > 1 ? 'ren' : ''})` : ''}</span>)}
               </div>
             )}
+            {anyChild && count > 0 && <p className="mt-1 text-xs text-sky-800" data-child-note>{childLabel(ev.childAge)} tickets are cheaper in some sections: tap Adult / Child on each ticket. Each child still gets a seat and a ticket; the age may be checked at the gate.</p>}
             {(ev.earlyBird || (ev.groupMin && ev.groupPercent)) && (
               <p className="mt-1 text-xs text-emerald-700">
                 {ev.earlyBird && <>Early bird {ev.earlyBirdPercent}% off till {date(ev.earlyBirdUntil)} (prices shown include it). </>}
@@ -514,7 +557,7 @@ export function EventPage({ ev, currency, onPick }: { ev: EventView; currency: s
             <div key={s.id} className="flex items-center gap-2 rounded-lg border border-line px-3 py-2 text-sm">
               <span className="size-3 shrink-0 rounded-full" style={{ background: s.color ?? '#124e78' }} />
               <span className="min-w-0 flex-1"><span className="block truncate font-semibold">{s.name}</span><span className="text-xs text-muted">{s.kind === 'Standing' ? `Standing · ${s.capacity}` : s.kind === 'Tables' ? `${s.tables} tables × ${s.seatsPerTable}` : `${s.rows} rows × ${s.seatsPerRow}`}</span></span>
-              {s.price != null && <span className="text-right">{s.fullPrice != null && <span className="block text-xs sm:text-[11px] text-muted line-through">{money(s.fullPrice, currency)}</span>}<b className="tabular-nums">{money(s.price, currency)}</b></span>}
+              {s.price != null && <span className="text-right">{s.fullPrice != null && <span className="block text-xs sm:text-[11px] text-muted line-through">{money(s.fullPrice, currency)}</span>}<b className="tabular-nums">{money(s.price, currency)}</b>{s.childPrice != null && <span className="block text-xs text-sky-800" data-child-price-view>{childLabel(ev.childAge)} {money(s.childPrice, currency)}</span>}</span>}
             </div>
           ))}
         </div>
@@ -541,7 +584,7 @@ export function TicketQr({ value, size = 132 }: { value: string; size?: number }
 
 export const ticketLink = (code: string) => `${window.location.origin}/ticket/${code}`
 
-export function TicketCard({ t }: { t: EventTicket }) {
+export function TicketCard({ t, noQr }: { t: EventTicket; noQr?: boolean }) {
   return (
     <div className={cx('flex overflow-hidden rounded-xl border bg-white', t.status === 'Valid' ? 'border-line' : 'border-line opacity-70')}>
       <div className="min-w-0 flex-1 p-4">
@@ -549,7 +592,7 @@ export function TicketCard({ t }: { t: EventTicket }) {
         <p className="font-bold">{t.event}</p>
         <p className="mt-1 text-sm">{showLabel(t.show)}{t.gatesOpen ? ` · gates ${t.gatesOpen}` : ''}</p>
         <p className="text-sm text-muted">{[t.venue, t.city].filter(Boolean).join(', ')}</p>
-        <p className="mt-2 text-lg font-bold text-brand">{t.seatLabel}</p>
+        <p className="mt-2 flex flex-wrap items-center gap-2 text-lg font-bold text-brand">{t.seatLabel}{t.child && <span className="rounded-full bg-sky-100 px-2 py-0.5 text-xs font-bold text-sky-800 uppercase" data-ticket-child>{childLabel(t.childAge)}</span>}</p>
         {t.holder && <p className="text-xs text-muted">{t.holder}</p>}
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <Badge tone={t.status === 'Valid' ? 'green' : t.status === 'Used' ? 'gray' : 'red'}>{t.status === 'Used' ? `Used ${t.checkedInAt ? new Date(t.checkedInAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : ''}` : t.status}</Badge>
@@ -557,7 +600,31 @@ export function TicketCard({ t }: { t: EventTicket }) {
           <a href={`/ticket/${t.code}`} target="_blank" rel="noreferrer" className="text-xs font-semibold text-brand underline">Open / print</a>
         </div>
       </div>
-      <div className="flex items-center border-l border-dashed border-line bg-paper/50 p-3"><TicketQr value={ticketLink(t.code)} size={112} /></div>
+      {!noQr && <div className="flex items-center border-l border-dashed border-line bg-paper/50 p-3"><TicketQr value={ticketLink(t.code)} size={112} /></div>}
+    </div>
+  )
+}
+
+/** One QR for the whole booking (13 Dec 2026): the gate ticks who is here; the others come in later with the same QR. */
+export function GroupTicketCard({ code, tickets }: { code: string; tickets: EventTicket[] }) {
+  const t = tickets[0]
+  const used = tickets.filter((x) => x.status === 'Used').length
+  const kids = tickets.filter((x) => x.child).length
+  return (
+    <div className="flex overflow-hidden rounded-xl border-2 border-brand/30 bg-white" data-group-ticket>
+      <div className="min-w-0 flex-1 p-4">
+        <p className="text-xs font-semibold text-accent uppercase">Group ticket · {tickets.length} people{kids ? ` (${kids} child${kids > 1 ? 'ren' : ''})` : ''}</p>
+        <p className="font-bold">{t.event}</p>
+        <p className="mt-1 text-sm">{showLabel(t.show)}{t.gatesOpen ? ` · gates ${t.gatesOpen}` : ''}</p>
+        <p className="text-sm text-muted">{[t.venue, t.city].filter(Boolean).join(', ')}</p>
+        <p className="mt-2 text-sm">One QR for everyone on this booking. Those who arrive late show the same QR: the gate admits only who is there.</p>
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <Badge tone={used === tickets.length ? 'gray' : 'green'}>{used ? `${used} of ${tickets.length} in` : 'Valid'}</Badge>
+          <span className="font-mono text-xs text-muted">{code}</span>
+          <a href={`/ticket/${code}`} target="_blank" rel="noreferrer" className="text-xs font-semibold text-brand underline">Open / print</a>
+        </div>
+      </div>
+      <div className="flex items-center border-l border-dashed border-line bg-paper/50 p-3"><TicketQr value={ticketLink(code)} size={128} /></div>
     </div>
   )
 }
@@ -566,7 +633,15 @@ export function TicketList({ load, emptyText = 'E-tickets appear here once the b
   const q = useQuery({ queryKey: ['event-tickets', load.toString()], queryFn: load })
   if (q.isLoading) return <p className="text-sm text-muted">Loading tickets…</p>
   if (!q.data?.length) return <p className="text-sm text-muted">{emptyText}</p>
-  return <div className="grid gap-3 lg:grid-cols-2">{q.data.map((t) => <TicketCard key={t.code} t={t} />)}</div>
+  const group = q.data[0].groupCode
+  const groupOnly = !!group && q.data[0].entry === 'Group'
+  return (
+    <div className="space-y-3">
+      {group && <GroupTicketCard code={group} tickets={q.data} />}
+      {groupOnly && <p className="text-xs text-muted">The tickets of this booking (entry with the group QR above):</p>}
+      <div className="grid gap-3 lg:grid-cols-2">{q.data.map((t) => <TicketCard key={t.code} t={t} noQr={groupOnly} />)}</div>
+    </div>
+  )
 }
 
 // ---------------- Seller: section designer ----------------
@@ -815,6 +890,8 @@ export function EventDesigner({ value: e, onChange, currency }: { value: EventIn
                 </Select>
                 <Input label={`Price (${currency})`} type="number" min={1} value={cur.price} onChange={(x) => setSec(cur.id, { price: Number(x.target.value) || 0 })} />
               </div>
+              <Input label={`Child price (${currency}, optional)`} type="number" min={0} value={cur.childPrice ?? ''} data-child-price
+                onChange={(x) => setSec(cur.id, { childPrice: x.target.value === '' ? null : Number(x.target.value) })} placeholder="Empty = full price" />
               {cur.kind === 'Seated' && <div className="grid grid-cols-3 gap-2">
                 <Input label="Rows" type="number" min={1} max={60} value={cur.rows} onChange={(x) => setSec(cur.id, { rows: Math.max(1, Number(x.target.value) || 1), blocked: [], wheelchair: [] })} />
                 <Input label="Seats / row" type="number" min={1} max={80} value={cur.seatsPerRow} onChange={(x) => setSec(cur.id, { seatsPerRow: Math.max(1, Number(x.target.value) || 1), blocked: [], wheelchair: [] })} />
@@ -881,6 +958,19 @@ export function EventDesigner({ value: e, onChange, currency }: { value: EventIn
           <Input label="Max tickets per booking" type="number" min={1} max={50} value={e.maxPerOrder} onChange={(x) => set({ maxPerOrder: Number(x.target.value) || 10 })} />
           <Input label="Seat hold while paying (min)" type="number" min={5} max={60} value={e.holdMinutes} onChange={(x) => set({ holdMinutes: Number(x.target.value) || 10 })} />
         </div>
+      </Box>
+
+      <Box title="Children and entry at the gate" hint="Child prices are set per section (above). Each child still gets a seat and a ticket.">
+        <div className="grid gap-3 sm:grid-cols-3">
+          <Input label="Child tickets are for under (years)" type="number" min={1} max={17} value={e.childAge ?? ''} placeholder="12" data-child-age
+            onChange={(x) => set({ childAge: num(x.target.value) })} disabled={!e.sections.some((x) => x.childPrice != null)} />
+          <Select label="Entry at the gate" value={e.entry ?? 'Each'} onChange={(x) => set({ entry: x.target.value as EntryMode })} data-entry-mode className="sm:col-span-2">
+            <option value="Each">A QR per person (each guest shows their own)</option>
+            <option value="Group">One QR per booking (the group shows one code)</option>
+            <option value="Both">Both (a group QR and one per person)</option>
+          </Select>
+        </div>
+        <p className="mt-2 text-xs text-muted">Either way the gate can admit part of a booking: those who arrive late come in later with the same booking.</p>
       </Box>
 
       <Box title="Where to sell" hint="Explore follows the listing's visibility below. Websites and the partner API also need &quot;Allow in partner portals & API&quot;.">

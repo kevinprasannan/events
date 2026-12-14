@@ -210,7 +210,7 @@ export default function PortalLayout({ admin = false }: { admin?: boolean }) {
       { to: '/admin/agency-usage', label: 'Agency usage', icon: LayoutGrid },
     ] },
     { section: 'Listings & rules', items: [
-      { to: '/admin/inventory', label: 'Inventory', icon: Package },
+      { to: '/admin/inventory', label: 'Events', icon: Package },
       { to: '/admin/bookings', label: 'Bookings', icon: BookOpen },
       { to: '/admin/corrections', label: 'Booking corrections', icon: PencilLine },
       { to: '/admin/before-travel', label: 'Before the event', icon: ClipboardCheck },

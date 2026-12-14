@@ -1,4 +1,4 @@
-import { PULSE_ON, TARGETS_ON } from '../../lib/products'
+import { PULSE_ON, TARGETS_ON, featureOn } from '../../lib/products'
 import { AdminBookingData } from '../../components/BookingCorrections'
 import { CashFlowView } from '../../components/CashFlow'
 import { useState, type ReactNode } from 'react'
@@ -49,10 +49,10 @@ function AdminStatsView({ tabs }: { tabs: ReactNode }) {
       {TARGETS_ON && <div className="mb-6 empty:hidden"><TargetCards scope="admin" mine hideEmpty title="My target" /></div>}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="Agents" value={data.agents} hint={`${data.pendingAgents} awaiting approval`} icon={<Users className="size-5" />} to="/admin/agents" />
-        <Stat label="Inventory" value={data.inventory} hint={`${data.marketplaceInventory} live on the network`} icon={<Package className="size-5" />} to="/admin/inventory" />
+        <Stat label="Events" value={data.inventory} hint={`${data.marketplaceInventory} live on the network`} icon={<Package className="size-5" />} to="/admin/inventory" />
         <Stat label="Bookings" value={data.bookings} hint={`Network value ${money(data.networkBookingValue)}`} icon={<BookOpen className="size-5" />} to="/admin/bookings" />
         <Stat label="Handshakes" value={data.connections} hint="Accepted buyer–seller links" icon={<Handshake className="size-5" />} />
-        <Stat label="Plan requests" value={data.pendingPlanRequests} hint="Pending approval" icon={<Crown className="size-5" />} to="/admin/plan-requests" />
+        {featureOn('/admin/plan-requests') && <Stat label="Plan requests" value={data.pendingPlanRequests} hint="Pending approval" icon={<Crown className="size-5" />} to="/admin/plan-requests" />}
         <Stat label="Open tickets" value={data.openTickets} icon={<Headphones className="size-5" />} to="/admin/support" />
         <Stat label="Booking value" value={money(data.networkBookingValue)} icon={<IndianRupee className="size-5" />} />
         <Stat label="Live on the network" value={data.marketplaceInventory} icon={<Store className="size-5" />} />
@@ -172,7 +172,7 @@ export function AdminInventory() {
   })
   return (
     <>
-      <PageHeader title="Inventory" subtitle="All listings across the platform. Pause anything that breaks the rules." />
+      <PageHeader title="Events" subtitle="All events across the platform. Pause anything that breaks the rules." />
       <div className="mb-4 flex flex-wrap gap-2">
         <div className="relative min-w-56 flex-1">
           <Search className="absolute top-2.5 left-3 size-4 text-muted" />

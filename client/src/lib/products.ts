@@ -20,6 +20,9 @@ export const FEATURES_OFF = [
   '/app/sales-pulse', '/app/targets', '/app/crm',
   '/admin/sales-pulse', '/admin/targets', '/admin/crm', '/admin/mail-in', '/admin/live-monitor', '/admin/eagle', '/admin/health',
   '/admin/inventory-map',
+  // Owner, 14 Dec 2026: "remove menu Network / Plan Requests / User Productivity / Product Request / Content health".
+  '/admin/network', '/admin/plan-requests', '/admin/productivity', '/admin/product-requests', '/app/product-requests',
+  '/admin/product-health', '/admin/content-health',
 ]
 export const featureOn = (to: string): boolean => !FEATURES_OFF.some((p) => to === p || to.startsWith(p + '/') || to.startsWith(p + '?'))
 export const CRM_ON = featureOn('/app/crm')

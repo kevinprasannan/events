@@ -1,3 +1,4 @@
+import { featureOn } from '../../lib/products'
 import { LocationMap } from '../../components/BubbleMap'
 import { useEffect, useId, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
@@ -84,7 +85,7 @@ export default function MarketItemPage() {
             <p className="mt-1 text-sm text-muted">{plural(item.availableQuantity, item.unit)} available</p>
             <DealCompare item={item} />
             {item.access !== 'own' && <ListingOffers inventoryId={item.id} />}
-            {item.access !== 'own' && (
+            {item.access !== 'own' && featureOn('/app/product-requests') && (
               <Link to={`/app/product-requests?from=${item.id}`} className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-brand">
                 <MessageSquarePlus className="size-4" /> Need it customised? Request offers from suppliers
               </Link>

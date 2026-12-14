@@ -23,4 +23,7 @@ public static class Features
     public const bool SalesTargets = false;
     public const bool LiveMonitor = false;
     public const bool HealthMonitor = false;
+    // Owner, 14 Dec 2026: Product requests and the admin Plan requests screen removed from the menus.
+    public const bool ProductRequests = false;
+    public const bool PlanRequests = false;
 }

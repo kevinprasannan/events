@@ -216,10 +216,12 @@ public class TodoService(AppDbContext db, EscalationService escalation, TrustSer
         // ---- Visa applications ----
 
         // ---- Product requests: requests to answer (supplier) and offers to choose (buyer) ----
+        if (Domain.Features.ProductRequests)
         foreach (var r in (await productRequests.IncomingAsync(me)).Where(r => r.Status == ProductRequestStatus.Open && r.MyOffer == null))
             list.Add(new($"preq:{r.Id}", "Product request", "Selling", "Send a price or decline", r.Title,
                 string.Join(" · ", new[] { string.Join(" → ", new[] { r.Origin, r.Destination }.Where(x => !string.IsNullOrWhiteSpace(x))), r.TravelDate?.ToString("dd MMM yyyy") }.Where(x => !string.IsNullOrWhiteSpace(x))),
                 r.Reference, r.Buyer, r.ExpiresAt, false, true, r.CreatedAt, "/app/product-requests?tab=incoming"));
+        if (Domain.Features.ProductRequests)
         foreach (var r in (await productRequests.MineAsync(me)).Where(r => r.Status == ProductRequestStatus.Open && r.Offers.Any(o => o.Valid)))
             list.Add(new($"ppick:{r.Id}", "Product request offers", "Buying", "Choose an offer", r.Title, $"{r.Offers.Count(o => o.Valid)} offer(s) received",
                 r.Reference, null, r.ExpiresAt, false, true, r.CreatedAt, "/app/product-requests"));
@@ -387,7 +389,7 @@ public class TodoService(AppDbContext db, EscalationService escalation, TrustSer
                 list.Add(new($"a-claim:{c.Id}", "Manual payment disputed", "Finance", "Verify or reject the payment", $"{c.Currency} {c.Amount:N2} by {c.Method}",
                     null, c.Reference, $"{c.Buyer.AgencyName} → {c.Seller.AgencyName}", null, false, true, c.CreatedAt, "/admin/payments"));
 
-            var plans = await db.PlanRequests.AsNoTracking().Include(r => r.User).Where(r => r.Status == RequestStatus.Pending).OrderBy(r => r.CreatedAt).Take(100).ToListAsync();
+            var plans = await db.PlanRequests.AsNoTracking().Include(r => r.User).Where(r => Domain.Features.PlanRequests && r.Status == RequestStatus.Pending).OrderBy(r => r.CreatedAt).Take(100).ToListAsync();
             foreach (var r in plans)
                 list.Add(new($"a-plan:{r.Id}", "Plan request", "Finance", "Approve or reject the plan request", $"{PlanRules.Name(r.CurrentPlan)} → {PlanRules.Name(r.RequestedPlan)} ({r.Cycle})",
                     r.PaymentReference is { } pr ? $"{r.PaymentMode} · ref {pr}" : r.PaymentMode.ToString(), null, r.User.AgencyName, r.CreatedAt.AddHours(24),

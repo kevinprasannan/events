@@ -1,3 +1,4 @@
+import { featureOn } from '../lib/products'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Link } from 'react-router-dom'
@@ -96,7 +97,7 @@ export function AiAskBox({ onSearch, onFill, className }: { onSearch?: (p: AiPar
         <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
           <span className="text-muted">Understood:</span> <b>{p.summary || p.title}</b>
           {onSearch && <Button size="sm" variant="outline" onClick={() => onSearch(p)}><Search className="size-3.5" /> Search again</Button>}
-          <Button size="sm" variant="outline" onClick={() => toRequest(p)}><MessageSquarePlus className="size-3.5" /> Send as a product request</Button>
+          {featureOn('/app/product-requests') && <Button size="sm" variant="outline" onClick={() => toRequest(p)}><MessageSquarePlus className="size-3.5" /> Send as a product request</Button>}
         </div>
       )}
       {p && onFill && <p className="mt-2 text-xs text-muted">Filled from your text: <b>{p.summary || p.title}</b>. Check every field before sending.</p>}

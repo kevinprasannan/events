@@ -154,7 +154,7 @@ export function RouteSpinner() { return <div className="grid min-h-[40vh] place-
 // The main site itself (no "is this an agency's own domain?" check first). Add the live domain here when the site goes live (28 Nov 2026: without it the
 // app waited for that check before adding its manifest, and Chrome had already decided there was nothing to install).
 const isMainHost = (h: string) =>
-  h === 'localhost' || /^\d{1,3}(\.\d{1,3}){3}$/.test(h) || h === 'marketplace4travel.com' || h === 'www.marketplace4travel.com' || h.endsWith('.local')
+  h === 'localhost' || /^\d{1,3}(\.\d{1,3}){3}$/.test(h) || h === 'marketplace4travel.com' || h === 'www.marketplace4travel.com' || h === 'events.i5inex.com' || h.endsWith('.local')
 
 export default function App() {
   const host = window.location.hostname.toLowerCase()

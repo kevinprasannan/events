@@ -1,3 +1,13 @@
+# EventGaruda live demo: https://events.i5inex.com (set up 14 Dec 2026)
+
+- **Server:** 87.76.169.4, Ubuntu 24.04, **shared** with other sites run by aaPanel (foodnest, meat, scoreinfo, homefood): never touch their nginx files, containers or databases. Login `root` with the key `~/.ssh/eventgaruda_server` on the owner's PC (`ssh -i ~/.ssh/eventgaruda_server root@87.76.169.4`).
+- **App:** `/opt/eventgaruda/app` (previous version in `app.old`), service `eventgaruda` (systemd, user `eventgaruda`, `127.0.0.1:5300`), ASP.NET 10 runtime from Ubuntu's packages. Logs: `journalctl -u eventgaruda -n 100 --no-pager`.
+- **Settings and secrets:** `/etc/eventgaruda.env` (root only): PostgreSQL connection (database and user `eventgaruda` on the server's PostgreSQL 16, password made on the server), JWT key, demo data on (`Seed__DemoData`, `SampleData__Auto`), simulated payments, email confirmation off (no SMTP yet). Nothing of it is in git.
+- **Data:** PostgreSQL database `eventgaruda`; uploads, private files and encryption keys in `/var/lib/eventgaruda` (back up both).
+- **Web:** nginx site written by hand at `/www/server/panel/vhost/nginx/events.i5inex.com.conf` (copy in `deploy/events-nginx.conf`; it is not in aaPanel's site list, so don't create the same site in the panel). Certificate from Let's Encrypt by certbot (webroot `/var/www/eventgaruda-acme`), renewed by `certbot.timer`, nginx reloaded after renewal.
+- **Update:** from the repository on the PC, `bash deploy/publish-events.sh` (builds here, uploads, swaps the app folder, restarts, checks health). First-time setup: `deploy/events-server-setup.sh`.
+- **Demo logins:** as on the PC (admin@marketplace4travel.com / Admin@1234, test agencies Demo@1234). Public address: change them before real users come.
+
 # Deploy on Ubuntu (PostgreSQL + Nginx)
 
 No live server yet. When the new server is ready, add a "The live server" section here (address, paths, release notes with their database scripts and backups, newest first).

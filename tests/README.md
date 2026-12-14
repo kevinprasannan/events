@@ -112,4 +112,6 @@ node run.mjs ./shots # screenshots go to the folder you pass
 
 The scripts expect Chrome at `C:/Program Files/Google/Chrome/Application/chrome.exe`. Change `executablePath` if yours is elsewhere.
 
+| `e2e/homeevents.mjs` | Home page for buyers: hero search, events on sale with type / city chips and Buy tickets, organiser section, no old network pitch, phone swipe row (normal API with sample data) |
+| `e2e/mainstore.mjs` | Main-site checkout: public search → Buy tickets on `/events/eg-{id}` → seats → pay into the organiser's (simulated) gateway → booking with e-tickets; an account without a gateway can't sell online (normal API with sample data) |
 | `e2e/featuresoff.mjs` | Sales pulse, Sales targets, CRM, Live Monitor and Health monitor switched off: not in menus / All settings, no Sales pulse tab, addresses go back to the dashboard; no plan choice at sign-up (normal API with sample data) |

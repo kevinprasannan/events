@@ -2,9 +2,7 @@ import { WORLD_MAPS_ON } from './products'
 import { Fragment, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  Award, BadgePercent, Briefcase, Building2, Bus, Calendar, Camera, Car, Check, Clock, CreditCard, Cpu, Gift, Globe2, Handshake, Headphones, Heart, Hotel,
-  Layers, Lock, Mail, MapPin, Network, Palmtree, Phone, Plane, Rocket, Search, ShieldCheck, Ship, ShoppingCart, Sparkles, Star, Store, Ticket, TrendingUp,
-  UserPlus, Users, Wallet, Zap, type LucideIcon,
+  Award, BadgePercent, Briefcase, Building2, Bus, Calendar, Camera, Car, Check, Clock, CreditCard, Cpu, Gift, Globe2, Handshake, Headphones, Heart, Hotel, Layers, Lock, Mail, MapPin, Network, Palmtree, Phone, Plane, Rocket, Search, ShieldCheck, Ship, ShoppingCart, Sparkles, Star, Store, Ticket, TrendingUp, UserPlus, Users, Wallet, Zap, type LucideIcon, Music, Mic2, Trophy, PartyPopper, ScanLine, Armchair, QrCode, Smartphone,
 } from 'lucide-react'
 import { brand } from './brand'
 
@@ -27,7 +25,7 @@ export interface SiteContent {
 export const ICONS: Record<string, LucideIcon> = {
   UserPlus, Store, Search, Layers, BadgePercent, ShoppingCart, Wallet, Headphones, Handshake, CreditCard, Zap, Cpu, ShieldCheck, Globe2, Rocket, Network,
   Plane, Hotel, Palmtree, Bus, Car, Ship, Ticket, Star, Heart, Check, Clock, MapPin, Phone, Mail, Award, Users, Sparkles, Gift, TrendingUp, Camera, Briefcase,
-  Building2, Calendar, Lock,
+  Building2, Calendar, Lock, Music, Mic2, Trophy, PartyPopper, ScanLine, Armchair, QrCode, Smartphone,
 }
 export const Icon = ({ name, className }: { name?: unknown; className?: string }) => {
   const I = ICONS[String(name ?? '')]
@@ -130,7 +128,7 @@ const intro = [t('eyebrow', 'Small line above the title'), t('title', 'Title'), 
 export const BLOCKS: BlockDef[] = [
   { type: 'hero', label: 'Hero banner', group: 'Content', description: 'Big title on the light sky band with buttons and a picture collage (the background picture becomes the large photo).',
     fields: [...intro, img('image', 'Background picture'), t('primaryLabel', 'Main button'), link('primaryLink', 'Main button goes to'), t('secondaryLabel', 'Second button (empty = none)'),
-      link('secondaryLink', 'Second button goes to'), t('note', 'Small note under the buttons'), { key: 'showCategories', label: 'Show the products on the right', kind: 'toggle' }, { key: 'heroLook', label: 'Products on the right as', kind: 'select', options: [['wings', 'Garuda wings (16 products as feathers)'], ['pictures', 'Picture collage']] }],
+      link('secondaryLink', 'Second button goes to'), t('note', 'Small note under the buttons'), { key: 'searchBox', label: 'Show an event search box', kind: 'toggle' }, { key: 'showCategories', label: 'Show the products on the right', kind: 'toggle' }, { key: 'heroLook', label: 'Products on the right as', kind: 'select', options: [['wings', 'Garuda wings (16 products as feathers)'], ['pictures', 'Picture collage']] }],
     make: () => ({ eyebrow: '', title: 'A new section', text: '', image: '/hotel.jpg', primaryLabel: 'Become an Agent', primaryLink: '/become-an-agent', secondaryLabel: '', secondaryLink: '', note: '', showCategories: false, background: 'brand' }) },
   { type: 'text', label: 'Text', group: 'Content', description: 'A title and formatted text (paragraphs, headings, lists, links). For About, legal pages, announcements.',
     fields: [t('title', 'Title'), md('body', 'Text'), t('notice', 'Highlighted note (optional, yellow box)'), t('buttonLabel', 'Button (optional)'), link('buttonLink', 'Button goes to'),
@@ -173,6 +171,9 @@ export const BLOCKS: BlockDef[] = [
     fields: [t('chipsTitle', 'Text before the product links')], make: () => ({ chipsTitle: 'Search across the network:' }) },
   { type: 'ad', label: 'Advert space', group: 'Live', description: 'Adverts for the public website (Advertising → Public placement).', fields: [], make: () => ({}) },
   { type: 'deals', label: 'Best deals', group: 'Live', description: 'Lowest fares from suppliers (Home page showcase).', fields: intro, make: () => ({ eyebrow: 'Lowest fares', title: "Today's best deals from our suppliers", text: '' }) },
+  { type: 'events', label: 'Events on sale', group: 'Live', description: 'Every event on sale, soonest first, with type and city filters and Buy tickets.',
+    fields: [...intro, { key: 'limit', label: 'Events shown', kind: 'select', options: [['4', '4'], ['8', '8'], ['12', '12'], ['16', '16']] }],
+    make: () => ({ eyebrow: 'On sale now', title: 'Upcoming events', text: '', limit: '8' }) },
   { type: 'packages', label: 'Premium packages', group: 'Live', description: 'Packages from premium suppliers (Home page showcase).', fields: intro, make: () => ({ eyebrow: 'Premium suppliers', title: 'Upcoming events', text: '' }) },
   { type: 'networkMap', label: 'Network map', group: 'Live', description: 'World map of the network\'s products (Home page showcase).', fields: intro, make: () => ({ eyebrow: 'Our network', title: '', text: '' }) },
   { type: 'contact', label: 'Contact details + form', group: 'Form', description: 'Phone, email, WhatsApp and address (from Header & footer) and the contact form.',
@@ -193,20 +194,20 @@ const b = (type: string, rest: Record<string, unknown>): Block => ({ id: `${type
 export const DEFAULT_SITE: SiteContent = {
   phone: '9047177477', email: '', whatsapp: '919047177477', whatsappMessage: 'Hi, I would like to know more about {brand}.', address: 'India',
   announcement: '', announcementLink: '', loginLabel: 'Sign in',
-  headerLinks: [{ label: 'Events', link: '/search' }, { label: 'How it works', link: '/#how' }, { label: 'About', link: '/about' }, { label: 'Contact', link: '/contact' }],
-  ctaLabel: 'Join free', ctaLink: '/become-an-agent',
-  footerAbout: '{brand} is the ticketing platform for organisers, venues, promoters and agencies: sell your own events on your own website and share them with partners who resell them.',
+  headerLinks: [{ label: 'Events', link: '/search' }, { label: 'For organisers', link: '/#organisers' }, { label: 'About', link: '/about' }, { label: 'Contact', link: '/contact' }],
+  ctaLabel: 'List your event', ctaLink: '/become-an-agent',
+  footerAbout: '{brand} is where people find live events and buy tickets straight from the organiser. Organisers, venues and promoters list their events, sell them here and on their own websites, and issue the tickets themselves; {brand} is the technology partner.',
   footerColumns: [
-    { title: 'Explore', links: [{ label: 'Events', link: '/search' }, { label: 'How it works', link: '/#how' }] },
-    { title: 'Company', links: [{ label: 'About', link: '/about' }, { label: 'Contact', link: '/contact' }, { label: 'Join free', link: '/become-an-agent' }, { label: 'Advertise with us', link: '/ads/register' }] },
+    { title: 'Explore', links: [{ label: 'All events', link: '/search' }, { label: 'Buying tickets', link: '/#tickets' }, { label: 'For organisers', link: '/#organisers' }] },
+    { title: 'Company', links: [{ label: 'About', link: '/about' }, { label: 'Contact', link: '/contact' }, { label: 'List your event', link: '/become-an-agent' }, { label: 'Advertise with us', link: '/ads/register' }] },
     { title: 'Legal', links: [{ label: 'Terms & Conditions', link: '/terms' }, { label: 'Privacy Policy', link: '/privacy' }, { label: 'Disclaimer', link: '/disclaimer' }] },
   ],
   social: [], copyright: '{brand}', poweredByLabel: 'TeSePr', poweredByLink: 'https://tesepr.com',
 }
 
 /** The platform is the technology provider (23 Nov 2026), stated on Terms and Disclaimer until the final texts are published. {brand} = the brand name. */
-const PLATFORM_ROLE = '**{brand} is a technology platform.** It gives event organisers, venues, promoters and agencies the tools to list events, sell tickets, share them with partners and take payments. ' +
-  'The tickets are sold by the organiser or the agency that lists them. Questions about an event, changes, cancellations, refunds and entry are handled between the buyer and the seller of the ticket. ' +
+const PLATFORM_ROLE = '**{brand} is a technology platform.** It gives event organisers, venues, promoters and agencies the tools to list events, sell tickets on {brand} and on their own websites, and take payments into their own payment gateway. ' +
+  'The tickets are sold and issued by the organiser that lists them; {brand} is not the seller. Questions about an event, changes, cancellations, refunds and entry are handled between the buyer and the seller of the ticket. ' +
   'A problem with a booking can only be sent to the seller as a request; a reply or a solution is not guaranteed. Complaints to {brand} are only for technical problems with the platform. {brand} does not resolve service issues, but keeps the chats, alerts and SLA scores that help both sides, and gives technical support for using the platform.'
 /** Ticket resale (24 Nov 2026, "ticket resale any legal issue"): stated on the Terms until the final text is published. */
 const RESALE_TERMS = '**Ticket resale.** {brand} only provides the technology for agencies and ticket holders to resell tickets they cannot use. ' +
@@ -222,59 +223,66 @@ const legal = (title: string, role = false): PageContent => ({
 
 export const DEFAULT_PAGES: Record<string, () => PageContent> = {
   home: () => ({
-    title: 'Home', seo: { title: '{brand} | Sell your events, together', description: 'The ticketing platform for organisers, venues, promoters and agencies: your own event website, seat maps, e-tickets and gate check-in, and partners who resell your tickets.' },
+    title: 'Home', seo: { title: '{brand} | Live events, tickets straight from the organiser', description: 'Find concerts, comedy, sport, festivals and conferences near you. Pick your seats, pay the organiser securely and get your QR e-ticket on your phone.' },
     blocks: [
-      b('hero', { eyebrow: 'Event ticketing, together', title: 'Sell every seat, with partners who sell for you',
-        text: 'Your own event website, seat maps, e-tickets and gate check-in, plus agencies and resellers who sell your tickets on credit or at their own markup.',
-        image: '', primaryLabel: 'Start selling free', primaryLink: '/become-an-agent', secondaryLabel: 'Sign in', secondaryLink: '#login', note: 'Organisers, venues, promoters and agencies', showCategories: true, background: 'none' }),
+      b('hero', { eyebrow: 'Concerts · Comedy · Sport · Festivals', title: 'Find live events and book your seats',
+        text: 'Events from organisers across the country. Pick your seats, pay the organiser securely and get your e-ticket on your phone.',
+        image: '', searchBox: true, primaryLabel: 'Browse all events', primaryLink: '/search', secondaryLabel: 'List your event', secondaryLink: '/become-an-agent', note: '',
+        showCategories: true, heroLook: 'pictures', background: 'none' }),
+      b('events', { eyebrow: 'On sale now', title: 'Upcoming events', text: 'Pick a type or a city. Every ticket is sold and issued by the organiser of the event.', limit: '8' }),
       b('ad', {}),
-      b('packages', { eyebrow: 'On sale now', title: 'Upcoming events', text: 'Concerts, festivals, comedy, sport and conferences from our organisers. Sign in to see every show and book.' }),
-      b('cards', { columns: '3', background: 'white', eyebrow: 'Why organisers join', title: 'One platform, three ways to sell more', items: [
-        { badge: '01', title: 'Your website', text: 'Every organiser gets its own event website: your brand, your address, your seat map and online payment.' },
-        { badge: '02', title: 'Your partners', text: 'Share your events with agencies and resellers: on credit, with a markup, or open to the whole network.' },
-        { badge: '03', title: 'Your gate', text: 'QR e-tickets for every buyer and a check-in screen for your gate staff, on any phone.' }] }),
-      b('steps', { anchor: 'how', background: 'none', eyebrow: 'How it works', title: 'From sign-up to a full house', text: 'List, share, sell and check in on one screen. Trusted partners book on credit; everyone else sends a request.',
+      b('checklist', { anchor: 'tickets', background: 'white', eyebrow: 'Buying tickets', title: 'Tickets straight from the organiser', items: [
+        { title: 'Sold by the organiser', text: 'Every event page names who sells and issues the tickets. No middlemen, no resellers.' },
+        { title: 'Pick your own seats', text: 'See the venue, the stage and every row. Choose your seats on the map, in 3D on most phones.' },
+        { title: 'Pay securely', text: "Your payment goes straight to the organiser's own payment gateway: cards, UPI and net banking." },
+        { title: 'Your e-ticket on your phone', text: 'A QR ticket for every guest, by email at once. Show it at the gate; children get their own.' },
+        { title: 'One booking, the whole group', text: 'Book for friends and family together; the gate can let in the ones who came and keep the rest valid.' }],
+        tiles: [{ icon: 'Armchair', title: 'Choose seats' }, { icon: 'ShieldCheck', title: 'Secure payment' }, { icon: 'QrCode', title: 'QR e-tickets' },
+          { icon: 'Smartphone', title: 'On your phone' }, { icon: 'Users', title: 'Group bookings' }, { icon: 'Headphones', title: 'Help when needed' }] }),
+      b('cards', { anchor: 'organisers', columns: '3', background: 'none', eyebrow: 'For organisers, venues and promoters', title: 'Sell your event where people look for one', items: [
+        { badge: '01', title: 'Listed on {brand}', text: 'Your event shows in the search people use to find something to do this weekend. They buy without leaving.' },
+        { badge: '02', title: 'Paid into your own gateway', text: 'Connect your Razorpay or Paytm. Every ticket is paid to you directly; nothing is held by us.' },
+        { badge: '03', title: 'Your website and your gate', text: 'Your own event website with your brand, QR e-tickets in your name, and a check-in screen on any phone.' }] }),
+      b('steps', { anchor: 'how', background: 'tint', eyebrow: 'How it works', title: 'From sign-up to a full house', text: 'Everything an organiser needs, on one screen. The sale and the ticket stay yours; {brand} is the technology partner.',
         items: [
-          { icon: 'UserPlus', title: 'Create your account', text: 'A short sign-up and you can see every event on the network.' },
-          { icon: 'Store', title: 'List your event', text: 'Shows, sections, seats, tables or standing, with your prices.' },
-          { icon: 'Layers', title: 'Choose who sells it', text: 'Your website, chosen partners, the whole network or your API.' },
-          { icon: 'Handshake', title: 'Connect partners', text: 'A handshake gives agencies credit and instant booking.' },
+          { icon: 'UserPlus', title: 'Create your account', text: 'A short sign-up as an organiser, venue or promoter.' },
+          { icon: 'Store', title: 'List your event', text: 'Shows, sections, seats, tables or standing, with your prices and child prices.' },
+          { icon: 'CreditCard', title: 'Connect your gateway', text: 'Razorpay or Paytm: customers pay you directly.' },
+          { icon: 'Globe2', title: 'Get your website', text: 'Your own event website, or a small site just for one event.' },
           { icon: 'BadgePercent', title: 'Offers and limits', text: 'Early-bird and group prices, coupons and a limit per order.' },
-          { icon: 'ShoppingCart', title: 'Sell everywhere', text: 'Online, at the counter, through agencies and resellers.' },
-          { icon: 'Wallet', title: 'Get paid and track', text: 'Payments, credit and statements kept for you.' },
-          { icon: 'Headphones', title: 'Help when you need it', text: 'Technical support by chat, email or WhatsApp.' }],
+          { icon: 'Ticket', title: 'Tickets in your name', text: 'QR e-tickets go to the buyer the moment they pay.' },
+          { icon: 'ScanLine', title: 'Scan at the gate', text: 'Any phone or a USB scanner; adults, children and groups.' },
+          { icon: 'TrendingUp', title: 'See every sale', text: 'Sales, guests and check-ins as they happen.' }],
         flow: [
-          { icon: 'Store', title: 'An organiser lists', text: 'Website, partners, open network or API' },
-          { icon: 'Handshake', title: 'Partners resell', text: 'On credit or at their own markup' },
-          { icon: 'CreditCard', title: 'The ticket is issued', text: 'A QR e-ticket, checked in at the gate' }] }),
-      b('checklist', { anchor: 'why', background: 'none', eyebrow: 'Why {brand}', title: 'Built for the way events really sell', items: [
-        { title: 'Seat maps you draw', text: 'Halls, arenas, open grounds: seated, tables and standing sections on one map.' },
-        { title: 'Your tickets, your rules', text: 'Four price levels and full control over who can see and sell.' },
-        { title: 'Credit between partners', text: 'Trusted agencies book instantly and pay on their account terms.' },
-        { title: 'A premium website for everyone', text: 'Every organiser, venue and agency gets its own event website.' },
-        { title: 'Answer times you can see', text: 'Every seller carries an SLA score and ratings from real buyers.' }],
-        tiles: [{ icon: 'Zap', title: 'Fast booking' }, { icon: 'BadgePercent', title: 'Net rates' }, { icon: 'ShieldCheck', title: 'Trusted partners' },
-          { icon: 'Cpu', title: 'Smart tools' }, { icon: 'CreditCard', title: 'Online payments' }, { icon: 'Headphones', title: 'Real support' }] }),
-      b('banner', { background: 'none', icon: 'Rocket', title: 'Fill every seat',
-        text: 'Join in minutes. List your events, let partners sell them for you, and keep every sale between the two parties who agreed it.',
-        points: [{ icon: 'Network', title: 'More partners', text: 'Agencies and resellers who sell your tickets.' }, { icon: 'Globe2', title: 'Your own website', text: 'A premium event website for every organiser.' }],
-        buttonLabel: 'Create my free account', buttonLink: '/become-an-agent', note: 'Free to start. Upgrade any time.' }),
+          { icon: 'Store', title: 'The organiser lists', text: 'On {brand} and its own website' },
+          { icon: 'ShoppingCart', title: 'A customer buys', text: "Paid into the organiser's gateway" },
+          { icon: 'Ticket', title: 'The organiser issues', text: 'A QR e-ticket, checked in at the gate' }] }),
+      b('faq', { anchor: 'questions', background: 'none', eyebrow: 'Questions', title: 'Good to know', items: [
+        { q: 'Who sells the tickets?', a: 'The organiser of the event. Its name is on the event page and on your ticket. {brand} provides the technology that lists the event and takes the booking.' },
+        { q: 'How do I get my tickets?', a: 'Right after you pay, your QR e-tickets open on screen and are sent to your email. Show them on your phone at the gate; printing is not needed.' },
+        { q: 'Can I choose my seats?', a: 'Yes, for seated events. Open the event, press **Choose your seats** and pick them on the venue map. Standing and table events let you choose the area and the number of tickets.' },
+        { q: 'Cancellations, changes and refunds?', a: "These follow the organiser's terms shown on the event page, and are handled by the organiser. Write to them using the contact details on the event page or your ticket email." },
+        { q: 'I run events. How do I sell on {brand}?', a: 'Press **List your event**, sign up as an organiser, venue or promoter, add your event and connect your payment gateway. Your event can then be bought here and on your own website.' }] }),
+      b('banner', { background: 'none', icon: 'Rocket', title: 'Selling an event? Put it in front of every ticket buyer',
+        text: 'List it, connect your own payment gateway and sell on {brand} and your own website. The sale, the money and the ticket are yours.',
+        points: [{ icon: 'Globe2', title: 'Your own website', text: 'A premium event website with your brand.' }, { icon: 'Wallet', title: 'Paid to you', text: 'Straight into your Razorpay or Paytm.' }],
+        buttonLabel: 'List your event', buttonLink: '/become-an-agent', note: 'Organisers, venues and promoters' }),
     ],
   }),
   about: () => ({
-    title: 'About us', seo: { title: 'About us | {brand}', description: '{brand} is the ticketing platform where organisers, venues, promoters and agencies sell events together.' },
+    title: 'About us', seo: { title: 'About us | {brand}', description: '{brand} is where people find live events and buy tickets straight from the organiser.' },
     blocks: [b('text', { title: 'About us', heading: 'page', width: 'narrow', align: 'left', background: 'none',
-      body: "{brand} is a ticketing platform for everyone who sells events: organisers, venues, promoters and the agencies and resellers who sell for them.\n\nEvery organiser gets its own event website with seat maps, shows, offers and online payment. Its events can stay private, go to chosen partners, or open to the whole network, where agencies resell them on credit or at their own markup.\n\nBuyers get QR e-tickets and organisers check them in at the gate. A handshake between two parties builds access and trust; bookings, payments and statements are all kept in the system. {brand} provides the technology: each sale is between the parties who agreed it." })],
+      body: "{brand} is where people find live events and buy their tickets straight from the organiser: concerts, comedy, sport, festivals, theatre and conferences.\n\nOrganisers, venues and promoters list their events with their own seat maps, shows and prices. Customers pick their seats and pay into the organiser's own payment gateway, and the organiser issues the QR e-tickets in its own name and checks them in at the gate.\n\nEvery organiser also gets its own event website. {brand} is the technology partner: each sale is between the organiser and its customer." })],
   }),
   contact: () => ({
     title: 'Contact us', seo: { title: 'Contact us | {brand}', description: 'Reach the {brand} team by phone, email or WhatsApp.' },
     blocks: [b('contact', { title: 'Contact us', text: 'Our support desk is here for you. Reach us by phone, email or WhatsApp.', showForm: true, formButton: 'Send message' })],
   }),
   'become-an-agent': () => ({
-    title: 'Join free', seo: { title: 'Join free | {brand}', description: 'Sign up as an organiser, venue, promoter or agency: list your events, sell through partners, get your own event website and API.' },
-    blocks: [b('agentSignup', { eyebrow: 'Join free', title: 'Sell your events with partners who sell for you', formTitle: 'Partner sign up',
-      text: 'Sign up and see every event on the network right away. Upgrade to list your own events, share them with chosen partners or the whole network, or get your own distribution API.',
-      points: [{ text: 'Your own event website with seat maps and online payment' }, { text: 'Agencies and resellers who sell your tickets' }, { text: 'QR e-tickets and gate check-in' }, { text: 'Track sales and payments in one place' }] })],
+    title: 'List your event', seo: { title: 'List your event | {brand}', description: 'Organisers, venues and promoters: list your events on {brand}, sell them here and on your own website, paid into your own payment gateway.' },
+    blocks: [b('agentSignup', { eyebrow: 'List your event', title: 'Sell your tickets on {brand} and your own website', formTitle: 'Organiser sign up',
+      text: 'Sign up, add your event and connect your payment gateway. Customers find it here, pick their seats and pay you directly; you issue the tickets.',
+      points: [{ text: 'Your event in the {brand} search' }, { text: 'Payments straight into your Razorpay or Paytm' }, { text: 'Seat maps, shows, offers and child prices' }, { text: 'Your own event website' }, { text: 'QR e-tickets in your name and gate check-in' }] })],
   }),
   terms: () => legal('Terms & Conditions', true),
   privacy: () => legal('Privacy Policy'),

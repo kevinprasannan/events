@@ -129,6 +129,7 @@ const TicketInvoicePage = lazy(() => import('./pages/portal/Tickets').then((m) =
 const HostPortal = lazy(() => import('./pages/site/PortalSite').then((m) => ({ default: m.HostPortal })))
 const PortalSiteBySlug = lazy(() => import('./pages/site/PortalSite').then((m) => ({ default: m.PortalSiteBySlug })))
 const MiniSiteBySlug = lazy(() => import('./pages/site/PortalSite').then((m) => ({ default: m.MiniSiteBySlug })))
+const MainStore = lazy(() => import('./pages/site/PortalSite').then((m) => ({ default: m.MainStore })))
 const SalesPulsePage = lazy(() => import('./pages/portal/SalesPulsePage').then((m) => ({ default: m.SalesPulsePage })))
 const TargetsPage = lazy(() => import('./pages/portal/TargetsPage'))
 const StaffSlaPage = lazy(() => import('./pages/portal/StaffSlaPage'))
@@ -180,6 +181,7 @@ function MainApp() {
             <Route path="become-an-agent" element={<CmsPage slug="become-an-agent" />} />
             <Route path="flights" element={<Navigate to="/search" replace />} />
             <Route path="search" element={<PublicSearch />} />
+            <Route path="events/:org/*" element={<MainStore />} />
             <Route path="about" element={<CmsPage slug="about" />} />
             <Route path="contact" element={<CmsPage slug="contact" />} />
             <Route path="page/:slug" element={<CmsPage />} />

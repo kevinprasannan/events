@@ -23,6 +23,7 @@ import { listingTour, TIPS } from '../../lib/listingGuide'
 import { runTour, usePageGuide } from '../../components/Tours'
 import { ArrowLeft, ArrowRight, Boxes, CheckCircle2, Circle, Compass, Eye, FileText, LayoutGrid, Lightbulb, ListChecks, ScrollText, Send, Tags, TrendingDown } from 'lucide-react'
 import { brandName } from '../../lib/brand'
+import { HANDSHAKES_ON } from '../../lib/products'
 
 // Fare buckets, also with date-wise rates (25 Nov 2026: then each bucket's price is a step over the date's fare).
 
@@ -80,7 +81,7 @@ const noRule: Rule = { type: 'Fixed', value: '0' }
 const empty = (category: InventoryCategory = CATEGORIES[0]?.key ?? 'Event'): FormState => ({
   category, title: '', description: '', origin: '', destination: '', startDate: '', endDate: '',
   totalQuantity: '1', unit: CATEGORY_MAP[category].unit, currency: 'INR', netPrice: '',
-  visibility: 'Private', bookingMode: 'Offline', apiDistribution: false, status: 'Active',
+  visibility: HANDSHAKES_ON ? 'Private' : 'Marketplace', bookingMode: 'Offline', apiDistribution: false, status: 'Active',
   attributes: {}, images: [], inclusions: '', exclusions: '', cancellationPolicy: '', terms: '', selectedAgentIds: [],
   gstPercent: '0', useRateCalendar: false, event: null, purchaseCost: '', lowStockAlert: '', advertiseDeal: true, allowPartnerChannels: false, feeFromBuyer: 'default', marketReferencePrice: '', marketReferenceSource: '',
   agentPrice: '', handshakePrice: '', openPrice: '',
@@ -122,7 +123,11 @@ function tierPayload(f: FormState) {
   return { agentMarkupType: 'Fixed', agentMarkup: add(f.agentPrice), handshakeMarkupType: 'Fixed', handshakeMarkup: add(f.handshakePrice), openMarkupType: 'Fixed', openMarkup: add(f.openPrice) }
 }
 
-const VISIBILITY_OPTIONS: { value: Visibility; label: string; text: string; icon: typeof Lock; plan: PlanTier }[] = [
+// No handshakes (owner, 14 Dec 2026): a listing is listed on the main site or kept for the organiser's own website / in-house.
+const VISIBILITY_OPTIONS: { value: Visibility; label: string; text: string; icon: typeof Lock; plan: PlanTier }[] = !HANDSHAKES_ON ? [
+  { value: 'Marketplace', label: `Listed on ${brandName()}`, text: `Shown in ${brandName()}'s event search. Customers buy there and pay into your own payment gateway; you issue the tickets.`, icon: Globe2, plan: 'BasicPlus' },
+  { value: 'Private', label: 'Only my own website', text: `Not in ${brandName()}'s search. Sell it on your own website, event mini-sites or in-house.`, icon: Lock, plan: 'BasicPlus' },
+] : [
   { value: 'Private', label: 'Private', text: 'Use in-house only. Nobody else can see it.', icon: Lock, plan: 'BasicPlus' },
   { value: 'SelectedAgents', label: 'Selected agents', text: 'Only connected agents you pick.', icon: Users, plan: 'Premium' },
   { value: 'Marketplace', label: 'All agents', text: 'Every agent on the network sees it. Booking on request (handshake).', icon: Globe2, plan: 'PremiumPlus' },
@@ -162,7 +167,7 @@ export default function InventoryForm() {
       const r = planRank(user?.plan ?? 'Basic')
       // The server lowers it (to Selected agents = all connected agents, or Private when there are none); the form only says so.
       const tooWide = planRank(VISIBILITY_OPTIONS.find((o) => o.value === s.visibility)?.plan ?? 'BasicPlus') > r
-      if (tooWide) setLowered({ from: s.visibility, to: r >= planRank('Premium') ? 'SelectedAgents' : 'Private' })
+      if (tooWide && HANDSHAKES_ON) setLowered({ from: s.visibility, to: r >= planRank('Premium') ? 'SelectedAgents' : 'Private' })
       if (s.apiDistribution && r < planRank('PremiumPlusApi')) s.apiDistribution = false
       setF(copyFrom ? { ...s, title: `${s.title} (copy)`, status: 'Active', isResale: false } : s)
       setLoaded(true)
@@ -479,7 +484,7 @@ export default function InventoryForm() {
               {rank < 5 && <Link to="/app/plans" className="block text-center text-xs font-semibold text-brand hover:underline">Compare plans</Link>}
             </div>
 
-            {f.visibility === 'Marketplace' && (
+            {f.visibility === 'Marketplace' && HANDSHAKES_ON && (
               <div className="mt-4 space-y-2 border-t border-line pt-4">
                 <label className="flex items-center gap-2 text-sm font-semibold">
                   <input type="checkbox" className="accent-brand" checked={f.allMarkets} onChange={(e) => set('allMarkets', e.target.checked)} /> 🌐 All markets
@@ -504,15 +509,15 @@ export default function InventoryForm() {
               </div>
             )}
 
-            <label className="mt-4 flex cursor-pointer gap-3 rounded-lg border border-line p-3">
+            {HANDSHAKES_ON && <label className="mt-4 flex cursor-pointer gap-3 rounded-lg border border-line p-3">
               <input type="checkbox" className="mt-1 accent-brand" checked={f.allowResale} onChange={(e) => set('allowResale', e.target.checked)} />
               <div>
                 <p className="flex items-center gap-1.5 text-sm font-semibold"><Repeat className="size-4" /> Allow resale</p>
                 <p className="text-xs text-muted">Connected agents on {planName('Premium')} or higher can resell this to their own buyers, in their market and currency. You still see them as your buyer.</p>
               </div>
-            </label>
+            </label>}
 
-            {!f.isResale && (
+            {!f.isResale && HANDSHAKES_ON && (
               <label className="mt-3 flex cursor-pointer gap-3 rounded-lg border border-line p-3">
                 <input type="checkbox" className="mt-1 accent-brand" checked={f.allowPartnerChannels} onChange={(e) => set('allowPartnerChannels', e.target.checked)} />
                 <div>

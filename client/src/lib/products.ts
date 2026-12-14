@@ -16,7 +16,20 @@ export const productOn = (c: string | null | undefined): boolean => !!c && (PROD
  * Health monitor remove"). Their code stays; they are out of menus, All settings, Find a page, the dashboards and tours, and their addresses go
  * back to the dashboard (PortalLayout). Server twin: Features in Domain/Products.cs. To bring one back, take it out of this list and switch it on there.
  */
+/**
+ * No handshakes between agencies (owner, 14 Dec 2026: "host inventory, create their own website and issue tickets there only; EventGaruda lists
+ * all inventory, the organiser issues the ticket B2C with their own PG, EventGaruda the technical partner; no handshake between the agency").
+ * Every account lists and sells its own events; buying from / reselling for other agencies is switched off: Explore, Search (agents), suppliers,
+ * ticket resale, purchases (My Tickets, Upcoming, Before the event, cancellations, requests to suppliers), handshakes, partner API, credit
+ * follow-up, manual bookings for an agent, deal announcements and offers to agents. Server twin: Features.Handshakes.
+ */
+export const HANDSHAKES_ON = false
+const HANDSHAKE_PAGES = ['/app/marketplace', '/app/search', '/app/suppliers', '/app/tickets', '/app/trips', '/app/upcoming', '/app/before-travel',
+  '/app/cancellations', '/app/supplier-requests', '/app/network', '/app/join', '/app/payments', '/app/manual-booking', '/app/announcements', '/app/offers',
+  '/app/agency-account']
+
 export const FEATURES_OFF = [
+  ...(HANDSHAKES_ON ? [] : HANDSHAKE_PAGES),
   '/app/sales-pulse', '/app/targets', '/app/crm',
   '/admin/sales-pulse', '/admin/targets', '/admin/crm', '/admin/mail-in', '/admin/live-monitor', '/admin/eagle', '/admin/health',
   '/admin/inventory-map',

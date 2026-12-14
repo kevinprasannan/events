@@ -14,7 +14,7 @@ const p = await br.newPage(); const errs = []; p.on('pageerror', (e) => errs.pus
 await p.setViewport({ width: 1440, height: 900 })
 const go = async (path, token) => { await p.goto(B, { waitUntil: 'domcontentloaded' }); await p.evaluate((t) => { localStorage.clear(); localStorage.setItem('m4t.menuLayout', 'side'); if (t) localStorage.setItem('m4t.token', t) }, token); await p.goto(B + path, { waitUntil: 'networkidle2' }); await wait(1200) }
 const links = () => p.$$eval('a[href]', (a) => a.map((x) => x.getAttribute('href')))
-const OFF = /^\/(app\/(sales-pulse|targets|crm|product-requests)|admin\/(sales-pulse|targets|crm|mail-in|live-monitor|eagle|health|inventory-map|network|plan-requests|productivity|product-requests|product-health|content-health))(\/|\?|$)/
+const OFF = /^\/(app\/(sales-pulse|targets|crm|product-requests|marketplace|search|suppliers|tickets|trips|upcoming|before-travel|cancellations|supplier-requests|network|join|payments|manual-booking|announcements|offers|agency-account)|admin\/(sales-pulse|targets|crm|mail-in|live-monitor|eagle|health|inventory-map|network|plan-requests|productivity|product-requests|product-health|content-health))(\/|\?|$)/
 
 await go('/app', agency)
 check('agency: no menu or dashboard link to the switched-off screens', !(await links()).some((h) => OFF.test(h)), (await links()).filter((h) => OFF.test(h)))
@@ -26,6 +26,12 @@ check('agency All settings: none of them', !(await links()).some((h) => OFF.test
 await go('/admin', admin)
 check('admin: no menu link to the switched-off screens', !(await links()).some((h) => OFF.test(h)), (await links()).filter((h) => OFF.test(h)))
 check('admin overview: no Sales pulse tab', !(await p.evaluate(() => [...document.querySelectorAll('[role=tab],button')].some((b) => b.textContent?.trim() === 'Sales pulse'))))
+for (const path of ['/app/marketplace', '/app/search', '/app/network', '/app/trips', '/app/payments']) { await go(path, agency); check(`agency ${path} (handshakes off) goes back to the dashboard`, new URL(p.url()).pathname === '/app', p.url()) }
+{
+  // No handshakes (14 Dec 2026): no new connections, no bookings between two agencies.
+  const r = await fetch(B + '/api/connections/request', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + agency }, body: JSON.stringify({ sellerId: 2, message: 'hi' }) })
+  check('a handshake request is refused', r.status === 403, r.status)
+}
 for (const path of ['/admin/network', '/admin/plan-requests', '/admin/productivity', '/admin/product-requests', '/admin/product-health', '/admin/inventory-map', '/admin/live-monitor', '/admin/health', '/admin/sales-pulse', '/admin/targets', '/admin/crm']) { await go(path, admin); check(`admin ${path} goes back to the overview`, new URL(p.url()).pathname === '/admin', p.url()) }
 await go('/admin/settings', admin)
 check('admin All settings: none of them', !(await links()).some((h) => OFF.test(h)), (await links()).filter((h) => OFF.test(h)))

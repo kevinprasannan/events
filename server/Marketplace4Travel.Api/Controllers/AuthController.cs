@@ -40,7 +40,7 @@ public class AuthController(AppDbContext db, TokenService tokens, OtpService otp
 
         // A seller's join link: checked before the account is made, so a dead link doesn't leave a half sign-up.
         (User Seller, JoinSettingsDto Settings)? joinSeller = null;
-        if (!string.IsNullOrWhiteSpace(req.JoinCode))
+        if (PlatformRole.Handshakes && !string.IsNullOrWhiteSpace(req.JoinCode))
             joinSeller = await join.OpenSellerAsync(req.JoinCode) ?? throw new AppException("This join link is not active. Ask the agency for a new one, or sign up without it.");
         referredBy ??= joinSeller?.Seller.Id;
         // "How did you know about us?" (compulsory unless the admin says not; joined by a link / referral code = referred by an agency).

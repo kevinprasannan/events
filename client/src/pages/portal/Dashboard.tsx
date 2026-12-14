@@ -1,4 +1,4 @@
-import { CRM_ON, PULSE_ON } from '../../lib/products'
+import { CRM_ON, HANDSHAKES_ON, PULSE_ON, featureOn } from '../../lib/products'
 import { GettingStarted } from '../../components/Tours'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
@@ -30,7 +30,18 @@ export default function Dashboard() {
   const today = new Date().toLocaleDateString(undefined, { weekday: 'long', day: '2-digit', month: 'short', year: 'numeric' })
   // Business type (phase 4): organisers, venues and promoters start from their events, website and gate; agencies from search and resale.
   const organiser = isOrganiserSide(user.businessType)
-  const quick = organiser && seller ? [
+  // No handshakes (14 Dec 2026): every account works from its own events, website and gate; screens that are switched off are left out.
+  const quick = (!HANDSHAKES_ON && seller ? [
+    { to: '/app/inventory', label: 'My events', icon: Package },
+    { to: '/app/sales', label: 'Sales', icon: ReceiptText, badge: data?.pendingSales },
+    { to: '/app/websites', label: 'My website', icon: Globe },
+    { to: '/app/events/checkin', label: 'Gate check-in', icon: ScanLine },
+    { to: '/app/customers', label: 'Customers', icon: Users },
+    { to: '/app/platform-fees', label: 'Platform fees', icon: Wallet },
+  ] : !HANDSHAKES_ON ? [
+    { to: '/app/plans', label: 'Plans', icon: Crown },
+    { to: '/app/profile', label: 'My profile', icon: Users },
+  ] : organiser && seller ? [
     { to: '/app/inventory', label: 'My events', icon: Package },
     { to: '/app/sales', label: 'Sales', icon: ReceiptText, badge: data?.pendingSales },
     { to: '/app/websites', label: 'My website', icon: Globe },
@@ -44,7 +55,7 @@ export default function Dashboard() {
     seller ? { to: '/app/inventory', label: 'Inventory', icon: Package } : { to: '/app/upcoming', label: 'Upcoming', icon: CalendarClock },
     ...(CRM_ON ? [{ to: '/app/crm', label: 'CRM', icon: Users }] : []),
     { to: '/app/payments', label: 'Payments', icon: Wallet, badge: data?.paymentsDue },
-  ]
+  ]).filter((q) => featureOn(q.to))
 
   return (
     <>
@@ -69,7 +80,7 @@ export default function Dashboard() {
       <div className="max-sm:order-3"><InterestNudge /></div>
       <div className="max-sm:order-4"><GettingStarted /></div>
       <div className="max-sm:order-5"><AccountManagerCard compact /></div>
-      <div className="max-sm:order-3"><DealFeed className="mb-6" /></div>
+      {HANDSHAKES_ON && <div className="max-sm:order-3"><DealFeed className="mb-6" /></div>}
 
       {params.get('welcome') && (
         <div className="mb-6">
@@ -81,21 +92,21 @@ export default function Dashboard() {
 
       {isLoading || !data ? <Spinner /> : (
         <div className="contents sm:block sm:space-y-6">
-          {(data.pendingHandshakes > 0 || data.pendingSales > 0 || data.cancellationRequests > 0 || data.paymentsDue > 0) && (
+          {(data.pendingSales > 0 || (HANDSHAKES_ON && (data.pendingHandshakes > 0 || data.cancellationRequests > 0 || data.paymentsDue > 0))) && (
             <div className="max-sm:order-1 max-sm:mb-4" data-dash-action><Notice tone="amber">
               <span className="font-semibold">Action needed:</span>{' '}
               {[
-                data.pendingHandshakes > 0 && <Link key="h" to="/app/network" className="underline">{plural(data.pendingHandshakes, 'handshake request')}</Link>,
+                HANDSHAKES_ON && data.pendingHandshakes > 0 && <Link key="h" to="/app/network" className="underline">{plural(data.pendingHandshakes, 'handshake request')}</Link>,
                 data.pendingSales > 0 && <Link key="s" to="/app/sales" className="underline">{plural(data.pendingSales, 'booking request')} to handle</Link>,
-                data.cancellationRequests > 0 && <Link key="c" to="/app/cancellations" className="underline">{plural(data.cancellationRequests, 'cancellation request')}</Link>,
-                data.paymentsDue > 0 && <Link key="p" to="/app/trips" className="underline">{plural(data.paymentsDue, 'payment')} requested by sellers</Link>,
+                HANDSHAKES_ON && data.cancellationRequests > 0 && <Link key="c" to="/app/cancellations" className="underline">{plural(data.cancellationRequests, 'cancellation request')}</Link>,
+                HANDSHAKES_ON && data.paymentsDue > 0 && <Link key="p" to="/app/trips" className="underline">{plural(data.paymentsDue, 'payment')} requested by sellers</Link>,
               ].filter(Boolean).reduce<React.ReactNode[]>((acc, el, i) => (i ? [...acc, ' · ', el] : [el]), [])}
             </Notice></div>
           )}
 
           <div className="max-sm:order-2 max-sm:mb-4 empty:hidden" data-dash-todo><TodoCard /></div>
-          <div className="max-sm:order-6 max-sm:mb-6"><DealsStrip /></div>
-          <div className="max-sm:order-3 max-sm:mb-6" data-dash-kpi>
+          {HANDSHAKES_ON && <div className="max-sm:order-6 max-sm:mb-6"><DealsStrip /></div>}
+          {HANDSHAKES_ON && <div className="max-sm:order-3 max-sm:mb-6" data-dash-kpi>
             <h2 className="mb-3 flex items-center gap-2 text-sm font-bold text-deep"><span className="h-4 w-1 rounded-full bg-accent" />As a buyer</h2>
             <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
               <Stat label="Marketplace listings" value={data.marketplaceListings} icon={<Store className="size-5" />} to="/app/marketplace" />
@@ -103,16 +114,16 @@ export default function Dashboard() {
               <Stat label="Upcoming events" value={data.upcomingTrips} icon={<CalendarClock className="size-5" />} to="/app/upcoming" />
               <Stat label="Credit available" value={money(data.creditAvailable)} hint={`Used ${money(data.creditUsed)}`} icon={<CreditCard className="size-5" />} />
             </div>
-          </div>
+          </div>}
 
           {seller && (
             <div className="max-sm:order-3 max-sm:mb-6">
-              <h2 className="mb-3 flex items-center gap-2 text-sm font-bold text-deep"><span className="h-4 w-1 rounded-full bg-accent" />As a seller</h2>
+              <h2 className="mb-3 flex items-center gap-2 text-sm font-bold text-deep"><span className="h-4 w-1 rounded-full bg-accent" />{HANDSHAKES_ON ? 'As a seller' : 'Your events'}</h2>
               <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
                 <Stat label="My inventory" value={data.myInventory} hint={`${data.myActiveInventory} active`} icon={<Package className="size-5" />} to="/app/inventory" />
-                <Stat label="Connected buyers" value={data.buyers} icon={<Users className="size-5" />} to="/app/network?tab=buyers" />
-                <Stat label="Sales value" value={money(data.salesValue)} hint={`Markup earned ${money(data.markupEarned)}`} icon={<TrendingUp className="size-5" />} to="/app/sales" />
-                <Stat label="Receivables" value={money(data.receivables)} hint="Outstanding credit from buyers" icon={<Wallet className="size-5" />} />
+                {HANDSHAKES_ON && <Stat label="Connected buyers" value={data.buyers} icon={<Users className="size-5" />} to="/app/network?tab=buyers" />}
+                <Stat label="Sales value" value={money(data.salesValue)} hint={HANDSHAKES_ON ? `Markup earned ${money(data.markupEarned)}` : undefined} icon={<TrendingUp className="size-5" />} to="/app/sales" />
+                {HANDSHAKES_ON && <Stat label="Receivables" value={money(data.receivables)} hint="Outstanding credit from buyers" icon={<Wallet className="size-5" />} />}
               </div>
               {data.stockAlerts?.length > 0 && (
                 <Card className="mt-4" title={<span className="flex items-center gap-2"><AlertTriangle className="size-4 text-amber-600" /> Stock alerts</span>}>
@@ -155,7 +166,7 @@ export default function Dashboard() {
 
           <Card title={<span className="flex items-center gap-2"><ReceiptText className="size-4" /> Recent bookings</span>} className="overflow-hidden max-sm:order-8">
             <div className="-m-5">
-              <BookingTable bookings={data.recentBookings} empty="No bookings yet. Browse the network to make your first booking." bare />
+              <BookingTable bookings={data.recentBookings} empty={HANDSHAKES_ON ? 'No bookings yet. Browse the network to make your first booking.' : 'No bookings yet. Tickets your customers buy show here.'} bare />
             </div>
           </Card>
         </div>

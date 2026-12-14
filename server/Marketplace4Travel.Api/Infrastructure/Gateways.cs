@@ -261,14 +261,14 @@ public class SellerGateways(AppDbContext db, GatewayClient client, IDataProtecti
     public async Task<SellerGateway?> ActiveForAsync(int sellerId)
     {
         if (!await AllowedAsync()) return null;
-        var dev = env.IsDevelopment();
-        // A "Simulated" (test) gateway is never used outside Development, even if one is in the database.
+        var dev = SimulatedOk;
+        // A "Simulated" (test) gateway is never used outside Development (or a demo server with Payments:AllowSimulatedOutsideDevelopment), even if one is in the database.
         return await db.SellerGateways.Where(g => g.UserId == sellerId && g.Status == SellerGatewayStatus.Active && (dev || g.Provider != "Simulated"))
             .OrderByDescending(g => g.IsDefault).ThenBy(g => g.Id).FirstOrDefaultAsync();
     }
 
     public GatewayCredentials Credentials(SellerGateway g) =>
-        g.Provider == "Simulated" && !env.IsDevelopment()
+        g.Provider == "Simulated" && !SimulatedOk
             ? throw new AppException("This test gateway can't take payments.", 400)
             : new(g.Provider, g.KeyId, Unprotect(g.SecretEncrypted) ?? "", Unprotect(g.WebhookSecretEncrypted), g.Website, g.Live);
 
@@ -277,6 +277,9 @@ public class SellerGateways(AppDbContext db, GatewayClient client, IDataProtecti
         if (string.IsNullOrEmpty(s)) return null;
         try { return P.Unprotect(s); } catch { return null; }
     }
+
+    /// <summary>Test gateways work in Development and on a demo server that allows simulated payments.</summary>
+    public bool SimulatedOk => env.IsDevelopment() || config.GetValue<bool>("Payments:AllowSimulatedOutsideDevelopment");
 
     public string WebhookUrl(int id) => $"{(config["App:BaseUrl"] ?? "").TrimEnd('/')}/api/payments/webhook/razorpay/seller/{id}";
 

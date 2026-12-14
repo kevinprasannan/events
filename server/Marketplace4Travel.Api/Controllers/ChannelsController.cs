@@ -52,11 +52,39 @@ public class SitesController(AppDbContext db, ChannelService channels, PaymentGa
 
     private async Task<(Portal Portal, bool Available)> PortalAsync(string slug)
     {
+        if (StoreSlug.IsMatch(slug.ToLower())) return await StoreAsync(slug.ToLower());
         var p = await db.Portals.Include(x => x.Owner).FirstOrDefaultAsync(x => x.Slug == slug.ToLower());
         if (p == null) return await MiniAsync(slug.ToLower());
         var ent = await channels.EntitlementAsync(p.OwnerId);
         return (p, p.IsActive && !p.SuspendedByAdmin && p.Owner.Status == AccountStatus.Active && ent.Portal);
     }
+
+    /// <summary>
+    /// EventGaruda's main site (14 Dec 2026, owner: "EventGaruda lists all inventory, if anyone selects, the organiser issues the ticket B2C with
+    /// their own PG, EventGaruda is the technical partner, no handshake between agencies"): each organiser's events are sold on the main site
+    /// through a stand-in portal "eg-{organiser id}" (Id 0, never saved): travellers only, the organiser's own listed events at its own prices,
+    /// paid only into the organiser's own gateway (none = not on sale online yet). Orders are normal website orders without a portal / mini-site.
+    /// </summary>
+    public static readonly Regex StoreSlug = new(@"^eg-(\d{1,9})$", RegexOptions.Compiled);
+    private bool Store => HttpContext.Items["store"] is true;
+
+    private async Task<(Portal Portal, bool Available)> StoreAsync(string slug)
+    {
+        var id = int.Parse(StoreSlug.Match(slug).Groups[1].Value);
+        var owner = await db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == id && u.Role == UserRole.Agent) ?? throw new AppException("This organiser does not exist.", 404);
+        HttpContext.Items["store"] = true;
+        var b = Brand.Current;
+        var p = new Portal
+        {
+            Id = 0, OwnerId = owner.Id, Owner = owner, Slug = slug, BrandName = owner.AgencyName, PrimaryColor = b.Primary, AccentColor = b.Accent,
+            ContactEmail = owner.Email, ContactPhone = owner.Phone, B2BEnabled = false, B2CEnabled = true, B2CMarkup = 0, B2COnlinePayment = true,
+            IncludeOwnInventory = true, IncludeSupplierContent = false,
+        };
+        return (p, owner.Status == AccountStatus.Active);
+    }
+
+    /// <summary>The organiser's own gateway (Receive payments), or null.</summary>
+    private Task<SellerGateway?> OwnGatewayAsync(Portal p) => HttpContext.RequestServices.GetRequiredService<SellerGateways>().ActiveForAsync(p.OwnerId);
 
     private sealed record MiniHere(MiniSite Site, string State, bool Preview);
     private MiniHere? Mini => HttpContext.Items["minisite"] as MiniHere;
@@ -102,6 +130,13 @@ public class SitesController(AppDbContext db, ChannelService channels, PaymentGa
             HttpContext.SetAuditActor(new AuditActor("Guest", $"Visitor on {p.BrandName} (mini-site)", null, null, null));
             return new ChannelContext(p.OwnerId, ChannelKind.PortalB2C, p, null, null, Only: MiniSiteService.Listings(mh.Site).Select(l => l.Id).ToHashSet(), MiniSiteId: mh.Site.Id);
         }
+        if (Store)
+        {
+            HttpContext.SetAuditActor(new AuditActor("Guest", $"Visitor on {Brand.Name} ({p.BrandName})", null, null, null));
+            var ids = await db.Inventories.AsNoTracking().Where(i => i.SellerId == p.OwnerId && i.Category == InventoryCategory.Event && i.Visibility == Visibility.Marketplace && !i.TrustHold
+                && i.SourceInventoryId == null && i.IssuedForId == null && i.Status == InventoryStatus.Active).Select(i => i.Id).ToListAsync();
+            return new ChannelContext(p.OwnerId, ChannelKind.PortalB2C, p, null, null, Only: ids.ToHashSet());
+        }
         var c = p.B2BEnabled ? await CustomerAsync(p) : null;
         HttpContext.SetAuditActor(c != null ? new AuditActor("Sub-agent", $"{c.Name} ({p.BrandName})", null, c.Id, p.Id) : new AuditActor("Guest", $"Visitor on {p.BrandName}", null, null, p.Id));
         if (c != null) return new ChannelContext(p.OwnerId, ChannelKind.PortalB2B, p, c, null);
@@ -111,15 +146,18 @@ public class SitesController(AppDbContext db, ChannelService channels, PaymentGa
         return new ChannelContext(p.OwnerId, ChannelKind.PortalB2B, p, null, null);
     }
 
-    private async Task<bool> OnlinePaymentAsync(Portal p) => p.B2COnlinePayment && gateway.Enabled && (await channels.GetSettingsAsync()).B2COnlinePaymentsAllowed;
+    /// <summary>Online payment: into the owner's own gateway when it has one (14 Dec 2026), else the platform's (not on the main site).</summary>
+    private async Task<bool> OnlinePaymentAsync(Portal p) => p.B2COnlinePayment &&
+        (await OwnGatewayAsync(p) != null || (!Store && gateway.Enabled && (await channels.GetSettingsAsync()).B2COnlinePaymentsAllowed));
 
     [HttpGet("{slug}")]
     public async Task<PortalPublicDto> Get(string slug)
     {
         var (p, ok) = await PortalAsync(slug);
         var online = ok && await OnlinePaymentAsync(p);
+        var own = online ? await OwnGatewayAsync(p) : null;
         var dto = new PortalPublicDto(p.Slug, p.BrandName, p.Tagline, p.About, p.LogoUrl, p.PrimaryColor, p.AccentColor, p.ContactEmail, p.ContactPhone,
-            p.B2BEnabled, p.B2CEnabled, online, ok, online ? gateway.Provider : null, online ? gateway.PublicKey : null, ok && (await channels.GetSettingsAsync()).AllowInstallableApp, p.AppIconUrl);
+            p.B2BEnabled, p.B2CEnabled, online, ok, online ? own?.Provider ?? gateway.Provider : null, online ? (own != null ? (own.Provider == "Razorpay" ? own.KeyId : null) : gateway.PublicKey) : null, ok && (await channels.GetSettingsAsync()).AllowInstallableApp, p.AppIconUrl);
         return Mini is { } mh ? dto with { Mini = MiniSiteService.Public(mh.Site, mh.State, mh.Preview, DateTime.UtcNow) } : dto;
     }
 
@@ -331,13 +369,16 @@ public class SitesController(AppDbContext db, ChannelService channels, PaymentGa
         if (ctx.Channel == ChannelKind.PortalB2B && ctx.Customer == null) throw new AppException("Please log in with your agent account to book.", 401);
         if (Mini is { } mh && MiniSiteService.Listings(mh.Site).FirstOrDefault(l => l.Id == req.InventoryId) is { Mode: not "site" } ml)
             throw new AppException(ml.Mode == "redirect" ? "This is booked on the seller's own website." : "Please send an enquiry for this one.");
-        var order = await channels.PlaceOrderAsync(ctx, req, ctx.Channel == ChannelKind.PortalB2C && await OnlinePaymentAsync(p));
+        var online = ctx.Channel == ChannelKind.PortalB2C && await OnlinePaymentAsync(p);
+        if (Store && !online) throw new AppException("Tickets for this event are not on sale online yet: the organiser hasn't connected its payment gateway.");
+        var order = await channels.PlaceOrderAsync(ctx, req, online);
         return ChannelService.ToDto(await channels.Orders.FirstAsync(o => o.Id == order.Id), false);
     }
 
     private async Task<ChannelOrder> FindOrderAsync(Portal p, string reference, string? email)
     {
-        var o = await (p.Id < 0 ? channels.Orders.FirstOrDefaultAsync(x => x.Reference == reference && x.MiniSiteId == -p.Id)
+        var o = await (Store ? channels.Orders.FirstOrDefaultAsync(x => x.Reference == reference && x.OwnerId == p.OwnerId && x.PortalId == null && x.MiniSiteId == null && x.Channel == ChannelKind.PortalB2C)
+                       : p.Id < 0 ? channels.Orders.FirstOrDefaultAsync(x => x.Reference == reference && x.MiniSiteId == -p.Id)
                                  : channels.Orders.FirstOrDefaultAsync(x => x.Reference == reference && x.PortalId == p.Id)) ?? throw new AppException("Booking not found.", 404);
         var c = await CustomerAsync(p);
         var mine = (c != null && o.PortalCustomerId == c.Id) ||
@@ -374,6 +415,20 @@ public class SitesController(AppDbContext db, ChannelService channels, PaymentGa
         if (o.Currency != "INR") throw new AppException("Online payment is available for INR bookings only. The agency will contact you.");
         var payment = new Payment { UserId = o.OwnerId, Purpose = PaymentPurpose.PortalOrder, Amount = o.TotalAmount, ChannelOrderId = o.Id, Provider = gateway.Provider };
         var minor = (long)Math.Round(payment.Amount * 100m);
+        // Paid into the organiser's own gateway when it has one (the main site: always; 14 Dec 2026).
+        if (await OwnGatewayAsync(p) is { } own)
+        {
+            var sg = HttpContext.RequestServices.GetRequiredService<SellerGateways>();
+            var creds = sg.Credentials(own);
+            payment.Provider = creds.Provider; payment.SellerGatewayId = own.Id;
+            var og = await HttpContext.RequestServices.GetRequiredService<GatewayClient>().CreateAsync(creds, minor, "INR", $"m4t_web_{o.Id}_{DateTime.UtcNow:yyMMddHHmmss}", $"c{payment.UserId}");
+            payment.GatewayOrderId = og.OrderId;
+            db.Payments.Add(payment);
+            await db.SaveChangesAsync();
+            return new CheckoutDto(payment.Id, payment.Provider, payment.GatewayOrderId, creds.Provider == "Razorpay" ? creds.KeyId : null, minor, "INR",
+                $"{p.BrandName} · {o.Reference}", o.CustomerName, o.CustomerEmail ?? "", o.CustomerPhone ?? "", og.Token, og.Mid, og.Host, p.Owner?.AgencyName);
+        }
+        if (Store) throw new AppException("Tickets for this event are not on sale online yet: the organiser hasn't connected its payment gateway.");
         var go = await gateway.CreateCheckoutAsync(minor, "INR", $"m4t_web_{o.Id}_{DateTime.UtcNow:yyMMddHHmmss}", $"c{payment.UserId}");
         payment.GatewayOrderId = go.OrderId;
         db.Payments.Add(payment);
@@ -391,7 +446,15 @@ public class SitesController(AppDbContext db, ChannelService channels, PaymentGa
         if (pay.GatewayOrderId != req.OrderId) throw new AppException("Payment details don't match.");
         if (pay.Status != PaymentStatus.Paid)
         {
-            var paidId = await gateway.VerifyAsync(req.OrderId, req.GatewayPaymentId, req.Signature, (long)Math.Round(pay.Amount * 100m));
+            var minor = (long)Math.Round(pay.Amount * 100m);
+            string? paidId;
+            if (pay.SellerGatewayId == null) paidId = await gateway.VerifyAsync(req.OrderId, req.GatewayPaymentId, req.Signature, minor);
+            else
+            {
+                var g = await db.SellerGateways.FirstOrDefaultAsync(x => x.Id == pay.SellerGatewayId);
+                paidId = g == null ? null : await HttpContext.RequestServices.GetRequiredService<GatewayClient>()
+                    .VerifyAsync(HttpContext.RequestServices.GetRequiredService<SellerGateways>().Credentials(g), req.OrderId, req.GatewayPaymentId, req.Signature, minor);
+            }
             if (paidId == null)
             {
                 pay.Status = PaymentStatus.Failed; pay.FailureReason = "Signature verification failed";
@@ -515,7 +578,7 @@ public class MyPortalController(AppDbContext db, ChannelService channels) : Cont
         var s = await channels.GetSettingsAsync();
         var p = await db.Portals.FirstOrDefaultAsync(x => x.OwnerId == me);
         var slug = (r.Slug ?? "").Trim().ToLowerInvariant();
-        if (!SlugRx.IsMatch(slug) || ChannelService.ReservedSlugs.Contains(slug)) throw new AppException("Choose a web address of 3–40 letters, numbers or hyphens (e.g. sky-travels).");
+        if (!SlugRx.IsMatch(slug) || ChannelService.ReservedSlugs.Contains(slug) || SitesController.StoreSlug.IsMatch(slug)) throw new AppException("Choose a web address of 3–40 letters, numbers or hyphens (e.g. sky-travels).");
         if (await db.Portals.AnyAsync(x => x.Slug == slug && x.OwnerId != me)) throw new AppException("That web address is taken. Try another.");
         if (string.IsNullOrWhiteSpace(r.BrandName)) throw new AppException("Enter your brand name.");
         if (!ColorRx.IsMatch(r.PrimaryColor) || !ColorRx.IsMatch(r.AccentColor)) throw new AppException("Colours must look like #124e78.");

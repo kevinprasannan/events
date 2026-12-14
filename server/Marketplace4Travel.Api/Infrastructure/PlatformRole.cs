@@ -13,5 +13,12 @@ public static class PlatformRole
 {
     public static bool HandlesServiceIssues { get; set; }
 
+    /// <summary>Owner, 14 Dec 2026: "NO HANDSHAKE BETWEEN THE AGENCY". Each business lists and sells only its own events (its website, the main
+    /// site's checkout into its own gateway, in-house). New connections, join links and bookings between two agencies are refused.
+    /// <c>Platform:Handshakes=true</c> brings them back (the test runner sets it so older B2B suites keep working).</summary>
+    public static bool Handshakes { get; set; }
+
+    public const string NoHandshakes = "Agencies don't buy from or sell to each other here: each business sells its own events to its customers.";
+
     public static string Notice => $"{Brand.Name} is the technology platform. Complaints, PNR / ticket problems and delays are handled between the buyer agency and the supplier.";
 }

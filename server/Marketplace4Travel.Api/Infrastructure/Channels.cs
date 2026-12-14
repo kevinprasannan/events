@@ -324,7 +324,7 @@ public class ChannelService(AppDbContext db, MarketService market, NotificationS
         var order = new ChannelOrder
         {
             Reference = $"{(ctx.Channel == ChannelKind.Api ? "API" : "WEB")}{DateTime.UtcNow:yyMMdd}{Crypto.RandomCode(5)}",
-            Channel = ctx.Channel, OwnerId = ctx.OwnerId, PortalId = ctx.MiniSiteId != null ? null : ctx.Portal?.Id, MiniSiteId = ctx.MiniSiteId, PortalCustomerId = ctx.Customer?.Id, ApiPartnerId = ctx.Partner?.Id,
+            Channel = ctx.Channel, OwnerId = ctx.OwnerId, PortalId = ctx.MiniSiteId != null || ctx.Portal is not { Id: > 0 } ? null : ctx.Portal.Id, MiniSiteId = ctx.MiniSiteId, PortalCustomerId = ctx.Customer?.Id, ApiPartnerId = ctx.Partner?.Id,
             InventoryId = e.Inv.Id, BookingId = booking.Id, Quantity = qty, TravelDate = booking.TravelDate, Nights = booking.Nights,
             TravellersJson = Json.Serialize(req.Travellers ?? []), CustomerName = req.CustomerName.Trim(),
             CustomerEmail = req.CustomerEmail?.Trim(), CustomerPhone = req.CustomerPhone?.Trim(), Notes = Clean(req.Notes),

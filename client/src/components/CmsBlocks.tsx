@@ -1,8 +1,8 @@
 import { WORLD_MAPS_ON } from '../lib/products'
 import { Fragment, useState, type CSSProperties, type ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowRight, Check, ChevronDown, Mail, MapPin, MessageCircle, Phone } from 'lucide-react'
+import { ArrowRight, Check, ChevronDown, Mail, MapPin, MessageCircle, Phone, Search as SearchIcon } from 'lucide-react'
 import { api } from '../lib/api'
 import { brandName } from '../lib/brand'
 import { CATEGORIES, categoryIcon } from '../lib/categories'
@@ -14,6 +14,7 @@ import { AdBanner } from './Ads'
 import { GarudaWings } from './GarudaWings'
 import { SEARCH_TABS } from './SearchTabs'
 import { HomeDeals, HomeNetworkMap, HomePackages } from './HomeShowcase'
+import { HomeEvents, useHomeEvents } from './HomeEvents'
 import { Notice, cx } from './ui'
 import { AgentSignupForm } from '../pages/public/BecomeAgent'
 import { ContactForm } from '../pages/public/StaticPages'
@@ -51,7 +52,7 @@ export function BlockView({ block }: { block: Block }) {
   if (!inner) return null
   const anchor = s(block.anchor).replace(/[^a-z0-9-]/gi, '')
   // Blocks that paint their own background (hero, live widgets) are not wrapped again.
-  if (['fareStrip', 'hero', 'flightSearch', 'ad', 'deals', 'packages', 'networkMap'].includes(block.type)) return <div id={anchor || undefined} className="scroll-mt-20">{inner}</div>
+  if (['fareStrip', 'hero', 'flightSearch', 'ad', 'deals', 'packages', 'events', 'networkMap'].includes(block.type)) return <div id={anchor || undefined} className="scroll-mt-20">{inner}</div>
   return <section id={anchor || undefined} className={cx('scroll-mt-20', BG[bg] ?? '')}>{inner}</section>
 }
 
@@ -62,6 +63,7 @@ function render(b: Block, { t, ts }: Tr): ReactNode {
     case 'fareStrip': return null
     case 'ad': return <div className="mx-auto max-w-7xl px-4 pt-10"><AdBanner placement="Public" /></div>
     case 'deals': return <HomeDeals eyebrow={ts(b.eyebrow)} title={ts(b.title) || t("Today's best deals from our suppliers")} text={ts(b.text)} />
+    case 'events': return <HomeEvents eyebrow={ts(b.eyebrow)} title={ts(b.title) || t('On sale now')} text={ts(b.text)} limit={Number(b.limit) || 8} />
     case 'packages': return <HomePackages eyebrow={ts(b.eyebrow)} title={ts(b.title) || t('Upcoming events')} text={ts(b.text)} />
     case 'networkMap': return !WORLD_MAPS_ON ? null : <HomeNetworkMap eyebrow={ts(b.eyebrow)} title={ts(b.title)} text={ts(b.text)} />
     case 'text': return <TextBlock b={b} />
@@ -111,13 +113,15 @@ function Hero({ b }: { b: Block }) {
   const image = safeLink(b.image)
   const words = ts(b.title).split(/\s+/).filter(Boolean)
   const glow = words.length >= 6 ? 3 : words.length >= 3 ? 1 : 0
-  const pics = image && image !== '/hotel.jpg' ? [{ src: image, label: COLLAGE[0].label }, ...COLLAGE.slice(1)] : COLLAGE
+  // Real event posters from the events on sale when there are three with a picture (else the built-in pictures).
+  const live = (useHomeEvents().data?.events ?? []).filter((e) => e.image).slice(0, 3).map((e) => ({ src: e.image!, label: e.eventType || e.title }))
+  const pics = image && image !== '/hotel.jpg' ? [{ src: image, label: COLLAGE[0].label }, ...COLLAGE.slice(1)] : live.length === 3 ? live : COLLAGE
   /** The Garuda wings need a feather per product; with only a few products on (lib/products.ts) the picture collage is shown. */
   const collage = b.heroLook === 'pictures' || CATEGORIES.length < 4
   return (
     <section className="tg-hero relative isolate overflow-hidden bg-[linear-gradient(180deg,#d7e9f6_0%,#eaf3fa_45%,var(--color-paper)_100%)] text-ink">
       <WingArcs />
-      <div className={cx('relative mx-auto grid max-w-7xl gap-12 px-4 pt-12 pb-32 md:pt-16 md:pb-36', !!b.showCategories && 'lg:grid-cols-[1.08fr_1fr] lg:items-center')}>
+      <div className={cx('relative mx-auto grid max-w-7xl gap-12 px-4 pt-12 md:pt-16', b.searchBox ? 'pb-10 md:pb-20' : 'pb-32 md:pb-36', !!b.showCategories && 'lg:grid-cols-[1.08fr_1fr] lg:items-center')}>
         <div>
           {s(b.eyebrow) && (
             <p className="m4t-in inline-flex items-center gap-3 text-xs font-bold tracking-[0.22em] text-accent-ink uppercase">
@@ -130,7 +134,8 @@ function Hero({ b }: { b: Block }) {
             ))}
           </h1>
           {s(b.text) && <p className="m4t-in mt-6 max-w-xl text-lg leading-8 text-muted" style={dl(`${200 + words.length * 55}ms`)}>{ts(b.text)}</p>}
-          <div className="m4t-in mt-9 flex flex-wrap items-center gap-3" style={dl(`${320 + words.length * 55}ms`)}>
+          {!!b.searchBox && <HeroSearch delay={`${280 + words.length * 55}ms`} />}
+          <div className={cx('m4t-in flex flex-wrap items-center gap-3', b.searchBox ? 'mt-5' : 'mt-9')} style={dl(`${320 + words.length * 55}ms`)}>
             <CmsButton label={s(b.primaryLabel)} link={s(b.primaryLink)} className="group inline-flex items-center gap-2 rounded-full bg-brand px-7 py-3.5 font-semibold text-on-brand shadow-lift transition hover:-translate-y-0.5 hover:bg-brand-dark" />
             <CmsButton label={s(b.secondaryLabel)} link={s(b.secondaryLink)} className="rounded-full bg-white px-7 py-3.5 font-semibold text-brand ring-1 ring-line transition hover:-translate-y-0.5 hover:ring-brand/40" />
           </div>
@@ -168,6 +173,22 @@ function Hero({ b }: { b: Block }) {
         )}
       </div>
     </section>
+  )
+}
+
+/** The hero's event search (14 Dec 2026): an event, artist, venue or city → the event search with it filled in. */
+function HeroSearch({ delay }: { delay: string }) {
+  const { t } = useT()
+  const nav = useNavigate()
+  const [q, setQ] = useState('')
+  const go = (e: React.FormEvent) => { e.preventDefault(); nav(q.trim() ? `/search?q=${encodeURIComponent(q.trim())}` : '/search') }
+  return (
+    <form onSubmit={go} className="m4t-in mt-8 flex max-w-xl items-center gap-2 rounded-full bg-white p-1.5 pl-5 shadow-float ring-1 ring-line-soft" style={dl(delay)} role="search" data-hero-search>
+      <SearchIcon className="size-5 shrink-0 text-muted" />
+      <input value={q} onChange={(e) => setQ(e.target.value)} maxLength={60} aria-label={t('Search events')}
+        placeholder={t('Search an event, artist, venue or city')} className="min-w-0 flex-1 bg-transparent py-2 text-base outline-none placeholder:text-muted" />
+      <button type="submit" className="tg-accent shrink-0 rounded-full bg-accent px-5 py-2.5 text-sm font-bold text-deep transition hover:brightness-95">{t('Find events')}</button>
+    </form>
   )
 }
 
@@ -274,7 +295,7 @@ function Steps({ b }: { b: Block }) {
       <div className={cx('grid gap-12', flow.length > 0 && 'lg:grid-cols-[0.9fr_1.3fr]')}>
         {flow.length > 0 && (
           <Reveal className="self-start rounded-[1.75rem] bg-deep p-7 text-white shadow-panel lg:sticky lg:top-24">
-            <p className="text-xs font-bold tracking-[0.18em] text-accent uppercase">{t('The deal flow')}</p>
+            <p className="text-xs font-bold tracking-[0.18em] text-accent uppercase">{t('How a ticket is sold')}</p>
             <ol className="mt-6 space-y-0">
               {flow.map((f, i) => (
                 <li key={i} className="relative flex gap-4 pb-7 last:pb-0">

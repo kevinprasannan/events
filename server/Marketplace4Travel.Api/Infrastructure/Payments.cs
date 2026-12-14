@@ -145,11 +145,29 @@ public class PaymentFulfilment(AppDbContext db, MarketService market, Notificati
         {
             var o = await db.ChannelOrders.Include(x => x.Inventory).FirstAsync(x => x.Id == p.ChannelOrderId);
             o.Paid = true; o.PaidAt = DateTime.UtcNow; o.PaymentReference = gatewayPaymentId;
-            p.PayoutStatus = PayoutStatus.Pending;
-            await notify.NotifyAsync(o.OwnerId, "channel.paid", "Portal order paid online",
-                $"{o.CustomerName} paid {o.Currency} {o.TotalAmount:N0} for {o.Reference} ({o.Inventory.Title}). {Brand.Name} will transfer it to you.", "/app/my-portal?tab=orders", sms: true);
-            await notify.NotifyAdminsAsync("payment.portal", "Payout due to portal owner",
-                $"Guest paid INR {p.Amount:N0} for portal order {o.Reference} ({payer.AgencyName}). Transfer it and mark the payout as settled.", "/admin/payments");
+            // Paid into the organiser's own gateway (14 Dec 2026): the money is already theirs, nothing for the platform to transfer.
+            var ownGw = p.SellerGatewayId != null;
+            p.PayoutStatus = ownGw ? PayoutStatus.NotApplicable : PayoutStatus.Pending;
+            await notify.NotifyAsync(o.OwnerId, "channel.paid", "Website order paid online",
+                $"{o.CustomerName} paid {o.Currency} {o.TotalAmount:N0} for {o.Reference} ({o.Inventory.Title}). " +
+                (ownGw ? "It went to your own payment gateway." : $"{Brand.Name} will transfer it to you."), "/app/websites?site=orders", sms: true);
+            if (!ownGw)
+                await notify.NotifyAdminsAsync("payment.portal", "Payout due to portal owner",
+                    $"Guest paid INR {p.Amount:N0} for portal order {o.Reference} ({payer.AgencyName}). Transfer it and mark the payout as settled.", "/admin/payments");
+            // The guest gets the e-tickets by email once paid, from the organiser (its own email when set up).
+            if (!string.IsNullOrWhiteSpace(o.CustomerEmail) && o.BookingId is int bid && o.Inventory.Category == InventoryCategory.Event)
+            {
+                await db.SaveChangesAsync();
+                var tks = await services.GetRequiredService<EventTicketService>().ForBookingAsync(bid);
+                if (tks.Count > 0)
+                {
+                    var url = (Brand.SiteUrl is { Length: > 0 } su ? su : services.GetRequiredService<IConfiguration>()["App:BaseUrl"] ?? "").TrimEnd('/');
+                    var lines = string.Join("\n", tks.Select(t => $"{t.Section} {t.SeatLabel}: {url}/ticket/{t.Code}"));
+                    services.GetRequiredService<MailService>().ForAgency(o.OwnerId, o.CustomerEmail!, $"Your e-tickets: {o.Inventory.Title} ({o.Reference})",
+                        $"Hello {o.CustomerName},\n\nThank you for your payment of {o.Currency} {o.TotalAmount:N2}. Your tickets for {o.Inventory.Title} are ready." +
+                        (o.TravelDate is { } td ? $"\nEvent date: {td:dd MMM yyyy}" : "") + $"\nBooking reference: {o.Reference}\n\nShow the QR code of each ticket at the gate:\n{lines}\n\n{payer.AgencyName}");
+                }
+            }
         }
         else if (p.Purpose == PaymentPurpose.TicketResale && p.TicketSaleId.HasValue)
         {

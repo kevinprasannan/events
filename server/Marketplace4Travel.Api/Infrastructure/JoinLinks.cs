@@ -91,6 +91,7 @@ public class JoinLinkService(AppDbContext db, NotificationService notify)
     /// <summary>Connects the agent to the seller of the join link (a new sign-up or an agent who already has an account).</summary>
     public async Task<JoinResultDto> ConnectAsync(int buyerId, string code)
     {
+        if (!PlatformRole.Handshakes) throw new AppException(PlatformRole.NoHandshakes, 403);
         var open = await OpenSellerAsync(code) ?? throw new AppException("This join link is not active. Ask the agency for a new one.");
         var (seller, s) = open;
         if (seller.Id == buyerId) throw new AppException("This is your own join link: share it with your agents.");

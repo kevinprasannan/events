@@ -36,7 +36,7 @@ export default function PublicSearch() {
   return (
     <>
     <PageHero eyebrow={t('Search')} title={t('Events near you')} size="sm"
-      text={<>{t('Events from organisers across the network.')} {o?.publicMode === 'LoginToSee' ? t('Log in as an agent to see prices and book.') : t('Prices shown are open network prices. Log in as an agent to see your own price and book.')}</>} />
+      text={t('Events from organisers everywhere. Pick your seats and buy your tickets online.')} />
     <div className="m4t-in relative mx-auto -mt-8 max-w-7xl px-4 pb-12" style={{ '--d': '350ms' } as React.CSSProperties}>
       <div className="rounded-3xl border border-line bg-white/80 p-3 shadow-float backdrop-blur sm:p-5">
       {options.isLoading || view.isLoading ? <Spinner /> : !o?.enabled || o.publicMode === 'Off' || noneOpen ? (
@@ -45,7 +45,8 @@ export default function PublicSearch() {
         <SearchTabs value={cat} onChange={(c) => setParams({ cat: c })} allowed={open} />
         <AdBanner placement="Public" className="mb-4" />
           <EventSearch cacheKey="public" search={() => post<EventResults>('/public/search/events')({})}
-            onBook={(o, s) => book(`/app/marketplace/${o.inventoryId}?book=1&show=${s.showId}&date=${s.start.slice(0, 10)}`)} bookLabel={user ? t('Choose seats') : t('Log in to book')} />
+            onBook={(o, s) => o.sellerId ? nav(`/events/eg-${o.sellerId}/item/${o.inventoryId}?show=${s.showId}&date=${s.start.slice(0, 10)}`) : book(`/app/marketplace/${o.inventoryId}?book=1&show=${s.showId}&date=${s.start.slice(0, 10)}`)}
+            bookLabel={t('Buy tickets')} initial={{ q: params.get('q') ?? '', city: params.get('city') ?? '', type: params.get('type') ?? '' }} />
         {<TeaserNote info={teaser.info} shown={view.data?.teaserResults} />}
       </>}
       </div>

@@ -3,7 +3,7 @@ import { SiteChat } from '../../components/SiteChat'
 import { SiteApp } from '../../components/SiteApp'
 import { AdBanner } from '../../components/Ads'
 import { createContext, useContext, useEffect, useMemo, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react'
-import { Link, Route, Routes, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, Route, Routes, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CalendarDays, CheckCircle2, Globe, LogIn, LogOut, Mail, MapPin, Phone, Search, Ticket, Trash2, Plus, Zap } from 'lucide-react'
 import { ApiError } from '../../lib/api'
@@ -66,6 +66,36 @@ export function MiniSiteBySlug() {
 /** A mini-site draft opens with ?preview=KEY (the owner's link); kept for this visit. */
 function rememberPreview(slug: string) {
   try { const k = new URLSearchParams(window.location.search).get('preview'); if (k) sessionStorage.setItem(`m4t.mini.preview.${slug}`, k) } catch { /* ignore */ }
+}
+
+/**
+ * Route entry for /events/:org/* on the main site (14 Dec 2026, owner: EventGaruda lists every organiser's events; the customer buys there,
+ * the organiser issues the ticket and is paid into its own gateway; EventGaruda is the technical partner). :org = "eg-{organiser id}", served by
+ * the website engine as a stand-in portal (SitesController.StoreAsync); shown inside the main site's own layout.
+ */
+export function MainStore() {
+  const { org } = useParams()
+  const slug = (org ?? '').toLowerCase()
+  const base = `/events/${slug}`
+  const { t } = useT()
+  const req = useMemo(() => makeReq(slug, null), [slug])
+  const site = useQuery({ queryKey: ['site', slug], queryFn: () => req<PortalPublic>('GET', '') })
+  if (site.isLoading) return <div className="flex min-h-[50vh] items-center justify-center"><Spinner /></div>
+  if (!site.data?.available) return <div className="mx-auto max-w-3xl px-4 py-16"><Empty title={t('This organiser is not available right now')} /></div>
+  const ctx: SiteCtx = { slug, base, site: site.data, token: null, customer: null, req, signIn: () => {}, signOut: () => {} }
+  const style = { '--pc': 'var(--color-brand)', '--ac': 'var(--color-accent-dark)' } as CSSProperties
+  return (
+    <Ctx.Provider value={ctx}>
+      <div style={style} className="mx-auto w-full max-w-6xl px-4 py-8" data-main-store>
+        <Routes>
+          <Route path="item/:id" element={<ItemPage />} />
+          <Route path="booking" element={<FindBooking />} />
+          <Route path="booking/:reference" element={<BookingPage />} />
+          <Route path="*" element={<Navigate to="/search" replace />} />
+        </Routes>
+      </div>
+    </Ctx.Provider>
+  )
 }
 
 /** Route entry for /p/:slug/* */
@@ -309,9 +339,13 @@ function ItemPage() {
   const attrs = Object.entries(i.attributes ?? {}).filter(([, v]) => v)
   const submit = (e: FormEvent) => { e.preventDefault(); order.mutate() }
   const miniRow = ((site as PortalPublic & { mini?: MiniPublic | null }).mini?.listings ?? []).find((l) => l.id === Number(id))
+  // The main site (eg-{organiser}): sold only into the organiser's own gateway; none connected = not on sale online yet.
+  const store = slug.startsWith('eg-')
   const siteBookBox = (
         <form id="book-box" onSubmit={submit} className="space-y-3 rounded-xl border border-line bg-white p-5 shadow-sm">
-          {!canBook ? (
+          {store && !site.onlinePayment ? (
+            <p className="text-center text-sm text-muted" data-not-on-sale>{t('Tickets for this event are not on sale online yet. Please check back soon.')}</p>
+          ) : !canBook ? (
             <div className="space-y-3 text-center">
               <p className="text-sm text-muted">{t('Log in with your agent account to see the price and book.')}</p>
               <Link to={`${base}/login`} className={cx(brandBtn, 'w-full')} style={{ background: 'var(--ac)' }}>{t('Agent login')}</Link>
@@ -351,7 +385,7 @@ function ItemPage() {
             </>}
             <Textarea label={t('Requests (optional)')} rows={2} value={lead.notes} onChange={(e) => setLead({ ...lead, notes: e.target.value })} />
             {eventInfo && quote.data?.details && <p className="text-xs text-muted">{tc(quote.data.details)}</p>}
-            <Link to={`${base}/enquiry?item=${id}`} className="block text-center text-xs font-semibold underline" style={{ color: 'var(--pc)' }}>{t('Have a question? Ask the agency')}</Link>
+            {!store && <Link to={`${base}/enquiry?item=${id}`} className="block text-center text-xs font-semibold underline" style={{ color: 'var(--pc)' }}>{t('Have a question? Ask the agency')}</Link>}
             <AdBanner placement="Website" slug={slug} inventory={Number(id)} />
             {!!quote.data?.bookingFee && <div className="flex items-center justify-between px-3 text-sm text-muted" data-booking-fee><span>{t('Booking fee')}</span><span>{money(quote.data.bookingFee, quote.data.currency)}</span></div>}
             {quote.data && <div className="flex items-center justify-between rounded-lg bg-paper p-3"><span className="text-sm">{t('Total')}</span><b className="text-lg">{money(quote.data.total, quote.data.currency)}</b></div>}
@@ -368,8 +402,9 @@ function ItemPage() {
     <I18nExtra dict={ltDict}>
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
       <div className="space-y-4">
-        <Link to={base || '/'} className="text-sm text-muted hover:underline">← {t('All products')}</Link>
+        <Link to={store ? '/search' : base || '/'} className="text-sm text-muted hover:underline">← {store ? t('All events') : t('All products')}</Link>
         <h1 className="text-2xl font-bold">{tx(i.title)}</h1>
+        {store && <p className="text-sm text-muted" data-issued-by>{t('Tickets sold and issued by {name}. {brand} is the technical partner.', { name: site.brandName, brand: brandName() })}</p>}
         {origToggle}
         <p className="flex flex-wrap gap-x-4 text-sm text-muted">
           {(i.origin || i.destination) && <span className="flex items-center gap-1"><MapPin className="size-4" /> {[tx(i.origin), tx(i.destination)].filter(Boolean).join(' → ')}</span>}

@@ -23,7 +23,7 @@ public class PublicViewService(AppDbContext db, IConfiguration config)
     public const string TeaserKey = "public.teaserResults";
     public const string DealsKey = "public.dealsOnHome";
 
-    /// <summary>Teaser until admin chooses; the test runner starts with PublicView__Default=Full so older suites keep their numbers.</summary>
+    /// <summary>Events are Full by default (14 Dec 2026: the main site lists every organiser's events and sells them); other products: Teaser until admin chooses; the test runner starts with PublicView__Default=Full so older suites keep their numbers.</summary>
     private PublicViewMode Default => Enum.TryParse<PublicViewMode>(config["PublicView:Default"], out var d) ? d : PublicViewMode.Teaser;
 
     public async Task<PublicViewSettingsDto> GetAsync()
@@ -31,7 +31,7 @@ public class PublicViewService(AppDbContext db, IConfiguration config)
         var rows = await db.SiteSettings.AsNoTracking().Where(s => s.Key.StartsWith("public.")).ToDictionaryAsync(s => s.Key, s => s.Value);
         // Products that are switched off (Domain/Products.cs) are always Off for visitors, so home feeds and public searches leave them out.
         var cats = CategoryFields.AllMarketOrder.Select(c =>
-            new PublicViewCategoryDto(c, !Products.IsOn(c) ? PublicViewMode.Off : rows.TryGetValue(Prefix + c, out var v) && Enum.TryParse<PublicViewMode>(v, out var m) ? m : Default)).ToList();
+            new PublicViewCategoryDto(c, !Products.IsOn(c) ? PublicViewMode.Off : rows.TryGetValue(Prefix + c, out var v) && Enum.TryParse<PublicViewMode>(v, out var m) ? m : c == InventoryCategory.Event ? PublicViewMode.Full : Default)).ToList();
         int Num(string k, int d) => rows.TryGetValue(k, out var v) && int.TryParse(v, out var n) ? n : d;
         return new PublicViewSettingsDto(cats, Math.Clamp(Num(TeaserKey, 3), 1, 20), Math.Clamp(Num(DealsKey, 6), 0, 24));
     }

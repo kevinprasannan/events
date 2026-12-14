@@ -68,7 +68,11 @@ public class InventoryWriter(AppDbContext db, TrustService trust, ListingExpiryS
         // Owner, 24 Nov 2026: "online / offline / request only need to allow all plan": the booking mode is never plan-gated, so a listing
         // shared wider than the plan allows (e.g. after a downgrade) is saved with the widest sharing the plan has instead of being refused.
         // Below Basic Plus there is no own inventory at all (checked by the controller).
-        if (!PlanRules.Allows(me.Plan, req.Visibility))
+        // No handshakes (14 Dec 2026): there are no agents to share with, so a listing is either listed on the main site
+        // (Marketplace = "Listed on {brand}", any selling plan) or kept off it (Private: own website / in-house only).
+        if (!PlatformRole.Handshakes && req.Visibility == Visibility.SelectedAgents)
+            req = req with { Visibility = Visibility.Marketplace, SelectedAgentIds = null };
+        if (PlatformRole.Handshakes && !PlanRules.Allows(me.Plan, req.Visibility))
         {
             // Selected agents = every agent with an accepted handshake (they already work with this seller); none → Private.
             var connected = PlanRules.Allows(me.Plan, Visibility.SelectedAgents)

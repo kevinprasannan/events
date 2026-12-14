@@ -193,5 +193,6 @@ public class SampleDataJob(IServiceScopeFactory scopes, IConfiguration config, I
         await Run("mini-sites", sp => MiniSiteSamples.AlreadyAsync(sp.GetRequiredService<AppDbContext>()), MiniSiteSamples.RunAsync);
         await Run("home page opt-in", sp => HomeShowcaseService.SampleOptInDoneAsync(sp.GetRequiredService<AppDbContext>()), sp => sp.GetRequiredService<HomeShowcaseService>().SampleOptInAsync());
         await Run("business types", sp => Seeder.BusinessTypesSetAsync(sp.GetRequiredService<AppDbContext>()), sp => Seeder.SetBusinessTypesAsync(sp.GetRequiredService<AppDbContext>()));
+        await Run("test payment gateways", sp => Seeder.DemoGatewaysSetAsync(sp.GetRequiredService<AppDbContext>()), sp => Seeder.SetDemoGatewaysAsync(sp.GetRequiredService<AppDbContext>()));
     }
 }

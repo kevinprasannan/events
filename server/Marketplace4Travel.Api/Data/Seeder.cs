@@ -258,6 +258,25 @@ public static class Seeder
         await db.Users.Where(u => u.Role == UserRole.Agent && u.BusinessType == null).ExecuteUpdateAsync(x => x.SetProperty(u => u.BusinessType, BusinessType.Agency));
     }
 
+    /// <summary>
+    /// Demo / test data only (14 Dec 2026, main site sells each organiser's events into its own gateway): every agency that lists events gets a
+    /// test ("Simulated") gateway, so its events can be bought on the main site of a test server. Real organisers connect Razorpay / Paytm.
+    /// </summary>
+    public static async Task<bool> DemoGatewaysSetAsync(AppDbContext db)
+    {
+        var sellers = await db.Inventories.Where(i => i.Category == InventoryCategory.Event).Select(i => i.SellerId).Distinct().ToListAsync();
+        return !sellers.Any() || await db.SellerGateways.AnyAsync(g => g.Provider == "Simulated" && sellers.Contains(g.UserId));
+    }
+
+    public static async Task SetDemoGatewaysAsync(AppDbContext db)
+    {
+        var sellers = await db.Inventories.Where(i => i.Category == InventoryCategory.Event).Select(i => i.SellerId).Distinct().ToListAsync();
+        var have = await db.SellerGateways.Where(g => sellers.Contains(g.UserId)).Select(g => g.UserId).Distinct().ToListAsync();
+        foreach (var id in sellers.Except(have))
+            db.SellerGateways.Add(new SellerGateway { UserId = id, Provider = "Simulated", KeyId = $"sim_{id}", IsDefault = true, Status = SellerGatewayStatus.Active, VerifiedAt = DateTime.UtcNow });
+        await db.SaveChangesAsync();
+    }
+
     private static User NewUser(string title, string first, string last, string agency, string email, string phone, string city,
         PlanTier plan, string password = DemoPassword, UserRole role = UserRole.Agent) => new()
     {

@@ -1,5 +1,5 @@
 import { Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { pageOn, featureOn } from '../lib/products'
+import { pageOn, featureOn, HANDSHAKES_ON } from '../lib/products'
 import { useIdleLogout } from '../components/IdleLogout'
 import { alertBox } from '../components/Dialogs'
 import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
@@ -272,7 +272,11 @@ export default function PortalLayout({ admin = false }: { admin?: boolean }) {
   const allItems = (admin ? adminNav : agentNav).flatMap((s) => s.items)
   const tabs: NavItem[] = admin
     ? [{ to: '/admin', label: 'Overview', icon: BarChart3, end: true }, ...(featureOn('/admin/live-monitor') ? [{ to: '/admin/live-monitor', label: 'Live', icon: Radar }] : [{ to: '/admin/inventory', label: 'Events', icon: Package }]), { to: '/admin/agents', label: 'Agents', icon: Users }, { to: '/admin/bookings', label: 'Bookings', icon: BookOpen }]
-    : [{ to: '/app', label: 'Home', icon: LayoutDashboard, end: true }, { to: '/app/search', label: 'Search', icon: Search }, { to: '/app/marketplace', label: 'Explore', icon: Store },
+    : !HANDSHAKES_ON
+      // No handshakes (14 Dec 2026): nothing to search or buy from other agencies; the organiser's own work instead.
+      ? [{ to: '/app', label: 'Home', icon: LayoutDashboard, end: true }, { to: '/app/inventory', label: 'Events', icon: Package },
+        { to: '/app/sales', label: 'Sales', icon: ReceiptText, badge: dash?.pendingSales }, { to: '/app/websites', label: 'Website', icon: Globe }]
+      : [{ to: '/app', label: 'Home', icon: LayoutDashboard, end: true }, { to: '/app/search', label: 'Search', icon: Search }, { to: '/app/marketplace', label: 'Explore', icon: Store },
       planRank(user.plan) >= planRank('BasicPlus') ? { to: '/app/sales', label: 'Sales', icon: ReceiptText, badge: dash?.pendingSales } : { to: '/app/trips', label: 'Tickets', icon: Ticket }]
   if (access?.custom) tabs.splice(0, tabs.length, ...tabs.filter((t) => levelOfRoute(access, t.to) !== 'Off'))
   const menuBadge = allItems.filter((it) => !tabs.some((t) => t.to === it.to)).reduce((n, it) => n + (it.badge ?? 0), 0)

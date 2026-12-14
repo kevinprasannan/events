@@ -85,6 +85,15 @@ public class TourService(AppDbContext db)
         ChecklistItem? handshake = u.Plan >= PlanTier.Premium ? new("handshake", organiser ? "Connect a reselling partner" : "Connect with a handshake",
             organiser ? "An agency that sells your tickets, on credit or at its markup." : "A trusted buyer or supplier, with credit.", "/app/network",
             await db.Connections.AnyAsync(c => (c.BuyerId == me || c.SellerId == me) && c.Status == ConnectionStatus.Accepted)) : null;
+        if (!PlatformRole.Handshakes)
+        {
+            // No handshakes (14 Dec 2026): list events, connect the own gateway (customers pay into it on the main site and websites), sell.
+            ChecklistItem? gateway = seller ? new("gateway", "Connect your payment gateway", $"Your own Razorpay or Paytm: tickets sold on {Brand.Name} and your website are paid into it.", "/app/receive-payments",
+                await db.SellerGateways.AnyAsync(g => g.UserId == me && g.Status == SellerGatewayStatus.Active)) : null;
+            ChecklistItem? sale = seller ? new("sale", "Sell your first ticket", $"A customer buys on {Brand.Name} or your website; the booking shows on Sales.", "/app/sales",
+                await db.Bookings.AnyAsync(b => b.SellerId == me && b.Status == BookingStatus.Confirmed)) : null;
+            return new[] { tour, profile, listing, gateway, website, sale }.Where(x => x != null).Select(x => x!).ToList();
+        }
         var order = organiser ? new[] { tour, profile, listing, website, handshake, search, book } : new[] { tour, profile, search, book, listing, website, handshake };
         var items = order.Where(x => x != null).Select(x => x!).ToList();
         return items;

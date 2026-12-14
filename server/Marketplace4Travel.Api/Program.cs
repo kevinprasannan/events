@@ -338,6 +338,7 @@ var corsOrigins = config.GetSection("Cors:Origins").Get<string[]>() ?? ["http://
 builder.Services.AddCors(o => o.AddDefaultPolicy(p => p.WithOrigins(corsOrigins).AllowAnyHeader().AllowAnyMethod()));
 
 PlatformRole.HandlesServiceIssues = builder.Configuration.GetValue("Platform:HandlesServiceIssues", false);
+PlatformRole.Handshakes = builder.Configuration.GetValue("Platform:Handshakes", false);
 Phones.RequiredOnBookings = builder.Configuration.GetValue("Bookings:RequirePhone", true);
 // Compressed answers (27 Nov 2026): API JSON, the app's scripts / styles and pages, Brotli then gzip, fastest level (cheap on the CPU).
 // The login token travels in a header, not a cookie, so compressing over HTTPS is safe here. Compression:Enabled=false switches it off

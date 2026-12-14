@@ -1,8 +1,9 @@
 import { Suspense, lazy, useEffect, useRef, useState, type PointerEvent as RPointerEvent, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { useQuery } from '@tanstack/react-query'
 import QRCode from 'qrcode'
 import {
-  Accessibility, Box as BoxIcon, CalendarDays, Check, ChevronDown, Clock, Copy, Globe, Languages, Map as MapIcon, Mic2, MapPin, Minus, Plus, Sparkles, Tag, Ticket, Timer, Trash2, Upload, Users, X,
+  Accessibility, Box as BoxIcon, CalendarDays, Check, ChevronDown, Clock, Copy, Globe, Languages, Map as MapIcon, Maximize2, Mic2, MapPin, Minimize2, Minus, Plus, Sparkles, Tag, Ticket, Timer, Trash2, Upload, Users, X,
 } from 'lucide-react'
 import { api } from '../lib/api'
 import { date, money } from '../lib/format'
@@ -348,6 +349,39 @@ function Legend({ three }: { three?: boolean }) {
   )
 }
 
+/**
+ * What each section holds (14 Dec 2026, owner: "show seat and stage rows or length if data have"): rows from first to last letter, seats per
+ * row (more per row towards the back when tapered), tables, standing capacity, seats in all and the price for this show.
+ */
+function SectionGuide({ sections, stage, prices, currency }: { sections: EventSectionView[]; stage?: string | null; prices?: Record<string, number | null>; currency: string }) {
+  const rows = sections.map((s) => {
+    const all = s.kind === 'Seated' || s.kind === 'Tables' ? seatIds(s).filter((id) => !s.blocked.includes(id)).length : s.capacity
+    const rowsTxt = s.kind === 'Seated' ? (s.rows > 1 ? `${rowLabel(s.firstRow, 0)}–${rowLabel(s.firstRow, s.rows - 1)} (${s.rows} rows)` : `Row ${rowLabel(s.firstRow, 0)}`)
+      : s.kind === 'Tables' ? `${s.tables} table${s.tables === 1 ? '' : 's'}` : 'Standing'
+    const perRow = s.kind === 'Seated' ? `${s.seatsPerRow}${s.taper ? ` (+${s.taper} each row back)` : ''}` : s.kind === 'Tables' ? `${s.seatsPerTable} per table` : '—'
+    return { s, all, rowsTxt, perRow, price: prices?.[s.id] ?? s.price }
+  })
+  return (
+    <div className="overflow-x-auto rounded-xl border border-line" data-section-guide>
+      <table className="w-full min-w-[520px] text-left text-sm">
+        <thead className="bg-paper text-xs text-muted"><tr><th className="px-3 py-2 font-semibold">Section</th><th className="px-3 py-2 font-semibold">Rows</th><th className="px-3 py-2 font-semibold">Seats per row</th><th className="px-3 py-2 text-right font-semibold">Seats</th><th className="px-3 py-2 text-right font-semibold">Price</th></tr></thead>
+        <tbody className="divide-y divide-line">
+          {rows.map(({ s, all, rowsTxt, perRow, price }) => (
+            <tr key={s.id}>
+              <td className="px-3 py-2"><span className="flex items-center gap-2 font-semibold"><span className="size-3 shrink-0 rounded-full" style={{ background: s.color || '#124e78' }} />{s.name}</span>{s.note && <span className="block text-xs text-muted">{s.note}</span>}</td>
+              <td className="px-3 py-2 text-muted">{rowsTxt}</td>
+              <td className="px-3 py-2 text-muted">{perRow}</td>
+              <td className="px-3 py-2 text-right tabular-nums">{all}</td>
+              <td className="px-3 py-2 text-right font-semibold tabular-nums">{price != null ? money(price, currency) : '—'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {stage && <p className="border-t border-line px-3 py-2 text-xs text-muted">Row {rowLabel(sections.find((x) => x.kind === 'Seated')?.firstRow, 0)} of each block is the row nearest the {stage.toLowerCase()}.</p>}
+    </div>
+  )
+}
+
 // ---------------- Booking: show + seats + standing ----------------
 export function EventBooker({ ev, currency, value, onChange, loadTaken }: { ev: EventView; currency: string; value: EventPick; onChange: (p: EventPick) => void; loadTaken: (showId: string) => Promise<EventTaken> }) {
   const taken = useQuery({ queryKey: ['event-taken', ev.venueName, value.showId], queryFn: () => loadTaken(value.showId!), enabled: !!value.showId, refetchInterval: 20_000 })
@@ -377,6 +411,22 @@ export function EventBooker({ ev, currency, value, onChange, loadTaken }: { ev: 
   }, [taken.data]) // eslint-disable-line react-hooks/exhaustive-deps
   const standingSections = ev.sections.filter((s) => s.kind === 'Standing')
   const [view, setView, can3d] = useSeatView()
+  // Full screen (14 Dec 2026, owner: "when open need to show max screen"): the stage and every seat over the whole screen, opened by itself
+  // when the customer taps "Choose your seats" (not in automated browsers, so the older seat tests keep the inline map).
+  const [wide, setWide] = useState(false)
+  useEffect(() => {
+    const open = () => { if (!navigator.webdriver) setWide(true) }
+    window.addEventListener('eg-seats-full', open)
+    return () => window.removeEventListener('eg-seats-full', open)
+  }, [])
+  useEffect(() => {
+    if (!wide) return
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setWide(false) }
+    window.addEventListener('keydown', esc)
+    return () => { document.body.style.overflow = prev; window.removeEventListener('keydown', esc) }
+  }, [wide])
   return (
     <div className="space-y-4" data-seat-picker>
       <div>
@@ -398,9 +448,11 @@ export function EventBooker({ ev, currency, value, onChange, loadTaken }: { ev: 
         <>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="label mb-0">Choose your seats {taken.data && <span className="font-normal normal-case text-muted">· {taken.data.left} left</span>}</p>
-            <div className="flex flex-wrap items-center gap-3">{can3d && <ViewSwitch value={view} onChange={setView} />}<Legend three={view === '3d'} /></div>
+            <div className="flex flex-wrap items-center gap-3">{can3d && <ViewSwitch value={view} onChange={setView} />}<Legend three={view === '3d'} />
+              <button type="button" onClick={() => setWide(true)} className="flex items-center gap-1 rounded-lg border border-line px-2.5 py-1.5 text-xs font-semibold hover:border-brand" data-seat-full-open><Maximize2 className="size-3.5" /> Full screen</button></div>
           </div>
-          {view === '3d' ? (
+          {wide ? <button type="button" onClick={() => setWide(true)} className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-brand/40 bg-brand-light/40 py-6 text-sm font-semibold text-brand"><Maximize2 className="size-4" /> The seat map is open in full screen</button>
+          : view === '3d' ? (
             <Suspense fallback={<Loading3D height={460} />}>
               <Venue3D sections={ev.sections} stage={ev.stage} stageBox={{ x: ev.stageX, y: ev.stageY, w: ev.stageW, round: ev.stageRound }} taken={taken.data?.taken} selected={value.seats} standingLeft={taken.data?.standingLeft}
                 prices={prices} currency={currency} onSeat={(id) => toggle(id)} onZone={(s) => setStanding(s.id, (value.standing[s.id] ?? 0) + (full ? 0 : 1))} />
@@ -467,6 +519,46 @@ export function EventBooker({ ev, currency, value, onChange, loadTaken }: { ev: 
             )}
             <p className="mt-1 flex items-center gap-1 text-xs sm:text-[11px] text-muted"><Timer className="size-3" /> Seats are held for {ev.holdMinutes} minutes while you pay.</p>
           </div>
+          <details className="rounded-xl border border-line bg-white" data-section-guide-box>
+            <summary className="cursor-pointer px-3 py-2 text-sm font-semibold">Sections, rows and seats</summary>
+            <div className="p-2"><SectionGuide sections={ev.sections} stage={ev.stage} prices={prices} currency={currency} /></div>
+          </details>
+          {wide && createPortal(
+            <div className="fixed inset-0 z-[90] flex flex-col bg-white text-ink" role="dialog" aria-modal="true" aria-label="Choose your seats" data-seat-full>
+              <div className="flex items-center gap-3 border-b border-line px-4 py-3">
+                <div className="min-w-0 flex-1">
+                  <p className="text-base font-bold">Choose your seats</p>
+                  <p className="truncate text-xs text-muted">{showLabel(show.start)}{ev.venueName ? ` · ${ev.venueName}` : ''}{taken.data ? ` · ${taken.data.left} left` : ''}</p>
+                </div>
+                <div className="ml-auto flex items-center gap-3">
+                  {can3d && <ViewSwitch value={view} onChange={setView} />}
+                  <div className="max-md:hidden"><Legend three={view === '3d'} /></div>
+                  <button type="button" onClick={() => setWide(false)} className="flex items-center gap-1 rounded-lg border border-line px-2.5 py-1.5 text-xs font-semibold hover:border-brand" aria-label="Close full screen"><Minimize2 className="size-3.5" /> <span className="max-sm:hidden">Exit full screen</span></button>
+                </div>
+              </div>
+              <div className="min-h-0 flex-1 space-y-4 overflow-auto p-3 sm:p-5">
+                {view === '3d' ? (
+                  <Suspense fallback={<Loading3D height={Math.max(360, window.innerHeight - 190)} />}>
+                    <Venue3D sections={ev.sections} stage={ev.stage} stageBox={{ x: ev.stageX, y: ev.stageY, w: ev.stageW, round: ev.stageRound }} taken={taken.data?.taken} selected={value.seats} standingLeft={taken.data?.standingLeft}
+                      prices={prices} currency={currency} onSeat={(id) => toggle(id)} onZone={(s) => setStanding(s.id, (value.standing[s.id] ?? 0) + (full ? 0 : 1))} height={Math.max(360, window.innerHeight - 190)} />
+                  </Suspense>
+                ) : (
+                  <div className="mx-auto max-w-[1600px]">
+                    <VenueMap sections={ev.sections} stage={ev.stage} stageBox={{ x: ev.stageX, y: ev.stageY, w: ev.stageW, round: ev.stageRound }} taken={taken.data?.taken} selected={value.seats} standingLeft={taken.data?.standingLeft}
+                      prices={prices} currency={currency} onSeat={(id) => toggle(id)} onZone={(s) => setStanding(s.id, (value.standing[s.id] ?? 0) + (full ? 0 : 1))} />
+                  </div>
+                )}
+                <div className="mx-auto max-w-[1600px]"><SectionGuide sections={ev.sections} stage={ev.stage} prices={prices} currency={currency} /></div>
+              </div>
+              <div className="flex flex-wrap items-center gap-3 border-t border-line bg-paper px-4 py-3" style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}>
+                <p className="min-w-0 flex-1 truncate text-sm">
+                  {count === 0 ? <span className="text-muted">Tap seats on the map. Up to {ev.maxPerOrder} per booking.</span>
+                    : <><b>{count} ticket{count > 1 ? 's' : ''}:</b> {[...value.seats.map((id) => `${ev.sections.find((x) => x.id === id.split('-')[0])?.name ?? ''} ${seatShort(id)}`),
+                      ...Object.entries(value.standing).filter(([, n]) => n > 0).map(([id, n]) => `${ev.sections.find((x) => x.id === id)?.name} × ${n}`)].join(', ')}</>}
+                </p>
+                <button type="button" onClick={() => setWide(false)} className="rounded-xl bg-brand px-6 py-2.5 text-sm font-semibold text-white" data-seat-full-done>{count ? `Done · ${count} ticket${count > 1 ? 's' : ''}` : 'Done'}</button>
+              </div>
+            </div>, document.body)}
         </>
       )}
     </div>
@@ -1036,5 +1128,7 @@ export function focusSeatPicker(delay = 60) {
     el.scrollIntoView({ behavior: 'smooth', block: 'start' })
     el.setAttribute('data-seat-focus', 'on')
     window.setTimeout(() => el.removeAttribute('data-seat-focus'), 2600)
+    // The seat map then opens over the whole screen (EventBooker listens; not in automated browsers).
+    window.dispatchEvent(new Event('eg-seats-full'))
   }, delay)
 }

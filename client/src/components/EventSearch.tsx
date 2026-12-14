@@ -43,15 +43,18 @@ function NameSelect({ label, value, onChange, names, any, ...rest }: {
  * the organisers' sports events only, with sport, tournament, team / player, country, city and date filters. (The live Sports Events 365
  * broker was removed in the events-only phase 2: only the organisers' own listings.)
  */
-export default function EventSearch({ cacheKey, search, onBook, onView, bookLabel: bookLabelIn, hiddenPriceText: hiddenIn }: {
+export default function EventSearch({ cacheKey, search, onBook, onView, bookLabel: bookLabelIn, hiddenPriceText: hiddenIn, initial }: {
   cacheKey: string; search: () => Promise<EventResults>; onBook: (o: EventOffer, s: EventShowOffer) => void; onView?: (o: EventOffer, s: EventShowOffer) => void; bookLabel?: string; hiddenPriceText?: string
+  /** Filters to start with (the home page's search box, city and type links: /search?q=&city=&type=). */
+  initial?: { q?: string; city?: string; type?: string }
 }) {
   const { t } = useT()
   const bookLabel = bookLabelIn ?? t('Choose seats')
   const hiddenPriceText = hiddenIn ?? t('Log in to see price')
   const all = useQuery({ queryKey: ['event-search', cacheKey], queryFn: search })
   const [mode, setMode] = useState<'all' | 'sports'>('all')
-  const [city, setCity] = useState(''); const [type, setType] = useState(''); const [month, setMonth] = useState(''); const [sort, setSort] = useState<'date' | 'price'>('date')
+  const [q, setQ] = useState(initial?.q ?? '')
+  const [city, setCity] = useState(initial?.city ?? ''); const [type, setType] = useState(initial?.type ?? ''); const [month, setMonth] = useState(''); const [sort, setSort] = useState<'date' | 'price'>('date')
   const [sport, setSport] = useState(''); const [tournament, setTournament] = useState(''); const [team, setTeam] = useState('')
   const [sCountry, setSCountry] = useState(''); const [sCity, setSCity] = useState('')
   const [from, setFrom] = useState(''); const [to, setTo] = useState('')
@@ -87,7 +90,7 @@ export default function EventSearch({ cacheKey, search, onBook, onView, bookLabe
     .filter((e) => sportsOn
       ? isSports(e) && same(e.sport, sport) && same(e.tournament, tournament) && (has(e.homeTeam, team) || has(e.awayTeam, team) || has(e.title, team))
         && same(e.country, sCountry) && same(e.city, sCity)
-      : (!city || e.city === city) && (!type || e.eventType === type))
+      : (!city || same(e.city, city)) && (!type || same(e.eventType, type)) && matchesText(e, q))
     .map((e) => ({ ...e, shows: e.shows.filter((s) => (sportsOn ? inDates(s.start) : !month || s.start.startsWith(month))) }))
     .filter((e) => e.shows.length > 0)
     .map((e) => ({ e, date: e.shows[0].start, price: e.from }))
@@ -119,9 +122,10 @@ export default function EventSearch({ cacheKey, search, onBook, onView, bookLabe
             {supplierSelect}
           </div>
         ) : (
-          <div className={cx('grid gap-3 sm:grid-cols-2', supplierSelect ? 'lg:grid-cols-5' : 'lg:grid-cols-4')}>
-            <Select label={t('City')} value={city} onChange={(e) => setCity(e.target.value)}><option value="">{t('Any city')}</option>{opts.city.map((x) => <option key={x}>{x}</option>)}</Select>
-            <Select label={t('Type')} value={type} onChange={(e) => setType(e.target.value)}><option value="">{t('All events')}</option>{opts.type.map((x) => <option key={x}>{x}</option>)}</Select>
+          <div className={cx('grid gap-3 sm:grid-cols-2', supplierSelect ? 'lg:grid-cols-6' : 'lg:grid-cols-5')}>
+            <Input label={t('Event, artist or venue')} value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('Search events')} maxLength={60} data-filter="q" />
+            <Select label={t('City')} value={opts.city.find((x) => same(x, city)) ?? city} onChange={(e) => setCity(e.target.value)}><option value="">{t('Any city')}</option>{opts.city.map((x) => <option key={x}>{x}</option>)}</Select>
+            <Select label={t('Type')} value={opts.type.find((x) => same(x, type)) ?? type} onChange={(e) => setType(e.target.value)}><option value="">{t('All events')}</option>{opts.type.map((x) => <option key={x}>{x}</option>)}</Select>
             <Select label={t('Month')} value={month} onChange={(e) => setMonth(e.target.value)}><option value="">{t('Any month')}</option>{opts.month.map((x) => <option key={x} value={x}>{monthLabel(x)}</option>)}</Select>
             <Select label={t('Sort')} value={sort} onChange={(e) => setSort(e.target.value as 'date' | 'price')}><option value="date">{t('Soonest')}</option><option value="price">{t('Lowest price')}</option></Select>
             {supplierSelect}
@@ -177,4 +181,12 @@ function EventCard({ e, hidden, onBook, onView, bookLabel, hiddenPriceText }: { 
       </div>
     </div>
   )
+}
+
+/** Free-text filter: every word must be in the title, line-up, venue, city, organiser or type. */
+function matchesText(e: EventOffer, q: string) {
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean)
+  if (words.length === 0) return true
+  const hay = [e.title, e.organiser, e.venue, e.city, e.eventType, ...(e.lineUp ?? [])].filter(Boolean).join(' ').toLowerCase()
+  return words.every((w) => hay.includes(w))
 }

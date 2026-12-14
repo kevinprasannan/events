@@ -25,6 +25,11 @@ public class ProductSearch(CatalogService flights, MarketService market, IServic
         : Places.Tree.FirstOrDefault(c => c.Cities.Contains(city.Trim(), StringComparer.OrdinalIgnoreCase) || c.States.Any(s => s.Cities.Contains(city.Trim(), StringComparer.OrdinalIgnoreCase)))?.Name;
 
     /// <summary>Every event the viewer may book with its upcoming shows, tickets left per show and the cheapest ticket at the viewer's level.</summary>
+    /// <summary>The lowest ticket price of a show at the organiser's own prices (show price, else the section's; early bird applied).</summary>
+    private static decimal? PublicFrom(EventInfo ev, EventShow s) => ev.Sections.Count == 0 ? null : ev.Sections
+        .Select(x => s.Prices?.GetValueOrDefault(x.Id) is > 0 and var o ? o : x.Price)
+        .Select(v => Events.EarlyBird(ev) ? Math.Round(v * (1 - ev.EarlyBirdPercent!.Value / 100m), 2) : v).Min();
+
     public async Task<EventSearchResultDto> EventsAsync(CatalogViewer viewer)
     {
         var opts = await flights.OptionsAsync();
@@ -41,14 +46,15 @@ public class ProductSearch(CatalogService flights, MarketService market, IServic
             {
                 var taken = await market.EventTakenAsync(c.Stock.Id, s.Id);
                 if (taken.Left == 0) { shows.Add(new EventShowOfferDto(s.Id, s.Start, s.GatesOpen, 0, null)); continue; }
-                var from = hidden ? null : await c.Price(s.Start.Date, 1, null, new RateSelection("event", Event: new EventPick(s.Id, null, null)));
+                // The public sees the organiser's own ticket price, the price it sells at on the main site (14 Dec 2026: no network price levels).
+                var from = hidden ? null : viewer is CatalogViewer.Public ? PublicFrom(ev, s) : await c.Price(s.Start.Date, 1, null, new RateSelection("event", Event: new EventPick(s.Id, null, null)));
                 shows.Add(new EventShowOfferDto(s.Id, s.Start, s.GatesOpen, taken.Left, from));
             }
             if (shows.Count == 0) continue;
             var label = c.Access == "own" ? "Your stock" : c.Instant ? "Online" : i.BookingMode == BookingMode.Offline ? "Seller confirms" : i.BookingMode == BookingMode.RequestOnly ? "Request only" : "Request";
             list.Add(new EventOfferDto(i.Id, i.Title, ev.EventType, ev.Organiser, ev.VenueName, ev.City, ev.VenueKind, ev.Banner ?? Json.ParseList(i.ImagesJson).FirstOrDefault(),
                 ev.Highlights ?? [], (ev.LineUp ?? []).Select(a => a.Name).Take(4).ToList(), shows, shows.Where(x => x.From != null).Select(x => x.From).Min(),
-                shows.Sum(x => x.Left), Events.EarlyBird(ev), i.Currency, c.How, c.Instant, label, c.SellerName, c.SellerName != null ? c.SellerId : null, null,
+                shows.Sum(x => x.Left), Events.EarlyBird(ev), i.Currency, c.How, c.Instant, label, c.SellerName, viewer is CatalogViewer.Public ? i.SellerId : c.SellerName != null ? c.SellerId : null, null,
                 // Sports events (26 Nov 2026): the same filters as live Sports Events 365 events (sport, tournament, team, country).
                 CatalogService.Attr(i, "sport"), CatalogService.Attr(i, "tournament"), CatalogService.Attr(i, "homeTeam"), CatalogService.Attr(i, "awayTeam"),
                 CatalogService.Attr(i, "country") ?? CountryOf(ev.City)) with { CreditAvailable = c.Credit, Tier = c.Tier is { } t && t != CustomerTier.Open ? t.ToString() : null });

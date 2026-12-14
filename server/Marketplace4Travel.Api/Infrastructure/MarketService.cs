@@ -461,6 +461,7 @@ public class MarketService(AppDbContext db, NotificationService notify, IService
 
         Connection? conn = null;
         var inHouse = inv.SellerId == buyerId;
+        if (!inHouse && !PlatformRole.Handshakes) throw new AppException(PlatformRole.NoHandshakes, 403);
         var method = BookingPaymentMethod.InHouse;
         if (!inHouse)
         {

@@ -46,6 +46,7 @@ public class ConnectionsController(AppDbContext db, MarketService market, Notifi
     [HttpPost("request")]
     public async Task<ActionResult<ConnectionDto>> SendRequest(ConnectionRequest req)
     {
+        if (!PlatformRole.Handshakes) throw new AppException(PlatformRole.NoHandshakes, 403);
         var me = User.UserId();
         if (req.SellerId == me) throw new AppException("You can't send a request to yourself.");
         var seller = await db.Users.FirstOrDefaultAsync(u => u.Id == req.SellerId && u.Status == AccountStatus.Active)
@@ -93,6 +94,7 @@ public class ConnectionsController(AppDbContext db, MarketService market, Notifi
     [HttpPost("invite")]
     public async Task<ActionResult<ConnectionDto>> Invite(InviteRequest req)
     {
+        if (!PlatformRole.Handshakes) throw new AppException(PlatformRole.NoHandshakes, 403);
         var me = User.UserId();
         var seller = await db.Users.FindAsync(me) ?? throw new AppException("Not found", 404);
         if (!PlanRules.CanCreateInventory(seller.Plan))

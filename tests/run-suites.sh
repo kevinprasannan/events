@@ -24,7 +24,7 @@ for s in "$@"; do
     (cd "$API" && nohup env $EXTRA dotnet run --no-build --launch-profile http >/dev/null 2>&1 &)
     WAIT=45
   else
-    (cd "$API" && nohup env Payments__Provider=Simulated Ocr__Provider=Simulated SampleData__Auto=false Deals__Watch=false ListingExpiry__Enabled=false PublicView__Default=Full ManualPay__TwoLevel=false ManualPay__Restrictions=false Platform__HandlesServiceIssues=true Bookings__RequirePhone=false Roe__Provider=Simulated Ai__Simulated=true MailGuard__Enabled=false Waf__Enabled=false Registration__VerifyEmail=false Onboarding__RequireBusinessType=false $EXTRA dotnet run --no-build --launch-profile http >/dev/null 2>&1 &)
+    (cd "$API" && nohup env Payments__Provider=Simulated Ocr__Provider=Simulated SampleData__Auto=false Deals__Watch=false ListingExpiry__Enabled=false PublicView__Default=Full ManualPay__TwoLevel=false ManualPay__Restrictions=false Platform__HandlesServiceIssues=true Platform__Handshakes=true Bookings__RequirePhone=false Roe__Provider=Simulated Ai__Simulated=true MailGuard__Enabled=false Waf__Enabled=false Registration__VerifyEmail=false Onboarding__RequireBusinessType=false $EXTRA dotnet run --no-build --launch-profile http >/dev/null 2>&1 &)
     WAIT=15
   fi
   for i in $(seq 1 60); do curl -s -o /dev/null http://127.0.0.1:5082/api/health && break; sleep 2; done

@@ -290,7 +290,7 @@ public class MiniSiteService(AppDbContext db, ServiceBilling billing, Notificati
         // Addresses: path (always), subdomain and own domain (when MP4 allows them). One namespace with agency websites.
         var slug = (r.Slug ?? "").Trim().ToLowerInvariant();
         if (!SlugRx.IsMatch(slug)) throw new AppException("The address may use 3–40 small letters, digits and hyphens (e.g. kumbh-mela-2027).");
-        if (ChannelService.ReservedSlugs.Contains(slug) || slug.StartsWith("x") && Regex.IsMatch(slug, @"^x\d+-")) throw new AppException("This address is reserved. Choose another one.");
+        if (ChannelService.ReservedSlugs.Contains(slug) || Marketplace4Travel.Api.Controllers.SitesController.StoreSlug.IsMatch(slug) || slug.StartsWith("x") && Regex.IsMatch(slug, @"^x\d+-")) throw new AppException("This address is reserved. Choose another one.");
         if (await db.Portals.AnyAsync(p => p.Slug == slug) || await db.Set<MiniSite>().AnyAsync(x => x.Slug == slug && x.Id != m.Id))
             throw new AppException("This address is already taken. Choose another one.");
         m.Slug = slug;

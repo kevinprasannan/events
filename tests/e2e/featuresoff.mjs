@@ -31,7 +31,7 @@ check('admin All settings: none of them', !(await links()).some((h) => OFF.test(
 await p.screenshot({ path: `${out}/featuresoff-admin.png` })
 
 await go('/admin/network', admin)
-check('admin Network: no world map view', !(await p.$('button[title^="World map"]')) && !(await p.$('.leaflet-container')))
+check('admin Network: world map view is back', !!(await p.$('button[title^="World map"]')))
 
 await p.evaluate(() => localStorage.clear()); await p.goto(B + '/', { waitUntil: 'networkidle2' }); await wait(1500)
 await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); await wait(1500)

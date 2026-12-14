@@ -1,4 +1,3 @@
-import { WORLD_MAPS_ON } from '../../lib/products'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Download, Expand, Globe2, Maximize2, Minimize2, Minus, Plus, Search, Table2, Waypoints } from 'lucide-react'
@@ -227,7 +226,7 @@ export default function AdminNetwork() {
           </label>
           <div className="flex rounded-lg border border-line bg-white p-0.5">
             <button type="button" title="Map" onClick={() => setView('map')} className={cx('rounded-md px-2 py-1', view === 'map' ? 'bg-brand text-on-brand' : 'text-muted')}><Waypoints className="size-4" /></button>
-            {WORLD_MAPS_ON && <button type="button" title="World map: agencies per city, connections between cities" onClick={() => setView('world')} className={cx('rounded-md px-2 py-1', view === 'world' ? 'bg-brand text-on-brand' : 'text-muted')}><Globe2 className="size-4" /></button>}
+            <button type="button" title="World map: agencies per city, connections between cities" onClick={() => setView('world')} className={cx('rounded-md px-2 py-1', view === 'world' ? 'bg-brand text-on-brand' : 'text-muted')}><Globe2 className="size-4" /></button>
             <button type="button" title="Table" onClick={() => setView('table')} className={cx('rounded-md px-2 py-1', view === 'table' ? 'bg-brand text-on-brand' : 'text-muted')}><Table2 className="size-4" /></button>
           </div>
         </div>

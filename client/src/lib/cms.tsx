@@ -193,11 +193,11 @@ const b = (type: string, rest: Record<string, unknown>): Block => ({ id: `${type
 export const DEFAULT_SITE: SiteContent = {
   phone: '9047177477', email: '', whatsapp: '919047177477', whatsappMessage: 'Hi, I would like to know more about {brand}.', address: 'India',
   announcement: '', announcementLink: '', loginLabel: 'Sign in',
-  headerLinks: [{ label: 'Events', link: '/search' }, { label: 'How it works', link: '/#how' }, { label: 'Plans', link: '/#plans' }, { label: 'About', link: '/about' }, { label: 'Contact', link: '/contact' }],
+  headerLinks: [{ label: 'Events', link: '/search' }, { label: 'How it works', link: '/#how' }, { label: 'About', link: '/about' }, { label: 'Contact', link: '/contact' }],
   ctaLabel: 'Join free', ctaLink: '/become-an-agent',
   footerAbout: '{brand} is the ticketing platform for organisers, venues, promoters and agencies: sell your own events on your own website and share them with partners who resell them.',
   footerColumns: [
-    { title: 'Explore', links: [{ label: 'Events', link: '/search' }, { label: 'How it works', link: '/#how' }, { label: 'Plans', link: '/#plans' }] },
+    { title: 'Explore', links: [{ label: 'Events', link: '/search' }, { label: 'How it works', link: '/#how' }] },
     { title: 'Company', links: [{ label: 'About', link: '/about' }, { label: 'Contact', link: '/contact' }, { label: 'Join free', link: '/become-an-agent' }, { label: 'Advertise with us', link: '/ads/register' }] },
     { title: 'Legal', links: [{ label: 'Terms & Conditions', link: '/terms' }, { label: 'Privacy Policy', link: '/privacy' }, { label: 'Disclaimer', link: '/disclaimer' }] },
   ],
@@ -255,10 +255,6 @@ export const DEFAULT_PAGES: Record<string, () => PageContent> = {
         { title: 'Answer times you can see', text: 'Every seller carries an SLA score and ratings from real buyers.' }],
         tiles: [{ icon: 'Zap', title: 'Fast booking' }, { icon: 'BadgePercent', title: 'Net rates' }, { icon: 'ShieldCheck', title: 'Trusted partners' },
           { icon: 'Cpu', title: 'Smart tools' }, { icon: 'CreditCard', title: 'Online payments' }, { icon: 'Headphones', title: 'Real support' }] }),
-      b('plans', { anchor: 'plans', background: 'white', eyebrow: 'Plans', title: 'Start free, climb when you are ready', text: 'Every level includes everything below it.', items: [
-        { title: '{plan:Basic}', text: 'See and book every event on the network' }, { title: '{plan:BasicPlus}', text: 'List your own events, with your own event website' },
-        { title: '{plan:Premium}', text: 'Share your events with chosen partners' }, { title: '{plan:PremiumPlus}', text: 'Open your events to the whole network' },
-        { title: '{plan:PremiumPlusApi}', text: 'Distribute through your own API' }] }),
       b('banner', { background: 'none', icon: 'Rocket', title: 'Fill every seat',
         text: 'Join in minutes. List your events, let partners sell them for you, and keep every sale between the two parties who agreed it.',
         points: [{ icon: 'Network', title: 'More partners', text: 'Agencies and resellers who sell your tickets.' }, { icon: 'Globe2', title: 'Your own website', text: 'A premium event website for every organiser.' }],

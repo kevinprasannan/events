@@ -44,3 +44,7 @@ tests/e2e/mob/
 
 # test screenshots saved in the repo root by e2e runs
 /*.png
+
+# OpenWolf (local tool, kept on this PC only)
+.wolf/
+.claude/

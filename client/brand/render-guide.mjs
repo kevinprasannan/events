@@ -1,4 +1,4 @@
-// Renders the guide character (client/brand/guide-ticket.svg) to client/public/guide/mascot.png and mascot.webp (transparent, 600 px tall).
+// Renders the guide character (client/brand/guide-ticket.svg) to client/public/guide/mascot-ticket.png and mascot-ticket.webp (a spare; mascot.* is the hiker) (transparent, 600 px tall).
 // Usage from the repository folder: node client/brand/render-guide.mjs     (needs puppeteer-core + Chrome, like render.mjs)
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'
 import { createRequire } from 'node:module'
@@ -13,7 +13,7 @@ await p.setViewport({ width: 300, height: 420, deviceScaleFactor: 600 / 420 })
 await p.setContent(`<html><head><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;800&display=swap" rel="stylesheet"><style>html,body{margin:0;background:transparent}</style></head><body>${svg}</body></html>`, { waitUntil: 'networkidle0' })
 await p.evaluate(() => document.fonts.ready)
 const el = await p.$('svg')
-await el.screenshot({ path: path.join(out, 'mascot.png'), omitBackground: true })
-await el.screenshot({ path: path.join(out, 'mascot.webp'), type: 'webp', quality: 92, omitBackground: true })
+await el.screenshot({ path: path.join(out, 'mascot-ticket.png'), omitBackground: true })
+await el.screenshot({ path: path.join(out, 'mascot-ticket.webp'), type: 'webp', quality: 92, omitBackground: true })
 await br.close()
-console.log('written', fs.statSync(path.join(out, 'mascot.png')).size, fs.statSync(path.join(out, 'mascot.webp')).size)
+console.log('written', fs.statSync(path.join(out, 'mascot-ticket.png')).size, fs.statSync(path.join(out, 'mascot-ticket.webp')).size)

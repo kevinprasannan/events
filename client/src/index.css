@@ -312,7 +312,7 @@ html:not([data-side-buttons="off"]) main.side-page .accent-brand { accent-color:
 @keyframes m4t-guide-bob { 0%, 100% { transform: translateY(0) rotate(0deg); } 25% { transform: translateY(-3px) rotate(-2deg); } 50% { transform: translateY(0) rotate(0deg); } 75% { transform: translateY(-3px) rotate(2deg); } }
 @keyframes m4t-guide-hop { 0% { transform: translateY(8px) scale(0.9); opacity: 0.3; } 60% { transform: translateY(-8px) scale(1.03); opacity: 1; } 100% { transform: translateY(0) scale(1); } }
 @keyframes m4t-guide-jump { 0%, 100% { transform: translateY(0) scaleY(1); } 15% { transform: translateY(0) scaleY(0.94); } 45% { transform: translateY(-10px) scaleY(1.03); } 70% { transform: translateY(0) scaleY(0.97); } }
-.m4t-guide-mascot.m4t-guide-inline { position: static; width: 58px; flex: none; }
+.m4t-guide-mascot.m4t-guide-inline { position: static; width: 44px; flex: none; }
 @media (max-width: 420px) { .driver-popover.m4t-tour.has-mascot { padding-left: 74px; } .m4t-guide-mascot { width: 60px; } }
 @media (prefers-reduced-motion: reduce) { .driver-popover.m4t-tour, .driver-overlay path, .m4t-guide-mascot { transition: none !important; animation: none !important; } }
 

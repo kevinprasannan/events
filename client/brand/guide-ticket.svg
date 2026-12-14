@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 420" width="300" height="420">
+  <!-- EventGaruda guide character (14 Dec 2026): a friendly "admit one" ticket that waves. Original drawing, brand navy + gold.
+       Rendered to client/public/guide/mascot.webp / mascot.png by client/brand/render-guide.mjs. -->
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffc23d"/>
+      <stop offset="1" stop-color="#f29f05"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".55"/>
+      <stop offset=".5" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- shadow -->
+  <ellipse cx="150" cy="404" rx="88" ry="10" fill="#0a2f4d" opacity=".18"/>
+
+  <!-- legs + shoes -->
+  <path d="M120 330 L114 384" stroke="#0a2f4d" stroke-width="12" stroke-linecap="round"/>
+  <path d="M180 330 L186 384" stroke="#0a2f4d" stroke-width="12" stroke-linecap="round"/>
+  <path d="M92 392 q0 -16 22 -16 h10 q8 0 8 10 v6 z" fill="#124e78"/>
+  <path d="M208 392 q0 -16 -22 -16 h-10 q-8 0 -8 10 v6 z" fill="#124e78"/>
+
+  <!-- left arm holding a star wand -->
+  <path d="M62 214 Q30 230 36 268" stroke="#0a2f4d" stroke-width="11" fill="none" stroke-linecap="round"/>
+  <circle cx="37" cy="272" r="12" fill="#fff" stroke="#0a2f4d" stroke-width="4"/>
+  <!-- right arm waving -->
+  <path d="M238 196 Q274 168 268 124" stroke="#0a2f4d" stroke-width="11" fill="none" stroke-linecap="round"/>
+  <circle cx="268" cy="118" r="13" fill="#fff" stroke="#0a2f4d" stroke-width="4"/>
+  <path d="M286 98 l8 -8 M292 116 l11 -2 M276 86 l2 -11" stroke="#f29f05" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- ticket body: notches on both sides, rounded corners -->
+  <path d="M84 60 h132 a22 22 0 0 1 22 22 v88 a20 20 0 0 0 0 40 v98 a22 22 0 0 1 -22 22 h-132 a22 22 0 0 1 -22 -22 v-98 a20 20 0 0 0 0 -40 v-88 a22 22 0 0 1 22 -22 z"
+        fill="url(#gold)" stroke="#b45309" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M90 70 h80 q-60 20 -92 90 v-70 q0 -20 12 -20 z" fill="url(#shine)"/>
+
+  <!-- top band: ADMIT ONE + star -->
+  <rect x="80" y="76" width="140" height="38" rx="10" fill="#124e78"/>
+  <path d="M104 83 l4.5 9 10 1.5 -7.2 7 1.7 10 -9 -4.7 -9 4.7 1.7 -10 -7.2 -7 10 -1.5 z" fill="#ffc23d"/>
+  <text x="170" y="101" text-anchor="middle" font-family="Outfit, 'Segoe UI', Arial, sans-serif" font-weight="800" font-size="15" letter-spacing="1.2" fill="#fff">ADMIT ONE</text>
+
+  <!-- perforation line -->
+  <path d="M78 190 H222" stroke="#b45309" stroke-width="4" stroke-dasharray="2 9" stroke-linecap="round"/>
+
+  <!-- face -->
+  <ellipse cx="122" cy="150" rx="10" ry="12" fill="#0a2f4d"/>
+  <ellipse cx="178" cy="150" rx="10" ry="12" fill="#0a2f4d"/>
+  <circle cx="125" cy="145" r="3.5" fill="#fff"/>
+  <circle cx="181" cy="145" r="3.5" fill="#fff"/>
+  <ellipse cx="102" cy="172" rx="11" ry="7" fill="#ff7a59" opacity=".45"/>
+  <ellipse cx="198" cy="172" rx="11" ry="7" fill="#ff7a59" opacity=".45"/>
+  <path d="M132 168 q18 18 36 0" stroke="#0a2f4d" stroke-width="6" fill="none" stroke-linecap="round"/>
+
+  <!-- lower half: seat / barcode details -->
+  <text x="150" y="232" text-anchor="middle" font-family="Outfit, 'Segoe UI', Arial, sans-serif" font-weight="700" font-size="14" fill="#7a3d00">ROW A · SEAT 1</text>
+  <g fill="#0a2f4d">
+    <rect x="96" y="248" width="4" height="44"/><rect x="104" y="248" width="2" height="44"/><rect x="110" y="248" width="6" height="44"/>
+    <rect x="120" y="248" width="2" height="44"/><rect x="126" y="248" width="4" height="44"/><rect x="134" y="248" width="2" height="44"/>
+    <rect x="140" y="248" width="6" height="44"/><rect x="150" y="248" width="2" height="44"/><rect x="156" y="248" width="4" height="44"/>
+    <rect x="164" y="248" width="2" height="44"/><rect x="170" y="248" width="6" height="44"/><rect x="180" y="248" width="2" height="44"/>
+    <rect x="186" y="248" width="4" height="44"/><rect x="194" y="248" width="2" height="44"/><rect x="200" y="248" width="4" height="44"/>
+  </g>
+</svg>

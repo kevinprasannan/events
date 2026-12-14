@@ -1,3 +1,4 @@
+import { featureOn } from './products'
 // Guided tours (24 Nov 2026, Driver.js; owner chose built-in tours over Appcues). Each step points at something on the screen; a step
 // whose target is not on screen (another menu layout, a phone, a folded menu group, a plan without it) falls back to the next candidate
 // and finally to a message in the middle of the screen. Runtime: components/Tours.tsx. Progress is kept per person on the server (/api/tours).
@@ -178,9 +179,13 @@ export const TOURS: Tour[] = [
   },
 ]
 
+/** A step that points at a menu item of a feature switched off (lib/products.ts FEATURES_OFF). */
+const offStep = (st: { target?: Target[] }) => typeof st.target?.[0] === 'string' && /href="([^"]+)"/.test(st.target[0]) && !featureOn(/href="([^"]+)"/.exec(st.target[0])![1])
+
 export function toursFor(admin: boolean, plan: PlanTier) {
-  return TOURS.filter((t) => (t.audience === 'admin') === admin
+  return TOURS.filter((t) => (t.audience === 'admin') === admin && featureOn(t.page)
     && (!t.minPlan || planRank(plan) >= planRank(t.minPlan)) && (!t.maxPlan || planRank(plan) <= planRank(t.maxPlan)))
+    .map((t) => ({ ...t, steps: t.steps.filter((st) => !offStep(st)) }))
 }
 
 /** The page guide for a path (exact page first). */

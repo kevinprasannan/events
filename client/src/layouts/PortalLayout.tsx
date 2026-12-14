@@ -1,5 +1,5 @@
 import { Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { pageOn } from '../lib/products'
+import { pageOn, featureOn } from '../lib/products'
 import { useIdleLogout } from '../components/IdleLogout'
 import { alertBox } from '../components/Dialogs'
 import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
@@ -114,6 +114,8 @@ export default function PortalLayout({ admin = false }: { admin?: boolean }) {
   // Admin login = admin work only (owner, 25 Nov 2026: "admin login no need agent portal, admin does admin job only"): an admin never sees the
   // agent portal; to look at agency content a Super admin uses "Switch to agency" (that token is the agency's, so it is not an Admin here).
   if (!admin && user.role === 'Admin') return <Navigate to={loc.pathname.startsWith('/app/profile') ? '/admin/profile' : loc.pathname.startsWith('/app/todo') ? '/admin/todo' : '/admin'} replace />
+  // Features switched off for now (14 Dec 2026, lib/products.ts FEATURES_OFF): their addresses go back to the dashboard.
+  if (!featureOn(loc.pathname)) return <Navigate to={admin ? '/admin' : '/app'} replace />
 
   const toggle = (section: string) => setClosed((c) => {
     const next = { ...c, [section]: !c[section] }
@@ -269,7 +271,7 @@ export default function PortalLayout({ admin = false }: { admin?: boolean }) {
   // Bottom tabs on phones (4 + Menu).
   const allItems = (admin ? adminNav : agentNav).flatMap((s) => s.items)
   const tabs: NavItem[] = admin
-    ? [{ to: '/admin', label: 'Overview', icon: BarChart3, end: true }, { to: '/admin/live-monitor', label: 'Live', icon: Radar }, { to: '/admin/agents', label: 'Agents', icon: Users }, { to: '/admin/bookings', label: 'Bookings', icon: BookOpen }]
+    ? [{ to: '/admin', label: 'Overview', icon: BarChart3, end: true }, ...(featureOn('/admin/live-monitor') ? [{ to: '/admin/live-monitor', label: 'Live', icon: Radar }] : [{ to: '/admin/inventory', label: 'Events', icon: Package }]), { to: '/admin/agents', label: 'Agents', icon: Users }, { to: '/admin/bookings', label: 'Bookings', icon: BookOpen }]
     : [{ to: '/app', label: 'Home', icon: LayoutDashboard, end: true }, { to: '/app/search', label: 'Search', icon: Search }, { to: '/app/marketplace', label: 'Explore', icon: Store },
       planRank(user.plan) >= planRank('BasicPlus') ? { to: '/app/sales', label: 'Sales', icon: ReceiptText, badge: dash?.pendingSales } : { to: '/app/trips', label: 'Tickets', icon: Ticket }]
   if (access?.custom) tabs.splice(0, tabs.length, ...tabs.filter((t) => levelOfRoute(access, t.to) !== 'Off'))

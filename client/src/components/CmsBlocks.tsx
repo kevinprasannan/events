@@ -1,3 +1,4 @@
+import { WORLD_MAPS_ON } from '../lib/products'
 import { Fragment, useState, type CSSProperties, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
@@ -62,7 +63,7 @@ function render(b: Block, { t, ts }: Tr): ReactNode {
     case 'ad': return <div className="mx-auto max-w-7xl px-4 pt-10"><AdBanner placement="Public" /></div>
     case 'deals': return <HomeDeals eyebrow={ts(b.eyebrow)} title={ts(b.title) || t("Today's best deals from our suppliers")} text={ts(b.text)} />
     case 'packages': return <HomePackages eyebrow={ts(b.eyebrow)} title={ts(b.title) || t('Upcoming events')} text={ts(b.text)} />
-    case 'networkMap': return <HomeNetworkMap eyebrow={ts(b.eyebrow)} title={ts(b.title)} text={ts(b.text)} />
+    case 'networkMap': return !WORLD_MAPS_ON ? null : <HomeNetworkMap eyebrow={ts(b.eyebrow)} title={ts(b.title)} text={ts(b.text)} />
     case 'text': return <TextBlock b={b} />
     case 'cards': return <Cards b={b} />
     case 'steps': return <Steps b={b} />

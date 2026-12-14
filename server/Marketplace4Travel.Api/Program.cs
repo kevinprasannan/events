@@ -184,13 +184,13 @@ builder.Services.AddOnceJob<KnowledgeJob>(); // support knowledge: built-in help
 builder.Services.AddOnceJob<TranslationJob>(); // fills missing translations (AI first, free translator as backup)
 builder.Services.AddScoped<SignupEmailService>(); // sign-up emails: confirm your email + approval email (28 Nov 2026)
 builder.Services.AddScoped<SeatsService>();
-builder.Services.AddOnceJob<SalesPulseJob>(); // sudden sales peak / drop alerts, every 15 min
+if (Marketplace4Travel.Api.Domain.Features.SalesPulse) builder.Services.AddOnceJob<SalesPulseJob>(); // sudden sales peak / drop alerts, every 15 min
 builder.Services.AddScoped<SalesTargetService>();
 builder.Services.AddScoped<CrmBillingService>();
 builder.Services.AddScoped<AnnouncementService>();
 builder.Services.AddScoped<CrmTriageService>(); // email sorting: type, priority, follow-up, assign, alerts
-builder.Services.AddOnceJob<CrmBillingJob>(); // CRM usage pricing: charges usage over the free amounts from wallets, hourly
-builder.Services.AddOnceJob<SalesTargetJob>(); // sales targets: achieved / behind pace alerts, Monday summary, every 30 min
+if (Marketplace4Travel.Api.Domain.Features.Crm) builder.Services.AddOnceJob<CrmBillingJob>(); // CRM usage pricing: charges usage over the free amounts from wallets, hourly
+if (Marketplace4Travel.Api.Domain.Features.SalesTargets) builder.Services.AddOnceJob<SalesTargetJob>(); // sales targets: achieved / behind pace alerts, Monday summary, every 30 min
 builder.Services.AddScoped<StaffSlaService>();
 builder.Services.AddOnceJob<StaffSlaJob>(); // Staff SLA: reminders, late alerts, daily summary per agency, every 10 min
 builder.Services.AddOnceJob<ProductivityReportJob>(); // once-only job (one server in cluster mode)
@@ -240,7 +240,7 @@ builder.Services.AddScoped<CelebrationService>();
 builder.Services.AddScoped<EmailEnquiryService>();
 builder.Services.AddScoped<AdService>();
 builder.Services.AddHttpClient("maps", c => c.Timeout = TimeSpan.FromSeconds(10));
-builder.Services.AddOnceJob<CrmReminderJob>(); // once-only job (one server in cluster mode)
+if (Marketplace4Travel.Api.Domain.Features.Crm) builder.Services.AddOnceJob<CrmReminderJob>(); // once-only job (one server in cluster mode)
 builder.Services.AddOnceJob<MailInJob>(); // once-only job (one server in cluster mode)
 builder.Services.AddScoped<EscalationService>();
 builder.Services.AddScoped<OfflineDealService>();

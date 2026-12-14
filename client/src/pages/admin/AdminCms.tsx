@@ -7,7 +7,7 @@ import {
 import { api } from '../../lib/api'
 import { dateTime, plural } from '../../lib/format'
 import { shrinkImage } from '../../lib/images'
-import { BLOCKS, BLOCK_MAP, COMMON, DEFAULT_PAGES, DEFAULT_SITE, ICONS, Icon, newId, siteOf, type Block, type Field, type PageContent, type SiteContent } from '../../lib/cms'
+import { BLOCKS_OFFERED, BLOCK_MAP, COMMON, DEFAULT_PAGES, DEFAULT_SITE, ICONS, Icon, newId, siteOf, type Block, type Field, type PageContent, type SiteContent } from '../../lib/cms'
 import { Badge, Button, Card, Empty, ErrorNote, Input, Modal, Notice, Select, Spinner, Textarea, cx } from '../../components/ui'
 import { confirmBox } from '../../components/Dialogs'
 
@@ -232,7 +232,7 @@ function AddBlock({ onClose, onPick }: { onClose: () => void; onPick: (type: str
         <div key={g} className="mb-4">
           <p className="mb-2 text-xs font-semibold tracking-wide text-muted uppercase">{g === 'Live' ? 'Live data' : g === 'Form' ? 'Forms' : 'Content'}</p>
           <div className="grid gap-2 sm:grid-cols-2">
-            {BLOCKS.filter((x) => x.group === g).map((x) => (
+            {BLOCKS_OFFERED.filter((x) => x.group === g).map((x) => (
               <button key={x.type} type="button" onClick={() => onPick(x.type)} className="rounded-xl border border-line p-3 text-left hover:border-brand hover:bg-brand-light/40">
                 <p className="font-semibold">{x.label}</p><p className="text-xs text-muted">{x.description}</p>
               </button>

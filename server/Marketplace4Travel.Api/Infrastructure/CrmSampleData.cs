@@ -186,7 +186,7 @@ public class SampleDataJob(IServiceScopeFactory scopes, IConfiguration config, I
             }
             catch (Exception e) { log.LogWarning("Sample data: {Name} skipped ({Message})", name, e.Message); }
         }
-        await Run("CRM enquiries", sp => sp.GetRequiredService<CrmSampleData>().AlreadyAsync(), sp => sp.GetRequiredService<CrmSampleData>().RunAsync());
+        if (Features.Crm) await Run("CRM enquiries", sp => sp.GetRequiredService<CrmSampleData>().AlreadyAsync(), sp => sp.GetRequiredService<CrmSampleData>().RunAsync());
         await Run("all-products test pair", sp => sp.GetRequiredService<AllProductsData>().AlreadyAsync(), sp => sp.GetRequiredService<AllProductsData>().RunAsync());
         await Run("staff logins", sp => StaffSampleData.AlreadyAsync(sp.GetRequiredService<AppDbContext>()), sp => StaffSampleData.RunAsync(sp.GetRequiredService<AppDbContext>()));
         await Run("staff SLA", sp => sp.GetRequiredService<StaffSlaService>().SampleAlreadyAsync(), sp => sp.GetRequiredService<StaffSlaService>().SampleAsync());

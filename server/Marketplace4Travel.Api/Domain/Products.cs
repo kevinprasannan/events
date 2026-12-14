@@ -10,3 +10,17 @@ public static class Products
 
     public static bool IsOn(InventoryCategory c) => Array.IndexOf(On, c) >= 0;
 }
+
+/// <summary>
+/// Features switched off for now (owner, 14 Dec 2026: "no need sales pulse / Sales Target no need / CRM will take later / live monitor remove /
+/// Health monitor remove"). The code stays; off = their background jobs and alerts don't run and no to-do item points at them.
+/// Client twin: FEATURES_OFF in client/src/lib/products.ts (menus, pages, dashboards). Switch one back on in both places.
+/// </summary>
+public static class Features
+{
+    public const bool Crm = false;
+    public const bool SalesPulse = false;
+    public const bool SalesTargets = false;
+    public const bool LiveMonitor = false;
+    public const bool HealthMonitor = false;
+}

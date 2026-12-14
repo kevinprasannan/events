@@ -225,6 +225,7 @@ public class HealthService2(AppDbContext db, IConfiguration config, IHostEnviron
     private static readonly ConcurrentDictionary<string, DateTime> LastAlert = new();
     public async Task CheckAlertsAsync(NotificationService notify)
     {
+        if (!Features.HealthMonitor) return; // the Health monitor screen is off (14 Dec 2026): no alerts pointing at it
         var limits = await LimitsAsync();
         if (!limits.Alerts) return;
         var v = await ViewAsync();

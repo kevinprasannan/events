@@ -111,3 +111,5 @@ node run.mjs ./shots # screenshots go to the folder you pass
 | `run9.mjs` | Ticket resale: agent buys and sells, invoice, price-cap message, portal traveller purchase, admin |
 
 The scripts expect Chrome at `C:/Program Files/Google/Chrome/Application/chrome.exe`. Change `executablePath` if yours is elsewhere.
+
+| `e2e/featuresoff.mjs` | Sales pulse, Sales targets, CRM, Live Monitor and Health monitor switched off: not in menus / All settings, no Sales pulse tab, addresses go back to the dashboard; no plan choice at sign-up (normal API with sample data) |

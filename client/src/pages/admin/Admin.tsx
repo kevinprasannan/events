@@ -1,3 +1,4 @@
+import { PULSE_ON, TARGETS_ON } from '../../lib/products'
 import { AdminBookingData } from '../../components/BookingCorrections'
 import { CashFlowView } from '../../components/CashFlow'
 import { useState, type ReactNode } from 'react'
@@ -29,8 +30,8 @@ interface AdminStats {
 
 export function AdminDashboard() {
   const [params, setParams] = useSearchParams()
-  const tab = params.get('tab') === 'pulse' ? 'pulse' : 'overview'
-  const tabs = <Tabs value={tab} onChange={(v) => setParams(v === 'pulse' ? { tab: 'pulse' } : {}, { replace: true })} tabs={[{ value: 'overview', label: 'Platform' }, { value: 'pulse', label: 'Sales pulse' }]} />
+  const tab = PULSE_ON && params.get('tab') === 'pulse' ? 'pulse' : 'overview'
+  const tabs = !PULSE_ON ? null : <Tabs value={tab} onChange={(v) => setParams(v === 'pulse' ? { tab: 'pulse' } : {}, { replace: true })} tabs={[{ value: 'overview', label: 'Platform' }, { value: 'pulse', label: 'Sales pulse' }]} />
   if (tab === 'pulse') return <><PageHeader title="Admin overview" subtitle="Platform sales against yesterday, the record, the averages and the usual by this hour." />{tabs}<SalesPulse scope="admin" /></>
   return <AdminStatsView tabs={tabs} />
 }
@@ -45,7 +46,7 @@ function AdminStatsView({ tabs }: { tabs: ReactNode }) {
       <PageHeader title="Admin overview" subtitle="Platform health at a glance." />
       {tabs}
       {/* Account managers see their own monthly target first (26 Nov 2026). */}
-      <div className="mb-6 empty:hidden"><TargetCards scope="admin" mine hideEmpty title="My target" /></div>
+      {TARGETS_ON && <div className="mb-6 empty:hidden"><TargetCards scope="admin" mine hideEmpty title="My target" /></div>}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="Agents" value={data.agents} hint={`${data.pendingAgents} awaiting approval`} icon={<Users className="size-5" />} to="/admin/agents" />
         <Stat label="Inventory" value={data.inventory} hint={`${data.marketplaceInventory} live on the network`} icon={<Package className="size-5" />} to="/admin/inventory" />

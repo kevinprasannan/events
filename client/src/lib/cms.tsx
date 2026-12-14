@@ -1,3 +1,4 @@
+import { WORLD_MAPS_ON } from './products'
 import { Fragment, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -182,6 +183,8 @@ export const BLOCKS: BlockDef[] = [
     make: () => ({ eyebrow: 'Become an Agent', title: 'Join the network', text: '', points: [], formTitle: 'Partner sign up' }) },
 ]
 export const BLOCK_MAP = Object.fromEntries(BLOCKS.map((b) => [b.type, b]))
+/** Blocks offered in the editor's "Add a block" list (the network map is off with the world maps). */
+export const BLOCKS_OFFERED = BLOCKS.filter((b) => b.type !== 'networkMap' || WORLD_MAPS_ON)
 export const newId = () => Math.random().toString(36).slice(2, 10)
 
 // ---------------- Original content (shown until something is published) ----------------
@@ -256,7 +259,6 @@ export const DEFAULT_PAGES: Record<string, () => PageContent> = {
         { title: '{plan:Basic}', text: 'See and book every event on the network' }, { title: '{plan:BasicPlus}', text: 'List your own events, with your own event website' },
         { title: '{plan:Premium}', text: 'Share your events with chosen partners' }, { title: '{plan:PremiumPlus}', text: 'Open your events to the whole network' },
         { title: '{plan:PremiumPlusApi}', text: 'Distribute through your own API' }] }),
-      b('networkMap', { eyebrow: 'Live network', title: '', text: 'Where the events on the open network are right now. Click a country for its cities.' }),
       b('banner', { background: 'none', icon: 'Rocket', title: 'Fill every seat',
         text: 'Join in minutes. List your events, let partners sell them for you, and keep every sale between the two parties who agreed it.',
         points: [{ icon: 'Network', title: 'More partners', text: 'Agencies and resellers who sell your tickets.' }, { icon: 'Globe2', title: 'Your own website', text: 'A premium event website for every organiser.' }],

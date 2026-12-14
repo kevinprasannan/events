@@ -1,3 +1,4 @@
+import { CRM_ON, PULSE_ON } from '../../lib/products'
 import { GettingStarted } from '../../components/Tours'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
@@ -20,7 +21,7 @@ import { BusinessTypePrompt, businessLabel, isOrganiserSide } from '../../compon
 export default function Dashboard() {
   const { user } = useAuth()
   const [params, setParams] = useSearchParams()
-  const tab = params.get('tab') === 'pulse' ? 'pulse' : 'overview'
+  const tab = PULSE_ON && params.get('tab') === 'pulse' ? 'pulse' : 'overview'
   const { data, isLoading } = useQuery({ queryKey: ['dashboard'], queryFn: () => api.get<DashboardData>('/dashboard') })
   if (!user) return null
   const seller = planRank(user.plan) >= 2
@@ -41,7 +42,7 @@ export default function Dashboard() {
     { to: '/app/marketplace', label: 'Explore', icon: Store },
     seller ? { to: '/app/sales', label: 'Sales', icon: ReceiptText, badge: data?.pendingSales } : { to: '/app/trips', label: 'My bookings', icon: Ticket },
     seller ? { to: '/app/inventory', label: 'Inventory', icon: Package } : { to: '/app/upcoming', label: 'Upcoming', icon: CalendarClock },
-    { to: '/app/crm', label: 'CRM', icon: Users },
+    ...(CRM_ON ? [{ to: '/app/crm', label: 'CRM', icon: Users }] : []),
     { to: '/app/payments', label: 'Payments', icon: Wallet, badge: data?.paymentsDue },
   ]
 
@@ -61,7 +62,7 @@ export default function Dashboard() {
       </InvHero>
 
       {/* Sales pulse (owner, 26 Nov 2026): a tab here and its own page (/app/sales-pulse). */}
-      <Tabs value={tab} onChange={(v) => setParams(v === 'pulse' ? { tab: 'pulse' } : {}, { replace: true })} tabs={[{ value: 'overview', label: 'Overview' }, { value: 'pulse', label: 'Sales pulse' }]} />
+      {PULSE_ON && <Tabs value={tab} onChange={(v) => setParams(v === 'pulse' ? { tab: 'pulse' } : {}, { replace: true })} tabs={[{ value: 'overview', label: 'Overview' }, { value: 'pulse', label: 'Sales pulse' }]} />}
       {tab === 'pulse' ? <SalesPulse scope="agency" canSell={seller} /> : <div className="flex flex-col" data-dash>
       {/* Phones (27 Nov 2026, design review): "Action needed", the to-do and the figures first; Getting started is one row further down. */}
       <div className="mb-6 max-sm:order-2"><BusinessTypePrompt /></div>

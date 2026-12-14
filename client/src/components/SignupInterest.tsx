@@ -28,12 +28,11 @@ export function InterestFields({ value, onChange }: { value: InterestValue; onCh
   const [more, setMore] = useState(false)
   if (!o?.enabled) return null
   const toggle = (k: 'products' | 'needs', v: string) => onChange({ ...value, [k]: value[k].includes(v) ? value[k].filter((x) => x !== v) : [...value[k], v] })
-  const trial = o.trialDays > 0 && o.trialPlans.includes(value.plan)
   return (
     <fieldset className="space-y-3 rounded-xl border border-line-soft p-4" data-signup-interest>
       <legend className="px-1 text-sm font-semibold">{t('About your business (optional)')}</legend>
       <button type="button" onClick={() => setMore((m) => !m)} className="text-sm font-semibold text-brand hover:underline" data-interest-more>
-        {more ? t('Hide the extra questions') : t('Tell us more (optional): plan, size, needs')}
+        {more ? t('Hide the extra questions') : t('Tell us more (optional): size, needs')}
       </button>
       {more && (
         <div className="space-y-4">
@@ -41,18 +40,7 @@ export function InterestFields({ value, onChange }: { value: InterestValue; onCh
             <p className="mb-1.5 text-sm font-medium">{t('Products you deal in')}</p>
             <div className="flex flex-wrap gap-1.5">{o.products.map((p) => <button key={p.value} type="button" className={chip(value.products.includes(p.value))} onClick={() => toggle('products', p.value)} data-interest-product={p.value}>{tc(p.label)}</button>)}</div>
           </div>}
-          <div>
-            <p className="mb-1.5 text-sm font-medium">{t('Plan you are interested in')}</p>
-            <div className="grid gap-1.5 sm:grid-cols-2">
-              {o.plans.map((p) => (
-                <label key={p.value} className={`flex cursor-pointer items-start gap-2 rounded-lg border p-2.5 text-sm ${value.plan === p.value ? 'border-brand bg-brand-light' : 'border-line hover:border-brand'}`}>
-                  <input type="radio" name="interest-plan" className="mt-0.5 accent-brand" checked={value.plan === p.value} onChange={() => onChange({ ...value, plan: p.value })} data-interest-plan={p.value} />
-                  <span><span className="font-semibold">{tc(p.label)}</span>{p.hint && <span className="block text-xs text-muted">{tc(p.hint)}</span>}</span>
-                </label>
-              ))}
-            </div>
-            {trial && <p className="mt-1.5 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-900" data-interest-trial>{t('Free trial: you get this plan free for {n} days after signing up.', { n: o.trialDays })}</p>}
-          </div>
+          {/* No plan choice at sign-up (owner, 14 Dec 2026: "remove multiplan"): agencies pick a plan later on Plans. */}
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block text-sm"><span className="mb-1 block font-medium">{t('Bookings a month')}</span>
               <select className="input" value={value.volume} onChange={(e) => onChange({ ...value, volume: e.target.value })}><option value="">{t('Choose…')}</option>{o.volumes.map((v) => <option key={v.value} value={v.value}>{tc(v.label)}</option>)}</select>

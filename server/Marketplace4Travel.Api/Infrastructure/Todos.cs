@@ -232,7 +232,7 @@ public class TodoService(AppDbContext db, EscalationService escalation, TrustSer
 
         // ---- CRM: follow-ups due and website enquiries not answered ----
         var endOfDay = today.AddDays(1);
-        var leads = await db.CrmLeads.AsNoTracking()
+        var leads = !Features.Crm ? [] : await db.CrmLeads.AsNoTracking()
             .Where(l => l.OwnerId == me && l.SpamAt == null && l.Stage != CrmStage.Won && l.Stage != CrmStage.Lost
                         && ((l.NextFollowUpAt != null && l.NextFollowUpAt < endOfDay) || (l.Kind == CrmKind.Website && l.Stage == CrmStage.New && l.FirstResponseAt == null)))
             .OrderBy(l => l.NextFollowUpAt ?? l.CreatedAt).Take(100).ToListAsync();

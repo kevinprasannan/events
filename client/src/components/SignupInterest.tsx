@@ -9,7 +9,6 @@ import { api } from '../lib/api'
 import { useT } from '../lib/i18n'
 import { date, planName } from '../lib/format'
 import { Card } from './ui'
-import { brandName } from '../lib/brand'
 
 export interface InterestChoice { value: string; label: string; hint?: string | null }
 export interface InterestOptions { enabled: boolean; wantsRequired: boolean; wants: InterestChoice[]; products: InterestChoice[]; plans: InterestChoice[]; volumes: InterestChoice[]; staff: InterestChoice[]; needs: InterestChoice[]; trialDays: number; trialPlans: string[] }
@@ -23,7 +22,7 @@ export function useInterestOptions() {
 const chip = (on: boolean) => `rounded-full border px-3 py-1.5 text-sm transition ${on ? 'border-brand bg-brand text-on-brand' : 'border-line hover:border-brand'}`
 
 /** The interest questions on the sign-up form. `joined` = came by a join link / referral code (buy / sell not required then). */
-export function InterestFields({ value, onChange, joined }: { value: InterestValue; onChange: (v: InterestValue) => void; joined?: boolean }) {
+export function InterestFields({ value, onChange }: { value: InterestValue; onChange: (v: InterestValue) => void; joined?: boolean }) {
   const { t, tc } = useT()
   const o = useInterestOptions().data
   const [more, setMore] = useState(false)
@@ -32,24 +31,16 @@ export function InterestFields({ value, onChange, joined }: { value: InterestVal
   const trial = o.trialDays > 0 && o.trialPlans.includes(value.plan)
   return (
     <fieldset className="space-y-3 rounded-xl border border-line-soft p-4" data-signup-interest>
-      <legend className="px-1 text-sm font-semibold">{t('What do you want to do on {brand}?', { brand: brandName() })}{o.wantsRequired && !joined && <span className="text-red-600"> *</span>}</legend>
-      <div className="grid gap-2 sm:grid-cols-3" role="radiogroup">
-        {o.wants.map((w) => (
-          <label key={w.value} className={`flex cursor-pointer items-center gap-2 rounded-xl border p-3 text-sm ${value.wants === w.value ? 'border-brand bg-brand-light font-semibold' : 'border-line hover:border-brand'}`} data-interest-wants={w.value}>
-            <input type="radio" name="interest-wants" className="accent-brand" checked={value.wants === w.value} onChange={() => onChange({ ...value, wants: w.value })} required={o.wantsRequired && !joined} />
-            {tc(w.label)}
-          </label>
-        ))}
-      </div>
+      <legend className="px-1 text-sm font-semibold">{t('About your business (optional)')}</legend>
       <button type="button" onClick={() => setMore((m) => !m)} className="text-sm font-semibold text-brand hover:underline" data-interest-more>
-        {more ? t('Hide the extra questions') : t('Tell us more (optional): products, plan, size')}
+        {more ? t('Hide the extra questions') : t('Tell us more (optional): plan, size, needs')}
       </button>
       {more && (
         <div className="space-y-4">
-          <div>
+          {o.products.length > 1 && <div>
             <p className="mb-1.5 text-sm font-medium">{t('Products you deal in')}</p>
             <div className="flex flex-wrap gap-1.5">{o.products.map((p) => <button key={p.value} type="button" className={chip(value.products.includes(p.value))} onClick={() => toggle('products', p.value)} data-interest-product={p.value}>{tc(p.label)}</button>)}</div>
-          </div>
+          </div>}
           <div>
             <p className="mb-1.5 text-sm font-medium">{t('Plan you are interested in')}</p>
             <div className="grid gap-1.5 sm:grid-cols-2">

@@ -36,8 +36,10 @@ def register(interest, ref=None):
         'heardFrom': 'Google search', 'heardFromText': None, 'interest': interest, 'businessType': 'Organiser'})
     return st, r, email
 
-st, r, _ = register(None)
-check('no buy / sell answer = refused', st == 400 and 'buy, sell or both' in str(r), (st, r))
+st, r, email0 = register({'plan': 'unsure'})
+check('no buy / sell question: sign-up without it accepted', st in (200, 202), (st, r))
+u0 = (lambda x: (x.get('items') if isinstance(x, dict) else x)[0])(call('GET', f'/admin/users?q={email0}', admin)[1])
+check('...an organiser is recorded as listing its own events', call('GET', f"/admin/signup-interest/agency/{u0['id']}", admin)[1]['interest']['wants'] == 'sell', u0)
 st, r, email = register({'wants': 'sell', 'products': ['Event', 'Hotel', 'Nonsense'], 'plan': 'Premium', 'volume': '11-50', 'staff': '2-5', 'needs': ['website', 'crm']})
 check('sign-up with answers accepted', st in (200, 202), (st, r))
 users = call('GET', f'/admin/users?q={email}', admin)[1]
@@ -62,10 +64,10 @@ check('…not "ready to upgrade"', not any(x['id'] == u2['id'] for x in call('GE
 # 11 Dec 2026: every sign-up alerts admins (buyers too), the Agents page line + the agency panel (wanted vs now), the approval to-do.
 notes = call('GET', '/notifications', admin)[1]
 items = notes.get('items', notes) if isinstance(notes, dict) else notes
-check('buy-only sign-up: admins get "New sign-up" with what it wants', any(x.get('type') == 'signup.new' and 'buy for my customers' in x.get('message', '') and x.get('link') == f"/admin/agents?open={u2['id']}" for x in items[:40]), [x.get('title') for x in items[:5]])
+check('buy-only sign-up: admins get "New sign-up" with what it wants', any(x.get('type') == 'signup.new' and 'resell events to my customers' in x.get('message', '') and x.get('link') == f"/admin/agents?open={u2['id']}" for x in items[:40]), [x.get('title') for x in items[:5]])
 br = call('GET', f"/admin/signup-interest/brief?ids={u['id']},{u2['id']}", admin)[1]
-check('Agents line: seller "Sell · Events …", ready', br.get(str(u['id']), {}).get('text', '').startswith('Sell · Events') and br[str(u['id'])]['ready'], br)
-check('Agents line: buyer "Buy", not ready', br.get(str(u2['id']), {}).get('text') == 'Buy' and not br[str(u2['id'])]['ready'], br)
+check('Agents line: organiser "Own events · Events …", ready', br.get(str(u['id']), {}).get('text', '').startswith('Own events · Events') and br[str(u['id'])]['ready'], br)
+check('Agents line: reseller "Resells events", not ready', br.get(str(u2['id']), {}).get('text') == 'Resells events' and not br[str(u2['id'])]['ready'], br)
 st, ag = call('GET', f"/admin/signup-interest/agency/{u['id']}", admin)
 check('agency panel: wanted + now', st == 200 and ag['interest']['wants'] == 'sell' and ag['now']['plan'] == 'Premium' and ag['trialActive'], ag)
 check('agency panel: website wanted, not using; products wanted listed', any(n['key'] == 'website' and n['wanted'] and n['using'] is False for n in ag.get('needs', [])) and [p['key'] for p in ag.get('products', []) if p['wanted']] == ['Event'], ag.get('needs'))

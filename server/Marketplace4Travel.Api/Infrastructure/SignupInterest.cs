@@ -44,7 +44,7 @@ public class SignupInterestService(AppDbContext db, NotificationService notify)
     public static string Key(int id) => $"interest.{id}";
     public const string TrialSource = "Free trial";
 
-    public static readonly List<InterestChoice> Wants = [new("buy", "Buy for my customers"), new("sell", "Sell my own products to other agents"), new("both", "Both: buy and sell")];
+    public static readonly List<InterestChoice> Wants = [new("buy", "Resell events to my customers"), new("sell", "List my own events"), new("both", "List my own events and resell others")];
     public static readonly List<InterestChoice> Products = CategoryFields.MarketOrder.Select(c => new InterestChoice(c.ToString(), Label(c))).ToList();
     public static List<InterestChoice> Plans =>
     [
@@ -110,7 +110,7 @@ public class SignupInterestService(AppDbContext db, NotificationService notify)
         var s = await SettingsAsync();
         if (!s.Enabled) return null;
         var wants = Pick(i?.Wants, Wants);
-        if (wants == null && s.WantsRequired && required && !referred) throw new AppException("Tell us what you want to do: buy, sell or both.");
+        // No buy / sell question on the form any more (owner, 14 Dec 2026): the business type says it (RecordAsync).
         return i == null && wants == null ? null : i;
     }
 
@@ -122,7 +122,7 @@ public class SignupInterestService(AppDbContext db, NotificationService notify)
         InterestRecord? rec = null;
         if (i != null)
         {
-            rec = new InterestRecord(Pick(i.Wants, Wants) ?? "buy", PickMany(i.Products, Products), Pick(i.Plan, Plans), Pick(i.Volume, Volumes), Pick(i.Staff, StaffSizes), PickMany(i.Needs, Needs), DateTime.UtcNow);
+            rec = new InterestRecord(Pick(i.Wants, Wants) ?? WantsOf(u.BusinessType), PickMany(i.Products, Products), Pick(i.Plan, Plans), Pick(i.Volume, Volumes), Pick(i.Staff, StaffSizes), PickMany(i.Needs, Needs), DateTime.UtcNow);
             if (s.TrialDays > 0 && rec.Plan is { } p && p != "unsure" && s.TrialPlans!.Contains(p) && Enum.TryParse<PlanTier>(p, out var tier) && tier > u.Plan)
             {
                 var now = DateTime.UtcNow; var until = now.AddDays(s.TrialDays);
@@ -144,7 +144,7 @@ public class SignupInterestService(AppDbContext db, NotificationService notify)
         if (s.AlertManager && interested)
         {
             var msg = $"{who} signed up: {Describe(rec!)}.{trialText}{pending} Call them to help them start selling.";
-            var title = $"New sign-up interested in {(rec!.Wants == "buy" ? "a paid plan" : "selling")}: {u.AgencyName}";
+            var title = $"New sign-up interested in {(rec!.Wants == "buy" ? "a paid plan" : "listing events")}: {u.AgencyName}";
             if (u.AccountManagerId is int mid) { await notify.NotifyAsync(mid, "manager.interest", title, msg, link); told = mid; }
             else { await notify.NotifyAdminsAsync("signup.interest", title, msg, link); return; }
         }
@@ -152,6 +152,9 @@ public class SignupInterestService(AppDbContext db, NotificationService notify)
             await notify.NotifyAdminsAsync("signup.new", $"New sign-up: {u.AgencyName}",
                 $"{who} signed up. Wants: {(rec == null ? "didn't say (joined by a link / referral code, or the question is off)" : Describe(rec))}.{trialText} Now on {PlanRules.Name(u.Plan)}.{pending}", link, except: told);
     }
+
+    /// <summary>Organisers, venues and promoters list their own events; agencies resell.</summary>
+    public static string WantsOf(BusinessType? b) => b is BusinessType.Organiser or BusinessType.Venue or BusinessType.Promoter ? "sell" : "buy";
 
     private static bool Interested(InterestRecord r, PlanTier now) => r.Wants != "buy" || (r.Plan is { } p && p != "unsure" && p != "Basic") || r.Needs.Count > 0;
 
@@ -171,7 +174,7 @@ public class SignupInterestService(AppDbContext db, NotificationService notify)
     {
         PlanTier? best = null; string? why = null;
         void Up(PlanTier t, string w) { if (best == null || t > best) { best = t; why = w; } }
-        if (r.Wants != "buy") Up(PlanTier.BasicPlus, "you want to sell your own products");
+        if (r.Wants != "buy") Up(PlanTier.BasicPlus, "you want to list your own events");
         if (r.Needs.Contains("website")) Up(PlanTier.BasicPlus, "you want your own booking website");
         if (r.Needs.Contains("api")) Up(PlanTier.PremiumPlusApi, "you want an API for your partners");
         if (r.Plan is { } p && Enum.TryParse<PlanTier>(p, out var picked) && picked > PlanTier.Basic) Up(picked, $"you picked {PlanRules.Name(picked)} when you signed up");
@@ -233,7 +236,7 @@ public class SignupInterestService(AppDbContext db, NotificationService notify)
         foreach (var (id, r) in recs)
         {
             if (!plans.TryGetValue(id, out var plan)) continue;
-            var parts = new List<string> { r.Wants switch { "sell" => "Sell", "both" => "Buy + sell", _ => "Buy" } };
+            var parts = new List<string> { r.Wants switch { "sell" => "Own events", "both" => "Own events + resale", _ => "Resells events" } };
             if (r.Products.Count > 0) parts.Add(string.Join(", ", r.Products.Take(4).Select(p => L(Products, p))) + (r.Products.Count > 4 ? $" +{r.Products.Count - 4}" : ""));
             if (r.Plan is { } pl && pl != "unsure") parts.Add("wants " + L(Plans, pl));
             if (r.Needs.Count > 0) parts.Add("needs " + string.Join(", ", r.Needs.Select(n => n switch { "website" => "website", "api" => "partner API", "supplierapi" => "supplier API", "crm" => "CRM", "staff" => "staff logins", "whatsapp" => "WhatsApp", "accounts" => "accounts", _ => n })));

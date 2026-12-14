@@ -102,7 +102,7 @@ export function AgentSignupForm({ title }: { title?: string }) {
         </div>
         <div>
           <p className="label">{t('What kind of business are you?')}</p>
-          <BusinessTypePicker value={businessType} onChange={(b) => { setBusinessType(b); if (isOrganiserSide(b) && !interest.wants) setInterest((x) => ({ ...x, wants: 'sell' })) }} />
+          <BusinessTypePicker value={businessType} onChange={(b) => { setBusinessType(b); setInterest((x) => ({ ...x, wants: isOrganiserSide(b) ? 'sell' : 'buy' })) }} />
         </div>
         <Input label={t('Business / company name')} value={f.agencyName} onChange={set('agencyName')} required autoComplete="organization" />
         <div className="grid gap-4 sm:grid-cols-2">

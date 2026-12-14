@@ -1,13 +1,13 @@
 // My websites (owner, 2 Dec 2026: "portal and mini sites? one screen ok or two screen, some confusion" → one screen): one menu item, tabs Main
 // website / Mini-sites / Orders from all sites (each order says which site); the old /app/my-portal and /app/mini-sites addresses open the
-// right tab. Test Agency - Premium Plus API (sample mini-sites). Desktop + phone.
-// Usage: node tests/e2e/websites.mjs <outDir> [base, default http://localhost:5082] [login, default test.premiumplusapi@test.m4t]
+// right tab. Test Agency - Network API (sample mini-sites). Desktop + phone.
+// Usage: node tests/e2e/websites.mjs <outDir> [base, default http://localhost:5082] [login, default networkapi@eventgaruda.com]
 import puppeteer from 'puppeteer-core'
 const out = process.argv[2] || '.', base = process.argv[3] || 'http://localhost:5082'
 const fails = []
 const check = (n, ok, info) => { console.log((ok ? 'OK   ' : 'FAIL ') + n + (ok ? '' : `  -> ${JSON.stringify(info)}`)); if (!ok) fails.push(n) }
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
-const token = (await (await fetch(`${base}/api/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identifier: process.argv[4] || 'test.premiumplusapi@test.m4t', password: 'Demo@1234' }) })).json()).token
+const token = (await (await fetch(`${base}/api/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identifier: process.argv[4] || 'networkapi@eventgaruda.com', password: 'Demo@1234' }) })).json()).token
 const br = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true })
 for (const [w, h, tag] of [[1440, 900, 'desk'], [390, 844, 'phone']]) {
   const p = await br.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message))

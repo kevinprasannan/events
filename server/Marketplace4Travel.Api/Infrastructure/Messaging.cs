@@ -18,7 +18,7 @@ public class SmtpOptions
     public bool UseSsl { get; set; } = true;
     public string? Username { get; set; }
     public string? Password { get; set; }
-    public string From { get; set; } = "no-reply@marketplace4travel.com";
+    public string From { get; set; } = "no-reply@eventgaruda.com";
     public string FromName { get; set; } = $"{Brand.Name}";
 }
 
@@ -62,14 +62,14 @@ public class LoggingSmsSender(ILogger<LoggingSmsSender> logger, IHostEnvironment
 
 public static class Messaging
 {
-    /// <summary>Made-up addresses of sample / test data that must never be emailed: any *.m4t domain (demo, showcase, staff, sample,
-    /// platform agencies), example.com / .org / .net (the test agencies use test.m4t).</summary>
+    /// <summary>Made-up addresses of sample / test data that must never be emailed: any *.test domain (demo, showcase, staff, sample,
+    /// platform agencies; the reserved .test ending), the old *.m4t ones, example.com / .org / .net, and the demo / test logins (DemoAccounts: they look real).</summary>
     public static bool IsSampleAddress(string? to)
     {
         var at = (to ?? "").Trim().LastIndexOf('@');
         if (at < 0) return false;
         var d = to!.Trim()[(at + 1)..].ToLowerInvariant();
-        return d.EndsWith(".m4t") || d is "example.com" or "example.org" or "example.net";
+        return DemoAccounts.Is(to) || d.EndsWith(".test") || d.EndsWith(".m4t") || d is "example.com" or "example.org" or "example.net";
     }
 
     public static string Mask(string to) => to.Contains('@')

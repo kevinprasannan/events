@@ -706,11 +706,11 @@ public class StaffSlaService(AppDbContext db, NotificationService notify, Messag
     public const string SampleMarker = "demo.staffsla";
     public Task<bool> SampleAlreadyAsync() => db.SiteSettings.AnyAsync(x => x.Key == SampleMarker);
 
-    /// <summary>Switches Staff SLA on for Test Agency - Premium Plus API (and Skyline) and adds on-time, late and open work + a hand-over, so the screens are filled.</summary>
+    /// <summary>Switches Staff SLA on for Test Agency - Network API (and Skyline) and adds on-time, late and open work + a hand-over, so the screens are filled.</summary>
     public async Task SampleAsync()
     {
         var now = DateTime.UtcNow;
-        foreach (var email in new[] { "test.premiumplusapi@test.m4t", "skyline@demo.m4t" })
+        foreach (var email in new[] { "networkapi@eventgaruda.com", "skyline@eventgaruda.com" })
         {
             var ag = await db.Users.FirstOrDefaultAsync(u => u.Email == email);
             if (ag == null) continue;

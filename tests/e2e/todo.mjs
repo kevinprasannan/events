@@ -25,13 +25,13 @@ async function login(id, pw = 'Demo@1234', layout = 'side') {
 const clickText = (sel, text) => page.evaluate((s, t) => { const el = [...document.querySelectorAll(s)].find((x) => x.textContent.trim().startsWith(t)); if (!el) throw new Error(`no ${s} "${t}"`); el.click() }, sel, text)
 
 // A fresh request from Globe to Coastal, so Coastal has a known item.
-const globe = await login('globe@demo.m4t'); const coastal = await login('coastal@demo.m4t')
+const globe = await login('globe@eventgaruda.com'); const coastal = await login('coastal@eventgaruda.com')
 const goa = (await api('GET', '/marketplace?q=Goa%20Beach&pageSize=50', globe)).items.find((i) => i.title.startsWith('Goa Beach Escape'))
 const bk = await api('POST', '/bookings', globe, { inventoryId: goa.id, quantity: 1, customerName: 'Todo Ui', customerPhone: '9000000772', payDirect: true, travellers: [{ name: 'Todo Ui' }], rate: null })
 
 const todoBtn = 'header button[aria-label^="To-do"]'
 await step('header checklist icon (next to the bell) with a count; not in the menu', async () => {
-  await login('coastal@demo.m4t')
+  await login('coastal@eventgaruda.com')
   await page.goto(BASE + '/app', { waitUntil: 'networkidle0' })
   await page.waitForFunction((s) => /\d+/.test(document.querySelector(s)?.textContent ?? ''), { timeout: 10000 }, todoBtn)
   if (await page.$('nav a[href="/app/todo"]')) throw new Error('To-do still in the menu')
@@ -99,14 +99,14 @@ await step('"Open" goes to Sales with the booking searched', async () => {
   await page.waitForFunction((ref) => [...document.querySelectorAll('tr, li, .card')].some((r) => r.textContent.includes(ref) && r.textContent.includes('Goa Beach')), { timeout: 10000 }, bk.reference)
 })
 await step('buyer sees only buying work, not the seller\'s request', async () => {
-  await login('globe@demo.m4t')
+  await login('globe@eventgaruda.com')
   await page.goto(BASE + '/app/todo', { waitUntil: 'networkidle0' })
   await waitText('To-do')
   await page.waitForFunction(() => !document.querySelector('.animate-spin'), { timeout: 10000 })
   if (await page.evaluate(() => document.body.textContent.includes('Acknowledge the request'))) throw new Error('buyer sees a seller item')
 })
 await step('top-bar layout has the checklist icon too', async () => {
-  await login('coastal@demo.m4t', 'Demo@1234', 'top')
+  await login('coastal@eventgaruda.com', 'Demo@1234', 'top')
   await page.goto(BASE + '/app', { waitUntil: 'networkidle0' })
   await page.waitForSelector(todoBtn)
   await page.click(todoBtn)
@@ -114,7 +114,7 @@ await step('top-bar layout has the checklist icon too', async () => {
   await shot('todo-topbar')
 })
 await step('admin: checklist with team work, give a task to another admin', async () => {
-  const admin = await login('admin@marketplace4travel.com', 'Admin@1234')
+  const admin = await login('admin@eventgaruda.com', 'Admin@1234')
   // A Finance admin to give the task to.
   const id = Date.now().toString().slice(-8)
   await api('POST', '/admin/team', admin, { firstName: 'Fin', lastName: `Ui${id}`, email: `fin.ui.${id}@m4t.test`, phone: `97${id}`, password: 'Admin@1234x', role: 'Finance' })
@@ -142,7 +142,7 @@ await step('admin: checklist with team work, give a task to another admin', asyn
 })
 await step('phone: checklist opens full width inside 390 px; page fits too', async () => {
   await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true })
-  await login('skyline@demo.m4t')
+  await login('skyline@eventgaruda.com')
   await page.goto(BASE + '/app', { waitUntil: 'networkidle0' })
   await page.waitForSelector(todoBtn)
   await page.click(todoBtn)

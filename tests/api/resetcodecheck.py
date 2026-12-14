@@ -10,7 +10,7 @@ def call(m, p, body=None):
     r = urllib.request.Request(B + p, method=m, data=json.dumps(body).encode() if body is not None else None, headers={'Content-Type': 'application/json'})
     try: return 200, json.load(urllib.request.urlopen(r))
     except urllib.error.HTTPError as e: return e.code, json.loads(e.read() or b'{}')
-who = 'globe@demo.m4t'
+who = 'globe@eventgaruda.com'
 _, sent = call('POST', '/auth/otp/send', {'identifier': who, 'purpose': 'ResetPassword'})
 code = sent.get('devCode')
 if not code: print('note: this server does not show the code (ExposeInResponse off), test skipped'); sys.exit(0)

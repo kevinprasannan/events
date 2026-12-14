@@ -83,7 +83,7 @@ public class AgencyUsageService(AppDbContext db, RoeService roe)
         days = Math.Clamp(days <= 0 ? 30 : days, 1, 365);
         var since = DateTime.UtcNow.AddDays(-days);
         var users = await db.Users.AsNoTracking()
-            .Where(u => u.Role == UserRole.Agent && !u.Email.EndsWith("@platform.m4t"))
+            .Where(u => u.Role == UserRole.Agent && !u.Email.EndsWith("@platform.test"))
             .Select(u => new { u.Id, u.AgencyName, u.Email, u.City, u.MarketCode, u.Plan, u.Status, u.CreatedAt, u.ShowOnHome, HasKey = u.ApiKeyHash != null, u.PlanExpiresAt })
             .ToListAsync();
 

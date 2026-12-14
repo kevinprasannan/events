@@ -20,7 +20,7 @@ def check(name, ok, info=None):
     print(('OK   ' if ok else 'FAIL ') + name + ('' if ok else f'  -> {info}'))
     if not ok: fails.append(name)
 def login(i, pw='Demo@1234'): return call('POST', '/auth/login', b={'identifier': i, 'password': pw})[1]['token']
-seller = login('test.premiumplusapi@test.m4t'); other = login('skyline@demo.m4t')
+seller = login('networkapi@eventgaruda.com'); other = login('skyline@eventgaruda.com')
 def seats(i, t=seller, **b): return call('POST', f'/inventory/{i}/seats', t, b)
 def view(i, t=seller): return call('GET', f'/inventory/{i}/seats', t)
 E = ev.create(seller, 'TEST - Seats window concert')

@@ -8,7 +8,7 @@ const fails = []
 const check = (n, ok, info) => { console.log((ok ? 'OK   ' : 'FAIL ') + n + (ok ? '' : `  -> ${JSON.stringify(info)}`)); if (!ok) fails.push(n) }
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const tok = async (i, p = 'Demo@1234') => (await (await fetch(B + '/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identifier: i, password: p }) })).json()).token
-const globe = await tok('globe@demo.m4t'); const coastal = await tok('coastal@demo.m4t'); const admin = await tok('admin@marketplace4travel.com', 'Admin@1234')
+const globe = await tok('globe@eventgaruda.com'); const coastal = await tok('coastal@eventgaruda.com'); const admin = await tok('admin@eventgaruda.com', 'Admin@1234')
 const api = async (m, p, t, b) => (await fetch(B + '/api' + p, { method: m, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t }, body: b ? JSON.stringify(b) : undefined })).json()
 const goa = (await api('GET', '/inventory', coastal)).find((i) => i.title.startsWith('Goa Beach Escape'))
 const bk = await api('POST', '/bookings', globe, { inventoryId: goa.id, quantity: 1, customerName: 'UI Check', customerPhone: '9000000002', payDirect: true, travellers: [{ name: 'UI Check' }], rate: null })

@@ -65,8 +65,8 @@ def jpeg_with_exif(w=40, h=20):
     return out.getvalue()
 
 
-admin = login('admin@marketplace4travel.com', 'Admin@1234')
-sky = login('skyline@demo.m4t'); buyer = login('buyer@demo.m4t'); coastal = login('coastal@demo.m4t')
+admin = login('admin@eventgaruda.com', 'Admin@1234')
+sky = login('skyline@eventgaruda.com'); buyer = login('buyer@eventgaruda.com'); coastal = login('coastal@eventgaruda.com')
 st, r = call('PUT', '/admin/uploads/settings', admin, DEFAULTS)
 check('Super admin saves the upload settings', st == 200 and r['settings']['perHour'] == 60, (st, r))
 
@@ -152,7 +152,7 @@ st, lim = call('GET', '/uploads/limits', sky)
 check('limits endpoint follows the setting', lim['mb']['pictures'] == 25, lim)
 
 # ---- uploads per hour (+ admin alert)
-globe = login('globe@demo.m4t')
+globe = login('globe@eventgaruda.com')
 st, v = call('GET', '/admin/uploads', admin)
 call('PUT', '/admin/uploads/settings', admin, {**DEFAULTS, 'perHour': 2})
 codes = [multipart('/uploads', globe, pdf(), 'r.pdf', 'application/pdf')[0] for _ in range(4)]
@@ -167,7 +167,7 @@ check('admin view lists the refused uploads', st == 200 and any(x['area'] == 'pi
 check('admin view lists agencies by storage / uploads today', st == 200 and any(t['today'] > 0 for t in v['top']), v.get('top', [])[:3] if isinstance(v, dict) else v)
 
 # ---- storage cap per agency (admins exempt)
-get = login('getaways@demo.m4t')
+get = login('tickethub@eventgaruda.com')
 call('PUT', '/admin/uploads/settings', admin, {**DEFAULTS, 'perHour': 0, 'perDay': 0, 'storageMb': 1})
 half = pdf(pad=600_000)
 st1, _ = multipart('/uploads', get, half, 'a.pdf', 'application/pdf')

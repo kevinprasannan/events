@@ -1,5 +1,5 @@
 // Before-travel checklist (3 Dec 2026): the checklist in the booking window (the supplier ticks the hotel confirmation number), the agency's
-// "Before travel" page, the listing form's editor and the admin page. Books a hotel for Test Agency - Basic from Test Agency - Premium Plus API
+// "Before travel" page, the listing form's editor and the admin page. Books a hotel for Test Agency - Starter from Test Agency - Network API
 // travelling in 2 days and cancels it at the end. Desktop + phone.
 // Usage: node tests/e2e/beforetravel.mjs <outDir> [base, default http://localhost:5082]
 import puppeteer from 'puppeteer-core'
@@ -10,7 +10,7 @@ const check = (n, ok, info) => { console.log((ok ? 'OK   ' : 'FAIL ') + n + (ok 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const call = async (m, p, t, b) => { const r = await fetch(`${base}/api${p}`, { method: m, headers: { 'Content-Type': 'application/json', ...(t ? { Authorization: `Bearer ${t}` } : {}) }, body: b ? JSON.stringify(b) : undefined }); const x = await r.text(); return [r.status, x ? JSON.parse(x) : null] }
 const login = async (i, pw = 'Demo@1234') => (await call('POST', '/auth/login', null, { identifier: i, password: pw }))[1].token
-const seller = await login('test.premiumplusapi@test.m4t'), buyer = await login('test.basic@test.m4t'), admin = await login('admin@marketplace4travel.com', 'Admin@1234')
+const seller = await login('networkapi@eventgaruda.com'), buyer = await login('starter@eventgaruda.com'), admin = await login('admin@eventgaruda.com', 'Admin@1234')
 const L = await ev.create(seller, `TEST - Before the event check ${Date.now() % 1e6}`, { event: ev.eventInfo({ days: [2] }), visibility: 'SelectedAgents', selectedAgentIds: (await call('GET', '/inventory/selectable-agents', seller))[1].map((a) => a.id) })
 const [, b] = await call('POST', '/bookings', buyer, await ev.booking(buyer, L.id, 1, { names: ['E2E Guest'], customer: 'E2E Guest', phone: '+919000000963' }))
 if (b.status === 'Pending') await call('POST', `/bookings/${b.id}/confirm`, seller, {})

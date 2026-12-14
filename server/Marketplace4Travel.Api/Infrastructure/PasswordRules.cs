@@ -14,7 +14,7 @@ public static class PasswordRules
         "qwerty12", "qwerty123", "qwertyui", "qwertyuiop", "qwerty@123", "asdfghjk", "asdf1234", "zxcvbnm1", "1q2w3e4r", "1qaz2wsx", "zaq12wsx", "q1w2e3r4", "abcd1234", "abc12345", "abcdefgh",
         "iloveyou", "iloveyou1", "sunshine", "princess", "football", "baseball", "superman", "trustno1", "letmein1", "welcome1", "welcome123", "welcome@123",
         "admin123", "admin@123", "admin1234", "administrator", "test1234", "test@123", "test@1234", "changeme", "default1", "secret123", "master123",
-        "india123", "india@123", "travel123", "travel@123", "marketplace", "marketplace4travel", "mp4travel", "booking123", "agent123", "agent@123",
+        "india123", "india@123", "travel123", "travel@123", "marketplace", "marketplace4travel", "mp4travel", "eventgaruda", "eventgaruda123", "events123", "booking123", "agent123", "agent@123",
     };
 
     /// <summary>Throws an <see cref="AppException"/> with a plain message when the password is too weak.</summary>

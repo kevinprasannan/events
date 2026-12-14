@@ -1,5 +1,5 @@
-// Gift cards & vouchers (2 Dec 2026): Test Agency - Premium Plus API's page (cards sold, issue, redeem, card types), the customer's public card
-// page, and Test Agency - Premium Plus paying a booking with the supplier's card in the booking window. Desktop + phone. Cleans up its cards.
+// Gift cards & vouchers (2 Dec 2026): Test Agency - Network API's page (cards sold, issue, redeem, card types), the customer's public card
+// page, and Test Agency - Network paying a booking with the supplier's card in the booking window. Desktop + phone. Cleans up its cards.
 // Usage: node tests/e2e/giftcards.mjs <outDir> [base, default http://localhost:5082]
 import puppeteer from 'puppeteer-core'
 import * as ev from './_evkit.mjs'
@@ -9,12 +9,12 @@ const check = (n, ok, info) => { console.log((ok ? 'OK   ' : 'FAIL ') + n + (ok 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const call = async (m, p, t, b) => { const r = await fetch(`${base}/api${p}`, { method: m, headers: { 'Content-Type': 'application/json', ...(t ? { Authorization: `Bearer ${t}` } : {}) }, body: b ? JSON.stringify(b) : undefined }); const x = await r.text(); return [r.status, x ? JSON.parse(x) : null] }
 const login = async (i) => (await call('POST', '/auth/login', null, { identifier: i, password: 'Demo@1234' }))[1].token
-const seller = await login('test.premiumplusapi@test.m4t'), buyer = await login('test.premiumplus@test.m4t')
+const seller = await login('networkapi@eventgaruda.com'), buyer = await login('network@eventgaruda.com')
 
 const [, ct] = await call('POST', '/gift-cards/types', seller, { kind: 'GiftCard', title: 'Screen gift card', unit: 'Money', values: '2000, 5000', currency: 'INR', validDays: 180, audience: 'Customers', color: '#e85d04', terms: 'Not exchangeable for cash.' })
 const [, [cc]] = await call('POST', '/gift-cards/issue', seller, { typeId: ct.id, value: 2000, holderName: 'Meera', message: 'Happy birthday!', paidHow: 'UPI', giverName: 'Ravi' })
 const [, at] = await call('POST', '/gift-cards/types', seller, { kind: 'GiftCard', title: 'Screen partner card', unit: 'Money', values: '25000', currency: 'INR', validDays: 90, audience: 'Agencies', useAtBooking: true })
-const target = (await call('GET', '/gift-cards/agencies?q=Premium%20Plus', seller))[1].find((a) => a.agencyName === 'Test Agency - Premium Plus')
+const target = (await call('GET', '/gift-cards/agencies?q=Premium%20Plus', seller))[1].find((a) => a.agencyName === 'Test Agency - Network')
 const [, [ac]] = await call('POST', '/gift-cards/issue', seller, { typeId: at.id, value: 25000, holderAgencyId: target.id, paidHow: 'Free / promotion' })
 const listing = await ev.create(seller, `TEST - Gift card concert ${Date.now() % 1e6}`, { mode: 'RequestOnly' })
 check('cards set up', !!cc?.code && !!ac?.code && !!listing)

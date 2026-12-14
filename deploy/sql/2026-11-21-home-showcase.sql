@@ -10,7 +10,7 @@ CREATE TABLE IF NOT EXISTS public."HomeSnapshots" (
 
 -- While live holds test data: the demo, showcase and test agencies show their fares (as test servers do by themselves).
 UPDATE public."Users" SET "ShowOnHome" = true
- WHERE "Role" = 1 AND ("Email" LIKE '%@demo.m4t' OR "Email" LIKE '%@showcase.m4t' OR ("Email" LIKE 'test.%' AND "Email" LIKE '%@test.m4t'));
+ WHERE "Role" = 1 AND ("Email" LIKE '%@eventgaruda.com' OR "Email" LIKE '%@showcase.test' OR ("Email" LIKE 'test.%' AND "Email" LIKE '%@agency.test'));
 INSERT INTO public."SiteSettings" ("Key", "Value") VALUES ('demo.homeoptin', 'live script') ON CONFLICT ("Key") DO NOTHING;
 
 -- The app user owns every table (the script runs as postgres).

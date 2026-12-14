@@ -33,8 +33,8 @@ def check(name, ok, info=None):
 
 def login(i, pw='Demo@1234', base=None): return call('POST', '/auth/login', b={'identifier': i, 'password': pw}, base=base)[1]['token']
 
-admin = login('admin@marketplace4travel.com', 'Admin@1234')
-coastal = login('coastal@demo.m4t'); skyline = login('skyline@demo.m4t'); globe = login('globe@demo.m4t')
+admin = login('admin@eventgaruda.com', 'Admin@1234')
+coastal = login('coastal@eventgaruda.com'); skyline = login('skyline@eventgaruda.com'); globe = login('globe@eventgaruda.com')
 RUN = uuid.uuid4().hex[:6]
 today = datetime.date.today().isoformat()
 
@@ -61,7 +61,7 @@ check('negative / plain numbers are not prefixed', "'-" not in ''.join(l for l i
 # ---------------- 2. Email-enquiry address: own token, old address still works ----------------
 ALL = ['Basic', 'BasicPlus', 'Premium', 'PremiumPlus', 'PremiumPlusApi']
 st, ms = call('PUT', '/admin/mail-in', admin, {'enabled': True, 'mode': 'Mailgun', 'plans': ALL, 'mailbox': '', 'imapHost': '', 'imapPort': 993, 'imapSsl': True, 'imapUser': '',
-                                              'imapPassword': None, 'imapFolder': 'INBOX', 'inboundDomain': 'in.test.m4t', 'localPart': 'enquiry', 'useAi': False, 'replyFromCrm': True})
+                                              'imapPassword': None, 'imapFolder': 'INBOX', 'inboundDomain': 'in.agency.test', 'localPart': 'enquiry', 'useAi': False, 'replyFromCrm': True})
 hook = ms['webhookUrl'].rsplit('/', 1)[-1] if st == 200 else ''
 me = call('GET', '/auth/me', coastal)[1]
 call('PUT', '/crm/mail-in', coastal, {'enabled': True})
@@ -76,14 +76,14 @@ def mailgun(to, subj):
                                                  'body-plain': 'Need Goa 3 nights for 2 adults.', 'Message-Id': f'<{uuid.uuid4()}@ex.com>', 'message-headers': '[]', 'attachment-count': '0'})
 st, r = mailgun(addr, f'New token {RUN}')
 check('email to the new address becomes a lead', st == 200 and r['status'] in ('New lead', 'Added to lead'), (st, r))
-st, r = mailgun(f'enquiry+{code}@in.test.m4t', f'Old address {RUN}')
+st, r = mailgun(f'enquiry+{code}@in.agency.test', f'Old address {RUN}')
 check('email to the old +referral-code address is still accepted', st == 200 and r['status'] in ('New lead', 'Added to lead'), (st, r))
 if code:
     st, j = call('GET', f'/join/{code.upper()}')
     check('(the referral code is still the join code, so keeping it out of replies matters)', st in (200, 404), st)
 call('PUT', '/crm/mail-in', coastal, {'enabled': False})  # leave it as mailincheck.py expects
 call('PUT', '/admin/mail-in', admin, {**{'enabled': False, 'mode': 'Mailgun', 'plans': ALL, 'mailbox': '', 'imapHost': '', 'imapPort': 993, 'imapSsl': True, 'imapUser': '',
-                                       'imapPassword': None, 'imapFolder': 'INBOX', 'inboundDomain': 'in.test.m4t', 'localPart': 'enquiry', 'useAi': False, 'replyFromCrm': True}})
+                                       'imapPassword': None, 'imapFolder': 'INBOX', 'inboundDomain': 'in.agency.test', 'localPart': 'enquiry', 'useAi': False, 'replyFromCrm': True}})
 
 # ---------------- 3. Switch to agency: no payment / email / WhatsApp / supplier-login changes ----------------
 ags = call('GET', '/admin/switch/agencies', admin)[1]
@@ -114,7 +114,7 @@ check('payment-link change is a Critical audit entry', st == 200 and any(x.get('
 # ---------------- 4. Simulated supplier + MP4 money (second copy with Suppliers__AllowSimulatedPaid=false) ----------------
 B2 = os.environ.get('API2')
 if B2:
-    a2 = login('admin@marketplace4travel.com', 'Admin@1234', base=B2)
+    a2 = login('admin@eventgaruda.com', 'Admin@1234', base=B2)
     s = call('GET', '/admin/supplier-apis/settings', a2, base=B2)[1]
     s['enabled'] = True
     for ty in s['types']:
@@ -122,7 +122,7 @@ if B2:
     call('PUT', '/admin/supplier-apis/settings', a2, s, base=B2)
     st, m = call('PUT', '/admin/airport/mp4', a2, {'enabled': True, 'environment': 'Test', 'marginPercent': 10, 'marginFixed': 100, 'key': 'k-0001'}, base=B2)
     check('MP4 account on a simulated Airssist without permission: status says hidden', st == 200 and m['simulated'] and 'Hidden' in m['status'], (st, m))
-    g2 = login('globe@demo.m4t', base=B2)
+    g2 = login('globe@eventgaruda.com', base=B2)
     date = (datetime.date.today() + datetime.timedelta(days=20)).isoformat()
     st, r = call('POST', '/airport/search', g2, {'serviceType': 'Arrival', 'airport': 'Dubai (DXB)', 'terminal': '3', 'date': date, 'time': '05:40', 'adults': 2, 'children': 0, 'infants': 0, 'bags': 1}, base=B2)
     check('... and its packages are not offered to agencies', st == 200 and not any(o['mp4'] for o in r.get('live', [])), (st, str(r)[:300]))
@@ -158,7 +158,7 @@ st, r = register(f'9{n}1', phone=f'+91 9{n}1')
 check('password: the mobile number refused', st == 400 and 'mobile' in json.dumps(r).lower(), (st, r))
 st, r = register(f'Trip-{RUN}-Goa')
 check('password: a normal 8+ character password accepted', st in (200, 201, 202), (st, r))  # 202 = check your email (28 Nov 2026)
-check('existing passwords still log in (Demo@1234)', bool(login('buyer@demo.m4t')))
+check('existing passwords still log in (Demo@1234)', bool(login('buyer@eventgaruda.com')))
 
 print('\n' + (f'{len(fails)} FAILED: ' + ', '.join(fails) if fails else 'ALL OK'))
 sys.exit(1 if fails else 0)

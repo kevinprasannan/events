@@ -30,7 +30,7 @@ def login(i, pw='Demo@1234'):
     return call('POST', '/auth/login', b={'identifier': i, 'password': pw})[1]['token']
 def pdf(tag): return b'%PDF-1.4\n% test ticket ' + tag.encode() + b'\n%%EOF'
 
-sky = login('skyline@demo.m4t'); globe = login('globe@demo.m4t'); coastal = login('coastal@demo.m4t'); admin = login('admin@marketplace4travel.com', 'Admin@1234')
+sky = login('skyline@eventgaruda.com'); globe = login('globe@eventgaruda.com'); coastal = login('coastal@eventgaruda.com'); admin = login('admin@eventgaruda.com', 'Admin@1234')
 show = (datetime.now(timezone.utc) + timedelta(days=4)).replace(microsecond=0).isoformat()
 
 st, br = call('GET', '/tickets', globe)

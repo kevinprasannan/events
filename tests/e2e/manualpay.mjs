@@ -25,7 +25,7 @@ async function login(id, pw = 'Demo@1234') {
 }
 const card = (ref) => `[...document.querySelectorAll('.card')].find((c) => c.textContent.includes('${ref}'))`
 
-const globe = await login('globe@demo.m4t'); const coastal = await login('coastal@demo.m4t')
+const globe = await login('globe@eventgaruda.com'); const coastal = await login('coastal@eventgaruda.com')
 const items = (await api('GET', '/marketplace?q=Goa%20Beach&pageSize=50', globe)).items
 const goa = items.find((i) => i.title.startsWith('Goa Beach Escape'))
 const bk = await api('POST', '/bookings', globe, { inventoryId: goa.id, quantity: 1, customerName: 'Two Level', customerPhone: '9000000777', payDirect: true, travellers: [{ name: 'Two Level' }], rate: null })
@@ -33,11 +33,11 @@ await api('POST', `/bookings/${bk.id}/confirm`, coastal, { note: null, supplierR
 
 // A Manager login for Coastal (the second person who approves), made for this run.
 const run = Math.random().toString(36).slice(2, 8)
-const mgrEmail = `mona.${run}@staff.m4t`
+const mgrEmail = `mona.${run}@eventgaruda.com`
 const mgr = await api('POST', '/staff', coastal, { name: `Mona ${run}`, email: mgrEmail, phone: '9' + String(Math.floor(Math.random() * 1e9)).padStart(9, '0'), role: 'Manager', active: true, note: 'manualpay e2e', password: 'Demo@1234' })
 
 await step('supplier records money received (level 1) with the reason', async () => {
-  await login('coastal@demo.m4t')
+  await login('coastal@eventgaruda.com')
   await page.goto(BASE + '/app/payments', { waitUntil: 'networkidle0' })
   await waitText(bk.reference)
   await page.evaluate((ref) => { const c = [...document.querySelectorAll('.card')].find((x) => x.textContent.includes(ref) && x.textContent.includes('Received')); [...c.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Received').click() }, bk.reference)
@@ -61,7 +61,7 @@ await step('supplier records money received (level 1) with the reason', async ()
   await shot('m3-owner-cannot-approve')
 })
 await step('buyer sees "Received by seller", nothing paid yet', async () => {
-  await login('globe@demo.m4t')
+  await login('globe@eventgaruda.com')
   await page.goto(BASE + '/app/payments?tab=pay', { waitUntil: 'networkidle0' })
   await waitText(bk.reference); await waitText('received by the seller, waiting for their approval')
   await page.evaluate(new Function(`${card(bk.reference)}?.scrollIntoView({ block: 'center' })`)); await shot('m4-buyer-received')
@@ -82,7 +82,7 @@ await step('Manager approves (level 2): paid', async () => {
   if (!(b.paidAmount > 0)) throw new Error('not paid ' + b.paidAmount)
 })
 await step('buyer: approved / paid', async () => {
-  await login('globe@demo.m4t')
+  await login('globe@eventgaruda.com')
   await page.goto(BASE + `/app/trips?booking=${bk.id}`, { waitUntil: 'networkidle0' })
   await waitText('Approved / paid', 15000); await wait(300)
   await shot('m5c-buyer-approved')
@@ -108,7 +108,7 @@ await step('phone: assistant fits', async () => {
   await page.setViewport({ width: 1366, height: 900 })
 })
 await step('admin: manual payment rules and list', async () => {
-  await login('admin@marketplace4travel.com', 'Admin@1234')
+  await login('admin@eventgaruda.com', 'Admin@1234')
   await page.goto(BASE + '/admin/payments', { waitUntil: 'networkidle0' })
   await waitText('Manual payments: online first, two-level check'); await waitText('Confirmation flow'); await waitText('Owner twice, with a wait')
   await page.evaluate(() => [...document.querySelectorAll('section')].find((s) => s.textContent.includes('two-level check'))?.scrollIntoView())

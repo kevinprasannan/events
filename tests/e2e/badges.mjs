@@ -8,9 +8,9 @@ const check = (n, ok, info) => { console.log((ok ? 'OK   ' : 'FAIL ') + n + (ok 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const call = async (m, p, t, b) => { const r = await fetch(B + '/api' + p, { method: m, headers: { 'Content-Type': 'application/json', ...(t ? { Authorization: 'Bearer ' + t } : {}) }, body: b ? JSON.stringify(b) : undefined }); const x = await r.text(); return x ? JSON.parse(x) : null }
 const login = async (i, pw = 'Demo@1234') => (await call('POST', '/auth/login', null, { identifier: i, password: pw })).token
-const admin = await login('admin@marketplace4travel.com', 'Admin@1234')
-const seller = await login('test.premiumplusapi@test.m4t')
-const buyer = await login('test.basic@test.m4t')
+const admin = await login('admin@eventgaruda.com', 'Admin@1234')
+const seller = await login('networkapi@eventgaruda.com')
+const buyer = await login('starter@eventgaruda.com')
 const buyerId = (await call('GET', '/auth/me', buyer)).id
 await call('PUT', `/admin/badges/vip/${buyerId}`, admin, { vip: false })
 const br = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true })
@@ -21,11 +21,11 @@ const as = async (t, url) => { await p.goto(B + '/about'); await p.evaluate((x) 
 
 await as(admin, '/admin/badges')
 check('admin page: settings + counts', !!(await p.$('[data-badge-set="enabled"]')) && !!(await p.$('[data-badge-count="any"]')))
-await p.type('[data-vip-find]', 'Test Agency - Basic'); await wait(1500)
+await p.type('[data-vip-find]', 'Test Agency - Starter'); await wait(1500)
 const vb = await p.$(`[data-vip-button="${buyerId}"]`)
 check('find an agency → Mark VIP button', !!vb)
 if (vb) { await vb.click(); await wait(1800) }
-check('marked VIP: in the VIP list with the reason', await p.evaluate(() => /Test Agency - Basic/.test(document.querySelector('[data-vip-list]')?.textContent ?? '')))
+check('marked VIP: in the VIP list with the reason', await p.evaluate(() => /Test Agency - Starter/.test(document.querySelector('[data-vip-list]')?.textContent ?? '')))
 await p.screenshot({ path: `${out}/badges-admin.png`, fullPage: true })
 
 await as(admin, '/admin/agents?q=Test%20Agency')

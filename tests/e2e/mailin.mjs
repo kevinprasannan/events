@@ -8,10 +8,10 @@ const fails = []
 const check = (n, ok, info) => { console.log((ok ? 'OK   ' : 'FAIL ') + n + (ok ? '' : `  -> ${JSON.stringify(info)}`)); if (!ok) fails.push(n) }
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const login = async (id, pw = 'Demo@1234') => (await (await fetch(B + '/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identifier: id, password: pw }) })).json()).token
-const admin = await login('admin@marketplace4travel.com', 'Admin@1234'), ag = await login('himalaya@demo.m4t')
+const admin = await login('admin@eventgaruda.com', 'Admin@1234'), ag = await login('himalaya@eventgaruda.com')
 const J = (t) => ({ 'Content-Type': 'application/json', Authorization: 'Bearer ' + t })
 const all = ['Basic', 'BasicPlus', 'Premium', 'PremiumPlus', 'PremiumPlusApi']
-const v = await (await fetch(B + '/api/admin/mail-in', { method: 'PUT', headers: J(admin), body: JSON.stringify({ enabled: true, mode: 'Mailgun', plans: all, inboundDomain: 'in.test.m4t', localPart: 'enquiry', imapPort: 993, imapSsl: true, useAi: true, replyFromCrm: true }) })).json()
+const v = await (await fetch(B + '/api/admin/mail-in', { method: 'PUT', headers: J(admin), body: JSON.stringify({ enabled: true, mode: 'Mailgun', plans: all, inboundDomain: 'in.agency.test', localPart: 'enquiry', imapPort: 993, imapSsl: true, useAi: true, replyFromCrm: true }) })).json()
 const token = v.webhookUrl.split('/').pop()
 await fetch(B + '/api/crm/mail-in', { method: 'PUT', headers: J(ag), body: JSON.stringify({ enabled: true }) })
 const mine = await (await fetch(B + '/api/crm/mail-in', { headers: J(ag) })).json()
@@ -50,7 +50,7 @@ await as(ag, '/app/crm?mail=1', 390)
 check('phone: the window fits 390 px', await p.evaluate(() => document.documentElement.scrollWidth <= 390), await p.evaluate(() => document.documentElement.scrollWidth))
 check('no page errors', errors.length === 0, errors)
 await fetch(B + '/api/crm/mail-in', { method: 'PUT', headers: J(ag), body: JSON.stringify({ enabled: false }) })
-await fetch(B + '/api/admin/mail-in', { method: 'PUT', headers: J(admin), body: JSON.stringify({ enabled: false, mode: 'Mailgun', plans: all, inboundDomain: 'in.test.m4t', localPart: 'enquiry', imapPort: 993, imapSsl: true, useAi: true, replyFromCrm: true }) })
+await fetch(B + '/api/admin/mail-in', { method: 'PUT', headers: J(admin), body: JSON.stringify({ enabled: false, mode: 'Mailgun', plans: all, inboundDomain: 'in.agency.test', localPart: 'enquiry', imapPort: 993, imapSsl: true, useAi: true, replyFromCrm: true }) })
 await br.close()
 console.log('\n' + (fails.length ? `${fails.length} FAILED: ${fails.join(', ')}` : 'ALL OK'))
 process.exit(fails.length ? 1 : 0)

@@ -18,7 +18,7 @@ def check(name, ok, info=None):
     if not ok: fails.append(name)
 def login(i, pw='Demo@1234'): return call('POST', '/auth/login', b={'identifier': i, 'password': pw})[1]['token']
 
-coastal = login('coastal@demo.m4t'); buyer = login('buyer@demo.m4t'); admin = login('admin@marketplace4travel.com', 'Admin@1234')
+coastal = login('coastal@eventgaruda.com'); buyer = login('buyer@eventgaruda.com'); admin = login('admin@eventgaruda.com', 'Admin@1234')
 st, mine = call('GET', '/inventory', coastal)
 ek = next(i for i in mine if 'EK 511 (Coastal block)' in i['title'])
 st, full = call('GET', f"/inventory/{ek['id']}", coastal)
@@ -49,7 +49,7 @@ check('listing tells the buyer they pay the seller now', item['sellerPays'] == '
 st, b1 = book()
 check('Online booking (no handshake): waits for payment, 30-minute window', st == 200 and b1['payOnline'] and b1['status'] == 'Pending' and b1['payBy'] and b1['sellerGateway'] == 'Simulated', b1)
 st, c = call('POST', '/payments/booking-checkout', buyer, {'bookingId': b1['id']})
-check('checkout opens the seller\'s gateway', st == 200 and c['provider'] == 'Simulated' and c['payeeName'] == 'Coastal Holidays', c)
+check('checkout opens the seller\'s gateway', st == 200 and c['provider'] == 'Simulated' and c['payeeName'] == 'Coastal Beach Festivals', c)
 st, p = call('POST', '/payments/verify', buyer, {'paymentId': c['paymentId'], 'orderId': c['orderId'], 'gatewayPaymentId': 'pay_sim_1', 'signature': 'simulated-success'})
 check('paid to the seller: no platform payout', st == 200 and p['status'] == 'Paid' and p['payoutStatus'] == 'NotApplicable', p)
 st, b1v = call('GET', f"/bookings/{b1['id']}", buyer)

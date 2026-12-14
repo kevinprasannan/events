@@ -20,9 +20,9 @@ def call(method, path, token=None, body=None):
         except Exception: return e.code, t
 def login(i, pw='Demo@1234'): return call('POST', '/auth/login', body={'identifier': i, 'password': pw})[1]['token']
 
-admin = login('admin@marketplace4travel.com', 'Admin@1234')
-ppa = login('test.premiumplusapi@test.m4t')
-basic = login('test.basic@test.m4t')
+admin = login('admin@eventgaruda.com', 'Admin@1234')
+ppa = login('networkapi@eventgaruda.com')
+basic = login('starter@eventgaruda.com')
 me = lambda t: call('GET', '/auth/me', t)[1]
 ppa_id, basic_id = me(ppa)['id'], me(basic)['id']
 admin_id = me(admin)['id']

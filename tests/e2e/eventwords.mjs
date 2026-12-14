@@ -13,7 +13,7 @@ const pages = {
   agent: ['/app', '/app/trips', '/app/upcoming', '/app/before-travel', '/app/sales', '/app/inventory', '/app/marketplace', '/app/search', '/app/customers', '/app/payments', '/app/platform-fees'],
   admin: ['/admin', '/admin/agents', '/admin/before-travel', '/admin/platform-fees', '/admin/settings'],
 }
-const tokens = { visitor: null, agent: await login('test.premiumplusapi@test.m4t', 'Demo@1234'), admin: await login('admin@marketplace4travel.com', 'Admin@1234') }
+const tokens = { visitor: null, agent: await login('networkapi@eventgaruda.com', 'Demo@1234'), admin: await login('admin@eventgaruda.com', 'Admin@1234') }
 const br = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true })
 try {
   for (const [who, list] of Object.entries(pages)) {

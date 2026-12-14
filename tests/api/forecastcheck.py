@@ -1,4 +1,4 @@
-"""Payments follow-up → Forecast (owner, 3 Dec 2026: "payment prediction when i get"). Seller Test Agency - Premium Plus API, buyer Test Agency - Basic.
+"""Payments follow-up → Forecast (owner, 3 Dec 2026: "payment prediction when i get"). Seller Test Agency - Network API, buyer Test Agency - Starter.
   - payment terms "pay within 15 days of booking" + a credit booking = the seller's forecast expects it 15 days from today (basis due date),
     in the right week, listed under the agency; the buyer's "To pay" forecast shows the same amount;
   - a promise date on the account moves it (basis promise);
@@ -25,8 +25,8 @@ def check(name, ok, info=None):
     if not ok: fails.append(name)
 def login(i, pw='Demo@1234'): return call('POST', '/auth/login', b={'identifier': i, 'password': pw})[1]['token']
 
-seller = login('test.premiumplusapi@test.m4t'); buyer = login('test.basic@test.m4t')
-conn = next(c for c in call('GET', '/connections?role=buyers', seller)[1] if c['buyer']['agencyName'] == 'Test Agency - Basic' and c['status'] == 'Accepted')
+seller = login('networkapi@eventgaruda.com'); buyer = login('starter@eventgaruda.com')
+conn = next(c for c in call('GET', '/connections?role=buyers', seller)[1] if c['buyer']['agencyName'] == 'Test Agency - Starter' and c['status'] == 'Accepted')
 cid = conn['id']
 orig = call('GET', f'/agency-accounts/{cid}', seller)[1]
 st, x = call('PUT', f'/agency-accounts/{cid}/settings', seller, {'payMode': 'Credit', 'creditLimit': orig['creditLimit'],

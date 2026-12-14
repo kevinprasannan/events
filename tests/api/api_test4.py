@@ -1,5 +1,5 @@
 """Markets, currencies and the resale chain, on event listings (EventGaruda is events only).
-The chain Skyline -> Desert Rose -> Liberty -> Global Getaways is built here on a fresh event (the demo handshakes are seeded).
+The chain Skyline -> Desert Rose -> Liberty -> Global Ticket Hub is built here on a fresh event (the demo handshakes are seeded).
 """
 import json, urllib.request, urllib.error
 import evkit as ev
@@ -26,8 +26,8 @@ def login(e, p="Demo@1234"):
     if s != 200: raise SystemExit(f"login failed {e}: {r}")
     return r["token"]
 
-sky, desert, liberty, getaways, buyer, coastal = (login("skyline@demo.m4t"), login("desert@demo.m4t"), login("liberty@demo.m4t"),
-                                                 login("getaways@demo.m4t"), login("buyer@demo.m4t"), login("coastal@demo.m4t"))
+sky, desert, liberty, getaways, buyer, coastal = (login("skyline@eventgaruda.com"), login("desert@eventgaruda.com"), login("liberty@eventgaruda.com"),
+                                                 login("tickethub@eventgaruda.com"), login("buyer@eventgaruda.com"), login("coastal@eventgaruda.com"))
 
 _, mk = call("GET", "/markets")
 check("3 markets", sorted(m["code"] for m in mk) == ["AE", "IN", "US"], mk)
@@ -61,16 +61,16 @@ check("US buyer sees Liberty's resale", lib_item is not None, [i["title"] for i 
 
 _, leaf = call("POST", "/bookings", getaways, ev.booking(getaways, lres["id"], 2, names=["Michael Lee", "Sara Lee"]))
 check("leaf booking confirmed in USD, seller is Liberty (no Skyline visible)",
-      leaf["status"] == "Confirmed" and leaf["currency"] == "USD" and leaf["seller"]["agencyName"] == "Liberty Travel Desk" and leaf["upstreamReference"] is None, leaf)
+      leaf["status"] == "Confirmed" and leaf["currency"] == "USD" and leaf["seller"]["agencyName"] == "Liberty Ticket Desk" and leaf["upstreamReference"] is None, leaf)
 expected = round(round(round(round(P * 1.04, 2) * 0.044, 2) + 25, 2) * 0.2723, 2)
 check("price flows through chain with FX and markups", abs(leaf["unitPrice"] - round(expected * 1.08, 2)) < 0.02, (leaf["unitPrice"], expected * 1.08))
 _, lsales = call("GET", "/bookings?scope=sales", liberty)
 ls = next(s for s in lsales if s["reference"] == leaf["reference"])
 check("Liberty sees its own purchase behind the sale", ls["upstreamReference"] and ls["upstreamStatus"] == "Confirmed", ls)
 _, dsales = call("GET", "/bookings?scope=sales", desert)
-check("Desert Rose has a sale to Liberty in AED", any(s["buyer"]["agencyName"] == "Liberty Travel Desk" and s["currency"] == "AED" for s in dsales), dsales)
+check("Desert Rose has a sale to Liberty in AED", any(s["buyer"]["agencyName"] == "Liberty Ticket Desk" and s["currency"] == "AED" for s in dsales), dsales)
 _, ssales = call("GET", "/bookings?scope=sales", sky)
-root_sale = next(s for s in ssales if s["buyer"]["agencyName"] == "Desert Rose Tourism" and s["inventoryId"] == root["id"])
+root_sale = next(s for s in ssales if s["buyer"]["agencyName"] == "Desert Rose Events" and s["inventoryId"] == root["id"])
 check("Skyline sees Desert Rose as buyer (not Getaways), INR, end guest name passed", root_sale["currency"] == "INR" and root_sale["travellers"][0]["name"] == "Michael Lee" and root_sale["customerPhone"] is None, root_sale)
 
 # tickets held once, at the root event
@@ -95,7 +95,7 @@ _, b2b = call("GET", f"/bookings/{b2['id']}", getaways)
 check("root cancel cascades to end buyer", b2b["status"] == "Cancelled" and "artist" in (b2b["cancelReason"] or ""), b2b["status"])
 check("tickets released at root", floor_left() == 28, floor_left())
 _, gconns = call("GET", "/connections?role=suppliers", getaways)
-gl_conn = next(c for c in gconns if c["seller"]["agencyName"] == "Liberty Travel Desk")
+gl_conn = next(c for c in gconns if c["seller"]["agencyName"] == "Liberty Ticket Desk")
 check("end buyer credit restored", abs(gl_conn["creditUsed"] - leaf["totalAmount"]) < 0.01, (gl_conn["creditUsed"], leaf["totalAmount"]))
 
 # --- end buyer pays direct (leaf pending while upstream confirmed), then cancels -> asks upstream ---
@@ -120,7 +120,7 @@ check("cannot resell twice", st == 400, err)
 _, det2 = call("GET", f"/marketplace/{root['id']}", buyer)
 check("Basic plan cannot resell", det2["canResell"] is False)
 
-globe = login("globe@demo.m4t")
+globe = login("globe@eventgaruda.com")
 _, gl = call("GET", f"/marketplace/{rs['id']}", globe)
 check("India stranger sees coastal resale at Open price", gl["price"] == round(P * 1.04 + 700, 2), gl["price"])
 

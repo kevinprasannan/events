@@ -1,5 +1,5 @@
 """Cash flow (owner, 3 Dec 2026): agencies' money in (To collect) vs out (To pay) per week + per agency, and MP4's own money forecast for admins.
-Seller Test Agency - Premium Plus API, buyer Test Agency - Basic: "pay within 15 days" + a credit booking =
+Seller Test Agency - Network API, buyer Test Agency - Starter: "pay within 15 days" + a credit booking =
   - the seller's cash flow has it as money IN, the buyer's as money OUT, same amount and due date;
   - buckets add up: in / out / net per currency, the running balance = sum of the nets (no-date bucket left out);
   - per agency: the buyer is listed on the seller's side with what it owes;
@@ -34,9 +34,9 @@ def sums_ok(c):
             ok = ok and abs(k['running'] - run) < 0.05
     return ok and abs(sum(k['in'] for k in b) - c['in']) < 0.05 and abs(sum(k['out'] for k in b) - c['out']) < 0.05 and abs(c['net'] - (c['in'] - c['out'])) < 0.05
 
-seller = login('test.premiumplusapi@test.m4t'); buyer = login('test.basic@test.m4t')
-admin = login('admin@marketplace4travel.com', 'Admin@1234')
-conn = next(c for c in call('GET', '/connections?role=buyers', seller)[1] if c['buyer']['agencyName'] == 'Test Agency - Basic' and c['status'] == 'Accepted')
+seller = login('networkapi@eventgaruda.com'); buyer = login('starter@eventgaruda.com')
+admin = login('admin@eventgaruda.com', 'Admin@1234')
+conn = next(c for c in call('GET', '/connections?role=buyers', seller)[1] if c['buyer']['agencyName'] == 'Test Agency - Starter' and c['status'] == 'Accepted')
 cid = conn['id']
 orig = call('GET', f'/agency-accounts/{cid}', seller)[1]
 call('PUT', f'/agency-accounts/{cid}/settings', seller, {'payMode': 'Credit', 'creditLimit': orig['creditLimit'],

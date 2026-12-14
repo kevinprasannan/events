@@ -17,7 +17,7 @@ def check(name, ok, info=None):
     print(('OK   ' if ok else 'FAIL ') + name + ('' if ok else f'  -> {info}'))
     if not ok: fails.append(name)
 def login(i, pw='Demo@1234'): return call('POST', '/auth/login', b={'identifier': i, 'password': pw})[1]['token']
-sky = login('skyline@demo.m4t'); coastal = login('coastal@demo.m4t'); desert = login('desert@demo.m4t'); admin = login('admin@marketplace4travel.com', 'Admin@1234')
+sky = login('skyline@eventgaruda.com'); coastal = login('coastal@eventgaruda.com'); desert = login('desert@eventgaruda.com'); admin = login('admin@eventgaruda.com', 'Admin@1234')
 
 st, rep = call('GET', '/stock-risk', sky)
 row = lambda rep, t: next((r for r in rep['rows'] if r['title'].startswith(t)), None)

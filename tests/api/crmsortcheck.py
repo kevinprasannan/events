@@ -24,12 +24,12 @@ def check(name, ok, info=None):
     if not ok: fails.append(name)
 def login(i, pw='Demo@1234'): return call('POST', '/auth/login', b={'identifier': i, 'password': pw})[1]['token']
 
-admin = login('admin@marketplace4travel.com', 'Admin@1234'); ag = login('coastal@demo.m4t')
+admin = login('admin@eventgaruda.com', 'Admin@1234'); ag = login('coastal@eventgaruda.com')
 RUN = uuid.uuid4().hex[:6]
 ALL = ['Basic', 'BasicPlus', 'Premium', 'PremiumPlus', 'PremiumPlusApi']
 st, before = call('GET', '/admin/mail-in', admin)
 st, v = call('PUT', '/admin/mail-in', admin, {'enabled': True, 'mode': 'Mailgun', 'plans': ALL, 'mailbox': '', 'imapHost': '', 'imapPort': 993, 'imapSsl': True, 'imapUser': '',
-    'imapPassword': None, 'imapFolder': 'INBOX', 'inboundDomain': 'in.test.m4t', 'localPart': 'enquiry', 'useAi': False, 'replyFromCrm': True})
+    'imapPassword': None, 'imapFolder': 'INBOX', 'inboundDomain': 'in.agency.test', 'localPart': 'enquiry', 'useAi': False, 'replyFromCrm': True})
 token = v['webhookUrl'].rsplit('/', 1)[-1]
 call('PUT', '/crm/mail-in', ag, {'enabled': True})
 addr = call('GET', '/crm/mail-in', ag)[1]['address']
@@ -122,7 +122,7 @@ call('POST', '/crm/leads/bulk', ag, {'ids': [l['id']], 'action': 'label', 'label
 r, _ = mail(f'Pay <{email}>', f'Re: Payment {RUN}', 'Sent the balance payment too, UTR 11223344.', mid)
 check('VIP customer: one step higher (Payment Normal → High)', lead_of(email)['priority'] >= 3 and 'VIP' in (lead_of(email).get('triageReason') or ''), lead_of(email).get('triageReason'))
 
-check('a read-only staff login cannot change the sorting', call('POST', f"/crm/leads/{l['id']}/triage", login('neha@staff.m4t'), {'priority': 1})[0] in (403, 404))
+check('a read-only staff login cannot change the sorting', call('POST', f"/crm/leads/{l['id']}/triage", login('neha@eventgaruda.com'), {'priority': 1})[0] in (403, 404))
 
 if before and isinstance(before, dict) and 'settings' in before: call('PUT', '/admin/mail-in', admin, {**before['settings'], 'imapPassword': None})
 print('\n' + (f'{len(fails)} FAILED: ' + ', '.join(fails) if fails else 'ALL OK'))

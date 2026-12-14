@@ -58,7 +58,7 @@ export default function AdminMailIn() {
           </div>
           {f.mode === 'Imap' ? (
             <div className="grid gap-3 sm:grid-cols-2">
-              <Input label="Mailbox address" placeholder="enquiry@marketplace4travel.com" value={f.mailbox} onChange={(e) => set({ mailbox: e.target.value })} hint="Agencies get enquiry+their-code@ this domain; the mailbox must accept + addresses (most do)." />
+              <Input label="Mailbox address" placeholder="enquiry@eventgaruda.com" value={f.mailbox} onChange={(e) => set({ mailbox: e.target.value })} hint="Agencies get enquiry+their-code@ this domain; the mailbox must accept + addresses (most do)." />
               <Input label="IMAP server" placeholder="imap.hostinger.com" value={f.imapHost} onChange={(e) => set({ imapHost: e.target.value })} />
               <Input label="Port" type="number" value={f.imapPort} onChange={(e) => set({ imapPort: Number(e.target.value) })} />
               <label className="flex items-center gap-2 pt-6 text-sm"><input type="checkbox" className="accent-brand" checked={f.imapSsl} onChange={(e) => set({ imapSsl: e.target.checked })} /> SSL (port 993)</label>
@@ -70,7 +70,7 @@ export default function AdminMailIn() {
           ) : (
             <div className="space-y-3">
               <div className="grid gap-3 sm:grid-cols-2">
-                <Input label="Inbound domain" placeholder="in.marketplace4travel.com" value={f.inboundDomain} onChange={(e) => set({ inboundDomain: e.target.value })} hint={`Point its MX records to ${f.mode}.`} />
+                <Input label="Inbound domain" placeholder="in.eventgaruda.com" value={f.inboundDomain} onChange={(e) => set({ inboundDomain: e.target.value })} hint={`Point its MX records to ${f.mode}.`} />
                 <Input label="Address name" value={f.localPart} onChange={(e) => set({ localPart: e.target.value })} hint="Agencies get name+their-code@ the inbound domain." />
               </div>
               <div className="rounded-lg bg-paper p-3 text-sm">

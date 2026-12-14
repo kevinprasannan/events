@@ -31,7 +31,7 @@ await step('register page has market selector', async () => {
 })
 
 await step('US buyer sees US resale in USD and books it (3-level chain)', async () => {
-  await login('getaways@demo.m4t')
+  await login('tickethub@eventgaruda.com')
   await page.goto(`${BASE}/app/marketplace`, { waitUntil: 'networkidle0' })
   await waitText('Delhi to Dubai on Emirates')
   await shot('m1-us-marketplace')
@@ -47,7 +47,7 @@ await step('US buyer sees US resale in USD and books it (3-level chain)', async 
 })
 
 await step('India buyer sees UAE safari with converted price (own ROE)', async () => {
-  await login('buyer@demo.m4t')
+  await login('buyer@eventgaruda.com')
   await page.goto(`${BASE}/app/marketplace?category=Activity`, { waitUntil: 'networkidle0' })
   await waitText('Desert Safari')
   await page.waitForFunction(() => /≈ ₹/.test(document.body.innerText), { timeout: 8000 })
@@ -64,7 +64,7 @@ await step('profile currency settings', async () => {
 
 let resaleUrl
 await step('Coastal resells Skyline fare', async () => {
-  await login('coastal@demo.m4t')
+  await login('coastal@eventgaruda.com')
   await page.goto(`${BASE}/app/marketplace?category=Airline`, { waitUntil: 'networkidle0' })
   await clickText('a', 'DEL → DXB')
   await waitText('Resell this')
@@ -85,7 +85,7 @@ await step('Coastal resells Skyline fare', async () => {
 })
 
 await step('Desert Rose sees resale sale with supplier status', async () => {
-  await login('desert@demo.m4t')
+  await login('desert@eventgaruda.com')
   await page.goto(`${BASE}/app/sales`, { waitUntil: 'networkidle0' })
   await clickText('tbody tr', 'Delhi → Dubai')
   await page.waitForSelector('[role=dialog]')

@@ -25,7 +25,7 @@ const hasSidebar = () => page.evaluate(() => { const a = document.querySelector(
 const clickBtn = (t) => page.evaluate((x) => { const b = [...document.querySelectorAll('header button')].find((e) => e.textContent.trim().startsWith(x)); b?.click(); return !!b }, t)
 
 await step('agent: top menu by default', async () => {
-  await login('coastal@demo.m4t')
+  await login('coastal@eventgaruda.com')
   await page.goto(BASE + '/app', { waitUntil: 'networkidle0' })
   if (await hasSidebar()) throw new Error('sidebar shown')
   const labels = await page.evaluate(() => [...document.querySelectorAll('header a, header button')].map((e) => e.textContent.trim()).filter(Boolean))
@@ -63,7 +63,7 @@ await step('agent: switch to the left sidebar (remembered)', async () => {
   if (await hasSidebar()) throw new Error('back to top failed')
 })
 await step('admin: top menu with drop-downs, sets default to sidebar', async () => {
-  const t = await login('admin@marketplace4travel.com', 'Admin@1234')
+  const t = await login('admin@eventgaruda.com', 'Admin@1234')
   await page.goto(BASE + '/admin', { waitUntil: 'networkidle0' })
   if (await hasSidebar()) throw new Error('sidebar shown')
   if (!(await clickBtn('Marketplace'))) throw new Error('no Marketplace')
@@ -82,17 +82,17 @@ await step('admin: top menu with drop-downs, sets default to sidebar', async () 
   await put
   const d = await (await fetch(`${BASE}/api/ui`, { headers: { Authorization: `Bearer ${t}` } })).json()
   if (d.menuLayout !== 'side') throw new Error(JSON.stringify(d))
-  await login('buyer@demo.m4t')
+  await login('buyer@eventgaruda.com')
   await page.goto(BASE + '/app', { waitUntil: 'networkidle0' })
   if (!(await hasSidebar())) throw new Error('default not applied')
-  const r = await fetch(`${BASE}/api/ui`, { method: 'PUT', headers: { Authorization: `Bearer ${tokens['buyer@demo.m4t']}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ menuLayout: 'top' }) })
+  const r = await fetch(`${BASE}/api/ui`, { method: 'PUT', headers: { Authorization: `Bearer ${tokens['buyer@eventgaruda.com']}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ menuLayout: 'top' }) })
   if (r.status !== 403) throw new Error(`buyer PUT ${r.status}`)
   const r2 = await fetch(`${BASE}/api/ui`, { method: 'PUT', headers: { Authorization: `Bearer ${t}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ menuLayout: 'top' }) })
   if (!r2.ok) throw new Error('reset failed')
 })
 await step('phone: bottom tabs, no top menu', async () => {
   await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true })
-  await login('coastal@demo.m4t')
+  await login('coastal@eventgaruda.com')
   await page.goto(BASE + '/app', { waitUntil: 'networkidle0' })
   const vis = await page.evaluate(() => ({ tabs: getComputedStyle(document.querySelector('nav[aria-label=Main]')).display !== 'none', w: document.documentElement.scrollWidth }))
   if (!vis.tabs || vis.w > 391) throw new Error(JSON.stringify(vis))

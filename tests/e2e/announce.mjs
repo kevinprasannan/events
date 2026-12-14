@@ -9,9 +9,9 @@ const check = (n, ok, info) => { console.log((ok ? 'OK   ' : 'FAIL ') + n + (ok 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const call = async (m, path, t, body) => { const r = await fetch(B + '/api' + path, { method: m, headers: { 'Content-Type': 'application/json', ...(t ? { Authorization: 'Bearer ' + t } : {}) }, body: body ? JSON.stringify(body) : undefined }); const x = await r.text(); return x ? JSON.parse(x) : null }
 const login = async (i, pw = 'Demo@1234') => (await call('POST', '/auth/login', null, { identifier: i, password: pw })).token
-const admin = await login('admin@marketplace4travel.com', 'Admin@1234')
-const seller = await login('test.premiumplusapi@test.m4t')
-const buyer = await login('test.basic@test.m4t')
+const admin = await login('admin@eventgaruda.com', 'Admin@1234')
+const seller = await login('networkapi@eventgaruda.com')
+const buyer = await login('starter@eventgaruda.com')
 const sellerId = (await call('GET', '/auth/me', seller)).id
 await call('PUT', '/deal-feed/mute', buyer, { all: false, sellers: [] })
 await call('POST', `/admin/deals/accounts/${sellerId}/adjust`, admin, { amount: 200, note: 'e2e' })

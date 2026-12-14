@@ -34,7 +34,7 @@ def D(d): return d.isoformat()
 def notes(t): return call('GET', '/notifications?take=100', t)[1]['items']
 
 
-seller = login('test.premiumplusapi@test.m4t'); buyer = login('test.basic@test.m4t'); admin = login('admin@marketplace4travel.com', 'Admin@1234')
+seller = login('networkapi@eventgaruda.com'); buyer = login('starter@eventgaruda.com'); admin = login('admin@eventgaruda.com', 'Admin@1234')
 today = dt.date.today()
 # ---- 0. settings ----
 st, v = call('GET', '/admin/listing-expiry', admin)

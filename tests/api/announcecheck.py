@@ -20,9 +20,9 @@ def call(method, path, token=None, body=None):
         except Exception: return e.code, t
 def login(i, pw='Demo@1234'): return call('POST', '/auth/login', body={'identifier': i, 'password': pw})[1]['token']
 
-admin = login('admin@marketplace4travel.com', 'Admin@1234')
-seller = login('test.premiumplusapi@test.m4t')
-buyer = login('test.basic@test.m4t')
+admin = login('admin@eventgaruda.com', 'Admin@1234')
+seller = login('networkapi@eventgaruda.com')
+buyer = login('starter@eventgaruda.com')
 me = lambda t: call('GET', '/auth/me', t)[1]
 seller_id, buyer_id = me(seller)['id'], me(buyer)['id']
 
@@ -49,7 +49,7 @@ if len(fresh) >= 2: a, b = fresh[0], fresh[1]
 
 body = {'inventoryId': a['id'], 'level': 'handshake', 'places': None, 'pastBuyersOnly': False, 'email': False, 'whatsApp': False, 'message': 'Better deal: 10 seats released, instant confirmation.', 'days': 5}
 st, pv = call('POST', '/announcements/preview', seller, body)
-check('preview: handshake agents counted (Test Agency - Basic among them)', st == 200 and pv['recipients'] >= 1, pv)
+check('preview: handshake agents counted (Test Agency - Starter among them)', st == 200 and pv['recipients'] >= 1, pv)
 free_before = pv['freeLeft']
 if free_before == 0:
     # make sure the seller can pay

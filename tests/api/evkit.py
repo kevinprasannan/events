@@ -1,8 +1,8 @@
 """Shared event helpers for the API suites (EventGaruda is events only).
 
 The demo data always has three events (also with sample data off):
-  COMEDY  "The Big Laugh Tour: Stand-up Comedy Night"  Skyline (INR, Online, open network; buyer@demo.m4t has a handshake, credit 5,00,000)
-  FEST    "Sunset Beats Festival 2026, Vagator"         Coastal (INR; standing + tables; buyer@demo.m4t's handshake is still pending)
+  COMEDY  "The Big Laugh Tour: Stand-up Comedy Night"  Skyline (INR, Online, open network; buyer@eventgaruda.com has a handshake, credit 5,00,000)
+  FEST    "Sunset Beats Festival 2026, Vagator"         Coastal (INR; standing + tables; buyer@eventgaruda.com's handshake is still pending)
   SUMMIT  "Travel Tech Summit Dubai 2026"               Desert Rose (AED)
 
     import evkit as ev

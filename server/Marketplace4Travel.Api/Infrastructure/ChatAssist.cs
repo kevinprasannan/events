@@ -131,7 +131,7 @@ public class AdminChatService(AppDbContext db, KnowledgeService kb)
         }
         if (!howTo && Has("sign up", "signup", "signed up", "new agenc", "registration", "registered", "approve", "approval", "waiting") && (figures || Has("new agenc", "waiting for approval", "to approve", "pending approval")))
         {
-            var u = db.Users.AsNoTracking().Where(x => x.Role == UserRole.Agent && !x.Email.EndsWith("@platform.m4t"));
+            var u = db.Users.AsNoTracking().Where(x => x.Role == UserRole.Agent && !x.Email.EndsWith("@platform.test"));
             var newOnes = await u.Where(x => x.CreatedAt >= since).OrderByDescending(x => x.CreatedAt).Select(x => new { x.Id, x.AgencyName, x.City, x.Status }).Take(8).ToListAsync();
             var waiting = await u.CountAsync(x => x.Status == AccountStatus.Pending);
             return new($"New agencies {period}: {newOnes.Count}{(newOnes.Count > 0 ? ": " + string.Join(", ", newOnes.Select(n => $"{n.AgencyName} ({n.City})")) : "")}. {waiting} waiting for approval.",

@@ -33,7 +33,7 @@ def step(t): print(f'\n--- {t}')
 def login(e, p='Demo@1234'): return call('POST', '/auth/login', b={'identifier': e, 'password': p})[1]['token']
 
 
-sky, known, stranger, coastal = login('skyline@demo.m4t'), login('buyer@demo.m4t'), login('globe@demo.m4t'), login('coastal@demo.m4t')
+sky, known, stranger, coastal = login('skyline@eventgaruda.com'), login('buyer@eventgaruda.com'), login('globe@eventgaruda.com'), login('coastal@eventgaruda.com')
 d = date.today()
 
 step('1. The seller publishes one listing to the Marketplace, with a price for each kind of buyer')
@@ -57,7 +57,7 @@ step('2. Who sees which price')
 st, k = call('GET', f'/marketplace/{iid}', known)
 check('known buyer (Wanderlust, handshake) sees the Handshake price 1200, instant on credit', st == 200 and k['price'] == 1200 and k['access'] == 'connected' and k['priceTier'] == 'Handshake', (st, k.get('price'), k.get('access'), k.get('priceTier')))
 st, s = call('GET', f'/marketplace/{iid}', stranger)
-check('unknown buyer (Globe Trotters, no handshake) sees the Open price 1300 and can send a request', st == 200 and s['price'] == 1300 and s['priceTier'] == 'Open' and s['canRequest'], (st, s.get('price'), s.get('priceTier'), s.get('canRequest')))
+check('unknown buyer (Globe Event Tickets, no handshake) sees the Open price 1300 and can send a request', st == 200 and s['price'] == 1300 and s['priceTier'] == 'Open' and s['canRequest'], (st, s.get('price'), s.get('priceTier'), s.get('canRequest')))
 
 step('3. Known buyer books: confirmed at once on the handshake credit account')
 conn = next(c for c in call('GET', '/connections?role=suppliers', known)[1] if c['seller']['agencyName'].startswith('Skyline'))

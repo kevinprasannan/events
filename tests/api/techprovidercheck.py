@@ -29,7 +29,7 @@ def admin_titles():
     items = n.get('items', n) if isinstance(n, dict) else n
     return [x.get('title', '') + ' ' + x.get('message', '') for x in items]
 
-coastal, globe, admin = login('coastal@demo.m4t'), login('globe@demo.m4t'), login('admin@marketplace4travel.com', 'Admin@1234')
+coastal, globe, admin = login('coastal@eventgaruda.com'), login('globe@eventgaruda.com'), login('admin@eventgaruda.com', 'Admin@1234')
 goa = next(i for i in call('GET', '/inventory', coastal)[1] if i['title'].startswith(ev.FEST))
 st, bk = call('POST', '/bookings', globe, ev.booking(globe, goa['id'], 1, names=['Tech Check'], phone='9000000001', customer='Tech Check', payDirect=True))
 assert st == 200, (st, bk)

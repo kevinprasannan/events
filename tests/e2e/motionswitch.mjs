@@ -7,7 +7,7 @@ const fails = []
 const check = (n, ok, info) => { console.log((ok ? 'OK   ' : 'FAIL ') + n + (ok ? '' : `  -> ${JSON.stringify(info)}`)); if (!ok) fails.push(n) }
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const login = async (u, pw) => (await (await fetch(`${base}/api/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identifier: u, password: pw }) })).json()).token
-const admin = await login('admin@marketplace4travel.com', 'Admin@1234')
+const admin = await login('admin@eventgaruda.com', 'Admin@1234')
 const H = { 'Content-Type': 'application/json', Authorization: 'Bearer ' + admin }
 const before = await (await fetch(`${base}/api/ui`, { headers: H })).json()
 check('admin default has arrow (on by default)', before.arrow === 'on' || before.arrow === 'off', before)
@@ -15,7 +15,7 @@ const offAll = { arrow: 'off', motion: 'off', celeSales: 'off', celeRegion: 'off
 const saved = await (await fetch(`${base}/api/ui`, { method: 'PUT', headers: H, body: JSON.stringify({ ...before, ...offAll }) })).json()
 check('admin can save every switch off for everyone', Object.keys(offAll).every((k) => saved[k] === 'off'), saved)
 await fetch(`${base}/api/ui`, { method: 'PUT', headers: H, body: JSON.stringify(before) })
-const token = await login('test.premiumplusapi@test.m4t', 'Demo@1234')
+const token = await login('networkapi@eventgaruda.com', 'Demo@1234')
 const br = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true })
 const p = await br.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message))
 await p.setViewport({ width: 1440, height: 900 })

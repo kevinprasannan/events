@@ -17,10 +17,10 @@ check('sign-up without a business type is refused', st === 400 && /kind of busin
 ;[st, r] = await post('/auth/register', { ...base, businessType: 'Venue', agencyName: `Hall ${n}`, email: `venue${n}@type.test`, phone: `+91 97${String(n).padStart(8, '0')}` })
 check('sign-up as a venue is accepted', st === 200 || st === 202, [st, r?.message])
 
-const admin = (await login('admin@marketplace4travel.com', 'Admin@1234')).token
-const orgLogin = await login('test.premiumplusapi@test.m4t', 'Demo@1234')
+const admin = (await login('admin@eventgaruda.com', 'Admin@1234')).token
+const orgLogin = await login('networkapi@eventgaruda.com', 'Demo@1234')
 const org = orgLogin.token
-const agency = (await login('test.basic@test.m4t', 'Demo@1234')).token
+const agency = (await login('starter@eventgaruda.com', 'Demo@1234')).token
 check('demo: the event seller is an organiser', orgLogin.user?.businessType === 'Organiser', orgLogin.user?.businessType)
 const venues = await get('/admin/users?type=Venue&q=' + encodeURIComponent(`Hall ${n}`), admin)
 check('the venue sign-up was saved as a venue', venues.items?.length === 1, venues.items?.map((u) => u.businessType))

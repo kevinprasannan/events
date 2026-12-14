@@ -9,8 +9,8 @@ const check = (n, ok, info) => { console.log((ok ? 'OK   ' : 'FAIL ') + n + (ok 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const login = async (i, p = 'Demo@1234') => (await (await fetch(B + '/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identifier: i, password: p }) })).json()).token
 let karan
-for (let i = 0; i < 60 && !karan; i++) { karan = await login('karan@staff.m4t'); if (!karan) await wait(5000) }
-const sky = await login('skyline@demo.m4t')
+for (let i = 0; i < 60 && !karan; i++) { karan = await login('karan@eventgaruda.com'); if (!karan) await wait(5000) }
+const sky = await login('skyline@eventgaruda.com')
 
 const br = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true })
 const p = await br.newPage(); const errors = []

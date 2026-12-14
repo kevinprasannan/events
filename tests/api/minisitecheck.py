@@ -1,6 +1,6 @@
 """Mini-sites (2 Dec 2026): one seller's small website for an event (closes by itself after the event, then the address is released) or
 for its own products; /e/{address} + subdomain + own domain; each listing books here, on the seller's own site (link) or by enquiry;
-add-on with admin settings (free now, price later). Normal API with sample data (Test Agency - Premium Plus API sells the "ALL - …" listings).
+add-on with admin settings (free now, price later). Normal API with sample data (Test Agency - Network API sells the "ALL - …" listings).
 Usage: python tests/api/minisitecheck.py   (M4T_API for another address). Puts the admin settings back.
 """
 import json, os, sys, time, urllib.request as u, urllib.error
@@ -25,9 +25,9 @@ def login(e, p='Demo@1234'):
     st, r = call('POST', '/auth/login', b={'identifier': e, 'password': p})
     return r['token'] if st == 200 else sys.exit(f'login {e}: {st} {r}')
 
-admin = login('admin@marketplace4travel.com', 'Admin@1234')
-seller = login('test.premiumplusapi@test.m4t')
-buyer = login('buyer@demo.m4t')
+admin = login('admin@eventgaruda.com', 'Admin@1234')
+seller = login('networkapi@eventgaruda.com')
+buyer = login('buyer@eventgaruda.com')
 st, original = call('GET', '/admin/mini-sites', admin)
 check('admin reads mini-sites + settings (on; prices are placeholders)', st == 200 and original['settings']['enabled'] and 'freeDays' in original['settings'], (st, original if st != 200 else original['settings']))
 S0 = original['settings']

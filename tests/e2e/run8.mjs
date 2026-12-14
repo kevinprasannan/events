@@ -29,7 +29,7 @@ async function login(id, pw = 'Demo@1234') {
 }
 
 await step('owner: My Portal settings', async () => {
-  await login('buyer@demo.m4t')
+  await login('buyer@eventgaruda.com')
   await page.goto(`${BASE}/app/my-portal`, { waitUntil: 'networkidle0' })
   await waitText('Portal add-on active'); await waitText('Sub-agents (B2B)')
   await shot('c1-my-portal', true)
@@ -56,7 +56,7 @@ await step('portal website: traveller books and pays', async () => {
 })
 await step('portal website: sub-agent login + credit booking', async () => {
   await page.goto(`${BASE}/p/wanderlust/login`, { waitUntil: 'networkidle0' })
-  await type('Email', 'subagent@demo.m4t'); await type('Password', 'Demo@1234')
+  await type('Email', 'subagent@eventgaruda.com'); await type('Password', 'Demo@1234')
   await clickText('button', 'Log in')
   await waitText('Welcome back, Priya')
   await page.evaluate(() => [...document.querySelectorAll('a')].find((a) => a.textContent.includes('Rohtang'))?.click())
@@ -70,17 +70,17 @@ await step('portal website: sub-agent login + credit booking', async () => {
   await waitText('My bookings'); await shot('c7-subagent-list')
 })
 await step('owner sees orders with margin', async () => {
-  await login('buyer@demo.m4t')
+  await login('buyer@eventgaruda.com')
   await page.goto(`${BASE}/app/my-portal?tab=orders`, { waitUntil: 'networkidle0' })
   await waitText('Your margin'); await shot('c8-orders')
 })
 await step('partner API page', async () => {
-  await login('skyline@demo.m4t')
+  await login('skyline@eventgaruda.com')
   await page.goto(`${BASE}/app/partner-api`, { waitUntil: 'networkidle0' })
   await waitText('TravelBox Portal'); await shot('c9-partner-api', true)
 })
 await step('admin portals page', async () => {
-  await login('admin@marketplace4travel.com', 'Admin@1234')
+  await login('admin@eventgaruda.com', 'Admin@1234')
   await page.goto(`${BASE}/admin/portals`, { waitUntil: 'networkidle0' })
   await waitText('Wanderlust Holidays'); await shot('c10-admin-portals', true)
 })

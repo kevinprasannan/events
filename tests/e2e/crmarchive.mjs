@@ -8,7 +8,7 @@ const fails = []
 const check = (n, ok, info) => { console.log((ok ? 'OK   ' : 'FAIL ') + n + (ok ? '' : `  -> ${JSON.stringify(info)}`)); if (!ok) fails.push(n) }
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const login = async (id) => (await (await fetch(B + '/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identifier: id, password: 'Demo@1234' }) })).json()).token
-const tok = await login('test.premiumplusapi@test.m4t')
+const tok = await login('networkapi@eventgaruda.com')
 const H = { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }
 // a won lead to archive
 const made = await (await fetch(B + '/api/crm/leads', { method: 'POST', headers: H, body: JSON.stringify({ title: 'E2E archive lead', contactName: 'Arun', contactPhone: '+91 90000 22222', source: 'Phone', currency: 'INR', priority: 2, tags: [] }) })).json()

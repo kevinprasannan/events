@@ -9,8 +9,8 @@ const fails = []
 const check = (n, ok, info) => { console.log((ok ? 'OK   ' : 'FAIL ') + n + (ok ? '' : `  -> ${JSON.stringify(info)}`)); if (!ok) fails.push(n) }
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const login = async (id, pw) => (await (await fetch(B + '/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identifier: id, password: pw }) })).json()).token
-const sup = await login('admin@marketplace4travel.com', 'Admin@1234')
-const agent = await login('skyline@demo.m4t', 'Demo@1234')
+const sup = await login('admin@eventgaruda.com', 'Admin@1234')
+const agent = await login('skyline@eventgaruda.com', 'Demo@1234')
 const email = `uploads.fin.${Date.now()}@mp4.test`
 await fetch(B + '/api/admin/team', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + sup }, body: JSON.stringify({ firstName: 'Fin', lastName: 'Up', email, phone: '9' + String(Date.now()).slice(-9), password: 'Finance@1234', role: 'Finance' }) })
 const fin = await login(email, 'Finance@1234')

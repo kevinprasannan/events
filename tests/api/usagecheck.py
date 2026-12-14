@@ -20,8 +20,8 @@ def call(method, path, token=None, body=None):
         except Exception: return e.code, t
 def login(i, pw='Demo@1234'): return call('POST', '/auth/login', body={'identifier': i, 'password': pw})[1]['token']
 
-admin = login('admin@marketplace4travel.com', 'Admin@1234')
-seller = login('test.premiumplusapi@test.m4t')
+admin = login('admin@eventgaruda.com', 'Admin@1234')
+seller = login('networkapi@eventgaruda.com')
 sid = call('GET', '/auth/me', seller)[1]['id']
 
 check('agency refused', call('GET', '/admin/agency-usage', seller)[0] == 403)
@@ -33,11 +33,11 @@ check('subscriptions + advertising dimensions', all(k in f for k in ['paid_plan'
 check('ads on + ads off = every agency', f['ads_on']['agencies'] + f['ads_off']['agencies'] == r['agencies'], (f['ads_on'], f['ads_off']))
 check('paid plan = agencies not on Basic', f['paid_plan']['agencies'] == r['agencies'] - next(c['count'] for c in r['plans'] if c['key'] == 'Basic'))
 check('plan chips add up to the agencies', sum(p['count'] for p in r['plans']) == r['agencies'], r['plans'])
-check('no platform agencies', not any(x['email'].endswith('@platform.m4t') for x in r['rows']))
+check('no platform agencies', not any(x['email'].endswith('@platform.test') for x in r['rows']))
 check('listings: some agencies sell', f['listings']['agencies'] > 0 and f['listings']['total'] >= f['listings']['agencies'], f['listings'])
 check('suppliers: handshakes counted', f['suppliers']['agencies'] > 0, f['suppliers'])
 
-# Test Agency - Premium Plus API has staff logins and listings in the sample data
+# Test Agency - Network API has staff logins and listings in the sample data
 row = next((x for x in r['rows'] if x['id'] == sid), None)
 check('seller row with staff + listings + buyers', row and row['v'].get('staff', 0) >= 1 and row['v'].get('listings', 0) >= 10 and row['v'].get('buyers', 0) >= 1, row and row['v'])
 

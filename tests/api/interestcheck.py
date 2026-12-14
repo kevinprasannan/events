@@ -21,7 +21,7 @@ def call(method, path, token=None, b=None):
         except Exception: return e.code, t
 def login(i, pw='Demo@1234'): return call('POST', '/auth/login', b={'identifier': i, 'password': pw})[1]['token']
 
-admin = login('admin@marketplace4travel.com', 'Admin@1234')
+admin = login('admin@eventgaruda.com', 'Admin@1234')
 view = call('GET', '/admin/signup-interest', admin)[1]
 orig = view['settings']
 check('admin saves settings (14-day trial on Premium)', call('PUT', '/admin/signup-interest/settings', admin, {**orig, 'enabled': True, 'wantsRequired': True, 'trialDays': 14, 'trialPlans': ['BasicPlus', 'Premium', 'PremiumPlus']})[0] == 200)
@@ -71,7 +71,7 @@ check('Agents line: reseller "Resells events", not ready', br.get(str(u2['id']),
 st, ag = call('GET', f"/admin/signup-interest/agency/{u['id']}", admin)
 check('agency panel: wanted + now', st == 200 and ag['interest']['wants'] == 'sell' and ag['now']['plan'] == 'Premium' and ag['trialActive'], ag)
 check('agency panel: website wanted, not using; products wanted listed', any(n['key'] == 'website' and n['wanted'] and n['using'] is False for n in ag.get('needs', [])) and [p['key'] for p in ag.get('products', []) if p['wanted']] == ['Event'], ag.get('needs'))
-check('agency panel: agencies refused', call('GET', f"/admin/signup-interest/agency/{u['id']}", login('buyer@demo.m4t'))[0] == 403)
+check('agency panel: agencies refused', call('GET', f"/admin/signup-interest/agency/{u['id']}", login('buyer@eventgaruda.com'))[0] == 403)
 
 # the agency's own view (log in after confirming)
 call('POST', f"/admin/users/{u['id']}/confirm-email", admin)
@@ -85,7 +85,7 @@ if st == 200:
 else:
     check('agency can log in to see its nudge', False, (st, lg))
 
-check('agency refused on the admin list', call('GET', '/admin/signup-interest', login('buyer@demo.m4t'))[0] == 403)
+check('agency refused on the admin list', call('GET', '/admin/signup-interest', login('buyer@eventgaruda.com'))[0] == 403)
 call('PUT', '/admin/signup-interest/settings', admin, orig)
 print('\n' + (f'{len(fails)} FAILED: {", ".join(fails)}' if fails else 'ALL OK'))
 sys.exit(1 if fails else 0)

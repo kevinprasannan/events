@@ -564,7 +564,7 @@ public class GiftCardsController(GiftCardService svc, AppDbContext db) : Control
     {
         var me = User.UserId();
         var mine = await db.Connections.AsNoTracking().Where(c => c.SellerId == me && c.Status == ConnectionStatus.Accepted).Select(c => c.BuyerId).ToListAsync();
-        var query = db.Users.AsNoTracking().Where(u => u.Role == UserRole.Agent && u.Status == AccountStatus.Active && u.Id != me && !u.Email.EndsWith("@platform.m4t"));
+        var query = db.Users.AsNoTracking().Where(u => u.Role == UserRole.Agent && u.Status == AccountStatus.Active && u.Id != me && !u.Email.EndsWith("@platform.test"));
         if (!string.IsNullOrWhiteSpace(q)) query = query.Where(u => u.AgencyName.Contains(q) || u.Email.Contains(q) || u.City!.Contains(q));
         else query = query.Where(u => mine.Contains(u.Id));
         return (await query.OrderBy(u => u.AgencyName).Take(30).Select(u => new { u.Id, u.AgencyName, u.City }).ToListAsync())
@@ -590,7 +590,7 @@ public class GiftCardsController(GiftCardService svc, AppDbContext db) : Control
     public Task<GiftCardDto> AdminCancel(int id, [FromBody] GiftReasonRequest r) => svc.CancelAsync(-1, id, r.Reason);
     [HttpGet("/api/admin/gift-cards/agencies"), Authorize(Roles = nameof(UserRole.Admin))]
     public async Task<List<GiftAgencyPick>> AdminAgencies([FromQuery] string? q) =>
-        (await db.Users.AsNoTracking().Where(u => u.Role == UserRole.Agent && u.Status == AccountStatus.Active && !u.Email.EndsWith("@platform.m4t") && (q == null || u.AgencyName.Contains(q) || u.Email.Contains(q)))
+        (await db.Users.AsNoTracking().Where(u => u.Role == UserRole.Agent && u.Status == AccountStatus.Active && !u.Email.EndsWith("@platform.test") && (q == null || u.AgencyName.Contains(q) || u.Email.Contains(q)))
             .OrderBy(u => u.AgencyName).Take(30).Select(u => new { u.Id, u.AgencyName, u.City }).ToListAsync()).Select(u => new GiftAgencyPick(u.Id, u.AgencyName, u.City, false)).ToList();
 }
 

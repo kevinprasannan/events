@@ -38,9 +38,9 @@ def upload(t, doc_type):
     return call('POST', '/trust/documents', t, raw=body, ctype=f'multipart/form-data; boundary={bnd}')
 
 
-admin = login('admin@marketplace4travel.com', 'Admin@1234')
-buyer = login('buyer@demo.m4t'); coastal = login('coastal@demo.m4t'); city = login('citytours@demo.m4t')
-tp = login('test.premiumplus@test.m4t')   # live-like test agency: not verified
+admin = login('admin@eventgaruda.com', 'Admin@1234')
+buyer = login('buyer@eventgaruda.com'); coastal = login('coastal@eventgaruda.com'); city = login('cityshows@eventgaruda.com')
+tp = login('network@eventgaruda.com')   # live-like test agency: not verified
 FULL = dict(description='An evening of live music with three bands, food stalls and a late-night DJ set.', cancellationPolicy='Full refund up to 7 days before the show.',
             inclusions='Entry, one drink', images=['https://example.com/concert.jpg'])
 tpl = ev.create(tp, 'TEST - Trust check concert night', event=ev.event_info(city='Chennai'), **FULL)
@@ -56,7 +56,7 @@ st, card = call('GET', '/trust', coastal)
 check('seller scorecard with five checks', st == 200 and {c['key'] for c in card['checks']} >= {'background', 'agility', 'content', 'sla', 'refunds'}, card.get('checks') if st == 200 else card)
 check('demo seller verified, Verified badge', card['status'] == 'Verified' and 'Verified' in card['badges']['badges'], card['badges'])
 st, page = call('GET', '/marketplace?pageSize=60', buyer)
-item = next(i for i in page['items'] if i['seller']['agencyName'] == 'Coastal Holidays')
+item = next(i for i in page['items'] if i['seller']['agencyName'] == 'Coastal Beach Festivals')
 check('marketplace items carry seller trust badges', item.get('trust') and item['trust']['verified'], item.get('trust'))
 st, page2 = call('GET', '/marketplace?pageSize=60&verifiedOnly=true', buyer)
 check('verified-only filter hides the unverified test agency', not any(i['seller']['agencyName'].startswith('Test Agency') for i in page2['items']) and any(i['seller']['agencyName'].startswith('Test Agency') for i in page['items']),
@@ -66,7 +66,7 @@ check('verified-only filter hides the unverified test agency', not any(i['seller
 st, s2 = call('PUT', '/admin/trust/settings', admin, {**s, 'enabled': True})
 check('admin switches the gate on', st == 200 and s2['enabled'], s2)
 st, page = call('GET', '/marketplace?pageSize=60', buyer)
-check('unverified supplier\'s listings leave the open Marketplace', not any(i['seller']['agencyName'] == 'Test Agency - Premium Plus' for i in page['items']), [i['seller']['agencyName'] for i in page['items']])
+check('unverified supplier\'s listings leave the open Marketplace', not any(i['seller']['agencyName'] == 'Test Agency - Network' for i in page['items']), [i['seller']['agencyName'] for i in page['items']])
 st, tcard = call('GET', '/trust', tp)
 bg = next(c for c in tcard['checks'] if c['key'] == 'background')
 check('test agency sees why: background check blocking', bg['blocking'] and tcard['holdReason'] and 'not verified' in tcard['holdReason'], (bg, tcard['holdReason']))
@@ -88,14 +88,14 @@ check('admin can open the document', st == 200 and isinstance(r, bytes) and r.st
 st, r = call('POST', '/trust/submit', tp)
 check('sent for verification', st == 200 and r['status'] == 'Pending', r.get('status') if st == 200 else r)
 st, q = call('GET', '/admin/trust/sellers?filter=pending', admin)
-row = next((x for x in q if x['agency'] == 'Test Agency - Premium Plus'), None)
+row = next((x for x in q if x['agency'] == 'Test Agency - Network'), None)
 check('admin queue lists it', row is not None, q)
 st, r = call('POST', f"/admin/trust/sellers/{row['userId']}/decide", admin, {'approve': False, 'note': None})
 check('reject needs a reason', st == 400, r)
 st, r = call('POST', f"/admin/trust/sellers/{row['userId']}/decide", admin, {'approve': True, 'note': 'Documents match'})
 check('admin approves: verified', st == 200 and r['status'] == 'Verified' and not r['holdReason'], (r.get('status'), r.get('holdReason')))
 st, page = call('GET', '/marketplace?pageSize=60', buyer)
-check('verified supplier\'s listings back on the Marketplace', any(i['seller']['agencyName'] == 'Test Agency - Premium Plus' for i in page['items']), None)
+check('verified supplier\'s listings back on the Marketplace', any(i['seller']['agencyName'] == 'Test Agency - Network' for i in page['items']), None)
 
 # ---------- Content gate ----------
 st, full = call('GET', f"/inventory/{tpl['id']}", tp)
@@ -173,7 +173,7 @@ else:
 
 # ---------- SLA and reviews shown to buyers (offline / request listings) ----------
 st, page = call('GET', '/marketplace?pageSize=60', buyer)
-ci = next(i for i in page['items'] if i['seller']['agencyName'] == 'Coastal Holidays')
+ci = next(i for i in page['items'] if i['seller']['agencyName'] == 'Coastal Beach Festivals')
 check('listing trust includes SLA and response figures', 'slaScore' in ci['trust'] and 'responseScore' in ci['trust'], ci['trust'])
 st, sr = call('POST', '/search/events', buyer, {})
 offers = sr['events']
@@ -183,7 +183,7 @@ check('seller reviews readable by agents (names hidden)', st == 200 and rv['revi
 
 # ---------- Admin overview ----------
 st, all_ = call('GET', '/admin/trust/sellers', admin)
-check('admin sees every supplier with scores', st == 200 and any(x['agency'] == 'Coastal Holidays' and x['trustScore'] > 0 for x in all_), all_[:2])
+check('admin sees every supplier with scores', st == 200 and any(x['agency'] == 'Coastal Beach Festivals' and x['trustScore'] > 0 for x in all_), all_[:2])
 st, r = call('GET', '/admin/trust/settings', coastal)
 check('agents cannot open trust settings', st == 403, st)
 call('PUT', '/admin/trust/settings', admin, {**s2, 'enabled': False})

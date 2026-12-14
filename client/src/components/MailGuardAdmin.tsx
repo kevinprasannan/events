@@ -144,7 +144,7 @@ function BoxEditor({ box, g, onClose, onSaved }: { box: Box | null; g: Guard; on
           <label className="mt-6 flex items-center gap-2 text-sm"><input type="checkbox" className="size-4 accent-brand" checked={f.useSsl} onChange={(e) => setF({ ...f, useSsl: e.target.checked })} /> Secure connection (TLS / SSL)</label>
           <Input label="Login (user name)" value={f.user} onChange={(e) => setF({ ...f, user: e.target.value })} autoComplete="off" />
           <Input label="Password" type="password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} placeholder={box?.passwordSet ? '•••••••• (saved; type to change)' : 'App password'} autoComplete="new-password" />
-          <Input label="Send from (address)" value={f.from} onChange={(e) => setF({ ...f, from: e.target.value })} placeholder="alerts2@marketplace4travel.com" required />
+          <Input label="Send from (address)" value={f.from} onChange={(e) => setF({ ...f, from: e.target.value })} placeholder="alerts2@eventgaruda.com" required />
           <Input label="Sender name" value={f.fromName} onChange={(e) => setF({ ...f, fromName: e.target.value })} />
         </>)}
         <fieldset className="sm:col-span-2">

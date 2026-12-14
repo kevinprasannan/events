@@ -277,7 +277,7 @@ public class RewardService(AppDbContext db, NotificationService notify, MessageQ
         var done = (await db.RewardGrants.AsNoTracking().Where(g => g.RuleId != null && g.BookingId != null && bids.Contains(g.BookingId.Value))
             .GroupBy(g => new { g.RuleId, g.BookingId }).Select(g => new { g.Key.RuleId, g.Key.BookingId, N = g.Count() }).ToListAsync(ct))
             .ToDictionary(x => (x.RuleId!.Value, x.BookingId!.Value), x => x.N);
-        var platform = (await db.Users.AsNoTracking().Where(u => u.Email.EndsWith("@platform.m4t")).Select(u => u.Id).ToListAsync(ct)).ToHashSet();
+        var platform = (await db.Users.AsNoTracking().Where(u => u.Email.EndsWith("@platform.test")).Select(u => u.Id).ToListAsync(ct)).ToHashSet();
         var given = 0;
         foreach (var rule in rules)
         {

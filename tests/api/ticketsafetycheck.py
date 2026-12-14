@@ -26,8 +26,8 @@ def upload(t, tag):
     r = u.Request(B + '/tickets/upload', method='POST', data=body, headers={'Content-Type': f'multipart/form-data; boundary={bnd}', 'Authorization': 'Bearer ' + t})
     with u.urlopen(r, timeout=20) as res: return json.loads(res.read())['fileId']
 
-sky, coastal, globe, desert = login('skyline@demo.m4t'), login('coastal@demo.m4t'), login('globe@demo.m4t'), login('desert@demo.m4t')
-admin = login('admin@marketplace4travel.com', 'Admin@1234')
+sky, coastal, globe, desert = login('skyline@eventgaruda.com'), login('coastal@eventgaruda.com'), login('globe@eventgaruda.com'), login('desert@eventgaruda.com')
+admin = login('admin@eventgaruda.com', 'Admin@1234')
 show = (datetime.now(timezone.utc) + timedelta(days=6)).replace(microsecond=0).isoformat()
 n = [0]
 def ticket(t, title, **kw):
@@ -99,7 +99,7 @@ st, rep = call('POST', '/ticket-reports', None, {'listingId': folk['id'], 'event
 check('anyone (no login) can report a listing', st == 200 and rep['reference'].startswith('TRP'), (st, rep))
 st, reps = call('GET', '/admin/tickets/reports?status=Open', admin)
 rp = next((x for x in reps if x['reference'] == rep['reference']), None)
-check('admin sees the open report with the listing and seller', rp and rp['listingId'] == folk['id'] and rp['sellerName'] == 'Coastal Holidays', rp)
+check('admin sees the open report with the listing and seller', rp and rp['listingId'] == folk['id'] and rp['sellerName'] == 'Coastal Beach Festivals', rp)
 check('admin to-do lists it', any(i['key'] == f"a-ticketreport:{rp['id']}" for i in call('GET', '/todo', admin)[1]['items']))
 check('dismiss needs a reason', call('POST', f"/admin/tickets/reports/{rp['id']}/decide", admin, {'action': 'dismiss', 'note': '', 'blockWord': None})[0] == 400)
 check('agents cannot decide reports', call('POST', f"/admin/tickets/reports/{rp['id']}/decide", globe, {'action': 'remove', 'note': 'x', 'blockWord': None})[0] == 403)

@@ -28,8 +28,8 @@ def pay(t, endpoint, body):
     st, p = call('POST', '/payments/verify', t, {'paymentId': c['paymentId'], 'orderId': c['orderId'], 'gatewayPaymentId': 'pay_sim_' + str(c['paymentId']), 'signature': 'simulated-success'})
     return st, p
 
-admin = login('admin@marketplace4travel.com', 'Admin@1234')
-coastal = login('coastal@demo.m4t')
+admin = login('admin@eventgaruda.com', 'Admin@1234')
+coastal = login('coastal@eventgaruda.com')
 st, bs = call('GET', '/admin/deals/billing', admin)
 check('billing settings', st == 200 and bs['enabled'], (st, bs))
 fest = next(i for i in call('GET', '/inventory', coastal)[1] if i['title'].startswith(ev.FEST))

@@ -29,7 +29,7 @@ def check(name, ok, info=None):
 def login(e, p='Demo@1234'): return call('POST', '/auth/login', b={'identifier': e, 'password': p})[1]['token']
 
 
-sky, globe, buyer, coastal = login('skyline@demo.m4t'), login('globe@demo.m4t'), login('buyer@demo.m4t'), login('coastal@demo.m4t')
+sky, globe, buyer, coastal = login('skyline@eventgaruda.com'), login('globe@eventgaruda.com'), login('buyer@eventgaruda.com'), login('coastal@eventgaruda.com')
 items = call('GET', '/marketplace?pageSize=200', globe)[1]['items']
 offline = next(i for i in items if i['title'].startswith('DEL → GOI Group Block'))
 def req(t, qty=2):
@@ -37,7 +37,7 @@ def req(t, qty=2):
 b1, b2, b3 = req(globe), req(globe, 1), req(globe, 3)
 leads = call('GET', '/crm/leads', sky)[1]
 l1 = next((l for l in leads if l['bookingId'] == b1['id']), None)
-check('an incoming offline request becomes a lead for the supplier', l1 is not None and l1['kind'] == 'Incoming' and l1['stage'] == 'New' and l1['company'] == 'Globe Trotters' and l1['reference'] == b1['reference'], l1)
+check('an incoming offline request becomes a lead for the supplier', l1 is not None and l1['kind'] == 'Incoming' and l1['stage'] == 'New' and l1['company'] == 'Globe Event Tickets' and l1['reference'] == b1['reference'], l1)
 check('with a first follow-up set and the value', l1 and l1['nextFollowUpAt'] and l1['value'] == b1['totalAmount'], l1 and (l1['nextFollowUpAt'], l1['value']))
 gl = call('GET', '/crm/leads?kind=Outgoing', globe)[1]
 check('the buyer tracks it as its own outgoing request', any(l['bookingId'] == b1['id'] and l['kind'] == 'Outgoing' and l['company'].startswith('Skyline') for l in gl), [(l['title'], l['kind']) for l in gl])
@@ -92,13 +92,13 @@ st, csv = call('GET', '/crm/leads.csv', sky, raw=True)
 check('CSV export', st == 200 and b'Kind,Stage,Title' in csv, st)
 
 # Admin "Fill CRM sample data" (test servers): enquiries for the test agencies, once
-adm = login('admin@marketplace4travel.com', 'Admin@1234')
-st, r = call('POST', '/admin/crm-sample', login('coastal@demo.m4t'))
+adm = login('admin@eventgaruda.com', 'Admin@1234')
+st, r = call('POST', '/admin/crm-sample', login('coastal@eventgaruda.com'))
 check('only admin can fill CRM sample data', st == 403, st)
-before = call('GET', '/crm/summary', login('coastal@demo.m4t'))[1]['open']
+before = call('GET', '/crm/summary', login('coastal@eventgaruda.com'))[1]['open']
 st, r = call('POST', '/admin/crm-sample', adm)
 check('CRM sample data added for the test agencies', st == 200 and 'enquiries' in r['done'][0], (st, r))
-st, rep = call('GET', '/crm/report?days=90', login('coastal@demo.m4t'))
+st, rep = call('GET', '/crm/report?days=90', login('coastal@eventgaruda.com'))
 check('a test agency now has open, won and lost enquiries from many sources', rep['open'] >= before + 8 and rep['won'] >= 3 and rep['lost'] >= 2 and len(rep['bySource']) >= 5 and rep['overdue'] >= 1, rep)
 st, r = call('POST', '/admin/crm-sample', adm)
 check('only once per database', st == 400, st)

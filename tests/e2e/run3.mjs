@@ -27,7 +27,7 @@ async function login(id, pw = 'Demo@1234') {
 }
 
 await step('stranger sees price and sends booking request', async () => {
-  await login('globe@demo.m4t')
+  await login('globe@eventgaruda.com')
   await page.goto(`${BASE}/app/marketplace?category=Hotel`, { waitUntil: 'networkidle0' })
   await shot('r1-marketplace-prices')
   await clickText('a', 'Taj Fort Aguada')
@@ -44,7 +44,7 @@ await step('stranger sees price and sends booking request', async () => {
 })
 
 await step('seller sees request, contacts buyer, marks paid, issues ticket', async () => {
-  await login('coastal@demo.m4t')
+  await login('coastal@eventgaruda.com')
   await page.goto(`${BASE}/app/sales`, { waitUntil: 'networkidle0' })
   await clickText('tbody tr', 'Taj Fort Aguada')
   await page.waitForSelector('[role=dialog]')
@@ -68,7 +68,7 @@ await step('seller sees request, contacts buyer, marks paid, issues ticket', asy
 })
 
 await step('buyer sees confirmed + paid trip', async () => {
-  await login('globe@demo.m4t')
+  await login('globe@eventgaruda.com')
   await page.goto(`${BASE}/app/trips`, { waitUntil: 'networkidle0' })
   await waitText('Paid')
   await shot('r7-buyer-trips')

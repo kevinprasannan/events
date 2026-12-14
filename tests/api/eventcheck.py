@@ -28,7 +28,7 @@ def check(name, ok, info=None):
 def login(e, p='Demo@1234'): return call('POST', '/auth/login', b={'identifier': e, 'password': p})[1]['token']
 
 
-buyer, skyline, coastal, admin = login('buyer@demo.m4t'), login('skyline@demo.m4t'), login('coastal@demo.m4t'), login('admin@marketplace4travel.com', 'Admin@1234')
+buyer, skyline, coastal, admin = login('buyer@eventgaruda.com'), login('skyline@eventgaruda.com'), login('coastal@eventgaruda.com'), login('admin@eventgaruda.com', 'Admin@1234')
 items = call('GET', '/marketplace?pageSize=200', buyer)[1]['items']
 ev_items = [i for i in items if i['category'] == 'Event']
 check('the three demo events are on the marketplace', len(ev_items) == 3, [i['title'] for i in ev_items])

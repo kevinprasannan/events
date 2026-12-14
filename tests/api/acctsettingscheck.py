@@ -21,7 +21,7 @@ def check(name, ok, info=None):
     print(('OK   ' if ok else 'FAIL ') + name + ('' if ok else f'  -> {info}'))
     if not ok: fails.append(name)
 def login(i, pw='Demo@1234'): return call('POST', '/auth/login', b={'identifier': i, 'password': pw})[1]['token']
-seller = login('test.premiumplusapi@test.m4t'); buyer = login('test.basic@test.m4t'); admin = login('admin@marketplace4travel.com', 'Admin@1234')
+seller = login('networkapi@eventgaruda.com'); buyer = login('starter@eventgaruda.com'); admin = login('admin@eventgaruda.com', 'Admin@1234')
 far = '2030-12-31'
 today = dt.date.today()
 
@@ -48,7 +48,7 @@ st, r = call('POST', '/accounts/vouchers', seller, {'date': today.isoformat(), '
 check('locked books: a voucher on or before the lock date is refused', st == 400 and 'locked' in json.dumps(r).lower(), (st, r))
 check('locked books: a voucher in the locked period can\'t be deleted', call('DELETE', f"/accounts/vouchers/{v['id']}", seller)[0] == 400)
 call('PUT', '/accounts/settings', seller, {**saved, 'lockedUntil': None})
-check('a read-only staff login can\'t change the settings', call('PUT', '/accounts/settings', login('neha@staff.m4t'), saved)[0] == 403)
+check('a read-only staff login can\'t change the settings', call('PUT', '/accounts/settings', login('neha@eventgaruda.com'), saved)[0] == 403)
 
 # ---- switch off sales posting, then a new sale is not posted until switched on again ----
 call('PUT', '/accounts/settings', seller, {**saved, 'autoSales': False})

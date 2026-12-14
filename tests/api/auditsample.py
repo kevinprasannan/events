@@ -1,11 +1,11 @@
-"""Test helper for the audit log's IP signs (28 Nov 2026): on the local SQLite dev database, adds two logins for Test Agency - Basic,
+"""Test helper for the audit log's IP signs (28 Nov 2026): on the local SQLite dev database, adds two logins for Test Agency - Starter,
 one from a known Indian IP and a later one from a new data-centre IP in Germany, with their IP look-ups (Access & IP security normally fills
 them). Local development only. Usage: python tests/api/auditsample.py [path to marketplace4travel.dev.db]
 """
 import sqlite3, sys, datetime as dt
 db = sys.argv[1] if len(sys.argv) > 1 else 'server/Marketplace4Travel.Api/marketplace4travel.dev.db'
 c = sqlite3.connect(db)
-uid, name, email = c.execute("select Id, FirstName || ' ' || LastName, Email from Users where Email = 'test.basic@test.m4t'").fetchone()
+uid, name, email = c.execute("select Id, FirstName || ' ' || LastName, Email from Users where Email = 'starter@eventgaruda.com'").fetchone()
 now = dt.datetime.utcnow()
 def login(ip, mins):
     at = (now - dt.timedelta(minutes=mins)).strftime('%Y-%m-%d %H:%M:%S')

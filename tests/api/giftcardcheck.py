@@ -1,11 +1,11 @@
 """Gift cards & vouchers (owner, 2 Dec 2026: "gift card sales"; agencies to customers, suppliers to buyer agencies, MP4 to agencies;
 "not only gift card, food coupon voucher"; spent only with the issuer; counter / bulk; add-on free now).
-  1. Test Agency - Premium Plus API sells a customer gift card (money) at the counter: code, email sent, public card page, redeemed in parts;
+  1. Test Agency - Network API sells a customer gift card (money) at the counter: code, email sent, public card page, redeemed in parts;
      another agency can't look it up; more than the balance is refused.
   2. A food coupon (uses) sold in bulk: 3 codes in one batch; a use is taken; part uses refused.
-  3. A supplier card for an agency (Test Agency - Premium Plus): it holds it, sees it as usable with that supplier, pays a request booking
+  3. A supplier card for an agency (Test Agency - Network): it holds it, sees it as usable with that supplier, pays a request booking
      (paid separately) with it; the booking is then declined and the amount goes back on the card.
-  4. MP4 gives Test Agency - Basic a card; it goes into its Wallet & Services balance. Basic can't sell cards (plan).
+  4. MP4 gives Test Agency - Starter a card; it goes into its Wallet & Services balance. Basic can't sell cards (plan).
   5. Cancel with a reason; a cancelled card can't be used; admin sees every card.
 Run on a normally started API with sample data: python tests/api/giftcardcheck.py
 """
@@ -29,9 +29,9 @@ def check(name, ok, info=None):
     if not ok: fails.append(name)
 def login(i, pw='Demo@1234'): return call('POST', '/auth/login', b={'identifier': i, 'password': pw})[1]['token']
 
-admin = login('admin@marketplace4travel.com', 'Admin@1234')
+admin = login('admin@eventgaruda.com', 'Admin@1234')
 BATCH = 'CORP-' + dt.datetime.now().strftime('%H%M%S')
-seller = login('test.premiumplusapi@test.m4t'); buyer = login('test.premiumplus@test.m4t'); basic = login('test.basic@test.m4t')
+seller = login('networkapi@eventgaruda.com'); buyer = login('network@eventgaruda.com'); basic = login('starter@eventgaruda.com')
 st, S0 = call('GET', '/admin/gift-cards', admin)
 check('admin reads gift card settings (on, free)', st == 200 and S0['settings']['enabled'], (st, S0))
 S0 = S0['settings']
@@ -50,7 +50,7 @@ c = cards[0] if st == 200 else {}
 check('card issued at the counter: code, active, emailed', st == 200 and len(c['code']) == 14 and c['state'] == 'Active' and c['sentAt'] and c['soldVia'] == 'Counter', (st, cards))
 st, pub = call('GET', f"/public/gift/{c['code']}")
 check('card shows who gives it (giver)', c.get('giverName') == 'Ravi Rao' and c.get('giverEmail') == 'ravi.rao@example.com', c)
-check('public card page without login', st == 200 and pub['balance'] == 1000 and pub['message'] == 'Happy anniversary!' and pub['giverName'] == 'Ravi Rao' and pub['issuer'] == 'Test Agency - Premium Plus API', (st, pub))
+check('public card page without login', st == 200 and pub['balance'] == 1000 and pub['message'] == 'Happy anniversary!' and pub['giverName'] == 'Ravi Rao' and pub['issuer'] == 'Test Agency - Network API', (st, pub))
 st, x = call('GET', f"/gift-cards/lookup?code={c['code'].replace('-', '').lower()}", seller)
 check('look-up works with the code typed without dashes / in small letters', st == 200 and x['id'] == c['id'], (st, x))
 st, x = call('GET', f"/gift-cards/lookup?code={c['code']}", buyer)
@@ -77,7 +77,7 @@ st, at = call('POST', '/gift-cards/types', seller, {'kind': 'GiftCard', 'title':
                                                     'audience': 'Agencies', 'useAtBooking': True})
 check('agency card type (pays bookings)', st == 200 and at['useAtBooking'], (st, at))
 st, picks = call('GET', '/gift-cards/agencies?q=Premium%20Plus', seller)
-target = next((a for a in (picks or []) if a['agencyName'] == 'Test Agency - Premium Plus'), None)
+target = next((a for a in (picks or []) if a['agencyName'] == 'Test Agency - Network'), None)
 check('agency search finds the buyer', st == 200 and target, (st, picks))
 st, ac = call('POST', '/gift-cards/issue', seller, {'typeId': at['id'], 'value': 50000, 'holderAgencyId': target['id'], 'paidHow': 'Free / promotion'})
 ac = ac[0] if st == 200 else {}
@@ -104,10 +104,10 @@ check('declined booking: the amount is back on the card', h3['balance'] == 50000
 # 4. MP4 card into the wallet; Basic can't sell
 st, mt = call('POST', '/admin/gift-cards/types', admin, {'kind': 'GiftCard', 'title': 'MP4 welcome credit', 'unit': 'Money', 'values': '500', 'currency': 'INR', 'validDays': 60})
 check('MP4 card type (for agencies)', st == 200 and mt['audience'] == 'Agencies', (st, mt))
-bid = next(a['id'] for a in call('GET', '/admin/gift-cards/agencies?q=Test%20Agency%20-%20Basic', admin)[1] if a['agencyName'] == 'Test Agency - Basic')
+bid = next(a['id'] for a in call('GET', '/admin/gift-cards/agencies?q=Test%20Agency%20-%20Basic', admin)[1] if a['agencyName'] == 'Test Agency - Starter')
 st, mc = call('POST', '/admin/gift-cards/issue', admin, {'typeId': mt['id'], 'value': 500, 'holderAgencyId': bid, 'paidHow': 'Free / promotion'})
 mc = mc[0] if st == 200 else {}
-check('MP4 gives Test Agency - Basic a card', st == 200 and mc['issuerId'] == 0, (st, mc))
+check('MP4 gives Test Agency - Starter a card', st == 200 and mc['issuerId'] == 0, (st, mc))
 w0 = call('GET', '/price-service', basic)[1]['walletBalance']
 st, x = call('POST', f"/gift-cards/held/{mc['id']}/wallet", basic, {})
 w1 = call('GET', '/price-service', basic)[1]['walletBalance']

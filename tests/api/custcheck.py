@@ -20,8 +20,8 @@ def check(name, ok, info=None):
     if not ok: fails.append(name)
 def login(i, pw='Demo@1234'): return call('POST', '/auth/login', b={'identifier': i, 'password': pw})[1]['token']
 
-globe = login('globe@demo.m4t'); other = login('buyer@demo.m4t'); coastal = login('coastal@demo.m4t')
-inv = ev.find(globe, ev.FEST)   # Coastal's festival: an open-network request for Global Getaways
+globe = login('globe@eventgaruda.com'); other = login('buyer@eventgaruda.com'); coastal = login('coastal@eventgaruda.com')
+inv = ev.find(globe, ev.FEST)   # Coastal's festival: an open-network request for Global Ticket Hub
 body = ev.booking(globe, inv['id'], 2, payDirect=True)
 st, bk = call('POST', '/bookings', globe, {**body, 'customerName': 'Ravi Menon', 'customerPhone': '+91 98450 11223', 'customerEmail': 'RAVI.Menon@Example.com',
     'travellers': [{'name': 'Ravi Menon', 'age': 34, 'gender': 'Male', 'documentNumber': 'P1234567'}, {'name': 'Meera Menon', 'age': 31, 'gender': 'Female', 'documentNumber': 'P7654321'}]})

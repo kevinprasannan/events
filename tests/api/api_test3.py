@@ -21,7 +21,7 @@ def check(name, cond, info=""):
 
 def login(e, p="Demo@1234"): return call("POST", "/auth/login", body={"identifier": e, "password": p})[1]["token"]
 
-sky, buyer, coastal, globe, him = login("skyline@demo.m4t"), login("buyer@demo.m4t"), login("coastal@demo.m4t"), login("globe@demo.m4t"), login("himalaya@demo.m4t")
+sky, buyer, coastal, globe, him = login("skyline@eventgaruda.com"), login("buyer@eventgaruda.com"), login("coastal@eventgaruda.com"), login("globe@eventgaruda.com"), login("himalaya@eventgaruda.com")
 
 # Skyline creates a listing with 4 explicit prices
 def ONE(price, cap=10):   # one show in 30 days, a standing floor
@@ -53,7 +53,7 @@ check("seller sees Mine price", p["price"] == 10000 and p["priceTier"] == "Own",
 
 # Seller re-classifies buyer as My agent
 conns = call("GET", "/connections?role=buyers", sky)[1]
-c = next(x for x in conns if x["buyer"]["agencyName"] == "Wanderlust Travels")
+c = next(x for x in conns if x["buyer"]["agencyName"] == "Wanderlust Tickets")
 call("PUT", f"/connections/{c['id']}/terms", sky, {"markupType": "Fixed", "markupValue": 0, "creditLimit": c["creditLimit"], "kind": "MyAgent"})
 p = price_for(buyer)
 check("my agent gets My-agent price", p["price"] == 10500 and p["priceTier"] == "MyAgent", (p["price"], p["priceTier"]))
@@ -77,7 +77,7 @@ _, ih = call("POST", "/bookings", sky, BK(1))
 check("in-house at Mine price", ih["unitPrice"] == 10000 and ih["customerTier"] == "Own", (ih["unitPrice"], ih["customerTier"]))
 
 # Invited agent defaults to My agent
-_, inv2 = call("POST", "/connections/invite", coastal, {"identifier": "citytours@demo.m4t", "markupType": "Fixed", "markupValue": 0, "creditLimit": 10000})
+_, inv2 = call("POST", "/connections/invite", coastal, {"identifier": "cityshows@eventgaruda.com", "markupType": "Fixed", "markupValue": 0, "creditLimit": 10000})
 check("invite defaults to My agent", inv2["kind"] == "MyAgent", inv2.get("kind"))
 
 # Himalaya invited Wanderlust in seed -> MyAgent

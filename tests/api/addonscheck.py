@@ -20,9 +20,9 @@ def call(method, path, token=None, body=None):
         except Exception: return e.code, t
 def login(i, pw='Demo@1234'): return call('POST', '/auth/login', body={'identifier': i, 'password': pw})[1]['token']
 
-admin = login('admin@marketplace4travel.com', 'Admin@1234')
-ppa = login('test.premiumplusapi@test.m4t')
-basic = login('test.basic@test.m4t')
+admin = login('admin@eventgaruda.com', 'Admin@1234')
+ppa = login('networkapi@eventgaruda.com')
+basic = login('starter@eventgaruda.com')
 
 st, v = call('GET', '/addons', ppa)
 check('agency: add-ons page', st == 200 and len(v['items']) >= 8, st)

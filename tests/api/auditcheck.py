@@ -24,14 +24,14 @@ def login(i, pw='Demo@1234'): return call('POST', '/auth/login', b={'identifier'
 def activity(t, **q): return call('GET', '/activity?' + urllib.parse.urlencode(q), t)[1]
 def audit(t, **q): return call('GET', '/admin/audit?' + urllib.parse.urlencode(q), t)
 
-admin = login('admin@marketplace4travel.com', 'Admin@1234'); sky = login('skyline@demo.m4t'); coastal = login('coastal@demo.m4t'); buyer = login('buyer@demo.m4t')
+admin = login('admin@eventgaruda.com', 'Admin@1234'); sky = login('skyline@eventgaruda.com'); coastal = login('coastal@eventgaruda.com'); buyer = login('buyer@eventgaruda.com')
 
 st, a0 = audit(admin, pageSize=200)
 check('demo data is not in the log (only real activity)', st == 200 and not any(r['action'] in ('inventory.created', 'user.created', 'booking.created') for r in a0['items']) and all(r['action'].startswith('auth.') or r['category'] == 'Notification' or r['actorRole'] == 'System' for r in a0['items']), [(r['title'], r['actorRole']) for r in a0['items'][:5]])
 check('logins logged with IP', any(r['action'] == 'auth.login' and r['ip'] for r in a0['items']), a0['items'][:2])
 
 # ---- failed logins -> alert to the account and admins ----
-for _ in range(5): call('POST', '/auth/login', b={'identifier': 'buyer@demo.m4t', 'password': 'wrong-password'})
+for _ in range(5): call('POST', '/auth/login', b={'identifier': 'buyer@eventgaruda.com', 'password': 'wrong-password'})
 mine = activity(buyer, category='Security')
 check('failed logins logged as warnings', sum(1 for r in mine['items'] if r['action'] == 'auth.login_failed') == 5 and mine['items'][0]['severity'] in ('Warning', 'Critical'), [r['title'] for r in mine['items'][:3]])
 st, notes = call('GET', '/notifications?take=100', buyer)
@@ -67,7 +67,7 @@ check('seller sees their own price and margin', srow and any(c['field'] == 'Unit
 # ---- handshake terms: alert reaches the buyer too ----
 st, conns = call('GET', '/connections?role=buyers', sky)
 lst = conns if isinstance(conns, list) else conns.get('items', [])
-c1 = next((c for c in lst if c.get('buyer', {}).get('agencyName') == 'Wanderlust Travels'), None)
+c1 = next((c for c in lst if c.get('buyer', {}).get('agencyName') == 'Wanderlust Tickets'), None)
 if c1:
     st, r = call('PUT', f"/connections/{c1['id']}/terms", sky, {'markupType': c1['markupType'], 'markupValue': c1['markupValue'], 'creditLimit': 600000})
     st, notes = call('GET', '/notifications?take=100', buyer)
@@ -115,7 +115,7 @@ st, csv, ctype = call('GET', '/admin/audit/export?category=Booking', admin, raw=
 check('CSV export', st == 200 and 'text/csv' in (ctype or '') and b'booking.created' in csv)
 
 # ---- portal sub-agent ----
-st, sl = call('POST', '/sites/wanderlust/auth/login', b={'email': 'subagent@demo.m4t', 'password': 'Demo@1234'})
+st, sl = call('POST', '/sites/wanderlust/auth/login', b={'email': 'subagent@eventgaruda.com', 'password': 'Demo@1234'})
 pt = sl['token']
 st, mine = call('GET', '/sites/wanderlust/my/activity', pt)
 check('sub-agent sees own login on the portal', st == 200 and any('logged in' in r['title'] for r in mine), mine)

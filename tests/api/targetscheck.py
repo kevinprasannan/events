@@ -29,9 +29,9 @@ def login(i, pw='Demo@1234'):
     raise SystemExit('login rate-limited')
 CAT = {'Airline': 1, 'Hotel': 2, 'Holidays': 3, 'Bus': 4, 'Car': 5, 'Visa': 6, 'Activity': 7, 'Sightseeing': 8, 'Helicopter': 9, 'Cruise': 10, 'Event': 11}
 
-admin = login('admin@marketplace4travel.com', 'Admin@1234')
-seller = login('test.premiumplusapi@test.m4t'); buyer = login('test.basic@test.m4t')
-asha = login('asha@staff.m4t'); ravi = login('ravi@staff.m4t'); neha = login('neha@staff.m4t')
+admin = login('admin@eventgaruda.com', 'Admin@1234')
+seller = login('networkapi@eventgaruda.com'); buyer = login('starter@eventgaruda.com')
+asha = login('asha@eventgaruda.com'); ravi = login('ravi@eventgaruda.com'); neha = login('neha@eventgaruda.com')
 ist = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None) + dt.timedelta(hours=5, minutes=30)
 month = ist.strftime('%Y-%m')
 nxt = (ist.replace(day=1) + dt.timedelta(days=32)).replace(day=1)
@@ -103,7 +103,7 @@ check('copy with nothing to copy is refused', call('POST', f'/admin/targets/copy
 
 # ---- agency targets: product, staff, overall ----
 staff = call('GET', '/staff', seller)[1]['staff']
-asha_id = next(s['id'] for s in staff if s['email'] == 'asha@staff.m4t'); ravi_id = next(s['id'] for s in staff if s['email'] == 'ravi@staff.m4t')
+asha_id = next(s['id'] for s in staff if s['email'] == 'asha@eventgaruda.com'); ravi_id = next(s['id'] for s in staff if s['email'] == 'ravi@eventgaruda.com')
 ag_items = [
     {'kind': 'total', 'refId': 0, 'currency': 'INR', 'valueTarget': 900000000},
     {'kind': 'product', 'refId': cat, 'currency': 'INR', 'countTarget': 1},

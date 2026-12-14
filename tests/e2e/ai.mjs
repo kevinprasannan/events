@@ -17,7 +17,7 @@ const errors = []
 page.on('pageerror', (e) => errors.push(e.message))
 await page.setViewport({ width: 1440, height: 900 })
 await page.goto(BASE + '/about', { waitUntil: 'networkidle2' })
-const t = await tok('getaways@demo.m4t', 'Demo@1234')
+const t = await tok('tickethub@eventgaruda.com', 'Demo@1234')
 await page.evaluate((x) => { localStorage.setItem('m4t.token', x); localStorage.setItem('m4t.menuLayout', 'side') }, t)
 await page.goto(BASE + '/app/marketplace', { waitUntil: 'networkidle2' })
 const box = await page.waitForSelector('textarea[aria-label="Ask AI"]', { timeout: 8000 }).catch(() => null)
@@ -36,7 +36,7 @@ if (box) {
 }
 
 // AI cost: bookings earn free AI (26 Nov 2026): with the admin switch on, the balance line under the AI box and the card on Wallet & Services (phone width too).
-const admin = await tok('admin@marketplace4travel.com', 'Admin@1234')
+const admin = await tok('admin@eventgaruda.com', 'Admin@1234')
 const H = (x) => ({ 'Content-Type': 'application/json', Authorization: 'Bearer ' + x })
 const rules = await (await fetch(BASE + '/api/admin/ai/credits', { headers: H(admin) })).json()
 await fetch(BASE + '/api/admin/ai/credits', { method: 'PUT', headers: H(admin), body: JSON.stringify({ ...rules, enabled: true, freePerDay: 5, creditsPerBooking: 10 }) })

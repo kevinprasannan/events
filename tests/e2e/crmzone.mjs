@@ -7,7 +7,7 @@ const fails = []
 const check = (n, ok, info) => { console.log((ok ? 'OK   ' : 'FAIL ') + n + (ok ? '' : `  -> ${JSON.stringify(info)}`)); if (!ok) fails.push(n) }
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const tok = async (i) => (await (await fetch(B + '/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identifier: i, password: 'Demo@1234' }) })).json()).token
-const desert = await tok('desert@demo.m4t')
+const desert = await tok('desert@eventgaruda.com')
 const api = async (m, p, b) => (await fetch(B + '/api' + p, { method: m, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + desert }, body: b ? JSON.stringify(b) : undefined })).json()
 // Tomorrow 18:00 Dubai (UTC+4) = 14:00 UTC; tomorrow 22:30 Dubai = 18:30 UTC = 00:00 India (night for the customer).
 const t = new Date(); t.setUTCDate(t.getUTCDate() + 1); const day = t.toISOString().slice(0, 10)

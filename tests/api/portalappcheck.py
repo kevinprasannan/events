@@ -25,8 +25,8 @@ def check(name, ok, info=None):
     if not ok: fails.append(name)
 
 
-admin = call('POST', '/auth/login', b={'identifier': 'admin@marketplace4travel.com', 'password': 'Admin@1234'})[1]['token']
-wl = call('POST', '/auth/login', b={'identifier': 'buyer@demo.m4t', 'password': 'Demo@1234'})[1]['token']
+admin = call('POST', '/auth/login', b={'identifier': 'admin@eventgaruda.com', 'password': 'Admin@1234'})[1]['token']
+wl = call('POST', '/auth/login', b={'identifier': 'buyer@eventgaruda.com', 'password': 'Demo@1234'})[1]['token']
 
 st, site, _ = call('GET', '/sites/wanderlust')
 check('the website says it can be installed as an app', st == 200 and site['app'] is True, site)

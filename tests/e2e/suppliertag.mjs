@@ -1,6 +1,6 @@
 // Supplier tag (owner, 27 Nov 2026: "agency name, handshake or instant like symbol need to show on view page and avail page wherever it's
 // available"): search results (classic + showcase) and the view page (classic + showcase) show the selling agency with 🤝 Handshake and
-// ⚡ Instant / Seller confirms. Buyer Test Agency - Basic has a handshake with Test Agency - Premium Plus API. Run on a normally started API
+// ⚡ Instant / Seller confirms. Buyer Test Agency - Starter has a handshake with Test Agency - Network API. Run on a normally started API
 // with sample data. Usage: node tests/e2e/suppliertag.mjs [outDir]
 import puppeteer from 'puppeteer-core'
 const B = process.env.BASE || 'http://127.0.0.1:5082'
@@ -8,7 +8,7 @@ const out = process.argv[2] || '.'
 const fails = []
 const check = (n, ok, info) => { console.log((ok ? 'OK   ' : 'FAIL ') + n + (ok ? '' : `  -> ${JSON.stringify(info)}`)); if (!ok) fails.push(n) }
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
-const tok = (await (await fetch(B + '/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identifier: 'test.basic@test.m4t', password: 'Demo@1234' }) })).json()).token
+const tok = (await (await fetch(B + '/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identifier: 'starter@eventgaruda.com', password: 'Demo@1234' }) })).json()).token
 const br = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true })
 const p = await br.newPage(); const errors = []
 p.on('pageerror', (e) => errors.push(e.message))
@@ -55,7 +55,7 @@ for (const look of ['1', '2']) {
 }
 // ---- own stock (★ Your stock) and "My agent" (👤 My agent) ----
 const api = async (m, path, t, body) => (await fetch(B + '/api' + path, { method: m, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t }, body: body ? JSON.stringify(body) : undefined })).json()
-const seller = (await (await fetch(B + '/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identifier: 'test.premiumplusapi@test.m4t', password: 'Demo@1234' }) })).json()).token
+const seller = (await (await fetch(B + '/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identifier: 'networkapi@eventgaruda.com', password: 'Demo@1234' }) })).json()).token
 await p.evaluate((t) => { localStorage.setItem('m4t.token', t); localStorage.setItem('m4t.appearance', JSON.stringify({ searchLook: '2' })) }, seller)
 await search('Event')
 let t = await tags()
@@ -64,9 +64,9 @@ await p.screenshot({ path: `${out}/tag-own.png` })
 
 const conns = await api('GET', '/connections?role=buyers', seller)
 const rows = Array.isArray(conns) ? conns : conns.items ?? []
-const c = rows.find((x) => /Test Agency - Basic$/.test(x.buyerName ?? x.buyer?.agencyName ?? x.otherName ?? '') || x.buyerId != null && /Basic$/.test(JSON.stringify(x).match(/"(buyer\w*|other\w*)":"Test Agency - Basic"/)?.[0] ?? ''))
-  ?? rows.find((x) => JSON.stringify(x).includes('"Test Agency - Basic"'))
-if (!c) check('found the handshake with Test Agency - Basic', false, rows.slice(0, 2))
+const c = rows.find((x) => /Test Agency - Starter$/.test(x.buyerName ?? x.buyer?.agencyName ?? x.otherName ?? '') || x.buyerId != null && /Basic$/.test(JSON.stringify(x).match(/"(buyer\w*|other\w*)":"Test Agency - Starter"/)?.[0] ?? ''))
+  ?? rows.find((x) => JSON.stringify(x).includes('"Test Agency - Starter"'))
+if (!c) check('found the handshake with Test Agency - Starter', false, rows.slice(0, 2))
 else {
   const put = (kind) => api('PUT', `/connections/${c.id}/terms`, seller, { markupType: c.markupType ?? 'Percent', markupValue: c.markupValue ?? 2, creditLimit: c.creditLimit ?? 1000000, kind })
   await put('MyAgent')

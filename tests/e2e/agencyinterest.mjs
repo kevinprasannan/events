@@ -14,7 +14,7 @@ const name = `Interest e2e ${n}`
 const [rs] = await post('/auth/register', { title: 'Mr', firstName: 'Arun', lastName: 'K', agencyName: name, email: `inte2e${n}@example.org`, phone: `97${String(n).padStart(8, '0')}`,
   password: 'Travel#2026x', city: 'Chennai', country: 'India', marketCode: 'IN', heardFrom: 'Google', businessType: 'Promoter', interest: { wants: 'sell', products: ['Event'], plan: 'PremiumPlus', needs: ['website', 'crm'] } })
 check('sign-up with interest', rs === 200 || rs === 202, rs)
-const [, a] = await post('/auth/login', { identifier: 'admin@marketplace4travel.com', password: 'Admin@1234' })
+const [, a] = await post('/auth/login', { identifier: 'admin@eventgaruda.com', password: 'Admin@1234' })
 const tok = a.token
 const users = await get(`/admin/users?q=${encodeURIComponent(name)}`, tok)
 const id = users.items?.[0]?.id

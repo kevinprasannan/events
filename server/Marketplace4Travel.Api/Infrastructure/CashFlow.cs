@@ -97,7 +97,7 @@ public class CashFlowService(AppDbContext db, PaymentFollowUpService follow, Tic
         // IN 2: plan renewals ending within the window (or ended in the last 7 days): auto-renew on = expected, else "maybe".
         var until = today.AddDays(Math.Clamp(days, 7, 120));
         var users = await db.Users.AsNoTracking().Where(u => u.Role == UserRole.Agent && u.Plan != PlanTier.Basic && u.PlanExpiresAt != null
-                && u.PlanExpiresAt >= today.AddDays(-7) && u.PlanExpiresAt <= until && !u.Email.EndsWith("@platform.m4t"))
+                && u.PlanExpiresAt >= today.AddDays(-7) && u.PlanExpiresAt <= until && !u.Email.EndsWith("@platform.test"))
             .Select(u => new { u.Id, u.AgencyName, u.Plan, u.PlanExpiresAt }).ToListAsync();
         var ids = users.Select(u => u.Id).ToList();
         var auto = await db.AutoRenewals.AsNoTracking().Where(a => ids.Contains(a.UserId) && a.Status == AutoRenewStatus.Active)

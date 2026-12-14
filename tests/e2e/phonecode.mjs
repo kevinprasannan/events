@@ -11,7 +11,7 @@ const loginRaw = async (i, p = 'Demo@1234') => fetch(B + '/api/auth/login', { me
 const login = async (i, p) => (await (await loginRaw(i, p)).json()).token
 const call = async (t, m, path, body) => { const r = await fetch(B + '/api' + path, { method: m, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t }, body: body ? JSON.stringify(body) : undefined }); return [r.status, await r.json().catch(() => null)] }
 
-const globe = await login('globe@demo.m4t'); const desert = await login('desert@demo.m4t')
+const globe = await login('globe@eventgaruda.com'); const desert = await login('desert@eventgaruda.com')
 const br = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true })
 const p = await br.newPage(); const errors = []
 p.on('pageerror', (e) => errors.push(e.message))

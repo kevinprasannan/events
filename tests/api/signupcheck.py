@@ -29,7 +29,7 @@ def register(tag):
     st, r = call('POST', '/auth/register', b={'businessType': 'Agency', 'interest': {'wants': 'buy'}, 'title': 'Ms.', 'firstName': 'Signup', 'lastName': tag, 'agencyName': f'Signup {tag} Travels {n}', 'email': email,
         'phone': f'+91 9{n}1', 'password': 'Trip-Kochi-2026', 'city': 'Kochi', 'country': 'India', 'marketCode': 'IN', 'heardFrom': 'Other', 'heardFromText': 'test'})
     return st, r, email
-admin = login('admin@marketplace4travel.com', 'Admin@1234')[1]['token']
+admin = login('admin@eventgaruda.com', 'Admin@1234')[1]['token']
 def uid(email): return next(x['id'] for x in call('GET', '/admin/users?q=' + email, admin)[1]['items'] if x['email'] == email)
 
 st, s = call('GET', '/admin/signup-settings', admin)
@@ -105,7 +105,7 @@ call('PUT', '/admin/signup-settings', admin, {'verifyEmail': False})
 st, r, email5 = register('e')
 check('switch off: sign-up logs in at once as before', st == 200 and r.get('token'), (st, r))
 call('PUT', '/admin/signup-settings', admin, {'verifyEmail': True})
-check('old accounts are never asked (demo buyer logs in)', login('buyer@demo.m4t')[0] == 200)
+check('old accounts are never asked (demo buyer logs in)', login('buyer@eventgaruda.com')[0] == 200)
 
 print('\n' + (f'{len(fails)} FAILED: ' + ', '.join(fails) if fails else 'ALL OK'))
 sys.exit(1 if fails else 0)

@@ -20,7 +20,7 @@ def check(name, ok, info=None):
     if not ok: fails.append(name)
 def login(i, pw='Demo@1234'): return call('POST', '/auth/login', b={'identifier': i, 'password': pw})[1]['token']
 
-admin = login('admin@marketplace4travel.com', 'Admin@1234'); ag = login('test.premiumplusapi@test.m4t')
+admin = login('admin@eventgaruda.com', 'Admin@1234'); ag = login('networkapi@eventgaruda.com')
 me = call('GET', '/auth/me', ag)[1]; aid = me['id']
 st, s0 = call('GET', '/admin/crm-billing', admin)
 check('admin reads the settings (off by default, placeholder prices)', st == 200 and 'settings' in s0 and s0['settings']['leads']['price'] > 0, s0)

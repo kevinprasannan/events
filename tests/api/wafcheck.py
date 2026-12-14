@@ -24,7 +24,7 @@ def call(method, path, token=None, body=None, agent='Mozilla/5.0 (test)'):
     except Exception: return st, t
 waf_blocked = lambda r: r[0] == 403 and 'security filter' in str(r[1])
 
-admin = call('POST', '/auth/login', body={'identifier': 'admin@marketplace4travel.com', 'password': 'Admin@1234'})[1]['token']
+admin = call('POST', '/auth/login', body={'identifier': 'admin@eventgaruda.com', 'password': 'Admin@1234'})[1]['token']
 st, v = call('GET', '/admin/waf', admin)
 check('admin screen: on, every rule Monitor by default', st == 200 and v['settings']['enabled'] and all(v['settings'][k] == 'Monitor' for k in ['patterns', 'probes', 'bots', 'rate']), v and v['settings'])
 base = v['settings']
@@ -74,7 +74,7 @@ check('speed shown (average check well under 1 ms)', v3['checked'] > 50 and 0 < 
 check('blocks counted', sum(x['blocked'] for x in v3['stats']) >= 8, v3['stats'])
 put(enabled=False, patterns='Block', probes='Block', bots='Block', rate='Block', perMinute=600, blockMinutes=10)
 check('Firewall off: nothing blocked', not waf_blocked(call('GET', sqli)))
-st, _ = call('PUT', '/admin/waf', call('POST', '/auth/login', body={'identifier': 'test.premiumplusapi@test.m4t', 'password': 'Demo@1234'})[1]['token'], base)
+st, _ = call('PUT', '/admin/waf', call('POST', '/auth/login', body={'identifier': 'networkapi@eventgaruda.com', 'password': 'Demo@1234'})[1]['token'], base)
 check('agency refused', st == 403)
 call('PUT', '/admin/waf', admin, base)  # defaults back: on, Monitor
 print('\n' + (f'{len(fails)} FAILED: {", ".join(fails)}' if fails else 'ALL OK'))

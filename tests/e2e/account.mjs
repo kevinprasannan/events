@@ -1,6 +1,6 @@
 // Credit or top-up + payment terms (3 Dec 2026): the seller's account panel for a buyer (tiles, settings: credit / top-up / both, payment
 // terms, statement), the buyer's panel (to pay with ticks, pay / top up), and the booking window saying "Paid from your top-up balance".
-// Seller Test Agency - Premium Plus API, buyer Test Agency - Basic. Sets the account to Both + weekly statement with a 20,000 top-up for the
+// Seller Test Agency - Network API, buyer Test Agency - Starter. Sets the account to Both + weekly statement with a 20,000 top-up for the
 // run (two people approve it) and puts it back. Desktop + phone.
 // Usage: node tests/e2e/account.mjs <outDir> [base, default http://localhost:5082]
 import puppeteer from 'puppeteer-core'
@@ -11,8 +11,8 @@ const check = (n, ok, info) => { console.log((ok ? 'OK   ' : 'FAIL ') + n + (ok 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const call = async (m, p, t, b) => { const r = await fetch(`${base}/api${p}`, { method: m, headers: { 'Content-Type': 'application/json', ...(t ? { Authorization: `Bearer ${t}` } : {}) }, body: b ? JSON.stringify(b) : undefined }); const x = await r.text(); return [r.status, x ? JSON.parse(x) : null] }
 const login = async (i) => (await call('POST', '/auth/login', null, { identifier: i, password: 'Demo@1234' }))[1].token
-const seller = await login('test.premiumplusapi@test.m4t'), manager = await login('asha@staff.m4t'), buyer = await login('test.basic@test.m4t')
-const conn = (await call('GET', '/connections?role=buyers', seller))[1].find((c) => c.buyer.agencyName === 'Test Agency - Basic' && c.status === 'Accepted')
+const seller = await login('networkapi@eventgaruda.com'), manager = await login('asha@eventgaruda.com'), buyer = await login('starter@eventgaruda.com')
+const conn = (await call('GET', '/connections?role=buyers', seller))[1].find((c) => c.buyer.agencyName === 'Test Agency - Starter' && c.status === 'Accepted')
 const cid = conn.id
 const orig = (await call('GET', `/agency-accounts/${cid}`, seller))[1]
 const terms = { kind: 'Statement', days: 3, from: 'Booked', cycle: 'Weekly', stopWhenOverdue: true, remind: true, remindBefore: 2, remindEvery: 3 }

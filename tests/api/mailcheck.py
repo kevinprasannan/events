@@ -30,11 +30,11 @@ def wait_for(pred, timeout=120):
         time.sleep(3)
     return False
 for _ in range(60):  # let the sample data finish (the staff logins come last)
-    if call('POST', '/auth/login', b={'identifier': 'karan@staff.m4t', 'password': 'Demo@1234'})[1].get('token'): break
+    if call('POST', '/auth/login', b={'identifier': 'karan@eventgaruda.com', 'password': 'Demo@1234'})[1].get('token'): break
     time.sleep(5)
 
-admin = login('admin@marketplace4travel.com', 'Admin@1234')
-buyer, sky, himalaya, coastal = login('buyer@demo.m4t'), login('skyline@demo.m4t'), login('himalaya@demo.m4t'), login('coastal@demo.m4t')
+admin = login('admin@eventgaruda.com', 'Admin@1234')
+buyer, sky, himalaya, coastal = login('buyer@eventgaruda.com'), login('skyline@eventgaruda.com'), login('himalaya@eventgaruda.com'), login('coastal@eventgaruda.com')
 
 # ---- Admin email account ----
 st, v = call('GET', '/admin/mail', admin)
@@ -89,7 +89,7 @@ check('admin limits own email to plans: a Premium agency is not allowed', st == 
 check('...and cannot save one', call('PUT', '/account/email', himalaya, {'enabled': True, 'host': 'smtp.example.com', 'port': 587, 'useSsl': True, 'username': 'a@b.c', 'password': 'p', 'fromAddress': 'a@b.c', 'fromName': None})[0] == 403)
 call('PUT', '/admin/mail', admin, {**base, 'password': None})
 for _ in range(60):
-    karan = call('POST', '/auth/login', b={'identifier': 'karan@staff.m4t', 'password': 'Demo@1234'})[1].get('token')
+    karan = call('POST', '/auth/login', b={'identifier': 'karan@eventgaruda.com', 'password': 'Demo@1234'})[1].get('token')
     if karan: break
     time.sleep(5)
 check('a staff login cannot change the email settings (owner only)', call('PUT', '/account/email', karan, {'enabled': True, 'host': 'smtp.example.com', 'port': 587, 'useSsl': True, 'username': 'a@b.c', 'password': 'p', 'fromAddress': 'a@b.c', 'fromName': None})[0] == 403)
@@ -110,7 +110,7 @@ check('suspending needs a reason', call('PUT', f'/admin/users/{hid}', admin, {'s
 call('PUT', f'/admin/users/{hid}', admin, {'status': 'Suspended', 'reason': 'KYC documents expired'})
 check('suspended: the agency gets the reason by email', wait_for(lambda: any('Your account is suspended' in x['title'] for x in log())))
 call('PUT', f'/admin/users/{hid}', admin, {'status': 'Active', 'reason': None})
-check('reactivated: the agency is told', any('active again' in x for x in titles(login('himalaya@demo.m4t'))))
+check('reactivated: the agency is told', any('active again' in x for x in titles(login('himalaya@eventgaruda.com'))))
 
 print('\n' + ('ALL OK' if not fails else f'{len(fails)} FAILED: {fails}'))
 sys.exit(1 if fails else 0)

@@ -96,7 +96,7 @@ Cluster__Enabled=true
 Cluster__NodeId=node-1            # unique per server
 Cluster__NodeName=Mumbai 1        # shown on Admin → Settings → Servers
 Cluster__NodeUrl=https://app1.marketplace4travel.com   # this server's own address (DNS + HTTPS certificate)
-Cors__Origins__0=https://marketplace4travel.com          # the main address, so the browser may call this server
+Cors__Origins__0=https://eventgaruda.com          # the main address, so the browser may call this server
 ```
 Same database, same `Jwt__Key`, same other settings on all servers. The main address (entry server) can itself be one of the servers. The
 first server to start copies its `keys` folder into the database; the others then read the same keys. Each server keeps its own `uploads`

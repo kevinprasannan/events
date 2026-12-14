@@ -22,10 +22,10 @@ def call(method, path, token=None, body=None):
         except Exception: return e.code, t
 def login(i, pw='Demo@1234'): return call('POST', '/auth/login', body={'identifier': i, 'password': pw})[1]['token']
 
-admin = login('admin@marketplace4travel.com', 'Admin@1234')
-buyer = login('test.basic@test.m4t')          # handshake buyer of the all-products seller
-owner = login('buyer@demo.m4t')                        # Wanderlust Travels: owns /p/wanderlust
-other = login('test.premiumplusapi@test.m4t')
+admin = login('admin@eventgaruda.com', 'Admin@1234')
+buyer = login('starter@eventgaruda.com')          # handshake buyer of the all-products seller
+owner = login('buyer@eventgaruda.com')                        # Wanderlust Tickets: owns /p/wanderlust
+other = login('networkapi@eventgaruda.com')
 
 # agency: product questions → matching listings at its own level, with the seller; how-to → none
 st, a = call('POST', '/support-ai/ask?channel=payhelp', buyer, {'question': 'Do you have Kerala holiday packages?'})

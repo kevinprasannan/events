@@ -6,7 +6,7 @@
 - **Data:** PostgreSQL database `eventgaruda`; uploads, private files and encryption keys in `/var/lib/eventgaruda` (back up both).
 - **Web:** nginx site written by hand at `/www/server/panel/vhost/nginx/events.i5inex.com.conf` (copy in `deploy/events-nginx.conf`; it is not in aaPanel's site list, so don't create the same site in the panel). Certificate from Let's Encrypt by certbot (webroot `/var/www/eventgaruda-acme`), renewed by `certbot.timer`, nginx reloaded after renewal.
 - **Update:** from the repository on the PC, `bash deploy/publish-events.sh` (builds here, uploads, swaps the app folder, restarts, checks health). First-time setup: `deploy/events-server-setup.sh`.
-- **Demo logins:** as on the PC (admin@marketplace4travel.com / Admin@1234, test agencies Demo@1234). Public address: change them before real users come.
+- **Demo logins:** as on the PC (admin@eventgaruda.com / Admin@1234, test agencies Demo@1234). Public address: change them before real users come.
 
 # Deploy on Ubuntu (PostgreSQL + Nginx)
 

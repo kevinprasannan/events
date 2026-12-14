@@ -1,6 +1,6 @@
 """Booking rewards (owner, 2 Dec 2026: "when we buy high value holiday we can give some gift voucher … or holiday travel will give food chain gift").
-  - Test Agency - Premium Plus API (seller) stocks Domino's codes and a Sales rule on its listing's product, shown on the listing;
-  - Test Agency - Premium Plus (buyer) stocks Starbucks codes and a Purchases rule for its own travellers;
+  - Test Agency - Network API (seller) stocks Domino's codes and a Sales rule on its listing's product, shown on the listing;
+  - Test Agency - Network (buyer) stocks Starbucks codes and a Purchases rule for its own travellers;
   - MP4 stocks Amazon codes and an MP4 rule rewarding the buying agency.
   The buyer books one of the seller's request-only listings, the seller confirms, the rules run: three rewards (one each), the right people see
   them, the public reward page shows the code, nothing is given twice; a give by hand with no stock waits and goes out when codes are added.
@@ -26,8 +26,8 @@ def check(name, ok, info=None):
     if not ok: fails.append(name)
 def login(i, pw='Demo@1234'): return call('POST', '/auth/login', b={'identifier': i, 'password': pw})[1]['token']
 
-admin = login('admin@marketplace4travel.com', 'Admin@1234')
-seller = login('test.premiumplusapi@test.m4t'); buyer = login('test.premiumplus@test.m4t'); other = login('test.basic@test.m4t')
+admin = login('admin@eventgaruda.com', 'Admin@1234')
+seller = login('networkapi@eventgaruda.com'); buyer = login('network@eventgaruda.com'); other = login('starter@eventgaruda.com')
 stamp = dt.datetime.now().strftime('%H%M%S')
 listing = evkit.create(seller, f'TEST - Reward check concert {stamp}', mode='RequestOnly', event=evkit.event_info(price=1500))
 cat = listing['category']
@@ -72,14 +72,14 @@ check('three rewards: seller, buyer and MP4', st == 200 and len(gb) == 3 and all
 dom = next((g for g in gb if g['brand'] == "Domino's"), None)
 check('the traveller got the seller\'s voucher by email (first code by expiry first)', dom and dom['toEmail'] == 'reward.traveller@example.com' and dom['sentAt'], dom)
 amz = next((g for g in gb if g['brand'] == 'Amazon'), None)
-check('MP4\'s voucher went to the buying agency', amz and amz['toAgency'] == 'Test Agency - Premium Plus', amz)
+check('MP4\'s voucher went to the buying agency', amz and amz['toAgency'] == 'Test Agency - Network', amz)
 st, gs = call('GET', f"/rewards/booking/{bk['id']}", seller)
 check('the seller sees only its own reward on the booking', st == 200 and [g['brand'] for g in gs] == ["Domino's"], (st, gs))
 st, x = call('GET', f"/rewards/booking/{bk['id']}", other)
 check('another agency can\'t read them', st == 404, (st, x))
 tok = dom['link'].split('/')[-1]
 st, pub = call('GET', f"/public/reward/{tok}")
-check('public reward page: code, brand, how to use, from the seller', st == 200 and pub['code'] == dom['code'] and pub['brand'] == "Domino's" and pub['howToUse'] and pub['from'] == 'Test Agency - Premium Plus API', (st, pub))
+check('public reward page: code, brand, how to use, from the seller', st == 200 and pub['code'] == dom['code'] and pub['brand'] == "Domino's" and pub['howToUse'] and pub['from'] == 'Test Agency - Network API', (st, pub))
 call('POST', '/admin/rewards/run', admin)
 st, gb2 = call('GET', f"/rewards/booking/{bk['id']}", buyer)
 check('running again gives nothing twice', len(gb2) == 3, gb2)

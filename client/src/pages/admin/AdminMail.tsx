@@ -73,9 +73,9 @@ function Account({ v }: { v: View }) {
           <Input label="Mail server (SMTP host)" value={f.host} onChange={(e) => setF({ ...f, host: e.target.value })} placeholder="smtp.gmail.com" />
           <Input label="Port" type="number" value={f.port} onChange={(e) => setF({ ...f, port: Number(e.target.value) })} hint="587 (TLS) or 465 (SSL)" />
           <label className="mt-6 flex items-center gap-2 text-sm"><input type="checkbox" className="size-4 accent-brand" checked={f.useSsl} onChange={(e) => setF({ ...f, useSsl: e.target.checked })} /> Secure connection (TLS / SSL)</label>
-          <Input label="Login (user name)" value={f.username} onChange={(e) => setF({ ...f, username: e.target.value })} placeholder="alerts@marketplace4travel.com" autoComplete="off" />
+          <Input label="Login (user name)" value={f.username} onChange={(e) => setF({ ...f, username: e.target.value })} placeholder="alerts@eventgaruda.com" autoComplete="off" />
           <Input label="Password" type="password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} placeholder={v.passwordSet ? '•••••••• (saved; type to change)' : 'App password'} autoComplete="new-password" />
-          <Input label="Send from (address)" value={f.from} onChange={(e) => setF({ ...f, from: e.target.value })} placeholder="alerts@marketplace4travel.com" />
+          <Input label="Send from (address)" value={f.from} onChange={(e) => setF({ ...f, from: e.target.value })} placeholder="alerts@eventgaruda.com" />
           <Input label="Sender name" value={f.fromName} onChange={(e) => setF({ ...f, fromName: e.target.value })} />
           {preset && <p className="text-xs text-amber-800 sm:col-span-2">{preset.note}</p>}
           <div className="flex items-center gap-3 sm:col-span-2"><Button type="submit" loading={s.busy}>Save</Button>{s.msg && <span className="text-sm font-semibold text-emerald-700">{s.msg}</span>}</div>
@@ -114,7 +114,7 @@ function Alerts({ v }: { v: View }) {
       </Card>
       <Card title="Admin alert recipients">
         <p className="mb-3 text-sm text-muted">Admin alerts go to every active admin login. Add other addresses that should get them too (e.g. operations@), one per line, up to 10.</p>
-        <Textarea label="Extra addresses" rows={5} value={extra} onChange={(e) => setExtra(e.target.value)} placeholder={'operations@marketplace4travel.com'} />
+        <Textarea label="Extra addresses" rows={5} value={extra} onChange={(e) => setExtra(e.target.value)} placeholder={'operations@eventgaruda.com'} />
         <div className="mt-4 flex items-center gap-3">
           <Button loading={s.busy} onClick={() => s.save({ offGroups: off, adminRecipients: extra.split(/[\n,;]/).map((x) => x.trim()).filter(Boolean) })}>Save</Button>
           {s.msg && <span className="text-sm font-semibold text-emerald-700">{s.msg}</span>}

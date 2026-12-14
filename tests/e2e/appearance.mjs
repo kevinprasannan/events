@@ -28,7 +28,7 @@ const pick = (text, card = 'Just for me') => page.evaluate((t, c) => {
 const html = () => page.evaluate(() => ({ ...document.documentElement.dataset, font: document.documentElement.style.getPropertyValue('--font-sans'), bg: getComputedStyle(document.body).backgroundColor, size: getComputedStyle(document.documentElement).fontSize }))
 
 await step('agent: Appearance page in the Account menu', async () => {
-  await login('coastal@demo.m4t')
+  await login('coastal@eventgaruda.com')
   await page.goto(BASE + '/app/appearance', { waitUntil: 'networkidle0' })
   await waitText('Just for me')
   const h = await html()
@@ -76,7 +76,7 @@ await step('agent: back to the default', async () => {
   if (h.mode !== 'light' || h.theme !== 'purple') throw new Error(JSON.stringify(h))
 })
 await step('admin: default for everyone (teal), agents get it', async () => {
-  const t = await login('admin@marketplace4travel.com', 'Admin@1234')
+  const t = await login('admin@eventgaruda.com', 'Admin@1234')
   await page.goto(BASE + '/admin/appearance', { waitUntil: 'networkidle0' })
   await waitText('Default for everyone')
   await pick('Teal', 'Default for everyone'); await pick('Aa Nunito', 'Default for everyone')
@@ -85,12 +85,12 @@ await step('admin: default for everyone (teal), agents get it', async () => {
   const put = page.waitForResponse((r) => r.url().endsWith('/api/ui') && r.request().method() === 'PUT')
   await page.evaluate(() => [...document.querySelectorAll('button')].find((b) => b.textContent.includes('Save for everyone'))?.click())
   await put
-  await login('buyer@demo.m4t')
+  await login('buyer@eventgaruda.com')
   await page.goto(BASE + '/app', { waitUntil: 'networkidle0' }); await wait(500)
   const h = await html()
   if (h.theme !== 'teal' || !h.font.includes('Nunito')) throw new Error(JSON.stringify(h))
   await shot('a8-buyer-teal')
-  const r = await fetch(`${BASE}/api/ui`, { method: 'PUT', headers: { Authorization: `Bearer ${tokens['buyer@demo.m4t']}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ menuLayout: 'top' }) })
+  const r = await fetch(`${BASE}/api/ui`, { method: 'PUT', headers: { Authorization: `Bearer ${tokens['buyer@eventgaruda.com']}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ menuLayout: 'top' }) })
   if (r.status !== 403) throw new Error(`buyer PUT ${r.status}`)
   const r2 = await fetch(`${BASE}/api/ui`, { method: 'PUT', headers: { Authorization: `Bearer ${t}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ menuLayout: 'top' }) })
   const d = await r2.json()

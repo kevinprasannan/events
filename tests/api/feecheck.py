@@ -34,10 +34,10 @@ def pay(t, path, body):
     return call('POST', '/payments/verify', t, {'paymentId': c['paymentId'], 'orderId': c['orderId'], 'gatewayPaymentId': 'pay_sim_' + str(c['paymentId']), 'signature': 'simulated-success'})
 
 
-admin = login('admin@marketplace4travel.com', 'Admin@1234')
+admin = login('admin@eventgaruda.com', 'Admin@1234')
 # These checks cover the offline plan request too: switch "plans online only" off for this run (paycheck.py tests the rule itself).
 call('PUT', '/admin/payments/collection', admin, {'plansOnlineOnly': False, 'feesOnlineOnly': False, 'autoRenew': True, 'reminderDays': 3})
-coastal = login('coastal@demo.m4t'); buyer = login('buyer@demo.m4t'); globe = login('globe@demo.m4t'); skyline = login('skyline@demo.m4t')
+coastal = login('coastal@eventgaruda.com'); buyer = login('buyer@eventgaruda.com'); globe = login('globe@eventgaruda.com'); skyline = login('skyline@eventgaruda.com')
 
 # ---------- Plan prices: monthly + yearly ----------
 st, plans = call('GET', '/plans')
@@ -47,8 +47,8 @@ st, prices = call('GET', '/admin/plan-prices', admin)
 check('admin plan prices include monthly', st == 200 and any(p['tier'] == 'Premium' and p['amountPerMonth'] == 999 for p in prices), prices)
 
 # ---------- Monthly plan bought online ----------
-# Test Agency - Basic: no add-ons to credit (Wanderlust's website add-on is credited now that every paid plan has a website)
-tb = login('test.basic@test.m4t')
+# Test Agency - Starter: no add-ons to credit (Wanderlust's website add-on is credited now that every paid plan has a website)
+tb = login('starter@eventgaruda.com')
 st, p = pay(tb, '/payments/plan-checkout', {'plan': 'BasicPlus', 'cycle': 'Monthly'})
 check('monthly plan paid online (499)', st == 200 and p['status'] == 'Paid' and p['amount'] == 499, p)
 st, subs = call('GET', '/subscriptions', tb)
@@ -165,13 +165,13 @@ check('admin can switch yearly redeem on', st == 200 and s4['redeemYearly'], s4)
 b3 = sale(1)
 st, run = call('POST', '/admin/platform-fees/run?includeCurrentMonth=true', admin)
 st, ov = call('GET', '/admin/platform-fees', admin)
-open_bill = next(b for b in ov['bills'] if b['seller'] == 'Coastal Holidays' and b['status'] == 'Open')
+open_bill = next(b for b in ov['bills'] if b['seller'] == 'Coastal Beach Festivals' and b['status'] == 'Open')
 st, r = call('POST', f"/admin/platform-fees/bills/{open_bill['id']}/waive", admin, {'reference': None, 'note': None})
 check('waive needs a reason', st == 400, r)
 st, r = call('POST', f"/admin/platform-fees/bills/{open_bill['id']}/waive", admin, {'reference': None, 'note': 'Launch offer'})
 check('admin waives the bill', st == 200 and r['status'] == 'Waived', r)
 st, ov = call('GET', '/admin/platform-fees', admin)
-check('admin overview lists sellers and bills', any(x['seller'] == 'Coastal Holidays' for x in ov['sellers']) and len(ov['bills']) >= 2, ov['sellers'][:3])
+check('admin overview lists sellers and bills', any(x['seller'] == 'Coastal Beach Festivals' for x in ov['sellers']) and len(ov['bills']) >= 2, ov['sellers'][:3])
 st, r = call('GET', '/admin/platform-fees', coastal)
 check('agents cannot open the admin overview', st == 403, st)
 

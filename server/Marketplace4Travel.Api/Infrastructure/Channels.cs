@@ -43,7 +43,7 @@ public record CatalogEntry(Inventory Inv, Connection? Conn, decimal Cost);
 public class ChannelService(AppDbContext db, MarketService market, NotificationService notify, ServiceBilling billing, PortalBalances balances,
     Microsoft.Extensions.Options.IOptions<JwtOptions> jwt, MailService mail, ListingExpiryService expiry)
 {
-    public static readonly string[] ReservedSlugs = ["app", "admin", "api", "p", "www", "print", "login", "uploads", "static", "assets", "marketplace4travel"];
+    public static readonly string[] ReservedSlugs = ["app", "admin", "api", "p", "www", "print", "login", "uploads", "static", "assets", "eventgaruda", "marketplace4travel"];
 
     // ---------------- Settings & entitlement ----------------
 
@@ -72,14 +72,14 @@ public class ChannelService(AppDbContext db, MarketService market, NotificationS
             B("portalAddon", true), M("portalAddonPrepaid", 999), M("portalAddonPayLater", 1299),
             B("apiAddon", true), M("apiAddonPrepaid", 1499), M("apiAddonPayLater", 1999),
             int.TryParse(S("maxApiPartners", "10"), out var mp) ? mp : 10,
-            B("subdomains", false), B("customDomains", false), S("baseDomain", "marketplace4travel.com"), B("b2cOnline", true), B("app", true));
+            B("subdomains", false), B("customDomains", false), S("baseDomain", "eventgaruda.com"), B("b2cOnline", true), B("app", true));
     }
 
     public async Task SaveSettingsAsync(ChannelSettingsDto s)
     {
         if (new[] { s.PortalAddonPrepaid, s.PortalAddonPayLater, s.ApiAddonPrepaid, s.ApiAddonPayLater }.Any(x => x < 0)) throw new AppException("Prices can't be negative.");
         if (s.MaxApiPartners is < 0 or > 1000) throw new AppException("Partner limit must be between 0 and 1,000.");
-        if (string.IsNullOrWhiteSpace(s.BaseDomain) || !Regex.IsMatch(s.BaseDomain.Trim(), @"^[a-z0-9.-]+\.[a-z]{2,}$", RegexOptions.IgnoreCase)) throw new AppException("Enter the main domain, e.g. marketplace4travel.com.");
+        if (string.IsNullOrWhiteSpace(s.BaseDomain) || !Regex.IsMatch(s.BaseDomain.Trim(), @"^[a-z0-9.-]+\.[a-z]{2,}$", RegexOptions.IgnoreCase)) throw new AppException("Enter the main domain, e.g. eventgaruda.com.");
         string Bo(bool v) => v ? "true" : "false";
         string D(decimal v) => v.ToString(CultureInfo.InvariantCulture);
         var values = new Dictionary<string, string>

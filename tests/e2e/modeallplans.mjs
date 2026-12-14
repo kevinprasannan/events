@@ -11,8 +11,8 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const tok = async (i, p = 'Demo@1234') => (await (await fetch(B + '/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identifier: i, password: p }) })).json()).token
 const call = async (t, m, path, body) => { const r = await fetch(B + '/api' + path, { method: m, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t }, body: body ? JSON.stringify(body) : undefined }); return [r.status, await r.json().catch(() => null)] }
 
-const admin = await tok('admin@marketplace4travel.com', 'Admin@1234')
-const email = 'test.premiumplus@test.m4t'
+const admin = await tok('admin@eventgaruda.com', 'Admin@1234')
+const email = 'network@eventgaruda.com'
 let seller = await tok(email)
 const me = (await call(seller, 'GET', '/auth/me'))[1] ?? (await call(seller, 'GET', '/account/me'))[1]
 const sellerId = me?.id ?? me?.user?.id

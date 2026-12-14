@@ -99,7 +99,7 @@ await step('my trips', async () => {
 })
 
 await step('seller: skyline network & sales', async () => {
-  await login('skyline@demo.m4t', 'Demo@1234')
+  await login('skyline@eventgaruda.com', 'Demo@1234')
   await page.goto(`${BASE}/app/network`, { waitUntil: 'networkidle0' })
   await shot('10-handshake-inbox')
   await clickText('button', 'Accept')
@@ -114,14 +114,14 @@ await step('seller: skyline network & sales', async () => {
 // Creating an event through the form: tests/e2e/eventform.mjs.
 
 await step('admin', async () => {
-  await login('admin@marketplace4travel.com', 'Admin@1234')
+  await login('admin@eventgaruda.com', 'Admin@1234')
   await shot('15-admin')
   await page.goto(`${BASE}/admin/agents`, { waitUntil: 'networkidle0' })
   await shot('16-admin-agents')
 })
 
 await step('plans (basic buyer)', async () => {
-  await login('globe@demo.m4t', 'Demo@1234')
+  await login('globe@eventgaruda.com', 'Demo@1234')
   await page.goto(`${BASE}/app/plans`, { waitUntil: 'networkidle0' })
   await shot('17-plans')
   await page.goto(`${BASE}/app/inventory/new`, { waitUntil: 'networkidle0' })

@@ -23,13 +23,13 @@ def login(i, pw='Demo@1234'): return call('POST', '/auth/login', b={'identifier'
 def notes(t):
     n = call('GET', '/notifications', t)[1]
     return n.get('items', n) if isinstance(n, dict) else n
-admin = login('admin@marketplace4travel.com', 'Admin@1234')
-seller = login('test.premiumplusapi@test.m4t')
+admin = login('admin@eventgaruda.com', 'Admin@1234')
+seller = login('networkapi@eventgaruda.com')
 
 def confirm_signup(st, r, email, pw):
     """Sign-up email check (28 Nov 2026): a new agency must click the link in its email first; the test confirms it as an admin and logs in."""
     if st == 202 and 'sent a link' in json.dumps(r):
-        adm = login('admin@marketplace4travel.com', 'Admin@1234')
+        adm = login('admin@eventgaruda.com', 'Admin@1234')
         uid = next(x['id'] for x in call('GET', '/admin/users?q=' + email, adm)[1]['items'] if x['email'] == email)
         call('POST', f'/admin/users/{uid}/confirm-email', adm)
         return call('POST', '/auth/login', b={'identifier': email, 'password': pw})

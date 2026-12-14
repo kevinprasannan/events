@@ -3,8 +3,8 @@ import puppeteer from 'puppeteer-core'
 const B = process.env.BASE || 'http://127.0.0.1:5082', out = process.argv[2]
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const tok = async (id, pw = 'Demo@1234') => (await (await fetch(B + '/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identifier: id, password: pw }) })).json()).token
-const admin = await tok('admin@marketplace4travel.com', 'Admin@1234')
-const agent = await tok('test.premiumplusapi@test.m4t')
+const admin = await tok('admin@eventgaruda.com', 'Admin@1234')
+const agent = await tok('networkapi@eventgaruda.com')
 const cases = [
   [admin, '/admin/productivity', { row: 'table tbody tr' }, 'prod-detail'],
   [admin, '/admin/productivity', { text: 'Email & staff settings' }, 'prod-settings'],

@@ -23,12 +23,12 @@ def exp_hours(tok):
     p = tok.split('.')[1]; p += '=' * (-len(p) % 4)
     return (json.loads(base64.urlsafe_b64decode(p))['exp'] - time.time()) / 3600
 
-ADMIN = {'identifier': 'admin@marketplace4travel.com', 'password': 'Admin@1234'}
+ADMIN = {'identifier': 'admin@eventgaruda.com', 'password': 'Admin@1234'}
 st, r = call('POST', '/auth/login', b=ADMIN)
 admin = r['token']
 check('two-step login is off by default: password alone logs in', st == 200 and admin, (st, r))
 check('admin sessions last 2 hours', 1.9 < exp_hours(admin) <= 2.01, exp_hours(admin))
-agent = call('POST', '/auth/login', b={'identifier': 'coastal@demo.m4t', 'password': 'Demo@1234'})[1]['token']
+agent = call('POST', '/auth/login', b={'identifier': 'coastal@eventgaruda.com', 'password': 'Demo@1234'})[1]['token']
 check('agents keep the normal session (12 hours)', exp_hours(agent) > 11, exp_hours(agent))
 st, v = call('GET', '/admin/security', admin)
 check('admin sees the login security', st == 200 and v['twoFactor'] is False and v['adminSessionHours'] == 2 and v['idleMinutes'] == 30 and v['canChange'], v)
@@ -49,11 +49,11 @@ check('a forged ticket is refused', st == 401, (st, r2))
 st, r2 = call('POST', '/auth/login/2fa', b={'challenge': challenge, 'code': '123456'})
 check('password + code logs the admin in', st == 200 and r2.get('token'), (st, r2))
 admin = r2['token']
-st, r = call('POST', '/auth/otp/login', b={'identifier': 'admin@marketplace4travel.com', 'code': '123456'})
+st, r = call('POST', '/auth/otp/login', b={'identifier': 'admin@eventgaruda.com', 'code': '123456'})
 check('an OTP alone is refused for admins while two-step is on', st == 403, (st, r))
-st, r = call('POST', '/auth/login', b={'identifier': 'coastal@demo.m4t', 'password': 'Demo@1234'})
+st, r = call('POST', '/auth/login', b={'identifier': 'coastal@eventgaruda.com', 'password': 'Demo@1234'})
 check('agents still log in with the password only', st == 200 and r.get('token'), (st, r))
-st, r = call('POST', '/auth/login', b={'identifier': 'admin@marketplace4travel.com', 'password': 'wrong-pass'})
+st, r = call('POST', '/auth/login', b={'identifier': 'admin@eventgaruda.com', 'password': 'wrong-pass'})
 check('a wrong admin password never sends a code', st == 401, (st, r))
 support = None
 team = call('GET', '/admin/team', admin)[1]

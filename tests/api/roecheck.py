@@ -20,7 +20,7 @@ def check(name, ok, info=None):
 def login(i, pw='Demo@1234'): return call('POST', '/auth/login', b={'identifier': i, 'password': pw})[1]['token']
 def near(a, b, tol=0.0005): return a is not None and abs(a - b) <= tol * max(1, abs(b))
 
-admin = login('admin@marketplace4travel.com', 'Admin@1234'); desert = login('desert@demo.m4t'); buyer = login('buyer@demo.m4t'); coastal = login('coastal@demo.m4t')
+admin = login('admin@eventgaruda.com', 'Admin@1234'); desert = login('desert@eventgaruda.com'); buyer = login('buyer@eventgaruda.com'); coastal = login('coastal@eventgaruda.com')
 AED_INR = 83.20 / 3.6725  # simulated market
 
 st, f = call('POST', '/admin/roe/fetch', admin)

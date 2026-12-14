@@ -1,11 +1,11 @@
 // The mini-site editor on a phone (390 px, 2 Dec 2026): every tab without sideways scroll, the Save bar reachable, the list page too.
-// Usage: node tests/e2e/minieditphone.mjs <outDir> [base]   (normal API with sample data: Test Agency - Premium Plus API's sample sites)
+// Usage: node tests/e2e/minieditphone.mjs <outDir> [base]   (normal API with sample data: Test Agency - Network API's sample sites)
 import puppeteer from 'puppeteer-core'
 const out = process.argv[2] || '.', B = process.argv[3] || process.env.BASE || 'http://127.0.0.1:5082'
 const fails = []
 const check = (n, ok, info) => { console.log((ok ? 'OK   ' : 'FAIL ') + n + (ok ? '' : `  -> ${JSON.stringify(info)}`)); if (!ok) fails.push(n) }
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
-const tok = (await (await fetch(B + '/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identifier: 'test.premiumplusapi@test.m4t', password: 'Demo@1234' }) })).json()).token
+const tok = (await (await fetch(B + '/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identifier: 'networkapi@eventgaruda.com', password: 'Demo@1234' }) })).json()).token
 const sites = (await (await fetch(B + '/api/mini-sites', { headers: { Authorization: 'Bearer ' + tok } })).json()).sites
 const site = sites.find((s) => s.kind === 'Event') ?? sites[0]
 const br = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true })

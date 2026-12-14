@@ -10,7 +10,7 @@ const fails = []
 const check = (n, ok, info) => { console.log((ok ? 'OK   ' : 'FAIL ') + n + (ok ? '' : `  -> ${JSON.stringify(info)}`)); if (!ok) fails.push(n) }
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const tok = async (i) => (await (await fetch(B + '/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identifier: i, password: 'Demo@1234' }) })).json()).token
-const buyer = await tok('test.basic@test.m4t'), seller = await tok('test.premiumplusapi@test.m4t')
+const buyer = await tok('starter@eventgaruda.com'), seller = await tok('networkapi@eventgaruda.com')
 const list = await (await fetch(B + '/api/marketplace?category=Event&page=1&pageSize=40', { headers: { Authorization: 'Bearer ' + buyer } })).json()
 let target = null
 for (const it of list.items ?? list) {

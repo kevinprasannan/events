@@ -24,12 +24,12 @@ def check(name, ok, info=None):
     if not ok: fails.append(name)
 def login(i, pw='Demo@1234'): return call('POST', '/auth/login', b={'identifier': i, 'password': pw})[1]['token']
 
-admin = login('admin@marketplace4travel.com', 'Admin@1234'); ag = login('coastal@demo.m4t')
+admin = login('admin@eventgaruda.com', 'Admin@1234'); ag = login('coastal@eventgaruda.com')
 RUN = uuid.uuid4().hex[:6]  # customers differ per run, so the test can be repeated on one database
 ALL = ['Basic', 'BasicPlus', 'Premium', 'PremiumPlus', 'PremiumPlusApi']
 def settings(**kw):
     body = {'enabled': True, 'mode': 'Mailgun', 'plans': ALL, 'mailbox': '', 'imapHost': '', 'imapPort': 993, 'imapSsl': True, 'imapUser': '', 'imapPassword': None,
-            'imapFolder': 'INBOX', 'inboundDomain': 'in.test.m4t', 'localPart': 'enquiry', 'useAi': True, 'replyFromCrm': True}
+            'imapFolder': 'INBOX', 'inboundDomain': 'in.agency.test', 'localPart': 'enquiry', 'useAi': True, 'replyFromCrm': True}
     body.update(kw); return call('PUT', '/admin/mail-in', admin, body)
 
 st, v = call('GET', '/admin/mail-in', admin)
@@ -40,11 +40,11 @@ st, r = settings(inboundDomain='')
 check('switching on with Mailgun needs the inbound domain', st == 400, (st, r))
 st, v = settings()
 token = v['webhookUrl'].rsplit('/', 1)[-1] if st == 200 else ''
-check('admin: on, Mailgun, inbound domain, a secret webhook address', st == 200 and v['enabled'] and '/api/mail-in/' in v['webhookUrl'] and len(token) >= 20 and v['exampleAddress'] == 'enquiry+abc123@in.test.m4t', (st, v))
+check('admin: on, Mailgun, inbound domain, a secret webhook address', st == 200 and v['enabled'] and '/api/mail-in/' in v['webhookUrl'] and len(token) >= 20 and v['exampleAddress'] == 'enquiry+abc123@in.agency.test', (st, v))
 
 st, r = call('GET', '/crm/mail-in', ag)
 addr = r.get('address')
-check("agency: own address enquiry+code@in.test.m4t, off until switched on", st == 200 and r['allowed'] and not r['enabled'] and addr and addr.startswith('enquiry+') and addr.endswith('@in.test.m4t'), r)
+check("agency: own address enquiry+code@in.agency.test, off until switched on", st == 200 and r['allowed'] and not r['enabled'] and addr and addr.startswith('enquiry+') and addr.endswith('@in.agency.test'), r)
 def mailgun(**kw):
     f = {'recipient': addr, 'sender': f'priya.{RUN}@example.com', 'from': f'Priya Sharma <priya.{RUN}@example.com>', 'subject': 'Goa trip in December',
          'body-plain': 'Hi, we are 2 adults and 1 child looking for a 4 night Goa holiday from 20 Dec, budget around 60,000. Call me on 98450 11223.',
@@ -52,7 +52,7 @@ def mailgun(**kw):
     f.update(kw); return call('POST', f'/mail-in/{token}', form=f)
 st, r = mailgun()
 check('agency off: the email is not made into a lead', st == 200 and r['status'].startswith('Ignored'), (st, r))
-check('a read-only staff login cannot switch it on', call('PUT', '/crm/mail-in', login('neha@staff.m4t'), {'enabled': True})[0] == 403)
+check('a read-only staff login cannot switch it on', call('PUT', '/crm/mail-in', login('neha@eventgaruda.com'), {'enabled': True})[0] == 403)
 st, r = call('PUT', '/crm/mail-in', ag, {'enabled': True})
 check('agency switches its address on', st == 200 and r['enabled'], (st, r))
 
@@ -118,11 +118,11 @@ st, r = call('POST', f"/crm/leads/{lead['id']}/email", ag, {'subject': 'x', 'bod
 check('… and cannot send from the CRM', st == 403, (st, r))
 st, r = mailgun()
 check('… and emails to its address are not made into leads', st == 200 and r['status'].startswith('Ignored'), (st, r))
-settings(mode='Imap', mailbox='enquiry@test.m4t', imapHost='127.0.0.1', imapPort=1, imapUser='x', imapPassword='y', imapSsl=False)
+settings(mode='Imap', mailbox='enquiry@agency.test', imapHost='127.0.0.1', imapPort=1, imapUser='x', imapPassword='y', imapSsl=False)
 st, r = call('POST', '/admin/mail-in/check', admin)
 check('own mailbox with a wrong server: a clear error, nothing breaks', st == 200 and r['ok'] is False and r['message'], (st, r))
 v = call('GET', '/admin/mail-in', admin)[1]
-check('own mailbox: addresses are enquiry+code@ the mailbox domain', v['exampleAddress'] == 'enquiry+abc123@test.m4t', v['exampleAddress'])
+check('own mailbox: addresses are enquiry+code@ the mailbox domain', v['exampleAddress'] == 'enquiry+abc123@agency.test', v['exampleAddress'])
 st, r = call('PUT', '/admin/mail-in', ag, {'enabled': False, 'mode': 'Imap'})
 check('agencies cannot use the admin settings', st == 403, st)
 settings(enabled=False)

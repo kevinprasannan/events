@@ -58,8 +58,8 @@ def pdf(lines):
     out += f'trailer\n<< /Size {len(objs) + 1} /Root 1 0 R >>\nstartxref\n{x}\n%%EOF\n'.encode()
     return out
 
-admin = login('admin@marketplace4travel.com', 'Admin@1234')
-agency = login('test.basic@test.m4t')
+admin = login('admin@eventgaruda.com', 'Admin@1234')
+agency = login('starter@eventgaruda.com')
 tag = random.randint(1000, 9999)
 title = f'Zorbanic baggage policy {tag}'
 

@@ -24,8 +24,8 @@ def login(i, pw='Demo@1234'): return call('POST', '/auth/login', body={'identifi
 mock = subprocess.Popen([sys.executable, os.path.join(os.path.dirname(__file__), 'libretranslate_mock.py'), '5095'])
 time.sleep(1)
 try:
-    admin = login('admin@marketplace4travel.com', 'Admin@1234')
-    seller = login('test.premiumplusapi@test.m4t')
+    admin = login('admin@eventgaruda.com', 'Admin@1234')
+    seller = login('networkapi@eventgaruda.com')
     # AI translation off, so the free translator is the only way
     ai = call('GET', '/admin/ai/settings', admin)[1]
     feats = [{**f, 'enabled': False} if f['key'] == 'translate' else f for f in ai['features']]

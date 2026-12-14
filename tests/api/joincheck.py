@@ -22,7 +22,7 @@ def check(name, ok, info=None):
     if not ok: fails.append(name)
 def login(i, pw='Demo@1234'): return call('POST', '/auth/login', b={'identifier': i, 'password': pw})[1]['token']
 
-seller = login('coastal@demo.m4t')
+seller = login('coastal@eventgaruda.com')
 st, info = call('GET', '/join/mine', seller)
 code = info['code'] if st == 200 else None
 check('seller has a join link (/join/CODE), on by default, My agent, no credit', st == 200 and info['link'].endswith('/join/' + code) and info['settings']['enabled']
@@ -36,7 +36,7 @@ check('anyone can open the link page: agency name, open', st == 200 and pub['age
 def confirm_signup(st, r, email, pw):
     """Sign-up email check (28 Nov 2026): a new agency must click the link in its email first; the test confirms it as an admin and logs in."""
     if st == 202 and 'sent a link' in json.dumps(r):
-        adm = login('admin@marketplace4travel.com', 'Admin@1234')
+        adm = login('admin@eventgaruda.com', 'Admin@1234')
         uid = next(x['id'] for x in call('GET', '/admin/users?q=' + email, adm)[1]['items'] if x['email'] == email)
         call('POST', f'/admin/users/{uid}/confirm-email', adm)
         return call('POST', '/auth/login', b={'identifier': email, 'password': pw})
@@ -55,7 +55,7 @@ c = next((x for x in conns or [] if x['seller']['agencyName'] == pub['agencyName
 check('… and is connected at once as My agent, with credit 50,000', c and c['status'] == 'Accepted' and c['kind'] == 'MyAgent' and c['creditLimit'] == 50000, c)
 check('the seller sees 1 more joined', call('GET', '/join/mine', seller)[1]['joined'] >= 1)
 
-other = login('getaways@demo.m4t')
+other = login('tickethub@eventgaruda.com')
 st, r = call('POST', f'/join/{code}', other)
 check('an agent with an account opens the link and connects', st == 200 and r['status'] == 'Accepted', (st, r))
 st, r = call('POST', f'/join/{code}', seller)
@@ -74,12 +74,12 @@ st, r = register(code)
 check('switched off: signing up with the link is refused (no half account)', st == 400, (st, r))
 st, r = call('GET', '/join/NOSUCHCODE1')
 check('an unknown code is not found', st == 404, st)
-buyer_code = call('GET', '/join/mine', login('buyer@demo.m4t'))[1]['code']
+buyer_code = call('GET', '/join/mine', login('buyer@eventgaruda.com'))[1]['code']
 check("a buy-only (Basic) agency's link is not open", call('GET', f'/join/{buyer_code}')[1]['open'] is False)
 call('PUT', '/join/mine', seller, {'enabled': True, 'kind': 'MyAgent', 'markupType': 'Fixed', 'markupValue': 0, 'creditLimit': 0, 'approve': False})
 
 # Every product: a Premium seller's "Selected agents" listings (Himalaya: activity + sightseeing) show to agents who join.
-him = login('himalaya@demo.m4t')
+him = login('himalaya@eventgaruda.com')
 sel = [i for i in call('GET', '/inventory', him)[1] if i['visibility'] == 'SelectedAgents' and i['status'] == 'Active']
 hcode = call('GET', '/join/mine', him)[1]['code']
 def hset(share, approve=False):

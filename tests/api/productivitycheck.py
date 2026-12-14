@@ -22,32 +22,32 @@ def check(name, ok, info=None):
 def login(i, pw='Demo@1234'):
     st, r = call('POST', '/auth/login', b={'identifier': i, 'password': pw}); return r['token'] if st == 200 else None
 
-admin = login('admin@marketplace4travel.com', 'Admin@1234')
-coastal = login('coastal@demo.m4t'); buyer = login('buyer@demo.m4t')
+admin = login('admin@eventgaruda.com', 'Admin@1234')
+coastal = login('coastal@eventgaruda.com'); buyer = login('buyer@eventgaruda.com')
 uid = datetime.datetime.now().strftime('%H%M%S%f')[:10]
 
 # ---- Staff logins ----
 call('PUT', '/admin/staff/settings', admin, {'enabled': True, 'maxByPlan': {'Basic': 2, 'BasicPlus': 3, 'Premium': 5, 'PremiumPlus': 3, 'PremiumPlusApi': 25}})
 def add(name, role, n):
-    return call('POST', '/staff', coastal, {'name': name, 'email': f'{name.lower()}.{uid}@staff.test', 'phone': f'8{n}{uid[:8]}', 'role': role, 'active': True, 'note': None, 'password': 'Staff@1234'})
+    return call('POST', '/staff', coastal, {'name': name, 'email': f'{name.lower()}.{uid}@eventgaruda.com', 'phone': f'8{n}{uid[:8]}', 'role': role, 'active': True, 'note': None, 'password': 'Staff@1234'})
 st, mia = add('Mia', 'Manager', 1); check('owner adds a Manager', st == 200 and mia['role'] == 'Manager', (st, mia))
 st, sam = add('Sam', 'Staff', 2); check('owner adds a Staff login', st == 200, (st, sam))
 st, rea = add('Rea', 'ReadOnly', 3); check('owner adds a Read-only login', st == 200, (st, rea))
 st, e = add('Max', 'Staff', 4); check('plan limit: 4th active login refused (Premium Plus = 3)', st == 400 and 'allows 3' in e['message'], (st, e))
-st, e = call('POST', '/staff', coastal, {'name': 'Dup', 'email': 'skyline@demo.m4t', 'phone': '', 'role': 'Staff', 'active': True, 'note': None, 'password': 'Staff@1234'})
+st, e = call('POST', '/staff', coastal, {'name': 'Dup', 'email': 'skyline@eventgaruda.com', 'phone': '', 'role': 'Staff', 'active': True, 'note': None, 'password': 'Staff@1234'})
 check("an agency's email can't be a staff login", st == 400, (st, e))
 
-st, r = call('POST', '/auth/login', b={'identifier': f'sam.{uid}@staff.test', 'password': 'wrong-pass'})
+st, r = call('POST', '/auth/login', b={'identifier': f'sam.{uid}@eventgaruda.com', 'password': 'wrong-pass'})
 check('wrong staff password refused', st == 401)
-samt = login(f'sam.{uid}@staff.test', 'Staff@1234'); reat = login(f'rea.{uid}@staff.test', 'Staff@1234'); miat = login(f'mia.{uid}@staff.test', 'Staff@1234')
+samt = login(f'sam.{uid}@eventgaruda.com', 'Staff@1234'); reat = login(f'rea.{uid}@eventgaruda.com', 'Staff@1234'); miat = login(f'mia.{uid}@eventgaruda.com', 'Staff@1234')
 check('staff log in with their own email', all([samt, reat, miat]))
 st, me = call('GET', '/auth/me', samt)
-check('staff work as the agency, named as themselves', st == 200 and me['agencyName'] == 'Coastal Holidays' and me['staff']['name'] == 'Sam' and me['staff']['role'] == 'Staff', me)
+check('staff work as the agency, named as themselves', st == 200 and me['agencyName'] == 'Coastal Beach Festivals' and me['staff']['name'] == 'Sam' and me['staff']['role'] == 'Staff', me)
 check('staff open the agency screens', call('GET', '/dashboard', samt)[0] == 200 and call('GET', '/inventory', samt)[0] == 200)
 
 # ---- What each role may change ----
 check("Staff can't change the account profile", call('PUT', '/account/profile', samt, {})[0] == 403)
-check("Staff can't add staff", add.__call__ and call('POST', '/staff', samt, {'name': 'X', 'email': f'x.{uid}@staff.test', 'phone': '', 'role': 'Staff', 'active': True, 'note': None, 'password': 'Staff@1234'})[0] == 403)
+check("Staff can't add staff", add.__call__ and call('POST', '/staff', samt, {'name': 'X', 'email': f'x.{uid}@eventgaruda.com', 'phone': '', 'role': 'Staff', 'active': True, 'note': None, 'password': 'Staff@1234'})[0] == 403)
 check("Manager can't change the owner's password", call('PUT', '/account/password', miat, {'currentPassword': 'x', 'newPassword': 'y'})[0] == 403)
 check("Read-only can't save anything", call('POST', '/todo/tasks', reat, {'title': 'x'})[0] == 403)
 st, res = call('POST', '/search/events', reat, {})
@@ -92,7 +92,7 @@ st, x = call('GET', f"/productivity/detail?level=staff&id={mia['id']}", samt)
 check("staff can't open someone else's detail", st in (403, 404), st)
 
 # ---- Sub-agents ----
-st, sl = call('POST', '/sites/wanderlust/auth/login', b={'email': 'subagent@demo.m4t', 'password': 'Demo@1234'})
+st, sl = call('POST', '/sites/wanderlust/auth/login', b={'email': 'subagent@eventgaruda.com', 'password': 'Demo@1234'})
 st, sub = call('GET', '/productivity?level=subagents', buyer)
 check('portal owner: sub-agent logins counted', st == 200 and any(r['logins'] >= 1 for r in sub['rows']), sub and sub['rows'][:3])
 
@@ -101,7 +101,7 @@ st, adm = call('GET', '/productivity?level=admins', admin)
 check('Super admin: every level', st == 200 and [l['key'] for l in adm['levels']] == ['admins', 'agencies', 'staff', 'subagents'] and adm['canSettings'], adm and adm['levels'])
 check('Super admin: the admin team with their logins', any(r['logins'] >= 1 for r in adm['rows']), [(r['name'], r['logins']) for r in adm['rows']])
 st, aga = call('GET', '/productivity?level=agencies', admin)
-check('Super admin: all agencies', st == 200 and len(aga['rows']) >= 10 and any(r['name'] == 'Coastal Holidays' and r['work'] >= 2 for r in aga['rows']))
+check('Super admin: all agencies', st == 200 and len(aga['rows']) >= 10 and any(r['name'] == 'Coastal Beach Festivals' and r['work'] >= 2 for r in aga['rows']))
 st, ast = call('GET', '/productivity?level=staff', admin)
 check('Super admin: staff of every agency, with their agency', st == 200 and any(r['name'] == 'Sam' and 'Coastal' in (r['sub'] or '') for r in ast['rows']))
 st, fm = call('POST', '/admin/team', admin, {'firstName': 'Fin', 'lastName': 'Prod', 'email': f'fin.prod.{uid}@m4t.test', 'phone': f'7{uid[:9]}', 'password': 'Admin@1234x', 'role': 'Finance'})
@@ -117,9 +117,9 @@ check('"send me one now" queues the email', st == 200 and 'Sent' in r['message']
 call('PUT', '/admin/productivity/settings', admin, {'enabled': False, 'frequency': 'Weekly', 'hour': 8, 'weekday': 1, 'admins': True, 'agencies': False, 'lastSentAt': None})
 
 # ---- Switching a login off ends its session ----
-st, _ = call('PUT', f"/staff/{rea['id']}", coastal, {'name': 'Rea', 'email': f'rea.{uid}@staff.test', 'phone': f'83{uid[:8]}', 'role': 'ReadOnly', 'active': False, 'note': None, 'password': None})
+st, _ = call('PUT', f"/staff/{rea['id']}", coastal, {'name': 'Rea', 'email': f'rea.{uid}@eventgaruda.com', 'phone': f'83{uid[:8]}', 'role': 'ReadOnly', 'active': False, 'note': None, 'password': None})
 check('switched-off staff login: session ends at once', call('GET', '/auth/me', reat)[0] == 401)
-st, r = call('POST', '/auth/login', b={'identifier': f'rea.{uid}@staff.test', 'password': 'Staff@1234'})
+st, r = call('POST', '/auth/login', b={'identifier': f'rea.{uid}@eventgaruda.com', 'password': 'Staff@1234'})
 check('switched-off staff login: cannot log in', st == 403, (st, r))
 
 print('\n' + ('ALL OK' if not fails else f'{len(fails)} FAILED: {fails}'))

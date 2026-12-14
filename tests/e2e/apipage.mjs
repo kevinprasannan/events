@@ -16,7 +16,7 @@ const srv = http.createServer((req, res) => { let b = ''; req.on('data', (c) => 
 await new Promise((r) => srv.listen(0, '127.0.0.1', r))
 const hook = `http://127.0.0.1:${srv.address().port}/hook`
 
-const seller = await login('test.premiumplusapi@test.m4t')
+const seller = await login('networkapi@eventgaruda.com')
 // start clean (the test can run twice on one database)
 await fetch(B + '/api/my-api/callback', { method: 'DELETE', headers: { Authorization: 'Bearer ' + seller } }).catch(() => null)
 const br = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true })

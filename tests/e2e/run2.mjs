@@ -48,7 +48,7 @@ async function login(id, pw = 'Demo@1234') {
 // ---- Notifications ----
 // EventGaruda's demo data has no bookings: the buyer books the comedy night on its Skyline credit first.
 {
-  const r = await fetch(`${BASE}/api/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identifier: 'buyer@demo.m4t', password: 'Demo@1234' }) })
+  const r = await fetch(`${BASE}/api/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identifier: 'buyer@eventgaruda.com', password: 'Demo@1234' }) })
   const tok = (await r.json()).token
   const inv = await ev.find(tok, ev.COMEDY)
   const body = await ev.booking(tok, inv.id, 2, { names: ['Asha Rao', 'Ravi Rao'] })
@@ -56,7 +56,7 @@ async function login(id, pw = 'Demo@1234') {
   if (!b.ok) errors.push('setup booking: ' + b.status + ' ' + (await b.text()))
 }
 await step('bell shows seed booking notification (seller)', async () => {
-  await login('skyline@demo.m4t')
+  await login('skyline@eventgaruda.com')
   await page.waitForSelector('button[aria-label^="Notifications"]')
   const label = await page.$eval('button[aria-label^="Notifications"]', (b) => b.getAttribute('aria-label'))
   if (!label.includes('unread')) throw new Error('no unread badge: ' + label)
@@ -90,7 +90,7 @@ await step('voucher and invoice print pages', async () => {
 
 // ---- Handshake: seller accepts the buyer ----
 await step('seller accepts buyer handshake', async () => {
-  await login('coastal@demo.m4t')
+  await login('coastal@eventgaruda.com')
   await page.goto(`${BASE}/app/network`, { waitUntil: 'networkidle0' })
   await clickText('button', 'Accept')
   await page.waitForSelector('[role=dialog]')
@@ -100,7 +100,7 @@ await step('seller accepts buyer handshake', async () => {
   await wait(700)
 })
 
-await login('buyer@demo.m4t')
+await login('buyer@eventgaruda.com')
 
 // ---- Payments: buyer upgrades plan (simulated) & pays credit ----
 await step('buyer buys Pro (Basic Plus) online (simulated)', async () => {
@@ -149,7 +149,7 @@ await step('bulk upload page', async () => {
 
 // ---- Admin: pricing & payouts ----
 await step('admin payouts and pricing', async () => {
-  await login('admin@marketplace4travel.com', 'Admin@1234')
+  await login('admin@eventgaruda.com', 'Admin@1234')
   await page.goto(`${BASE}/admin/payments`, { waitUntil: 'networkidle0' })
   await wait(800)
   await shot('a1-payouts')
@@ -165,7 +165,7 @@ await step('admin payouts and pricing', async () => {
 })
 
 await step('mobile: My events', async () => {
-  await login('coastal@demo.m4t')
+  await login('coastal@eventgaruda.com')
   await page.setViewport({ width: 390, height: 844 })
   await page.goto(`${BASE}/app/inventory`, { waitUntil: 'networkidle0' })
   await wait(400)

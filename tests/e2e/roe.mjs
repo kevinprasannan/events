@@ -21,14 +21,14 @@ async function login(id, pw = 'Demo@1234') {
 }
 
 await step('admin: ROE page with today\'s market rates', async () => {
-  const t = await login('admin@marketplace4travel.com', 'Admin@1234')
+  const t = await login('admin@eventgaruda.com', 'Admin@1234')
   await fetch(`${BASE}/api/admin/roe/fetch`, { method: 'POST', headers: { Authorization: `Bearer ${t}` } })
   await page.goto(BASE + '/admin/roe', { waitUntil: 'networkidle0' })
   await waitText('Exchange rates (ROE)'); await waitText('Last update')
   await shot('r1-admin', true)
 })
 await step('UAE agency: INR listing shows ≈ AED', async () => {
-  const t = await login('desert@demo.m4t')
+  const t = await login('desert@eventgaruda.com')
   const items = (await (await fetch(`${BASE}/api/marketplace?pageSize=100`, { headers: { Authorization: `Bearer ${t}` } })).json()).items
   const inr = items.find((i) => i.currency === 'INR' && i.price)
   if (!inr) throw new Error('no INR listing visible to the UAE agency')

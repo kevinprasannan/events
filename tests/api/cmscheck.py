@@ -22,7 +22,7 @@ def login(i, pw='Demo@1234'): return call('POST', '/auth/login', b={'identifier'
 def html(path):
     with u.urlopen(u.Request(ROOT + path, headers={'Accept': 'text/html'}), timeout=30) as r: return r.read().decode()
 
-admin = login('admin@marketplace4travel.com', 'Admin@1234'); agent = login('skyline@demo.m4t')
+admin = login('admin@eventgaruda.com', 'Admin@1234'); agent = login('skyline@eventgaruda.com')
 uid = datetime.datetime.now().strftime('%H%M%S%f')[:8]
 def member(role, n):
     st, m = call('POST', '/admin/team', admin, {'firstName': role, 'lastName': 'Cms', 'email': f'cms.{role.lower()}.{uid}@m4t.test', 'phone': f'8{n}{uid[:8]}', 'password': 'Admin@1234x', 'role': role})

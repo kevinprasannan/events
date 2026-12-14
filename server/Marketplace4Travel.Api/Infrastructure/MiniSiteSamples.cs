@@ -6,7 +6,7 @@ namespace Marketplace4Travel.Api.Infrastructure;
 
 /// <summary>
 /// Sample mini-sites for test servers (owner, 2 Dec 2026: "dummy data"; marker demo.minisites, once per database, through the real service):
-/// Test Agency - Premium Plus API gets a live concert site and a music-festival event site left as a draft.
+/// Test Agency - Network API gets a live concert site and a music-festival event site left as a draft.
 /// </summary>
 public static class MiniSiteSamples
 {

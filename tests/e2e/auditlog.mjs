@@ -7,8 +7,8 @@ const fails = []
 const check = (n, ok, info) => { console.log((ok ? 'OK   ' : 'FAIL ') + n + (ok ? '' : `  -> ${JSON.stringify(info)}`)); if (!ok) fails.push(n) }
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const login = async (i, pw) => (await (await fetch(API + '/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identifier: i, password: pw }) })).json()).token
-const admin = await login('admin@marketplace4travel.com', 'Admin@1234')
-const agency = await login('test.premiumplusapi@test.m4t', 'Demo@1234')
+const admin = await login('admin@eventgaruda.com', 'Admin@1234')
+const agency = await login('networkapi@eventgaruda.com', 'Demo@1234')
 const br = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true })
 const p = await br.newPage(); const errs = []
 p.on('pageerror', (e) => errs.push(e.message))
@@ -41,11 +41,11 @@ await p.screenshot({ path: `${out}/audit-new-phone.png` })
 await p.setViewport({ width: 1440, height: 900 })
 // ---- agency filter, IP place + warning signs, suspicious, logouts (28 Nov 2026: "filter by agency ... IP ... suspect or disconnected, different IP") ----
 // (run `python tests/api/auditsample.py` first on a local dev database: two logins from a known Indian IP, then one from a new German data-centre IP)
-const basic = await login('test.basic@test.m4t', 'Demo@1234')
+const basic = await login('starter@eventgaruda.com', 'Demo@1234')
 await fetch(API + '/api/auth/logout', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + basic }, body: JSON.stringify({ reason: 'idle' }) })
 await as(admin, '/admin/audit?range=today')
-await p.type('[data-audit-agency-input]', 'Test Agency - Basic'); await wait(1500)
-const pickId = await p.evaluate(() => [...document.querySelectorAll('[data-audit-agency-pick]')].find((b) => b.querySelector('b')?.textContent === 'Test Agency - Basic')?.getAttribute('data-audit-agency-pick'))
+await p.type('[data-audit-agency-input]', 'Test Agency - Starter'); await wait(1500)
+const pickId = await p.evaluate(() => [...document.querySelectorAll('[data-audit-agency-pick]')].find((b) => b.querySelector('b')?.textContent === 'Test Agency - Starter')?.getAttribute('data-audit-agency-pick'))
 const pick = pickId ? await p.$(`[data-audit-agency-pick="${pickId}"]`) : null
 if (pick) { await pick.click(); await wait(1500) }
 check('agency filter: type, pick, only that agency (in the address)', !!pick && p.url().includes('user='))

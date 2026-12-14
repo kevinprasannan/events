@@ -30,7 +30,7 @@ def check(name, ok, info=None):
 def login(e, p='Demo@1234'): return call('POST', '/auth/login', b={'identifier': e, 'password': p})[1]['token']
 
 
-admin, buyer, globe = login('admin@marketplace4travel.com', 'Admin@1234'), login('buyer@demo.m4t'), login('globe@demo.m4t')
+admin, buyer, globe = login('admin@eventgaruda.com', 'Admin@1234'), login('buyer@eventgaruda.com'), login('globe@eventgaruda.com')
 st, e0 = call('GET', '/admin/eagle', admin)
 check('admin opens the eagle view', st == 200 and 'requests' in e0 and len(e0['hours']) == 24, st)
 check('only admin', call('GET', '/admin/eagle', buyer)[0] == 403)

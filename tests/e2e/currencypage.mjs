@@ -2,7 +2,7 @@
 // Settings (side menu + All settings card); My Profile only links to it. Run on a normally started API. Usage: node tests/e2e/currencypage.mjs [outDir]
 import puppeteer from 'puppeteer-core'
 const B='http://127.0.0.1:5082'
-const tok=(await (await fetch(B+'/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({identifier:'desert@demo.m4t',password:'Demo@1234'})})).json()).token
+const tok=(await (await fetch(B+'/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({identifier:'desert@eventgaruda.com',password:'Demo@1234'})})).json()).token
 const br=await puppeteer.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true}); const p=await br.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message))
 const go=async(u,w=1366)=>{await p.setViewport({width:w,height:900,isMobile:w<500});await p.goto(B+'/about',{waitUntil:'networkidle2'});await p.evaluate(t=>{localStorage.setItem('m4t.token',t);localStorage.setItem('m4t.menuLayout','side')},tok);await p.goto(B+u,{waitUntil:'networkidle2'});await new Promise(r=>setTimeout(r,1200))}
 const r={}

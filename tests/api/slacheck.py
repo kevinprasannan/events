@@ -33,7 +33,7 @@ def sql(q, *a):
     c = sqlite3.connect(DB); cur = c.execute(q, a); rows = cur.fetchall(); c.commit(); c.close(); return rows
 
 
-admin = login('admin@marketplace4travel.com', 'Admin@1234'); wl = login('buyer@demo.m4t'); sky = login('skyline@demo.m4t')
+admin = login('admin@eventgaruda.com', 'Admin@1234'); wl = login('buyer@eventgaruda.com'); sky = login('skyline@eventgaruda.com')
 
 # ---------- Settings ----------
 st, s = call('GET', '/admin/trust/settings', admin)

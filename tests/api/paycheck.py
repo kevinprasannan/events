@@ -30,8 +30,8 @@ def login(i, pw='Demo@1234'): return call('POST', '/auth/login', b={'identifier'
 def ends(t): return dt.datetime.fromisoformat(call('GET', '/subscriptions', t)[1]['plan']['endsAt'].replace('Z', '')[:19])
 
 
-admin = login('admin@marketplace4travel.com', 'Admin@1234')
-globe = login('globe@demo.m4t'); coastal = login('coastal@demo.m4t'); buyer = login('buyer@demo.m4t'); sky = login('skyline@demo.m4t')
+admin = login('admin@eventgaruda.com', 'Admin@1234')
+globe = login('globe@eventgaruda.com'); coastal = login('coastal@eventgaruda.com'); buyer = login('buyer@eventgaruda.com'); sky = login('skyline@eventgaruda.com')
 
 # ---------- Rules ----------
 st, cfg = call('GET', '/payments/config', globe)
@@ -58,7 +58,7 @@ st, b = call('POST', '/bookings', buyer, {'inventoryId': ek['id'], 'quantity': 1
 call('POST', f"/bookings/{b['id']}/confirm", coastal, {'note': None, 'supplierReference': 'PNR', 'ticketDetails': None, 'attachmentUrl': None})
 call('POST', '/admin/platform-fees/run?includeCurrentMonth=true', admin)
 bills = call('GET', '/admin/platform-fees', admin)[1]['bills']
-bill = next((x for x in bills if x['seller'] == 'Coastal Holidays' and x['status'] in ('Open', 'Overdue')), None)
+bill = next((x for x in bills if x['seller'] == 'Coastal Beach Festivals' and x['status'] in ('Open', 'Overdue')), None)
 check('a platform-fee bill to collect', bill is not None, [(x['seller'], x['status']) for x in bills])
 st, r = call('POST', f"/admin/platform-fees/bills/{bill['id']}/mark-paid", admin, {'reference': 'NEFT-9', 'note': None})
 check('admin cannot mark a fee bill paid offline (online only)', st == 400 and 'gateway' in r['message'], r)
@@ -88,7 +88,7 @@ check('agency told', any(n['title'] == 'Auto-renew is on' for n in call('GET', '
 st, r = call('POST', '/payments/autorenew/start', sky)
 check('cannot set it up twice', st == 400, r)
 st, rows = call('GET', '/admin/payments/autorenewals', admin)
-row = next((x for x in rows if x['agency'] == 'Skyline Air Consolidators'), None)
+row = next((x for x in rows if x['agency'] == 'Skyline Live Events'), None)
 check('admin sees it', row and row['status'] == 'Active', rows)
 st, r = call('POST', f"/admin/payments/autorenewals/{row['id']}/simulate-charge", admin)
 end1 = ends(sky)

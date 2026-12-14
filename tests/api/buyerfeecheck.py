@@ -30,14 +30,14 @@ def sql(q, *a):
     c = sqlite3.connect(DB); cur = c.execute(q, a); rows = cur.fetchall(); c.commit(); c.close(); return rows
 
 
-admin = login('admin@marketplace4travel.com', 'Admin@1234'); buyer = login('buyer@demo.m4t'); sky = login('skyline@demo.m4t'); coastal = login('coastal@demo.m4t')
+admin = login('admin@eventgaruda.com', 'Admin@1234'); buyer = login('buyer@eventgaruda.com'); sky = login('skyline@eventgaruda.com'); coastal = login('coastal@eventgaruda.com')
 st, s = call('GET', '/admin/platform-fees/settings', admin)
 rules = [{'plan': None, 'category': None, 'percent': 2, 'fixed': 0, 'min': 20, 'max': 2000}]
 st, s = call('PUT', '/admin/platform-fees/settings', admin, {**s, 'enabled': True, 'rules': rules, 'allowFromBuyer': True})
 check('admin: fees on (2%, min 20, max 2000), suppliers may collect from the buyer', st == 200 and s['allowFromBuyer'], (st, s))
 
 items = call('GET', '/marketplace?pageSize=100', buyer)[1]['items']
-dxb = next(i for i in items if i['title'].startswith('DEL → DXB Series Fare') and i['sellerName'] == 'Skyline Air Consolidators') if any(i.get('sellerName') for i in items) else next(i for i in items if i['title'].startswith('DEL → DXB Series Fare'))
+dxb = next(i for i in items if i['title'].startswith('DEL → DXB Series Fare') and i['sellerName'] == 'Skyline Live Events') if any(i.get('sellerName') for i in items) else next(i for i in items if i['title'].startswith('DEL → DXB Series Fare'))
 def quote(t, inv, qty=2): return call('POST', '/marketplace/quote', t, {'inventoryId': inv, 'quantity': qty, 'travelDate': None, 'nights': None, 'rate': None})
 
 st, q0 = quote(buyer, dxb['id'])
@@ -51,11 +51,11 @@ exp = round(min(max(sale * 0.02, 20), 2000), 2)  # INR listing
 check('quote: platform fee as its own line, total = price + fee', q1['platformFee'] == exp and abs(q1['total'] - (sale + exp)) < 0.01, (q1, exp))
 check('the seller using their own listing pays no fee', quote(sky, dxb['id'])[1]['platformFee'] == 0)
 
-before = sql("select CreditUsed from Connections c join Users b on b.Id = c.BuyerId join Users s on s.Id = c.SellerId where b.Email = 'buyer@demo.m4t' and s.Email = 'skyline@demo.m4t'")[0][0]
+before = sql("select CreditUsed from Connections c join Users b on b.Id = c.BuyerId join Users s on s.Id = c.SellerId where b.Email = 'buyer@eventgaruda.com' and s.Email = 'skyline@eventgaruda.com'")[0][0]
 st, bk = call('POST', '/bookings', buyer, {'inventoryId': dxb['id'], 'quantity': 2, 'travelDate': None, 'customerName': 'Arun', 'customerPhone': '9000000050', 'notes': None, 'payDirect': False,
                                             'travellers': [{'name': 'Arun K', 'age': 30, 'gender': 'Male'}, {'name': 'Divya K', 'age': 29, 'gender': 'Female'}], 'rate': None})
 check('booking: fee line kept and in the total', st == 200 and bk['platformFee'] == exp and abs(bk['totalAmount'] - (sale + exp)) < 0.01, (st, bk if st != 200 else (bk['platformFee'], bk['totalAmount'])))
-after = sql("select CreditUsed from Connections c join Users b on b.Id = c.BuyerId join Users s on s.Id = c.SellerId where b.Email = 'buyer@demo.m4t' and s.Email = 'skyline@demo.m4t'")[0][0]
+after = sql("select CreditUsed from Connections c join Users b on b.Id = c.BuyerId join Users s on s.Id = c.SellerId where b.Email = 'buyer@eventgaruda.com' and s.Email = 'skyline@eventgaruda.com'")[0][0]
 check('handshake credit used includes the fee', abs(float(after) - float(before) - (sale + exp)) < 0.01, (before, after))
 check('the supplier sees the same fee line', call('GET', f"/bookings/{bk['id']}", sky)[1]['platformFee'] == exp)
 
@@ -75,7 +75,7 @@ check('a listing set to "buyer pays" has the fee line even when the default is "
 
 # counter offer keeps the fee line
 call('PUT', '/platform-fees/collect-from-buyer', coastal, {'fromBuyer': True})
-rows = sql("select i.Id from Inventories i join Users u on u.Id = i.SellerId where u.Email = 'coastal@demo.m4t' and i.BookingMode = 2 and i.Category = 3 and i.Status = 2 order by i.Id limit 1")
+rows = sql("select i.Id from Inventories i join Users u on u.Id = i.SellerId where u.Email = 'coastal@eventgaruda.com' and i.BookingMode = 2 and i.Category = 3 and i.Status = 2 order by i.Id limit 1")
 off = {'id': rows[0][0]} if rows else None  # Coastal's Goa package: an offline (request) booking
 if off:
     st, b2 = call('POST', '/bookings', buyer, {'inventoryId': off['id'], 'quantity': 1, 'travelDate': None, 'customerName': 'Arun', 'customerPhone': '9000000051', 'notes': None, 'payDirect': True,

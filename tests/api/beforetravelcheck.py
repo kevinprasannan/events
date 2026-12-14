@@ -1,4 +1,4 @@
-"""Before-the-event checklist (duty of care; owner, 3 Dec 2026). Seller Test Agency - Premium Plus API, buyer Test Agency - Basic
+"""Before-the-event checklist (duty of care; owner, 3 Dec 2026). Seller Test Agency - Network API, buyer Test Agency - Starter
 (handshake from the sample data). Tickets for a fresh event whose show is in 2 days:
   - product defaults for events (entry gate D-2 asks for the gate); the listing's own organiser list (entry gate + seating plan) and the buyer's (tickets to the guests);
   - only the organiser ticks its items, only the buyer its own; the gate is required where asked; the buyer is told it;
@@ -29,9 +29,9 @@ def login(i, pw='Demo@1234'): return call('POST', '/auth/login', b={'identifier'
 def item(c, k): return next((i for i in c['items'] if i['key'] == k), None)
 def notes(t, typ, ref): return [n for n in (call('GET', '/notifications?take=100', t)[1] or {}).get('items', []) if n['type'] == typ and ref in (n['title'] + n['message'])]
 
-seller = login('test.premiumplusapi@test.m4t'); buyer = login('test.basic@test.m4t')
-admin = login('admin@marketplace4travel.com', 'Admin@1234')
-conn = next(c for c in call('GET', '/connections?role=buyers', seller)[1] if c['buyer']['agencyName'] == 'Test Agency - Basic' and c['status'] == 'Accepted')
+seller = login('networkapi@eventgaruda.com'); buyer = login('starter@eventgaruda.com')
+admin = login('admin@eventgaruda.com', 'Admin@1234')
+conn = next(c for c in call('GET', '/connections?role=buyers', seller)[1] if c['buyer']['agencyName'] == 'Test Agency - Starter' and c['status'] == 'Accepted')
 cid = conn['id']
 acct = call('GET', f'/agency-accounts/{cid}', seller)[1]
 orig_settings = call('GET', '/trip-checks', buyer)[1]['settings']

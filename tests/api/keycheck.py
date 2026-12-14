@@ -28,7 +28,7 @@ def check(name, ok, info=None):
 def login(i, pw='Demo@1234'): return call('POST', '/auth/login', b={'identifier': i, 'password': pw})[1]['token']
 
 
-admin = login('admin@marketplace4travel.com', 'Admin@1234'); coastal = login('coastal@demo.m4t')
+admin = login('admin@eventgaruda.com', 'Admin@1234'); coastal = login('coastal@eventgaruda.com')
 EMPTY = {k: None for k in ('paymentProvider', 'razorpayKeyId', 'razorpayKeySecret', 'razorpayWebhookSecret', 'paytmMid', 'paytmMerchantKey', 'paytmWebsite', 'paytmLive', 'ocrProvider', 'geminiApiKey', 'geminiModel')}
 
 # ---------- Who may see it ----------

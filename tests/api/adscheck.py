@@ -37,7 +37,7 @@ def check(name, ok, info=None):
 def login(e, p='Demo@1234'): return call('POST', '/auth/login', b={'identifier': e, 'password': p})[1]['token']
 
 
-admin, buyer, sky, globe = login('admin@marketplace4travel.com', 'Admin@1234'), login('buyer@demo.m4t'), login('skyline@demo.m4t'), login('globe@demo.m4t')
+admin, buyer, sky, globe = login('admin@eventgaruda.com', 'Admin@1234'), login('buyer@eventgaruda.com'), login('skyline@eventgaruda.com'), login('globe@eventgaruda.com')
 st, s = call('GET', '/admin/ads/settings', admin)
 check('admin ad settings with placeholder rates', st == 200 and s['enabled'] and s['pointsPerTicket'] == 5 and s['pointValue'] == 0.5 and s['minRedeemPoints'] == 100, s)
 st, s = call('PUT', '/admin/ads/settings', admin, {**s, 'cpm': 300, 'cpc': 10, 'minBudget': 500})
@@ -111,7 +111,7 @@ check('an agency that switches ads off gets none on its website', st == 200 and 
 call('PUT', '/ads/agency', buyer, {'optedOut': False})
 
 # Sponsored line in the traveller's confirmation (Goa booking confirmed by the supplier)
-coastal = login('coastal@demo.m4t')
+coastal = login('coastal@eventgaruda.com')
 st, bk = call('POST', '/bookings', globe, ev.booking(globe, goa['id'], 1, ['Traveller'], phone='9000000777', customer='Traveller', payDirect=True))
 before = next(x for x in call('GET', '/admin/ads/campaigns', admin)[1] if x['id'] == c['id'])['impressions']
 call('POST', f"/bookings/{bk['id']}/confirm", coastal, {'note': None, 'supplierReference': 'GOA1', 'ticketDetails': None, 'attachmentUrl': None})

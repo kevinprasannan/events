@@ -66,4 +66,4 @@ See your own score on **Settings → All settings → Trust & verification → M
 
 1. Log in as **Test Agency - {plan:PremiumPlusApi}**.
 2. Open My Inventory and look at the "ALL - …" events (concert, music festival, T20 final).
-3. Open Sales to see the bookings from Test Agency - Basic.
+3. Open Sales to see the bookings from Test Agency - Starter.

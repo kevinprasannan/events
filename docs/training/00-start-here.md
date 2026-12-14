@@ -86,15 +86,15 @@ On a phone, open the site and tap **Install the app**. On an iPhone, tap Share â
 
 The test server has one test agency per plan, so you can try each one:
 
-- `test.basic@test.m4t`
-- `test.basicplus@test.m4t`
-- `test.premium@test.m4t`
-- `test.premiumplus@test.m4t`
-- `test.premiumplusapi@test.m4t`
+- `starter@eventgaruda.com`
+- `pro@eventgaruda.com`
+- `partner@eventgaruda.com`
+- `network@eventgaruda.com`
+- `networkapi@eventgaruda.com`
 
 Ask your {brand} contact for the password.
 
-**Test Agency - {plan:PremiumPlusApi}** sells at least two listings in every category. **Test Agency - Basic** is its handshake buyer. Use this pair to try every kind of booking.
+**Test Agency - {plan:PremiumPlusApi}** sells at least two listings in every category. **Test Agency - Starter** is its handshake buyer. Use this pair to try every kind of booking.
 
 ## The rest of this guide
 

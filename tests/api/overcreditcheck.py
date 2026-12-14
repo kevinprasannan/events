@@ -22,11 +22,11 @@ def check(name, ok, info=None):
     if not ok: fails.append(name)
 def login(i, pw='Demo@1234'): return call('POST', '/auth/login', b={'identifier': i, 'password': pw})[1]['token']
 
-seller = login('test.premiumplusapi@test.m4t'); buyer = login('test.basic@test.m4t')
+seller = login('networkapi@eventgaruda.com'); buyer = login('starter@eventgaruda.com')
 heli = ev.create(seller, 'TEST - Over credit concert')   # Online, open network: the handshake buyer books on credit
 conns = call('GET', '/connections?role=buyers', seller)[1]
 conns = conns if isinstance(conns, list) else conns.get('asSeller') or conns.get('items') or []
-conn = next(c for c in conns if (c.get('buyer') or {}).get('agencyName', '').startswith('Test Agency - Basic') and c.get('status') == 'Accepted')
+conn = next(c for c in conns if (c.get('buyer') or {}).get('agencyName', '').startswith('Test Agency - Starter') and c.get('status') == 'Accepted')
 
 def book():
     return call('POST', '/bookings', buyer, ev.booking(buyer, heli['id'], 1, ['Ravi Kumar'], phone='+91 90000 00001', customer='Ravi Kumar'))

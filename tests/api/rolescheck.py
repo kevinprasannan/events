@@ -1,6 +1,6 @@
 """Roles & screen access (owner, 28 Nov 2026: "User screen access on off or Read only ... if want to stop for some role and create some role").
 Custom roles for the MP4 admin team and for agency staff logins: Off / View / Full per screen area, built-in roles unchanged.
-Run on a normally started API with sample data (staff logins of Test Agency - Premium Plus API): python tests/api/rolescheck.py
+Run on a normally started API with sample data (staff logins of Test Agency - Network API): python tests/api/rolescheck.py
 """
 import json, sys, uuid, urllib.request as u, urllib.error
 sys.stdout.reconfigure(encoding='utf-8')
@@ -24,7 +24,7 @@ def login(i, pw='Demo@1234'):
     return r['token'] if st == 200 and r and r.get('token') else None
 
 RUN = uuid.uuid4().hex[:6]
-admin = login('admin@marketplace4travel.com', 'Admin@1234')
+admin = login('admin@eventgaruda.com', 'Admin@1234')
 
 # ---------------- MP4 admin team ----------------
 st, book = call('GET', '/admin/roles', admin)
@@ -68,10 +68,10 @@ check('admin: role deleted', st == 200)
 call('PUT', f"/admin/team/{m['id']}", admin, {'role': 'ReadOnly', 'status': 'Suspended'})
 
 # ---------------- Agency staff logins ----------------
-owner = login('test.premiumplusapi@test.m4t')
-ravi, asha, neha = login('ravi@staff.m4t'), login('asha@staff.m4t'), login('neha@staff.m4t')
+owner = login('networkapi@eventgaruda.com')
+ravi, asha, neha = login('ravi@eventgaruda.com'), login('asha@eventgaruda.com'), login('neha@eventgaruda.com')
 if not (owner and ravi and asha):
-    check('sample staff logins present', False, 'needs sample data (Test Agency - Premium Plus API staff)')
+    check('sample staff logins present', False, 'needs sample data (Test Agency - Network API staff)')
 else:
     st, ab = call('GET', '/access/agency', owner)
     check('agency: roles book (owner can edit)', st == 200 and ab['canEdit'] and len(ab['people']) >= 3, (st, ab and ab.get('canEdit')))
@@ -81,9 +81,9 @@ else:
     lv.update({'crm': 'Off', 'inventory': 'View', 'owner': 'Full'})
     st, tr = call('PUT', '/access/agency', owner, {'name': f'Ticketing {RUN}', 'base': 'Staff', 'levels': lv})
     check('agency: role saved (owner area kept at View)', st == 200 and tr['levels']['owner'] == 'View', (st, tr))
-    rid = next(p['id'] for p in ab['people'] if p['email'] == 'ravi@staff.m4t')
+    rid = next(p['id'] for p in ab['people'] if p['email'] == 'ravi@eventgaruda.com')
     check('agency: role given to Ravi', call('POST', '/access/agency/assign', owner, {'personId': rid, 'roleId': tr['id']})[0] == 200)
-    ravi = login('ravi@staff.m4t')
+    ravi = login('ravi@eventgaruda.com')
     check('Ravi: CRM Off', call('GET', '/crm/leads', ravi)[0] == 403)
     check('Ravi: My Inventory View (list opens)', call('GET', '/inventory', ravi)[0] == 200)
     st, r = call('POST', '/inventory', ravi, {})

@@ -21,7 +21,7 @@ def check(name, ok, info=None):
     if not ok: fails.append(name)
 def login(i, pw='Demo@1234'): return call('POST', '/auth/login', b={'identifier': i, 'password': pw})[1]['token']
 
-seller = login('test.premiumplusapi@test.m4t'); buyer = login('test.basic@test.m4t'); admin = login('admin@marketplace4travel.com', 'Admin@1234')
+seller = login('networkapi@eventgaruda.com'); buyer = login('starter@eventgaruda.com'); admin = login('admin@eventgaruda.com', 'Admin@1234')
 far = '2030-12-31'
 st, s = call('GET', '/accounts/summary', seller)
 check('seller: books fill themselves from its sales (entries, income, receivable)', st == 200 and s['allowed'] and s['entries'] > 0 and s['income'] > 0, (st, s))

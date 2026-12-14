@@ -8,7 +8,7 @@ const fails = []
 const check = (n, ok, info) => { console.log((ok ? 'OK   ' : 'FAIL ') + n + (ok ? '' : `  -> ${JSON.stringify(info)}`)); if (!ok) fails.push(n) }
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const login = async (id, pw = 'Demo@1234') => (await (await fetch(B + '/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identifier: id, password: pw }) })).json()).token
-const admin = await login('admin@marketplace4travel.com', 'Admin@1234'), ag = await login('coastal@demo.m4t')
+const admin = await login('admin@eventgaruda.com', 'Admin@1234'), ag = await login('coastal@eventgaruda.com')
 const J = { 'Content-Type': 'application/json', Authorization: 'Bearer ' + admin }
 const ALL = ['Basic', 'BasicPlus', 'Premium', 'PremiumPlus', 'PremiumPlusApi']
 const put = (enabled) => fetch(B + '/api/admin/whatsapp', { method: 'PUT', headers: J, body: JSON.stringify({ enabled, provider: 'Simulated', baseUrl: '', apiKey: null, language: 'en', otpOn: true, otpTemplate: 'login_otp', otpSms: false, alertTemplate: 'mp4_alert', alertVars: 3, agenciesOn: true, plans: ALL, freePerPlan: { PremiumPlus: 100 }, pricePerMessage: 0.5 }) })

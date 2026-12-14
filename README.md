@@ -43,13 +43,13 @@ cd ../server/Marketplace4Travel.Api && dotnet run   # open http://localhost:5082
 
 | Login | Password | Plan / role |
 |---|---|---|
-| admin@marketplace4travel.com | `Admin@1234` | Admin |
-| skyline@demo.m4t | `Demo@1234` | Premium Plus API (airline, helicopter) |
-| coastal@demo.m4t | `Demo@1234` | Premium Plus (hotel, holidays, cruise) |
-| himalaya@demo.m4t | `Demo@1234` | Premium (shares with selected agents) |
-| citytours@demo.m4t | `Demo@1234` | Basic Plus (private inventory only) |
-| buyer@demo.m4t | `Demo@1234` | Basic (buyer, connected to Skyline and Himalaya) |
-| globe@demo.m4t | `Demo@1234` | Basic (pending request to Skyline) |
+| admin@eventgaruda.com | `Admin@1234` | Admin |
+| skyline@eventgaruda.com | `Demo@1234` | Premium Plus API (airline, helicopter) |
+| coastal@eventgaruda.com | `Demo@1234` | Premium Plus (hotel, holidays, cruise) |
+| himalaya@eventgaruda.com | `Demo@1234` | Premium (shares with selected agents) |
+| cityshows@eventgaruda.com | `Demo@1234` | Basic Plus (private inventory only) |
+| buyer@eventgaruda.com | `Demo@1234` | Basic (buyer, connected to Skyline and Himalaya) |
+| globe@eventgaruda.com | `Demo@1234` | Basic (pending request to Skyline) |
 
 **OTP in development:** the OTP is shown on screen and written to the API log. The code `123456` is also always accepted. Both are switched off in production by default (`Otp:ExposeInResponse`, `Otp:MasterCode`).
 
@@ -243,7 +243,7 @@ Agents request an upgrade (online or offline payment with a reference). An admin
 - The website looks up the portal by host name through `GET /api/sites/resolve?host=`.
 
 **Demo:**
-- http://192.168.29.222:5082/p/wanderlust (B2C + B2B). Sub-agent login: `subagent@demo.m4t` / `Demo@1234`.
+- http://192.168.29.222:5082/p/wanderlust (B2C + B2B). Sub-agent login: `subagent@eventgaruda.com` / `Demo@1234`.
 - Wanderlust is a Basic-plan buyer on the add-on, selling Skyline's and Himalaya's content through its handshakes.
 - `/p/skyline` is agents only.
 - Skyline's demo partner key: `m4tp_demo_skyline_partner_key_0001`.
@@ -763,7 +763,7 @@ Owner: a payment through a gateway needs no proof; any other payment is sent wit
 
 ### Showcase data (test servers)
 
-Filled automatically on test servers (setting `SampleData:Auto`, once per database): 19 more agencies in India, the UAE and the US (13 suppliers, 6 buyers; logins `<key>@showcase.m4t`, password `Demo@1234`, e.g. `kerala@`, `rajasthan@`, `triangle@`, `arabian@`, `bigapple@`, `chennaihub@`), 46 illustrated listings across every product (packages with full itineraries, hotels, flights, tours with tickets and time slots, visas, buses with seat maps, helicopter seats, a car, a Lakshadweep cruise, a New Year party and a jazz night), 51 handshakes (including with the demo agencies), Golden Triangle reselling Rajasthan and Kerala packages, and 18 bookings. Code: `Infrastructure/ShowcaseData.cs`.
+Filled automatically on test servers (setting `SampleData:Auto`, once per database): 19 more agencies in India, the UAE and the US (13 suppliers, 6 buyers; logins `<key>@showcase.test`, password `Demo@1234`, e.g. `kerala@`, `rajasthan@`, `triangle@`, `arabian@`, `bigapple@`, `chennaihub@`), 46 illustrated listings across every product (packages with full itineraries, hotels, flights, tours with tickets and time slots, visas, buses with seat maps, helicopter seats, a car, a Lakshadweep cruise, a New Year party and a jazz night), 51 handshakes (including with the demo agencies), Golden Triangle reselling Rajasthan and Kerala packages, and 18 bookings. Code: `Infrastructure/ShowcaseData.cs`.
 
 ### Events: seat allotment, shows and e-tickets
 
@@ -838,7 +838,7 @@ Admin → Keys & Gateways → **Google Maps** (Super admin): paste the Google ke
 - Code: `Infrastructure/GoogleMaps.cs`, `components/BubbleMap.tsx`, `components/GoogleMapsAdmin.tsx`, `components/PlaceInput.tsx`. Test: `tests/api/googlemapscheck.py`.
 
 ### Helicopter: per person or private flight
-A helicopter listing is priced per person and can also offer the **whole helicopter privately** for one price, up to N persons (listing form: "Private flight price (whole helicopter)" and "Private flight: up to persons"). The listing page shows both; in the booking form buyers choose **Per person** (price × persons) or **Private flight** (one price; it holds all N seats on that date, and cancelling gives them back). Each buyer sees both prices at their own level (handshake / open markups); the seller's own private price is never shown to buyers. Demo: "Dubai Helicopter Tour | Palm Jumeirah & Burj Al Arab, 12 min" by Desert Rose Tourism: AED 715 per person, AED 3,575 private for up to 5. Code: `Infrastructure/Helicopters.cs`, `MarketService.QuoteAsync`, `pages/portal/MarketItemPage.tsx`. Test: `tests/api/helicheck.py`.
+A helicopter listing is priced per person and can also offer the **whole helicopter privately** for one price, up to N persons (listing form: "Private flight price (whole helicopter)" and "Private flight: up to persons"). The listing page shows both; in the booking form buyers choose **Per person** (price × persons) or **Private flight** (one price; it holds all N seats on that date, and cancelling gives them back). Each buyer sees both prices at their own level (handshake / open markups); the seller's own private price is never shown to buyers. Demo: "Dubai Helicopter Tour | Palm Jumeirah & Burj Al Arab, 12 min" by Desert Rose Events: AED 715 per person, AED 3,575 private for up to 5. Code: `Infrastructure/Helicopters.cs`, `MarketService.QuoteAsync`, `pages/portal/MarketItemPage.tsx`. Test: `tests/api/helicheck.py`.
 
 ### Website CMS (edit the public website without a developer)
 Admin → System → **Website (CMS)**:
@@ -892,8 +892,8 @@ Set these in environment variables or `appsettings.Production.json`:
 # ConnectionStrings__Default=Server=...;Database=Marketplace4Travel;...
 Jwt__Key=<random secret, at least 32 characters>
 Seed__AdminPassword=<initial admin password>
-Cors__Origins__0=https://marketplace4travel.com
-App__BaseUrl=https://marketplace4travel.com          # used for links in emails
+Cors__Origins__0=https://eventgaruda.com
+App__BaseUrl=https://eventgaruda.com          # used for links in emails
 
 # Email (any SMTP provider: Gmail/Workspace, Zoho, Amazon SES, SendGrid…)
 Smtp__Enabled=true
@@ -901,7 +901,7 @@ Smtp__Host=smtp.example.com
 Smtp__Port=587
 Smtp__Username=...
 Smtp__Password=...
-Smtp__From=no-reply@marketplace4travel.com
+Smtp__From=no-reply@eventgaruda.com
 
 # MSG91: SMS, WhatsApp and missed-call alerts (a channel without its settings is skipped)
 Msg91__AuthKey=...

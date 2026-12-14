@@ -1,4 +1,4 @@
-// Booking timeline (2 Dec 2026): a request from Test Agency - Premium Plus to one of Test Agency - Premium Plus API's request-only "ALL - …"
+// Booking timeline (2 Dec 2026): a request from Test Agency - Network to one of Test Agency - Network API's request-only "ALL - …"
 // listings, acknowledged and countered by the seller; the booking window on My Trips shows the timeline (steps, who, when) and what it waits
 // for now (the buyer's turn on the counter offer). Desktop + phone; the booking is cancelled at the end.
 // Usage: node tests/e2e/timeline.mjs <outDir> [base, default http://localhost:5082]
@@ -10,7 +10,7 @@ const check = (n, ok, info) => { console.log((ok ? 'OK   ' : 'FAIL ') + n + (ok 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const call = async (m, p, t, b) => { const r = await fetch(`${base}/api${p}`, { method: m, headers: { 'Content-Type': 'application/json', ...(t ? { Authorization: `Bearer ${t}` } : {}) }, body: b ? JSON.stringify(b) : undefined }); const txt = await r.text(); return [r.status, txt ? JSON.parse(txt) : null] }
 const login = async (i) => (await call('POST', '/auth/login', null, { identifier: i, password: 'Demo@1234' }))[1].token
-const seller = await login('test.premiumplusapi@test.m4t'), buyer = await login('test.premiumplus@test.m4t')
+const seller = await login('networkapi@eventgaruda.com'), buyer = await login('network@eventgaruda.com')
 const day = new Date(Date.now() + 5 * 864e5).toISOString().slice(0, 10)
 const L = await ev.create(seller, `TEST - Timeline screen concert ${Date.now() % 1e6}`, { mode: 'RequestOnly', event: ev.eventInfo({ days: [5] }) })
 let bk = null

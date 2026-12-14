@@ -22,8 +22,8 @@ def check(name, ok, info=None):
 def login(i, pw='Demo@1234'):
     return call('POST', '/auth/login', b={'identifier': i, 'password': pw})[1]['token']
 
-admin = login('admin@marketplace4travel.com', 'Admin@1234')
-buyer = login('buyer@demo.m4t')
+admin = login('admin@eventgaruda.com', 'Admin@1234')
+buyer = login('buyer@eventgaruda.com')
 
 st, s0 = call('GET', '/admin/public-view', admin)
 ev_row = next((c for c in s0['categories'] if c['category'] == 'Event'), None) if st == 200 else None

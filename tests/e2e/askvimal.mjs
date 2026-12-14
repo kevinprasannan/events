@@ -7,8 +7,8 @@ const check = (n, ok, info) => { console.log((ok ? 'OK   ' : 'FAIL ') + n + (ok 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const login = async (i, pw = 'Demo@1234') => (await (await fetch(B + '/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identifier: i, password: pw }) })).json()).token
 const call = (method, path, tok, body) => fetch(B + '/api' + path, { method, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: body ? JSON.stringify(body) : undefined })
-const agency = await login('test.basic@test.m4t')
-const admin = await login('admin@marketplace4travel.com', 'Admin@1234')
+const agency = await login('starter@eventgaruda.com')
+const admin = await login('admin@eventgaruda.com', 'Admin@1234')
 const orig = await (await call('GET', '/admin/assistant-profile', admin)).json()
 await call('PUT', '/admin/assistant-profile', admin, { name: 'Vimal', subtitle: 'Your MP4 assistant', image: '/guide/mascot.webp' })
 

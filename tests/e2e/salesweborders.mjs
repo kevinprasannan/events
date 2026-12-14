@@ -1,13 +1,13 @@
 // Website / API orders in Sales (owner, 8 Dec 2026: "web order not came in sales ... all in one place"): orders of the agency's own stock
 // placed on its websites or API are listed in Sales with "Website order · {site}", the price the customer pays and the cost, and are no
-// longer in My Trips. Test Agency - Premium Plus API (sample mini-site orders). Desktop + phone.
+// longer in My Trips. Test Agency - Network API (sample mini-site orders). Desktop + phone.
 // Usage: node tests/e2e/salesweborders.mjs <outDir> [base, default http://localhost:5082]
 import puppeteer from 'puppeteer-core'
 const out = process.argv[2] || '.', base = process.argv[3] || 'http://localhost:5082'
 const fails = []
 const check = (n, ok, info) => { console.log((ok ? 'OK   ' : 'FAIL ') + n + (ok ? '' : `  -> ${JSON.stringify(info)}`)); if (!ok) fails.push(n) }
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
-const token = (await (await fetch(`${base}/api/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identifier: 'test.premiumplusapi@test.m4t', password: 'Demo@1234' }) })).json()).token
+const token = (await (await fetch(`${base}/api/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identifier: 'networkapi@eventgaruda.com', password: 'Demo@1234' }) })).json()).token
 const api = async (p) => (await fetch(base + '/api' + p, { headers: { Authorization: 'Bearer ' + token } })).json()
 const sales = await api('/bookings?scope=sales'), trips = await api('/bookings?scope=trips')
 const web = sales.filter((b) => b.webOrder)

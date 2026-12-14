@@ -21,8 +21,8 @@ def check(name, ok, info=None):
     if not ok: fails.append(name)
 def login(i, pw='Demo@1234'): return call('POST', '/auth/login', b={'identifier': i, 'password': pw})[1]['token']
 
-basic = login('test.basic@test.m4t'); admin = login('admin@marketplace4travel.com', 'Admin@1234')
-sellerTok = login('test.premiumplusapi@test.m4t'); seller = call('GET', '/auth/me', sellerTok)[1]
+basic = login('starter@eventgaruda.com'); admin = login('admin@eventgaruda.com', 'Admin@1234')
+sellerTok = login('networkapi@eventgaruda.com'); seller = call('GET', '/auth/me', sellerTok)[1]
 # Four confirmed purchases from the seller (Online event, the handshake buyer books on credit) = 5/10.
 bought = ev.create(sellerTok, 'TEST - Bought check concert', event=ev.event_info(city='Kochi'))
 for n in range(4):
@@ -35,7 +35,7 @@ check('levels + a score out of 10 only: no counts are sent', st == 200 and all(s
 check('4 recent confirmed purchases = 5/10', mine and mine['score'] == 5, mine)
 print(f'     (levels call {ms:.0f} ms)')
 check('admin gets no levels', call('GET', '/purchase-history/levels', admin)[1] == {})
-st, b2 = call('GET', '/purchase-history/levels', login('globe@demo.m4t'))
+st, b2 = call('GET', '/purchase-history/levels', login('globe@eventgaruda.com'))
 check('another agency gets its own answer (levels only)', st == 200 and isinstance(b2, dict) and all(set(v.keys()) == {'level', 'lastAt', 'score'} for v in b2.values()), b2)
 
 # Search results carry the seller id the badge needs (search itself unchanged).
@@ -55,7 +55,7 @@ print(f'     (availability {ms:.0f} ms, {len(items)} items)')
 st, nl2 = call('POST', '/crm/leads', basic, {'title': 'No place', 'contactName': 'X', 'contactPhone': '+91 90000 33446', 'source': 'Phone'})
 st, av2 = call('GET', f"/crm/leads/{nl2['lead']['id']}/available", basic)
 check('no destination: a note, no search', st == 200 and av2['groups'] == [] and 'destination' in (av2['note'] or ''), av2)
-check('another agency cannot read the lead availability', call('GET', f'/crm/leads/{lid}/available', login('globe@demo.m4t'))[0] == 404)
+check('another agency cannot read the lead availability', call('GET', f'/crm/leads/{lid}/available', login('globe@eventgaruda.com'))[0] == 404)
 for x in (lid, nl2['lead']['id']): call('DELETE', f'/crm/leads/{x}', basic)
 
 print('\n' + (f'{len(fails)} FAILED: ' + ', '.join(fails) if fails else 'ALL OK'))

@@ -23,10 +23,10 @@ def check(name, ok, info=None):
     if not ok: fails.append(name)
 def login(i, pw='Demo@1234'): return call('POST', '/auth/login', b={'identifier': i, 'password': pw})[1]['token']
 
-seller = login('test.premiumplusapi@test.m4t'); hs = login('test.basic@test.m4t'); other = login('globe@demo.m4t')
+seller = login('networkapi@eventgaruda.com'); hs = login('starter@eventgaruda.com'); other = login('globe@eventgaruda.com')
 day = (dt.date.today() + dt.timedelta(days=21)).isoformat()
 st, ag = call('GET', '/issued-bookings/agencies', seller)
-basic = next((a for a in ag or [] if a['agencyName'] == 'Test Agency - Basic'), None)
+basic = next((a for a in ag or [] if a['agencyName'] == 'Test Agency - Starter'), None)
 check('agency list: handshake agents first, with credit left', st == 200 and basic and basic['handshake'] and basic['creditAvailable'] > 0 and ag[0]['handshake'], (st, ag))
 st, found = call('GET', '/issued-bookings/agencies?q=globe', seller)
 globe = next((a for a in found or [] if 'Globe' in a['agencyName']), None)
@@ -41,7 +41,7 @@ def issue(t, buyer_id, pay, total=42000, **kw):
     return call('POST', '/issued-bookings', t, body)
 
 def credit_used():
-    return next(c for c in call('GET', '/connections?role=buyers', seller)[1] if c['buyer']['agencyName'] == 'Test Agency - Basic')['creditUsed']
+    return next(c for c in call('GET', '/connections?role=buyers', seller)[1] if c['buyer']['agencyName'] == 'Test Agency - Starter')['creditUsed']
 before = credit_used()
 st, b = issue(seller, basic['id'], 'credit')
 check('on credit: confirmed at once, credit charged, PNR + ticket on it', st == 200 and b['status'] == 'Confirmed' and b['paymentMethod'] == 'Credit' and abs(credit_used() - before - 42000) < 1

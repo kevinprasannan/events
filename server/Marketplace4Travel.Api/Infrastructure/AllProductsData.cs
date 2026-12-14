@@ -8,15 +8,15 @@ namespace Marketplace4Travel.Api.Infrastructure;
 
 /// <summary>
 /// Events test pair (was the all-products test pair; owner, 22 Nov 2026: "one pair agency and seller ... cover mostly all the scenario"):
-/// Test Agency - Premium Plus API sells "ALL - …" events (seats, tables and standing with two shows; an offline standing-only festival; a club
-/// cricket final with the sport fields), and Test Agency - Basic is its handshake buyer with credit. Runs once per database (marker
+/// Test Agency - Network API sells "ALL - …" events (seats, tables and standing with two shows; an offline standing-only festival; a club
+/// cricket final with the sport fields), and Test Agency - Starter is its handshake buyer with credit. Runs once per database (marker
 /// "demo.allproducts"), added by <see cref="SampleDataJob"/>; not part of the automatic seeding.
 /// </summary>
 public class AllProductsData(AppDbContext db, MarketService market)
 {
     private const string Marker = "demo.allproducts";
-    public const string SellerEmail = "test.premiumplusapi@test.m4t";
-    public const string BuyerEmail = "test.basic@test.m4t";
+    public const string SellerEmail = "networkapi@eventgaruda.com";
+    public const string BuyerEmail = "starter@eventgaruda.com";
     public const string Prefix = "ALL - ";
     public async Task<bool> AlreadyAsync() => await db.SiteSettings.AnyAsync(s => s.Key == Marker);
 

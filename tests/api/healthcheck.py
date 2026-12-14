@@ -21,7 +21,7 @@ def check(name, ok, info=None):
     if not ok: fails.append(name)
 def login(i, pw='Demo@1234'): return call('POST', '/auth/login', b={'identifier': i, 'password': pw})[1]['token']
 
-admin, coastal, globe, buyer = login('admin@marketplace4travel.com', 'Admin@1234'), login('coastal@demo.m4t'), login('globe@demo.m4t'), login('buyer@demo.m4t')
+admin, coastal, globe, buyer = login('admin@eventgaruda.com', 'Admin@1234'), login('coastal@eventgaruda.com'), login('globe@eventgaruda.com'), login('buyer@eventgaruda.com')
 goa = next(i for i in call('GET', '/inventory', coastal)[1] if i['title'].startswith(ev.FEST))
 def row(id_):
     d = call('GET', '/admin/product-health?days=30', admin)[1]

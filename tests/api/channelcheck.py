@@ -19,7 +19,7 @@ def check(name, ok, info=None):
 def login(i, pw='Demo@1234'):
     return call('POST', '/auth/login', b={'identifier': i, 'password': pw})[1]['token']
 
-buyer = login('buyer@demo.m4t'); sky = login('skyline@demo.m4t'); globe = login('globe@demo.m4t')
+buyer = login('buyer@eventgaruda.com'); sky = login('skyline@eventgaruda.com'); globe = login('globe@eventgaruda.com')
 
 # ---------- public portal ----------
 st, site = call('GET', '/sites/wanderlust')
@@ -48,7 +48,7 @@ st, trips = call('GET', '/bookings?scope=trips', buyer)
 check('owner (Wanderlust) has the purchase from Skyline in My Trips', any(b['inventoryId'] == dxb['id'] and b['customerName'] == 'Meera Iyer' for b in trips), [b['customerName'] for b in trips])
 
 # ---------- B2B sub-agent ----------
-st, lg = call('POST', '/sites/wanderlust/auth/login', None, {'email': 'subagent@demo.m4t', 'password': 'Demo@1234'})
+st, lg = call('POST', '/sites/wanderlust/auth/login', None, {'email': 'subagent@eventgaruda.com', 'password': 'Demo@1234'})
 check('sub-agent login', st == 200 and lg['token'], lg)
 pt = lg['token']
 st, cat2 = call('GET', '/sites/wanderlust/catalog', pt)
@@ -86,7 +86,7 @@ check('mark paid frees sub-agent credit', me['creditUsed'] == 0, me)
 # ---------- partner API v2 ----------
 K = {'X-Api-Key': 'm4tp_demo_skyline_partner_key_0001'}
 st, pc = call('GET', '/v2/partner/catalog', None, None, K)
-check('partner catalog (Skyline own allowed content)', st == 200 and pc['count'] > 0 and pc['supplier'] == 'Skyline Air Consolidators', pc if st != 200 else pc['count'])
+check('partner catalog (Skyline own allowed content)', st == 200 and pc['count'] > 0 and pc['supplier'] == 'Skyline Live Events', pc if st != 200 else pc['count'])
 it = next(i for i in pc['items'] if i['title'].startswith('DEL → GOI'))
 check('partner price = Skyline net + 4%', abs(it['price'] - round(4100 * 1.04, 2)) < 0.02, it['price'])
 st, pb = call('POST', '/v2/partner/bookings', None, {'inventoryId': it['id'], 'quantity': 2, 'customerName': 'Group lead', 'externalReference': 'TBX-991'}, K)

@@ -26,13 +26,13 @@ def set_expiry(email, days):
 def pay(t, c):
     return call('POST', '/payments/verify', t, {'paymentId': c['paymentId'], 'orderId': c['orderId'], 'gatewayPaymentId': 'pay_sim_' + str(c['paymentId']), 'signature': 'simulated-success'})
 
-admin = login('admin@marketplace4travel.com', 'Admin@1234')
+admin = login('admin@eventgaruda.com', 'Admin@1234')
 # These checks cover the offline plan request too: switch "plans online only" off for this run (paycheck.py tests the rule itself).
 call('PUT', '/admin/payments/collection', admin, {'plansOnlineOnly': False, 'feesOnlineOnly': False, 'autoRenew': True, 'reminderDays': 3})
-city = login('citytours@demo.m4t')
+city = login('cityshows@eventgaruda.com')
 
 # ---- day-based upgrade: Basic Plus (4,999/yr) with 200 days left -> Premium (9,999) ----
-set_expiry('citytours@demo.m4t', 200)
+set_expiry('cityshows@eventgaruda.com', 200)
 st, s = call('GET', '/subscriptions', city)
 check('plan shown with expiry and days left', st == 200 and s['plan']['name'] == 'Basic Plus' and s['plan']['status'] == 'Active' and 199 <= s['plan']['daysLeft'] <= 200, s['plan'] if st == 200 else s)
 q = next(x for x in s['quotes'] if x['tier'] == 'Premium')
@@ -49,7 +49,7 @@ h = s2['history'][0]
 check('upgraded: Premium for a year, history shows the deduction', s2['plan']['name'] == 'Premium' and 364 <= s2['plan']['daysLeft'] <= 366 and h['name'] == 'Premium' and abs(h['credit'] - q['credit']) < 0.02 and abs(h['paid'] - q['payNow']) < 0.02, (s2['plan'], h))
 
 # ---- add-on credit: Wanderlust (Basic) has the portal add-on; Premium Plus includes the portal ----
-buyer = login('buyer@demo.m4t')
+buyer = login('buyer@eventgaruda.com')
 st, sb = call('GET', '/subscriptions', buyer)
 qp = next(x for x in sb['quotes'] if x['tier'] == 'PremiumPlus')
 check('unused portal add-on days credited when the plan includes the portal', any('portal' in l['label'].lower() for l in qp['creditLines']) and qp['credit'] > 0, qp)
@@ -70,13 +70,13 @@ call('PUT', '/admin/plan-prices', admin, {'prices': [{'tier': x['tier'], 'name':
 # ---- reminders, grace, expiry ----
 st, g = call('GET', '/admin/subscriptions/settings', admin)
 check('admin grace days setting', st == 200 and g['graceDays'] == 7, g)
-sky = login('skyline@demo.m4t')
-set_expiry('skyline@demo.m4t', 5)
+sky = login('skyline@eventgaruda.com')
+set_expiry('skyline@eventgaruda.com', 5)
 call('POST', '/admin/subscriptions/run', admin)
 st, n = call('GET', '/notifications?take=20', sky)
 check('reminder before expiry', any('ends in' in x['title'] for x in n['items']), [x['title'] for x in n['items'][:4]])
-coastal = login('coastal@demo.m4t')
-set_expiry('coastal@demo.m4t', -2)
+coastal = login('coastal@eventgaruda.com')
+set_expiry('coastal@eventgaruda.com', -2)
 call('POST', '/admin/subscriptions/run', admin)
 st, sc = call('GET', '/subscriptions', coastal)
 check('expired: grace period, plan kept', sc['plan']['status'] == 'Grace' and sc['plan']['name'] == 'Premium Plus' and sc['plan']['graceEndsAt'], sc['plan'])
@@ -84,13 +84,13 @@ st, n = call('GET', '/notifications?take=20', coastal)
 check('told the plan expired and the grace end date', any('expired' in x['title'].lower() for x in n['items']))
 st, live_before = call('GET', '/inventory', coastal)
 active_before = sum(1 for i in live_before if i['status'] in ('Active', 'SoldOut'))
-set_expiry('coastal@demo.m4t', -10)
+set_expiry('coastal@eventgaruda.com', -10)
 call('POST', '/admin/subscriptions/run', admin)
 st, sc2 = call('GET', '/subscriptions', coastal)
 st, inv = call('GET', '/inventory', coastal)
 check('grace over: Basic, listings paused (not deleted)', sc2['plan']['name'] == 'Basic' and all(i['status'] in ('Paused', 'Draft', 'Expired') for i in inv) and len(inv) == len(live_before), (sc2['plan']['name'], [i['status'] for i in inv][:5]))
 st, mk = call('GET', '/marketplace?category=Hotel', buyer)
-check("paused listings hidden from buyers", not any(i['seller']['agencyName'] == 'Coastal Holidays' for i in mk['items']))
+check("paused listings hidden from buyers", not any(i['seller']['agencyName'] == 'Coastal Beach Festivals' for i in mk['items']))
 st, c4 = call('POST', '/payments/plan-checkout', coastal, {'plan': 'PremiumPlus'})
 check('after expiry: full price, no credit', st == 200 and c4['amountMinor'] == 1999900, c4)
 pay(coastal, c4)
@@ -99,7 +99,7 @@ st, sc3 = call('GET', '/subscriptions', coastal)
 check('renewed: plan back and listings restored', sc3['plan']['name'] == 'Premium Plus' and sum(1 for i in inv2 if i['status'] in ('Active', 'SoldOut')) == active_before, (sc3['plan']['name'], active_before, [i['status'] for i in inv2][:5]))
 
 # ---- offline plan request approved by admin ----
-globe = login('globe@demo.m4t')
+globe = login('globe@eventgaruda.com')
 call('POST', '/account/plan-requests', globe, {'requestedPlan': 'BasicPlus', 'paymentMode': 'Offline', 'paymentReference': 'UTR998877', 'note': None})
 st, reqs = call('GET', '/admin/plan-requests', admin)
 pr = next(x for x in reqs if x['status'] == 'Pending')

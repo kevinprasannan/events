@@ -25,8 +25,8 @@ def notes(t, typ):
     n = call('GET', '/notifications', t)[1]; n = n.get('items', n) if isinstance(n, dict) else n
     return [x for x in n if x['type'] == typ]
 
-admin = login('admin@marketplace4travel.com', 'Admin@1234')
-buyer = login('test.premium@test.m4t')
+admin = login('admin@eventgaruda.com', 'Admin@1234')
+buyer = login('partner@eventgaruda.com')
 call('POST', '/admin/payments/attempts/run', admin)  # first run only sets the starting point
 before_b, before_a = len(notes(buyer, 'payment.incomplete')), len(notes(admin, 'payment.attempt'))
 

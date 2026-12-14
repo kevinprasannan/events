@@ -23,11 +23,11 @@ def check(name, ok, info=None):
     if not ok: fails.append(name)
 def login(i, pw='Demo@1234'): return call('POST', '/auth/login', b={'identifier': i, 'password': pw})[1]['token']
 
-admin = login('admin@marketplace4travel.com', 'Admin@1234'); ag = login('coastal@demo.m4t')
+admin = login('admin@eventgaruda.com', 'Admin@1234'); ag = login('coastal@eventgaruda.com')
 RUN = uuid.uuid4().hex[:6]
 ALL = ['Basic', 'BasicPlus', 'Premium', 'PremiumPlus', 'PremiumPlusApi']
 st, v = call('PUT', '/admin/mail-in', admin, {'enabled': True, 'mode': 'Mailgun', 'plans': ALL, 'mailbox': '', 'imapHost': '', 'imapPort': 993, 'imapSsl': True, 'imapUser': '',
-    'imapPassword': None, 'imapFolder': 'INBOX', 'inboundDomain': 'in.test.m4t', 'localPart': 'enquiry', 'useAi': False, 'replyFromCrm': True})
+    'imapPassword': None, 'imapFolder': 'INBOX', 'inboundDomain': 'in.agency.test', 'localPart': 'enquiry', 'useAi': False, 'replyFromCrm': True})
 token = v['webhookUrl'].rsplit('/', 1)[-1]
 call('PUT', '/crm/mail-in', ag, {'enabled': True})
 addr = call('GET', '/crm/mail-in', ag)[1]['address']
@@ -102,7 +102,7 @@ r = mail(f'Promo <noreply2.{RUN}@example.org>', 'Hello again', 'Hi there')
 check('automatic guess off: the same kind of email is a lead', r['status'] == 'New lead', r)
 r = mail(f'Sales <sales.{RUN}@spam-co.example>', 'Offer', 'Buy now')
 check('a blocked domain goes to Spam', r['status'].startswith('Spam'), r)
-check('spam settings: owner / Manager only', call('PUT', '/crm/spam-settings', login('ravi@staff.m4t'), {'autoSpam': True, 'spamDays': 30, 'blocked': []})[0] in (403, 404))
+check('spam settings: owner / Manager only', call('PUT', '/crm/spam-settings', login('ravi@eventgaruda.com'), {'autoSpam': True, 'spamDays': 30, 'blocked': []})[0] in (403, 404))
 call('PUT', '/crm/spam-settings', ag, {'autoSpam': True, 'spamDays': 30, 'blocked': []})
 st, s = call('PUT', '/crm/spam-settings', ag, {'autoSpam': True, 'spamDays': 3, 'blocked': []})
 check('spam days 7-90', st == 400, (st, s))
@@ -124,11 +124,11 @@ me = next((p for p in a['peopleRows'] if p['id'] == 0), None)
 check('people: the owner has CRM actions this period (we just worked)', me and me['actions'] > 0 and me['usageLevel'] != 'Not using', me)
 st, a = call('GET', '/crm/analytics?days=365', ag)
 check('a year is shown by week', st == 200 and a['trendBy'] == 'week', a.get('trendBy') if isinstance(a, dict) else a)
-staff = login('ravi@staff.m4t') if False else None
-tp = login('test.premiumplusapi@test.m4t')
+staff = login('ravi@eventgaruda.com') if False else None
+tp = login('networkapi@eventgaruda.com')
 st, a = call('GET', '/crm/analytics?days=30', tp)
 check('agency with staff: rows per person', st == 200 and len(a['peopleRows']) >= 1, st)
-st, a = call('GET', '/crm/analytics?days=30', login('ravi@staff.m4t'))
+st, a = call('GET', '/crm/analytics?days=30', login('ravi@eventgaruda.com'))
 check('a Staff login sees only its own row', st == 200 and a['onlyMe'] and len(a['peopleRows']) <= 1, (st, a.get('onlyMe') if isinstance(a, dict) else a))
 
 # ---- Admin ----

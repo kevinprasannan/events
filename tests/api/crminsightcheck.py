@@ -24,11 +24,11 @@ def check(name, ok, info=None):
     if not ok: fails.append(name)
 def login(i, pw='Demo@1234'): return call('POST', '/auth/login', b={'identifier': i, 'password': pw})[1]['token']
 
-admin = login('admin@marketplace4travel.com', 'Admin@1234'); sky = login('skyline@demo.m4t')
+admin = login('admin@eventgaruda.com', 'Admin@1234'); sky = login('skyline@eventgaruda.com')
 RUN = uuid.uuid4().hex[:6]
 ALL = ['Basic', 'BasicPlus', 'Premium', 'PremiumPlus', 'PremiumPlusApi']
 v = call('PUT', '/admin/mail-in', admin, {'enabled': True, 'mode': 'Mailgun', 'plans': ALL, 'mailbox': '', 'imapHost': '', 'imapPort': 993, 'imapSsl': True, 'imapUser': '',
-    'imapPassword': None, 'imapFolder': 'INBOX', 'inboundDomain': 'in.test.m4t', 'localPart': 'enquiry', 'useAi': False, 'replyFromCrm': True})[1]
+    'imapPassword': None, 'imapFolder': 'INBOX', 'inboundDomain': 'in.agency.test', 'localPart': 'enquiry', 'useAi': False, 'replyFromCrm': True})[1]
 token = v['webhookUrl'].rsplit('/', 1)[-1]
 call('PUT', '/crm/mail-in', sky, {'enabled': True})
 addr = call('GET', '/crm/mail-in', sky)[1]['address']
@@ -49,8 +49,8 @@ check('the lead says what was filled', any('Filled from your customer data' in a
 st, x = call('GET', f"/crm/leads/{l['id']}/insight", sky)
 check('insight: already in My customers, "Known"/"New" level, no MP4 part', st == 200 and x['own']['savedCustomerId'] and x['mp4'] is None and x['level'], (st, x))
 
-# ---- 2. A registered MP4 agency writes (Globe Travels = globe@demo.m4t): company, name, mobile filled + MP4 summary without names ----
-globe_me = call('GET', '/auth/me', login('globe@demo.m4t'))[1]
+# ---- 2. A registered MP4 agency writes (Globe Travels = globe@eventgaruda.com): company, name, mobile filled + MP4 summary without names ----
+globe_me = call('GET', '/auth/me', login('globe@eventgaruda.com'))[1]
 r = mail(f'{globe_me["email"]}', 'Need Dubai hotel rates', 'Please share Dubai hotel rates for 3 rooms next month.')
 gl = lead_by(globe_me['email'].lower())
 check('agency email: company + name + mobile from its MP4 profile', gl and gl['company'] == globe_me['agencyName'] and gl.get('contactPhone') and gl['contactName'], gl)
@@ -61,7 +61,7 @@ check('insight: own history with that agency (sales to them, handshake)', x['own
 text = json.dumps(x)
 others = [a['agencyName'] for a in []]
 check('insight never names other agencies or suppliers', all(k not in text for k in ['Coastal', 'Himalaya', 'Desert Rose', 'Liberty']), text[:400])
-check('an agency only sees insight for its own leads', call('GET', f"/crm/leads/{gl['id']}/insight", login('coastal@demo.m4t'))[0] == 404)
+check('an agency only sees insight for its own leads', call('GET', f"/crm/leads/{gl['id']}/insight", login('coastal@eventgaruda.com'))[0] == 404)
 
 # ---- 3. Manual lead with only an email of a past booking customer: Fill button / Save to my customers / won = saved ----
 st, nl = call('POST', '/crm/leads', sky, {'title': f'Walk-in {RUN}', 'contactName': None, 'contactPhone': '+91 90000 1' + str(abs(hash(RUN)) % 10000).zfill(4), 'contactEmail': f'new.{RUN}@example.com', 'source': 'Walk-in'})

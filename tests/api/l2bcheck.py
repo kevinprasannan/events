@@ -30,10 +30,10 @@ def check(name, ok, info=None):
 def login(i, pw='Demo@1234'): return call('POST', '/auth/login', b={'identifier': i, 'password': pw})[1]['token']
 
 
-admin = login('admin@marketplace4travel.com', 'Admin@1234')
-buyer = login('buyer@demo.m4t')          # Wanderlust: Basic plan, owns the /p/wanderlust portal
-sky = login('skyline@demo.m4t')
-st, lg = call('POST', '/sites/wanderlust/auth/login', None, {'email': 'subagent@demo.m4t', 'password': 'Demo@1234'})
+admin = login('admin@eventgaruda.com', 'Admin@1234')
+buyer = login('buyer@eventgaruda.com')          # Wanderlust: Basic plan, owns the /p/wanderlust portal
+sky = login('skyline@eventgaruda.com')
+st, lg = call('POST', '/sites/wanderlust/auth/login', None, {'email': 'subagent@eventgaruda.com', 'password': 'Demo@1234'})
 sub = lg['token']
 D = (dt.date.today() + dt.timedelta(days=20)).isoformat()
 hotel = {}   # event search (POST /search/events) takes no filters
@@ -76,11 +76,11 @@ check('warn-only: search works, warning header sent', st == 200 and h.get('X-Loo
 
 # Admin report + reset
 st, rep = call('GET', '/admin/look-to-book', admin)
-row = next((x for x in rep['rows'] if x['kind'] == 'Agent' and x['name'] == 'Wanderlust Travels'), None)
+row = next((x for x in rep['rows'] if x['kind'] == 'Agent' and x['name'] == 'Wanderlust Tickets'), None)
 check('admin report shows the agency with searches and bookings', row and row['looks'] >= 5 and row['books'] >= 1 and row['status'] in ('Over (warned)', 'Blocked'), row)
 st, r = call('POST', '/admin/look-to-book/reset', admin, {'kind': 'Agent', 'key': row['key']})
 st, rep = call('GET', '/admin/look-to-book', admin)
-row2 = next((x for x in rep['rows'] if x['kind'] == 'Agent' and x['name'] == 'Wanderlust Travels'), None)
+row2 = next((x for x in rep['rows'] if x['kind'] == 'Agent' and x['name'] == 'Wanderlust Tickets'), None)
 check('admin clears today\'s count', row2 is None or row2['looks'] == 0, row2)
 
 # Switch to agency is not limited
@@ -102,7 +102,7 @@ check('sub-agent: 3 searches then blocked', res == [200, 200, 200, 429], res)
 st, r = call('GET', '/sites/wanderlust/catalog', sub)
 check('sub-agent block names the agency', st == 429 and 'contact' in r['message'].lower(), r)
 st, cust = call('GET', '/my-portal/customers', buyer)
-c = next(x for x in cust if x['email'] == 'subagent@demo.m4t')
+c = next(x for x in cust if x['email'] == 'subagent@eventgaruda.com')
 st, r = call('PUT', f"/my-portal/customers/{c['id']}", buyer, {'status': 'Active', 'creditLimit': c['creditLimit'], 'markupType': None, 'markupValue': None, 'balanceMode': 'Credit', 'dailyLooks': 5, 'maxRatio': None})
 check('agency raises one sub-agent to 5/day', st == 200, r)
 res = [call('GET', '/sites/wanderlust/catalog', sub)[0] for _ in range(3)]

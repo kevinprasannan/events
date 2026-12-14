@@ -8,8 +8,8 @@ const check = (n, ok, info) => { console.log((ok ? 'OK   ' : 'FAIL ') + n + (ok 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const call = async (m, p, t, b) => { const r = await fetch(B + '/api' + p, { method: m, headers: { 'Content-Type': 'application/json', ...(t ? { Authorization: 'Bearer ' + t } : {}) }, body: b ? JSON.stringify(b) : undefined }); const x = await r.text(); return x ? JSON.parse(x) : null }
 const login = async (i, pw = 'Demo@1234') => (await call('POST', '/auth/login', null, { identifier: i, password: pw })).token
-const admin = await login('admin@marketplace4travel.com', 'Admin@1234')
-const agent = await login('test.premiumplusapi@test.m4t')
+const admin = await login('admin@eventgaruda.com', 'Admin@1234')
+const agent = await login('networkapi@eventgaruda.com')
 // AI drafts for every screen text in Arabic (simulated: "[ar] …")
 for (let i = 0; i < 6; i++) { const r = await call('POST', '/admin/i18n/translate', admin, { lang: 'ar', kind: 'ui', max: 1000 }); if (!r?.left) break }
 

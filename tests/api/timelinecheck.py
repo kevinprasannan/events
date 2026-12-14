@@ -1,5 +1,5 @@
-"""Booking timeline (owner, 2 Dec 2026: "all offline booking can we show some timeline?"): an unknown agent (Test Agency - Premium Plus) sends a
-request for one of Test Agency - Premium Plus API's "ALL - ..." request-only / offline listings; the seller acknowledges, counters, the buyer
+"""Booking timeline (owner, 2 Dec 2026: "all offline booking can we show some timeline?"): an unknown agent (Test Agency - Network) sends a
+request for one of Test Agency - Network API's "ALL - ..." request-only / offline listings; the seller acknowledges, counters, the buyer
 accepts, the seller confirms, records a payment and adds the PNR. After each step GET /api/bookings/{id}/timeline must show it in order, with
 who did it ("You" for the viewer's own steps, the other agency's name otherwise) and what the booking waits for next (with the SLA time).
 Run on a normally started API with sample data: python tests/api/timelinecheck.py
@@ -24,7 +24,7 @@ def check(name, ok, info=None):
     if not ok: fails.append(name)
 def login(i, pw='Demo@1234'): return call('POST', '/auth/login', b={'identifier': i, 'password': pw})[1]['token']
 
-seller = login('test.premiumplusapi@test.m4t'); buyer = login('test.premiumplus@test.m4t'); other = login('test.basic@test.m4t')
+seller = login('networkapi@eventgaruda.com'); buyer = login('network@eventgaruda.com'); other = login('starter@eventgaruda.com')
 today = dt.date.today()
 listing = evkit.create(seller, 'TEST - Timeline check concert ' + dt.datetime.now().strftime('%H%M%S'), mode='RequestOnly', event=evkit.event_info(days=5))
 mine = [listing]
@@ -42,15 +42,15 @@ st, t = tl()
 check('timeline: request sent, by You', st == 200 and t['events'][0]['kind'] == 'requested' and t['events'][0]['who'] == 'You', t)
 check('…mode is the listing\'s (Request only / Offline)', t['mode'] in ('Request only', 'Offline'), t['mode'])
 n = t['next'][0] if t['next'] else {}
-check('next: the request to answer (seller turn), with the answer time', n.get('title') == 'Request to answer' and n.get('dueBy') and n.get('who') == 'Test Agency - Premium Plus API', t['next'])
+check('next: the request to answer (seller turn), with the answer time', n.get('title') == 'Request to answer' and n.get('dueBy') and n.get('who') == 'Test Agency - Network API', t['next'])
 st, ts = tl(seller)
-check('seller\'s view: the request is by the buyer agency', ts['events'][0]['who'] == 'Test Agency - Premium Plus' and ts['events'][0]['side'] == 'other', ts['events'][0])
+check('seller\'s view: the request is by the buyer agency', ts['events'][0]['who'] == 'Test Agency - Network' and ts['events'][0]['side'] == 'other', ts['events'][0])
 st, x = tl(other)
 check('another agency can\'t read it', st == 404, (st, x))
 
 call('POST', f'/bookings/{bid}/acknowledge', seller)
 st, t = tl()
-check('acknowledged: on the timeline, by the seller', 'ack' in kinds(t) and next(e for e in t['events'] if e['kind'] == 'ack')['who'] == 'Test Agency - Premium Plus API', kinds(t))
+check('acknowledged: on the timeline, by the seller', 'ack' in kinds(t) and next(e for e in t['events'] if e['kind'] == 'ack')['who'] == 'Test Agency - Network API', kinds(t))
 check('…seller answered in N minutes', t['answeredMinutes'] is not None, t['answeredMinutes'])
 
 price = round(bk['unitPrice'] * 0.95, 2)

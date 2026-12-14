@@ -57,7 +57,7 @@ public class CustomerBadgeService(AppDbContext db, IMemoryCache cache)
         var map = new Dictionary<int, AgencyBadgeDto>();
         if (s.Enabled)
         {
-            var agencies = await db.Users.AsNoTracking().Where(u => u.Role == UserRole.Agent && u.Status != AccountStatus.Suspended && !u.Email.EndsWith("@platform.m4t"))
+            var agencies = await db.Users.AsNoTracking().Where(u => u.Role == UserRole.Agent && u.Status != AccountStatus.Suspended && !u.Email.EndsWith("@platform.test"))
                 .Select(u => new { u.Id, u.Plan }).ToListAsync();
             var ids = agencies.Select(a => a.Id).ToHashSet();
             var vips = new Dictionary<int, string>();

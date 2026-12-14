@@ -9,12 +9,12 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const api = async (m, p, t, b) => { const r = await fetch(BASE + '/api' + p, { method: m, headers: { 'Content-Type': 'application/json', ...(t ? { Authorization: 'Bearer ' + t } : {}) }, body: b ? JSON.stringify(b) : undefined }); return [r.status, await r.json().catch(() => null)] }
 const tok = async (i, p = 'Demo@1234') => (await api('POST', '/auth/login', null, { identifier: i, password: p }))[1]?.token
 
-const buyer = await tok('buyer@demo.m4t'); const admin = await tok('admin@marketplace4travel.com', 'Admin@1234')
+const buyer = await tok('buyer@eventgaruda.com'); const admin = await tok('admin@eventgaruda.com', 'Admin@1234')
 const trips = (await api('GET', '/bookings?scope=trips', buyer))[1]
 const list = Array.isArray(trips) ? trips : trips?.items ?? []
 const bk = list.find((b) => b.source === 'Network')
 check('a buyer booking to chat on', !!bk, list.length)
-const sellerEmail = { 'Coastal Holidays': 'coastal@demo.m4t', 'Skyline Air Consolidators': 'skyline@demo.m4t', 'Himalaya Trails': 'himalaya@demo.m4t', 'City Tours & Travels': 'citytours@demo.m4t', 'Desert Rose Tourism': 'desert@demo.m4t' }[bk?.counterparty?.agencyName]
+const sellerEmail = { 'Coastal Beach Festivals': 'coastal@eventgaruda.com', 'Skyline Live Events': 'skyline@eventgaruda.com', 'Himalaya Concerts': 'himalaya@eventgaruda.com', 'City Shows & Tickets': 'cityshows@eventgaruda.com', 'Desert Rose Events': 'desert@eventgaruda.com' }[bk?.counterparty?.agencyName]
 const seller = sellerEmail ? await tok(sellerEmail) : null
 const [st] = await api('POST', `/chat/Booking/${bk.id}`, buyer, { body: 'Please confirm the pickup time.', attachmentUrl: null })
 check('buyer sends a booking message', st === 200, st)

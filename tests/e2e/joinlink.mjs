@@ -8,8 +8,8 @@ const fails = []
 const check = (n, ok, info) => { console.log((ok ? 'OK   ' : 'FAIL ') + n + (ok ? '' : `  -> ${JSON.stringify(info)}`)); if (!ok) fails.push(n) }
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const login = async (id) => (await (await fetch(B + '/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identifier: id, password: 'Demo@1234' }) })).json()).token
-const seller = await login('himalaya@demo.m4t')
-const buyer = await login('globe@demo.m4t')
+const seller = await login('himalaya@eventgaruda.com')
+const buyer = await login('globe@eventgaruda.com')
 const code = (await (await fetch(B + '/api/join/mine', { headers: { Authorization: 'Bearer ' + seller } })).json()).code
 
 const br = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true })

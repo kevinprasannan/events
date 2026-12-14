@@ -20,7 +20,7 @@ def check(name, ok, info=None):
     if not ok: fails.append(name)
 def login(i, pw='Demo@1234'): return call('POST', '/auth/login', b={'identifier': i, 'password': pw})[1]['token']
 
-admin = login('admin@marketplace4travel.com', 'Admin@1234'); coastal = login('coastal@demo.m4t'); sky = login('skyline@demo.m4t'); buyer = login('buyer@demo.m4t')
+admin = login('admin@eventgaruda.com', 'Admin@1234'); coastal = login('coastal@eventgaruda.com'); sky = login('skyline@eventgaruda.com'); buyer = login('buyer@eventgaruda.com')
 call('PUT', '/admin/promotions/settings', admin, {'enabled': True, 'sellerOffers': True, 'minSellerPlan': 'BasicPlus', 'maxSellerPercent': 50})
 
 def offer(t, kind, title, dtype, value, **kw):
@@ -86,7 +86,7 @@ else:
 
 st, al = call('GET', '/admin/promotions?all=true', admin)
 mine = next((o for o in al if o['code'] == 'COAST10'), None)
-check('admin sees every offer, with the seller and uses', st == 200 and mine and mine['creator'] == 'Coastal Holidays' and mine['uses'] == 0, mine)
+check('admin sees every offer, with the seller and uses', st == 200 and mine and mine['creator'] == 'Coastal Beach Festivals' and mine['uses'] == 0, mine)
 call('PUT', '/admin/promotions/settings', admin, {'enabled': False, 'sellerOffers': True, 'minSellerPlan': 'BasicPlus', 'maxSellerPercent': 50})
 st, e = quote(buyer, hol, 'COAST10')
 check('offers switched off: codes refused', st == 400 and 'switched off' in e['message'], (st, e))

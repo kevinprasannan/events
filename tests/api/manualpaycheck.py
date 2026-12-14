@@ -32,7 +32,7 @@ def proof(t, fields):
     except urllib.error.HTTPError as e: return e.code, json.loads(e.read() or b'{}')
 def msg(r): return (r or {}).get('message', '') if isinstance(r, dict) else str(r)
 
-coastal = login('coastal@demo.m4t'); globe = login('globe@demo.m4t'); admin = login('admin@marketplace4travel.com', 'Admin@1234')
+coastal = login('coastal@eventgaruda.com'); globe = login('globe@eventgaruda.com'); admin = login('admin@eventgaruda.com', 'Admin@1234')
 today = datetime.datetime.now(datetime.UTC)
 items = call('GET', '/marketplace?pageSize=200', globe)[1]['items']
 goa = next(i for i in items if i['title'].startswith('Goa Beach Escape'))
@@ -188,7 +188,7 @@ coastal_id = call('GET', '/auth/me', coastal)[1]['id'] if call('GET', '/auth/me'
 
 # Coastal's staff logins: Manager, Staff, Read-only (made by the test; unique per run).
 def staff(name, role):
-    email = f'{name.lower()}.{run_id.lower()}@staff.m4t'
+    email = f'{name.lower()}.{run_id.lower()}@eventgaruda.com'
     body = {'name': f'{name} {run_id}', 'email': email, 'phone': '9' + ''.join(random.choice('0123456789') for _ in range(9)), 'role': role, 'active': True, 'note': 'manualpaycheck', 'password': 'Demo@1234'}
     st, s = call('POST', '/staff', coastal, body)
     assert st == 200, (st, s)

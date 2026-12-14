@@ -9,8 +9,8 @@ const fails = []
 const check = (n, ok, info) => { console.log((ok ? 'OK   ' : 'FAIL ') + n + (ok ? '' : `  -> ${JSON.stringify(info)}`)); if (!ok) fails.push(n) }
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const j = async (m, u, t, b) => (await fetch(B + '/api' + u, { method: m, headers: { 'Content-Type': 'application/json', ...(t ? { Authorization: 'Bearer ' + t } : {}) }, body: b ? JSON.stringify(b) : undefined })).json()
-const admin = (await j('POST', '/auth/login', null, { identifier: 'admin@marketplace4travel.com', password: 'Admin@1234' })).token
-const agent = (await j('POST', '/auth/login', null, { identifier: 'test.premiumplusapi@test.m4t', password: 'Demo@1234' })).token
+const admin = (await j('POST', '/auth/login', null, { identifier: 'admin@eventgaruda.com', password: 'Admin@1234' })).token
+const agent = (await j('POST', '/auth/login', null, { identifier: 'networkapi@eventgaruda.com', password: 'Demo@1234' })).token
 const ui = await j('GET', '/ui', admin)
 const look = async (slug) => (await j('GET', `/ui/trip-template/site/${slug}`)).model
 check('Classic by default', (await look('wanderlust')) === '1')

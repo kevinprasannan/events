@@ -9,7 +9,7 @@ const fails = []
 const check = (n, ok, info) => { console.log((ok ? 'OK   ' : 'FAIL ') + n + (ok ? '' : `  -> ${JSON.stringify(info)}`)); if (!ok) fails.push(n) }
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const tok = async (i) => (await (await fetch(B + '/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identifier: i, password: 'Demo@1234' }) })).json()).token
-const buyer = await tok('test.basic@test.m4t')
+const buyer = await tok('starter@eventgaruda.com')
 
 const br = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true })
 const p = await br.newPage(); const errors = []
@@ -21,7 +21,7 @@ await p.evaluate((t) => { localStorage.setItem('m4t.token', t); localStorage.set
 await p.goto(`${B}/app/marketplace`, { waitUntil: 'networkidle2' }); await wait(1500)
 const opts = await p.evaluate(() => [...document.querySelectorAll('[data-supplier-filter] option')].map((o) => ({ v: o.value, t: o.textContent })))
 check('Marketplace: supplier drop-down with suppliers', opts.length > 2, opts.length)
-check('...handshake supplier listed first with 🤝', opts[1]?.t.startsWith('🤝 Test Agency - Premium Plus API'), opts.slice(0, 3))
+check('...handshake supplier listed first with 🤝', opts[1]?.t.startsWith('🤝 Test Agency - Network API'), opts.slice(0, 3))
 await p.select('[data-supplier-filter]', opts[1].v); await wait(1500)
 const cards = await p.evaluate(() => ({ url: location.search, badges: document.querySelectorAll('[data-handshake-badge]').length, chips: document.querySelectorAll('main [data-handshake]').length, cards: document.querySelectorAll('main a[href^="/app/marketplace/"]').length }))
 check('picking a supplier shows only its listings', cards.url.includes('sellerId=') && cards.cards > 0, cards)

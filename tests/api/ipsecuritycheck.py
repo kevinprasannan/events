@@ -22,16 +22,16 @@ def check(name, ok, info=None):
     if not ok: fails.append(name)
 def login(i, pw='Demo@1234', ip=None): return call('POST', '/auth/login', b={'identifier': i, 'password': pw}, ip=ip)
 
-admin = login('admin@marketplace4travel.com', 'Admin@1234', '45.10.0.1')[1]['token']
+admin = login('admin@eventgaruda.com', 'Admin@1234', '45.10.0.1')[1]['token']
 # Activity: an agency from India then Russia within minutes; the admin from the US; a password-guessing IP; one IP with 5 accounts.
-t1 = login('coastal@demo.m4t', ip='45.20.0.1')[1]['token']
+t1 = login('coastal@eventgaruda.com', ip='45.20.0.1')[1]['token']
 time.sleep(1)
-st, r = login('coastal@demo.m4t', ip='160.30.0.1')
+st, r = login('coastal@eventgaruda.com', ip='160.30.0.1')
 check('login from a second country works (watch, not block)', st == 200, (st, r))
-login('admin@marketplace4travel.com', 'Admin@1234', '120.40.0.1')
+login('admin@eventgaruda.com', 'Admin@1234', '120.40.0.1')
 for i in range(12): login(f'nobody{i}@example.com', 'wrong', '190.50.0.1')
-for who in ['skyline@demo.m4t', 'himalaya@demo.m4t', 'citytours@demo.m4t', 'buyer@demo.m4t', 'globe@demo.m4t']: login(who, ip='46.60.0.1')
-login('desert@demo.m4t', ip='205.70.0.1')  # data centre
+for who in ['skyline@eventgaruda.com', 'himalaya@eventgaruda.com', 'cityshows@eventgaruda.com', 'buyer@eventgaruda.com', 'globe@eventgaruda.com']: login(who, ip='46.60.0.1')
+login('desert@eventgaruda.com', ip='205.70.0.1')  # data centre
 
 st, r = call('POST', '/admin/access-security/resolve', admin)
 check('super admin can look up new IPs now (the background job does it every minute too)', st == 200 and 'looked' in r, (st, r))
@@ -65,9 +65,9 @@ check('super admin alerted about the automatic block', any(n['title'] == 'IP blo
 st, b = call('POST', '/admin/access-security/blocks', admin, {'kind': 'Country', 'value': 'RU', 'reason': 'test', 'hours': None})
 check('block a country', st == 200 and b['active'], (st, b))
 time.sleep(31)
-st, r = login('coastal@demo.m4t', ip='161.30.0.9')
+st, r = login('coastal@eventgaruda.com', ip='161.30.0.9')
 check('a brand-new IP from the blocked country is refused (looked up on the spot)', st == 403 and 'country' in json.dumps(r).lower(), (st, r))
-check('logins from other countries still work', login('coastal@demo.m4t', ip='45.20.0.2')[0] == 200)
+check('logins from other countries still work', login('coastal@eventgaruda.com', ip='45.20.0.2')[0] == 200)
 call('DELETE', f"/admin/access-security/blocks/{b['id']}", admin)
 check('cannot block your own IP', call('POST', '/admin/access-security/blocks', admin, {'kind': 'Ip', 'value': '127.0.0.1', 'reason': 'x', 'hours': 1}, ip=None)[0] in (200, 400))
 
@@ -77,10 +77,10 @@ check('token works before', call('GET', '/auth/me', t1)[0] == 200)
 st, r = call('POST', f'/admin/access-security/signout/{me}', admin, {'reason': 'test'})
 check('sign the account out everywhere', st == 200, (st, r))
 check('its old sessions end at once', call('GET', '/auth/me', t1)[0] == 401)
-check('it can log in again', login('coastal@demo.m4t', ip='45.20.0.3')[0] == 200)
+check('it can log in again', login('coastal@eventgaruda.com', ip='45.20.0.3')[0] == 200)
 
 # Super admin only
-ag = login('skyline@demo.m4t')[1]['token']
+ag = login('skyline@eventgaruda.com')[1]['token']
 check('agencies cannot open it', call('GET', '/admin/access-security', ag)[0] == 403)
 print('\n' + (f'{len(fails)} FAILED: ' + ', '.join(fails) if fails else 'ALL OK'))
 sys.exit(1 if fails else 0)

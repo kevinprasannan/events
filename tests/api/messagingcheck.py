@@ -41,8 +41,8 @@ def D(d): return d.isoformat()
 mock = subprocess.Popen([sys.executable, '-I', str(pathlib.Path(__file__).with_name('nexa_mock.py')), '5099'])
 time.sleep(1)
 try:
-    admin = login('admin@marketplace4travel.com', 'Admin@1234')
-    seller = login('test.premiumplusapi@test.m4t'); buyer = login('test.basic@test.m4t')
+    admin = login('admin@eventgaruda.com', 'Admin@1234')
+    seller = login('networkapi@eventgaruda.com'); buyer = login('starter@eventgaruda.com')
     reqs = lambda: call('GET', '/_requests', base=NEXA)[1]
     ALL = ['Basic', 'BasicPlus', 'Premium', 'PremiumPlus', 'PremiumPlusApi']
 

@@ -31,12 +31,12 @@ def login(i, p='Demo@1234'):
     return call('POST', '/auth/login', None, {'identifier': i, 'password': p})[1]['token']
 
 
-admin = login('admin@marketplace4travel.com', 'Admin@1234')
-basic = login('test.basic@test.m4t')          # Basic
-basicplus = login('test.basicplus@test.m4t')  # Basic Plus
-premium = login('test.premium@test.m4t')      # Premium
-pplus = login('test.premiumplus@test.m4t')    # Premium Plus
-wl = login('buyer@demo.m4t')                           # Basic with a portal add-on already running (demo)
+admin = login('admin@eventgaruda.com', 'Admin@1234')
+basic = login('starter@eventgaruda.com')          # Basic
+basicplus = login('pro@eventgaruda.com')  # Basic Plus
+premium = login('partner@eventgaruda.com')      # Premium
+pplus = login('network@eventgaruda.com')    # Premium Plus
+wl = login('buyer@eventgaruda.com')                           # Basic with a portal add-on already running (demo)
 
 # Website: every paid plan (EventGaruda, 12 Dec 2026); partner API: Premium Plus and up
 st, r = call('POST', '/my-portal/addon/portal', basic, {'payWith': 'Prepaid'})

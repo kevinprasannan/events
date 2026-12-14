@@ -35,13 +35,13 @@ def iso(dt): return dt.astimezone(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
 def parse(s): return datetime.fromisoformat(s.replace('Z', '+00:00')) if s.endswith('Z') or '+' in s[10:] else datetime.fromisoformat(s).replace(tzinfo=timezone.utc)
 
 for _ in range(60):  # test servers add the staff logins and the Staff SLA sample a few seconds after start
-    st, d = call('POST', '/auth/login', b={'identifier': 'ravi@staff.m4t', 'password': 'Demo@1234'})
+    st, d = call('POST', '/auth/login', b={'identifier': 'ravi@eventgaruda.com', 'password': 'Demo@1234'})
     if 'token' in (d or {}): break
     time.sleep(5)
 
-OWNER = 'test.premiumplusapi@test.m4t'
-owner, asha, ravi, neha = login(OWNER), login('asha@staff.m4t'), login('ravi@staff.m4t'), login('neha@staff.m4t')
-admin = login('admin@marketplace4travel.com', 'Admin@1234')
+OWNER = 'networkapi@eventgaruda.com'
+owner, asha, ravi, neha = login(OWNER), login('asha@eventgaruda.com'), login('ravi@eventgaruda.com'), login('neha@eventgaruda.com')
+admin = login('admin@eventgaruda.com', 'Admin@1234')
 staff = call('GET', '/staff', owner)[1]['staff']
 sid = {s['email'].split('@')[0]: s['id'] for s in staff}
 RAVI, ASHA, NEHA = sid['ravi'], sid['asha'], sid['neha']
@@ -165,7 +165,7 @@ check('CSV of the items', st == 200 and csv.startswith('"Person"') and f'SLA {ta
 
 # ---------------- Late / overdue as of a later time (admin, read only) ----------------
 st, ag = call('GET', '/admin/staff-sla/agencies', admin)
-mine = next((a for a in ag if a['agency'].startswith('Test Agency - Premium Plus API')), None)
+mine = next((a for a in ag if a['agency'].startswith('Test Agency - Network API')), None)
 check('admin: agencies with staff logins and Staff SLA on/off', st == 200 and mine and mine['enabled'], ag)
 aid = mine['id']
 later = now + timedelta(hours=3)
@@ -204,7 +204,7 @@ st, r = call('POST', f'/admin/staff-sla/run?at={iso(day)}', owner)
 check('only admins run the job', st in (401, 403), st)
 
 # ---------------- Settings off: nothing counted or alerted ----------------
-coastal = login('coastal@demo.m4t')
+coastal = login('coastal@eventgaruda.com')
 s0 = call('GET', '/staff-sla/settings', coastal)[1]['settings']
 if s0['enabled']: call('PUT', '/staff-sla/settings', coastal, dict(s0, enabled=False))
 task(coastal, title=f'SLA {tag} coastal task', dueAt=iso(now - timedelta(hours=5)))

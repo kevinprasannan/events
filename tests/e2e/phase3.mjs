@@ -15,10 +15,10 @@ const check = (n, ok, info) => { console.log((ok ? 'OK   ' : 'FAIL ') + n + (ok 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const call = async (m, p, tok, body) => { const r = await fetch(B + '/api' + p, { method: m, headers: { 'Content-Type': 'application/json', ...(tok ? { Authorization: 'Bearer ' + tok } : {}) }, body: body ? JSON.stringify(body) : undefined }); let j = null; try { j = await r.json() } catch { /* empty */ } return [r.status, j] }
 const login = async (id, pw = 'Demo@1234') => (await call('POST', '/auth/login', null, { identifier: id, password: pw }))[1].token
-const seller = await login('test.premiumplusapi@test.m4t'), buyer = await login('test.basic@test.m4t'), admin = await login('admin@marketplace4travel.com', 'Admin@1234')
+const seller = await login('networkapi@eventgaruda.com'), buyer = await login('starter@eventgaruda.com'), admin = await login('admin@eventgaruda.com', 'Admin@1234')
 
 // ---- data: 30+ sales (for paging) and 11+ bookings paid separately (for "Show more") ----
-const visas = (await call('GET', '/marketplace?category=Visa&pageSize=50', buyer))[1].items.filter((i) => i.title.startsWith('ALL') && i.seller.agencyName.startsWith('Test Agency - Premium Plus API'))
+const visas = (await call('GET', '/marketplace?category=Visa&pageSize=50', buyer))[1].items.filter((i) => i.title.startsWith('ALL') && i.seller.agencyName.startsWith('Test Agency - Network API'))
 const offline = visas.find((v) => v.bookingMode === 'Offline') ?? visas[0]
 const day = new Date(Date.now() + 25 * 864e5).toISOString().slice(0, 10)
 const book = (k, payDirect) => call('POST', '/bookings', buyer, { inventoryId: offline.id, quantity: 1, travelDate: day, travellers: [{ name: `Phase Three ${k}`, age: 30, gender: 'Male' }], customerName: `Phase Three ${k}`, customerPhone: '+919876500001', payDirect, rate: { optionId: '' } })

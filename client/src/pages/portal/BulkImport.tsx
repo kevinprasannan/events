@@ -1,3 +1,4 @@
+import { brandName } from '../../lib/brand'
 import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
@@ -47,7 +48,7 @@ export default function BulkImport() {
       const url = URL.createObjectURL(await res.blob())
       const a = document.createElement('a')
       a.href = url
-      a.download = `marketplace4travel-${category.toLowerCase()}-template.xlsx`
+      a.download = `${brandName().toLowerCase().replace(/[^a-z0-9]+/g, '')}-${category.toLowerCase()}-template.xlsx`
       a.click()
       URL.revokeObjectURL(url)
     } catch (e) { setError(e) }

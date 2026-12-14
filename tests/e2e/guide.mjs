@@ -9,7 +9,7 @@ const check = (n, ok, info) => { console.log((ok ? 'OK   ' : 'FAIL ') + n + (ok 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const login = async (i, p = 'Demo@1234') => (await (await fetch(B + '/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identifier: i, password: p }) })).json()).token
 const get = async (t, path) => (await fetch(B + '/api' + path, { headers: { Authorization: 'Bearer ' + t } })).json()
-const admin = await login('admin@marketplace4travel.com', 'Admin@1234'); const globe = await login('globe@demo.m4t'); const coastal = await login('coastal@demo.m4t')
+const admin = await login('admin@eventgaruda.com', 'Admin@1234'); const globe = await login('globe@eventgaruda.com'); const coastal = await login('coastal@eventgaruda.com')
 for (const t of [admin, globe, coastal]) await fetch(B + '/api/tours/reset', { method: 'POST', headers: { Authorization: 'Bearer ' + t } })
 await fetch(B + '/api/admin/tours', { method: 'PUT', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + admin }, body: JSON.stringify({ enabled: true, autoStart: true, checklist: true }) })
 
@@ -119,7 +119,7 @@ check('no page errors', errors.length === 0, errors)
 // Back to the default (owner, 25 Nov 2026: "guide tour when I click only need to come"): no tour starts by itself.
 await fetch(B + '/api/admin/tours', { method: 'PUT', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + admin }, body: JSON.stringify({ enabled: true, autoStart: false, checklist: true }) })
 await p.goto(B + '/about', { waitUntil: 'networkidle2' })
-await p.evaluate((t) => { localStorage.setItem('m4t.token', t); localStorage.setItem('m4t.tours.force', '1') }, await login('getaways@demo.m4t'))
+await p.evaluate((t) => { localStorage.setItem('m4t.token', t); localStorage.setItem('m4t.tours.force', '1') }, await login('tickethub@eventgaruda.com'))
 await p.goto(B + '/app', { waitUntil: 'networkidle2' }); await wait(2500)
 check('auto-start off (default): the dashboard opens without a tour', !(await p.evaluate(() => !!document.querySelector('.driver-popover'))))
 await br.close()

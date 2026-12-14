@@ -25,15 +25,15 @@ async function login(id, pw = 'Demo@1234') {
   return tokens[id]
 }
 
-// Set up: Globe Trotters books the Goa holiday (30% / 70%), Coastal confirms.
-const globe = await login('globe@demo.m4t'); const coastal = await login('coastal@demo.m4t')
+// Set up: Globe Event Tickets books the Goa holiday (30% / 70%), Coastal confirms.
+const globe = await login('globe@eventgaruda.com'); const coastal = await login('coastal@eventgaruda.com')
 const items = (await api('GET', '/marketplace?pageSize=200', globe)).items
 const goa = items.find((i) => i.title.startsWith('Goa Beach Escape'))
 const bk = await api('POST', '/bookings', globe, { inventoryId: goa.id, quantity: 2, customerName: 'Meera Shah', customerPhone: '9000000555', payDirect: true, travellers: [{ name: 'Meera Shah' }, { name: 'Arun Shah' }], rate: null })
 await api('POST', `/bookings/${bk.id}/confirm`, coastal, { note: null, supplierReference: 'GOA-77', ticketDetails: null, attachmentUrl: null })
 
 await step('seller: To collect with instalments', async () => {
-  await login('coastal@demo.m4t')
+  await login('coastal@eventgaruda.com')
   await page.goto(BASE + '/app/payments', { waitUntil: 'networkidle0' })
   await waitText('Payments follow-up'); await waitText(bk.reference)
   await shot('p1-collect')
@@ -61,7 +61,7 @@ await step('seller: reminds the buyer', async () => {
   await shot('p5-after')
 })
 await step('buyer: To pay with the next instalment', async () => {
-  await login('globe@demo.m4t')
+  await login('globe@eventgaruda.com')
   await page.goto(BASE + '/app/payments?tab=pay', { waitUntil: 'networkidle0' })
   await waitText(bk.reference); await waitText('Send proof')
   await shot('p6-pay')
@@ -76,7 +76,7 @@ await step('phone: To pay fits the screen', async () => {
 })
 await step('admin: reminder settings', async () => {
   await page.setViewport({ width: 1366, height: 900 })
-  await login('admin@marketplace4travel.com', 'Admin@1234')
+  await login('admin@eventgaruda.com', 'Admin@1234')
   await page.goto(BASE + '/admin/payments', { waitUntil: 'networkidle0' })
   await waitText('Automatic payment reminders')
   await shot('p8-admin')

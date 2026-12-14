@@ -46,8 +46,8 @@ async function check(name, url) {
 }
 await login(null)
 for (const [n, u] of [['pub-home', '/'], ['pub-search', '/search'], ['pub-become', '/become-an-agent'], ['site-wander', '/p/wanderlust']]) await check(n, u)
-await login('coastal@demo.m4t')
+await login('coastal@eventgaruda.com')
 for (const [n, u] of [['a-dash', '/app'], ['a-market', '/app/marketplace'], ['a-item', '/app/marketplace/1'], ['a-search', '/app/search'], ['a-trips', '/app/trips'], ['a-sales', '/app/sales'], ['a-inv', '/app/inventory'], ['a-invnew', '/app/inventory/new'], ['a-crm', '/app/crm'], ['a-visas', '/app/visas'], ['a-net', '/app/network'], ['a-plans', '/app/plans'], ['a-profile', '/app/profile'], ['a-trequests', '/app/transfer-requests'], ['a-complaints', '/app/complaints'], ['a-supreq', '/app/supplier-requests'], ['a-tickets', '/app/tickets'], ['a-portal', '/app/my-portal'], ['a-fees', '/app/platform-fees'], ['a-trust', '/app/trust'], ['a-planner', '/app/planner']]) await check(n, u)
-await login('admin@marketplace4travel.com', 'Admin@1234')
+await login('admin@eventgaruda.com', 'Admin@1234')
 for (const [n, u] of [['ad-dash', '/admin'], ['ad-agents', '/admin/agents'], ['ad-eagle', '/admin/live-monitor'], ['ad-sla', '/admin/sla']]) await check(n, u)
 await browser.close()

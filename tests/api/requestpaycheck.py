@@ -21,7 +21,7 @@ def check(name, ok, info=None):
     if not ok: fails.append(name)
 def login(i, pw='Demo@1234'): return call('POST', '/auth/login', b={'identifier': i, 'password': pw})[1]['token']
 
-coastal = login('coastal@demo.m4t'); buyer = login('buyer@demo.m4t')
+coastal = login('coastal@eventgaruda.com'); buyer = login('buyer@eventgaruda.com')
 st, mine = call('GET', '/inventory', coastal)
 ek = next(i for i in mine if 'EK 511 (Coastal block)' in i['title'])
 st, full = call('GET', f"/inventory/{ek['id']}", coastal)

@@ -64,6 +64,6 @@ You can also press **"Need it customised?"** on any event to start a request wit
 
 ## Try it
 
-1. Log in as **Test Agency - Basic**.
+1. Log in as **Test Agency - Starter**.
 2. Search for any **"ALL - …"** listing and book it.
 3. Watch it appear on My Tickets.

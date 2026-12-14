@@ -258,10 +258,10 @@ public static class StaffSampleData
     public const string Marker = "demo.staff";
     public static readonly (string Agency, string Name, string Email, string Phone, StaffRole Role)[] People =
     [
-        ("test.premiumplusapi@test.m4t", "Asha Menon", "asha@staff.m4t", "9100000001", StaffRole.Manager),
-        ("test.premiumplusapi@test.m4t", "Ravi Kumar", "ravi@staff.m4t", "9100000002", StaffRole.Staff),
-        ("test.premiumplusapi@test.m4t", "Neha Shah", "neha@staff.m4t", "9100000003", StaffRole.ReadOnly),
-        ("skyline@demo.m4t", "Karan Mehta", "karan@staff.m4t", "9100000004", StaffRole.Staff),
+        ("networkapi@eventgaruda.com", "Asha Menon", "asha@eventgaruda.com", "9100000001", StaffRole.Manager),
+        ("networkapi@eventgaruda.com", "Ravi Kumar", "ravi@eventgaruda.com", "9100000002", StaffRole.Staff),
+        ("networkapi@eventgaruda.com", "Neha Shah", "neha@eventgaruda.com", "9100000003", StaffRole.ReadOnly),
+        ("skyline@eventgaruda.com", "Karan Mehta", "karan@eventgaruda.com", "9100000004", StaffRole.Staff),
     ];
 
     public static Task<bool> AlreadyAsync(AppDbContext db) => db.SiteSettings.AnyAsync(s => s.Key == Marker);

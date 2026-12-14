@@ -34,20 +34,20 @@ def wait_for(fn, secs=30):
     return fn()
 def login(i, pw='Demo@1234'): return call('POST', '/auth/login', b={'identifier': i, 'password': pw})[1]['token']
 
-admin = login('admin@marketplace4travel.com', 'Admin@1234')
+admin = login('admin@eventgaruda.com', 'Admin@1234')
 me = call('GET', '/auth/me', admin)[1]
-agency = call('GET', '/admin/users?q=buyer@demo.m4t', admin)[1]['items'][0]
+agency = call('GET', '/admin/users?q=buyer@eventgaruda.com', admin)[1]['items'][0]
 RUN = str(int(time.time()))[-5:]
 
 # ---- set-up: main mailbox = the blocked one, an extra "Backup" mailbox that works ----
 view = call('GET', '/admin/mail', admin)[1]
-st, _ = call('PUT', '/admin/mail', admin, {**view, 'enabled': True, 'host': '127.0.0.1', 'port': 5096, 'useSsl': False, 'username': '', 'password': None, 'from': 'alerts@marketplace4travel.com', 'fromName': 'MP4'})
+st, _ = call('PUT', '/admin/mail', admin, {**view, 'enabled': True, 'host': '127.0.0.1', 'port': 5096, 'useSsl': False, 'username': '', 'password': None, 'from': 'alerts@eventgaruda.com', 'fromName': 'MP4'})
 check('main mailbox saved (the stand-in that refuses)', st == 200, st)
 g = call('GET', '/admin/mail/guard', admin)[1]
 for b in g['boxes']:
     if not b['main']: call('DELETE', f"/admin/mail/guard/boxes/{b['id']}", admin)
 st, g = call('PUT', '/admin/mail/guard/boxes', admin, {'name': f'Backup {RUN}', 'enabled': True, 'host': '127.0.0.1', 'port': 5097, 'useSsl': False, 'user': '', 'password': None,
-    'from': 'alerts2@marketplace4travel.com', 'fromName': 'MP4', 'purposes': ['all'], 'perMinute': 3, 'perHour': 0, 'perDay': 0})
+    'from': 'alerts2@eventgaruda.com', 'fromName': 'MP4', 'purposes': ['all'], 'perMinute': 3, 'perHour': 0, 'perDay': 0})
 check('extra mailbox added (3 a minute)', st == 200 and any(b['name'] == f'Backup {RUN}' for b in g['boxes']), (st, g))
 settings = {**g['settings'], 'speedOn': True, 'perMinute': 100, 'perHour': 1000, 'perDay': 5000, 'noRepeatOn': True, 'repeatMinutes': 60, 'capOn': True, 'perPersonDay': 40,
             'digestOn': True, 'digestHours': 3, 'mainPurposes': ['all'], 'mainPerMinute': 0, 'mainPerHour': 0, 'mainPerDay': 0}

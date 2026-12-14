@@ -23,7 +23,7 @@ def check(name, ok, info=None):
     if not ok: fails.append(name)
 def login(i, pw='Demo@1234'): return call('POST', '/auth/login', b={'identifier': i, 'password': pw})[1]['token']
 
-ag = login('coastal@demo.m4t'); admin = login('admin@marketplace4travel.com', 'Admin@1234')
+ag = login('coastal@eventgaruda.com'); admin = login('admin@eventgaruda.com', 'Admin@1234')
 def lead(title, stage=None):
     st, d = call('POST', '/crm/leads', ag, {'title': title, 'contactName': 'Arun', 'contactPhone': '+91 90000 11111', 'source': 'Phone', 'currency': 'INR', 'priority': 2, 'tags': []})
     lid = d['lead']['id']
@@ -50,7 +50,7 @@ st, r = call('PUT', '/crm/cleanup', ag, {'archiveAfterMonths': 0, 'deleteAfterMo
 check('delete needs at least 6 months', st == 400, (st, r))
 st, r = call('PUT', '/crm/cleanup', ag, {'archiveAfterMonths': 12, 'deleteAfterMonths': 6})
 check('archive must come before delete', st == 400, (st, r))
-st, r = call('PUT', '/crm/cleanup', login('neha@staff.m4t'), {'archiveAfterMonths': 1, 'deleteAfterMonths': 0})
+st, r = call('PUT', '/crm/cleanup', login('neha@eventgaruda.com'), {'archiveAfterMonths': 1, 'deleteAfterMonths': 0})
 check('a read-only staff login cannot change it', st == 403, (st, r))
 st, c = call('PUT', '/crm/cleanup', ag, {'archiveAfterMonths': 1, 'deleteAfterMonths': 6})
 check('agency saves: archive after 1 month, delete after 6', st == 200 and c['archiveAfterMonths'] == 1 and c['deleteAfterMonths'] == 6, (st, c))

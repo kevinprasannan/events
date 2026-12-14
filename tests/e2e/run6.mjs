@@ -31,7 +31,7 @@ await step('public homepage lowest fares', async () => {
   await page.setViewport({ width: 1366, height: 900 })
 })
 await step('marketplace deals strip + badges', async () => {
-  await login('buyer@demo.m4t')
+  await login('buyer@eventgaruda.com')
   await page.goto(`${BASE}/app/marketplace?category=Airline`, { waitUntil: 'networkidle0' })
   await waitText('Lowest airline fares'); await waitText('Lowest fare')
   await shot('d2-marketplace', true)
@@ -47,14 +47,14 @@ await step('dashboard strip', async () => {
   await waitText('Lowest fares for you'); await shot('d4-dashboard')
 })
 await step('seller market check', async () => {
-  await login('skyline@demo.m4t')
+  await login('skyline@eventgaruda.com')
   await page.goto(`${BASE}/app/inventory/1`, { waitUntil: 'networkidle0' })
   await waitText('Market price check'); await waitText('cheaper than Google')
   await scrollTo('Market price check'); await wait(300)
   await shot('d5-form')
 })
 await step('admin deals page', async () => {
-  await login('admin@marketplace4travel.com', 'Admin@1234')
+  await login('admin@eventgaruda.com', 'Admin@1234')
   await page.goto(`${BASE}/admin/deals`, { waitUntil: 'networkidle0' })
   await waitText('Compare by category'); await waitText('Cached market prices')
   await shot('d6-admin', true)

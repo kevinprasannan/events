@@ -20,7 +20,7 @@ async function login(id) {
 }
 
 await step('dashboard stock alert', async () => {
-  await login('skyline@demo.m4t')
+  await login('skyline@eventgaruda.com')
   await page.goto(`${BASE}/app`, { waitUntil: 'networkidle0' })
   await waitText('Only 5 of 30 seats left')
   await page.evaluate(() => [...document.querySelectorAll('a')].find((h) => h.textContent.includes('Break-even'))?.scrollIntoView({ block: 'center' }))
@@ -50,7 +50,7 @@ await step('form fields', async () => {
   await shot('s6-form')
 })
 await step('resale performance', async () => {
-  await login('liberty@demo.m4t')
+  await login('liberty@eventgaruda.com')
   await page.goto(`${BASE}/app/inventory`, { waitUntil: 'networkidle0' })
   const href = await page.evaluate(() => document.querySelector('tbody a[href^="/app/inventory/"]')?.getAttribute('href'))
   await page.goto(`${BASE}${href}/performance`, { waitUntil: 'networkidle0' })

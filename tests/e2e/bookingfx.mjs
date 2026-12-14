@@ -6,7 +6,7 @@ const out = process.argv[2] || '.', base = process.argv[3] || 'http://localhost:
 const fails = []
 const check = (n, ok, info) => { console.log((ok ? 'OK   ' : 'FAIL ') + n + (ok ? '' : `  -> ${JSON.stringify(info)}`)); if (!ok) fails.push(n) }
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
-const login = await (await fetch(`${base}/api/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identifier: 'desert@demo.m4t', password: 'Demo@1234' }) })).json()
+const login = await (await fetch(`${base}/api/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identifier: 'desert@eventgaruda.com', password: 'Demo@1234' }) })).json()
 const list = await (await fetch(`${base}/api/bookings?page=1&pageSize=100&tab=all`, { headers: { Authorization: `Bearer ${login.token}` } })).json()
 const bk = list.items.find((b) => b.currency !== 'AED' && b.fxAtBooking)
 check('an INR booking bought by the AED agency has the equal amount', !!bk, list.items.map((b) => [b.reference, b.currency, b.fxAtBooking]))

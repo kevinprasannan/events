@@ -20,8 +20,8 @@ def check(name, ok, info=None):
     if not ok: fails.append(name)
 def login(i, pw='Demo@1234'): return call('POST', '/auth/login', b={'identifier': i, 'password': pw})[1]['token']
 
-admin, globe, coastal = login('admin@marketplace4travel.com', 'Admin@1234'), login('globe@demo.m4t'), login('coastal@demo.m4t')
-owner, staff, readonly = login('test.premiumplusapi@test.m4t'), login('asha@staff.m4t'), login('neha@staff.m4t')
+admin, globe, coastal = login('admin@eventgaruda.com', 'Admin@1234'), login('globe@eventgaruda.com'), login('coastal@eventgaruda.com')
+owner, staff, readonly = login('networkapi@eventgaruda.com'), login('asha@eventgaruda.com'), login('neha@eventgaruda.com')
 
 st, s = call('GET', '/tours', globe)
 keys = [i['key'] for i in (s or {}).get('checklist') or []]

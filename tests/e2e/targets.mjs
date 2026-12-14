@@ -11,7 +11,7 @@ const check = (n, ok, info) => { console.log((ok ? 'OK   ' : 'FAIL ') + n + (ok 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const call = async (m, p, tok, body, h = {}) => { const r = await fetch(B + '/api' + p, { method: m, headers: { 'Content-Type': 'application/json', ...(tok ? { Authorization: 'Bearer ' + tok } : {}), ...h }, body: body ? JSON.stringify(body) : undefined }); const t = await r.text(); return [r.status, t ? JSON.parse(t) : null] }
 const login = async (id, pw = 'Demo@1234') => (await call('POST', '/auth/login', null, { identifier: id, password: pw }))[1].token
-const seller = await login('test.premiumplusapi@test.m4t'), buyer = await login('test.basic@test.m4t'), admin = await login('admin@marketplace4travel.com', 'Admin@1234'), neha = await login('neha@staff.m4t')
+const seller = await login('networkapi@eventgaruda.com'), buyer = await login('starter@eventgaruda.com'), admin = await login('admin@eventgaruda.com', 'Admin@1234'), neha = await login('neha@eventgaruda.com')
 
 // a confirmed sale this month, so the agency's "1 booking" target is reached
 const listing = await ev.create(seller, `TEST - Targets screen concert ${Date.now() % 1e6}`, { event: ev.eventInfo({ days: [5] }) })

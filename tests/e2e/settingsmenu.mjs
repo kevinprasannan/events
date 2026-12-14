@@ -13,7 +13,7 @@ const br = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chr
 const p = await br.newPage(); const errors = []
 p.on('pageerror', (e) => errors.push(e.message))
 await p.setViewport({ width: 1366, height: 900 })
-for (const [who, pw, home, want] of [['coastal@demo.m4t', 'Demo@1234', '/app', ['All settings', 'Appearance', 'My Profile']], ['admin@marketplace4travel.com', 'Admin@1234', '/admin', ['All settings', 'Appearance', 'Admin Team']]]) {
+for (const [who, pw, home, want] of [['coastal@eventgaruda.com', 'Demo@1234', '/app', ['All settings', 'Appearance', 'My Profile']], ['admin@eventgaruda.com', 'Admin@1234', '/admin', ['All settings', 'Appearance', 'Admin Team']]]) {
   const tok = await login(who, pw)
   await p.goto(B + '/about', { waitUntil: 'networkidle2' })
   await p.evaluate((t) => { localStorage.setItem('m4t.token', t); localStorage.setItem('m4t.menuLayout', 'top') }, tok)

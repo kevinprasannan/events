@@ -1,7 +1,7 @@
 ---
 title: What is {brand}?
 audience: public
-keywords: about, what is mp4, marketplace4travel, b2b, events, organisers, resellers, agencies
+keywords: about, what is {brand}, eventgaruda, b2b, events, organisers, resellers, agencies
 ---
 {brand} is a platform for **event tickets**. Organisers, venues and promoters sell their events; agencies and resellers sell them on to their own customers, on credit or with their own markup.
 

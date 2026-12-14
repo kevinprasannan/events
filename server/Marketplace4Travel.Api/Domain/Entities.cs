@@ -668,9 +668,9 @@ public class Portal
     public int Id { get; set; }
     public int OwnerId { get; set; }
     public User Owner { get; set; } = null!;
-    /// <summary>Address marketplace4travel.com/p/{slug}.</summary>
+    /// <summary>Address {main domain}/p/{slug}.</summary>
     public string Slug { get; set; } = "";
-    /// <summary>{subdomain}.marketplace4travel.com, when the admin allows subdomains.</summary>
+    /// <summary>{subdomain}.{main domain}, when the admin allows subdomains.</summary>
     public string? Subdomain { get; set; }
     /// <summary>The agent's own domain (e.g. www.agency.com). Used only after the admin approves it (DNS + SSL done).</summary>
     public string? CustomDomain { get; set; }

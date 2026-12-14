@@ -17,7 +17,7 @@ const step = async (name, fn) => { try { await fn(); console.log('OK  ', name) }
 const clickText = (sel, text) => page.evaluate((s, t) => { const el = [...document.querySelectorAll(s)].find((x) => x.textContent.trim().startsWith(t)); if (!el) throw new Error(`no ${s} "${t}"`); el.click() }, sel, text)
 // A visitor (no login) in a separate, clean browser context.
 const visitor = async (path) => { const ctx = await browser.createBrowserContext(); const p = await ctx.newPage(); await p.setViewport({ width: 1366, height: 900 }); await p.goto(BASE + path, { waitUntil: 'networkidle0' }); return { p, ctx } }
-const token = (await (await fetch(`${BASE}/api/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identifier: 'admin@marketplace4travel.com', password: 'Admin@1234' }) })).json()).token
+const token = (await (await fetch(`${BASE}/api/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identifier: 'admin@eventgaruda.com', password: 'Admin@1234' }) })).json()).token
 async function asAdmin(path) {
   await page.goto(BASE + '/about', { waitUntil: 'networkidle0' })
   await page.evaluate((t) => { localStorage.clear(); localStorage.setItem('m4t.menuLayout', 'side'); localStorage.setItem('m4t.token', t) }, token)

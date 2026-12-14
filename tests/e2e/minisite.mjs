@@ -9,7 +9,7 @@ const check = (n, ok, info) => { console.log((ok ? 'OK   ' : 'FAIL ') + n + (ok 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const H = { 'Content-Type': 'application/json' }
 const login = async (i, p) => (await (await fetch(B + '/api/auth/login', { method: 'POST', headers: H, body: JSON.stringify({ identifier: i, password: p }) })).json()).token
-const seller = await login('test.premiumplusapi@test.m4t', 'Demo@1234'), admin = await login('admin@marketplace4travel.com', 'Admin@1234')
+const seller = await login('networkapi@eventgaruda.com', 'Demo@1234'), admin = await login('admin@eventgaruda.com', 'Admin@1234')
 const S = { ...H, Authorization: 'Bearer ' + seller }
 // room for the test's own sites next to the sample ones (put back at the end)
 const A = { ...H, Authorization: 'Bearer ' + admin }

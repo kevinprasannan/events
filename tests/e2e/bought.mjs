@@ -1,5 +1,5 @@
 // "You bought from them" badges + availability inside a CRM lead (owner, 27 Nov 2026). Checks: event search results show the level badge
-// (no count) for the supplier Test Agency - Basic bought from; the view page shows it; a CRM lead with a destination shows "What's available"
+// (no count) for the supplier Test Agency - Starter bought from; the view page shows it; a CRM lead with a destination shows "What's available"
 // with the same supplier tags; Book from there opens the booking window with the customer filled in; phone width; no page errors.
 // Run on a normally started API with sample data. Usage: node tests/e2e/bought.mjs [outDir]
 import puppeteer from 'puppeteer-core'
@@ -11,9 +11,9 @@ const fails = []
 const check = (n, ok, info) => { console.log((ok ? 'OK   ' : 'FAIL ') + n + (ok ? '' : `  -> ${JSON.stringify(info)}`)); if (!ok) fails.push(n) }
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const j = async (m, u, t, b) => (await fetch(B + '/api' + u, { method: m, headers: { 'Content-Type': 'application/json', ...(t ? { Authorization: 'Bearer ' + t } : {}) }, body: b ? JSON.stringify(b) : undefined })).json().catch(() => null)
-const basic = (await j('POST', '/auth/login', null, { identifier: 'test.basic@test.m4t', password: 'Demo@1234' })).token
-const seller = (await j('POST', '/auth/login', null, { identifier: 'test.premiumplusapi@test.m4t', password: 'Demo@1234' })).token
-// one confirmed purchase from Test Agency - Premium Plus API, so its events carry the "Bought N/10" badge
+const basic = (await j('POST', '/auth/login', null, { identifier: 'starter@eventgaruda.com', password: 'Demo@1234' })).token
+const seller = (await j('POST', '/auth/login', null, { identifier: 'networkapi@eventgaruda.com', password: 'Demo@1234' })).token
+// one confirmed purchase from Test Agency - Network API, so its events carry the "Bought N/10" badge
 const allEv = (await j('GET', '/marketplace?pageSize=200', basic)).items.find((i) => i.title.startsWith('ALL - ') && i.category === 'Event')
 const pb = await j('POST', '/bookings', basic, await ev.booking(basic, allEv.id, 1, { names: ['Leela Menon'] }))
 if (pb?.status === 'Pending') await j('POST', `/bookings/${pb.id}/confirm`, seller, {})

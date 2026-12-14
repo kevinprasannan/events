@@ -20,7 +20,7 @@ def check(name, ok, info=None):
     if not ok: fails.append(name)
 def login(i, pw='Demo@1234'): return call('POST', '/auth/login', b={'identifier': i, 'password': pw})[1]['token']
 
-admin = login('admin@marketplace4travel.com', 'Admin@1234'); tp = login('test.premiumplusapi@test.m4t')
+admin = login('admin@eventgaruda.com', 'Admin@1234'); tp = login('networkapi@eventgaruda.com')
 st, s0 = call('GET', '/admin/celebrations', admin)
 check('settings: on by default, amounts per currency', st == 200 and s0['settings']['enabled'] and s0['settings']['bigAmounts']['INR'] == 100000, s0.get('settings') if isinstance(s0, dict) else s0)
 # The sample sales are mostly dated in the past and small: lower the big-booking amount so the recent sample bookings count.

@@ -1,5 +1,5 @@
 """Ticket fees (EventGaruda phase 4, owner 12 Dec 2026: fee from the seller, booking fee paid by the buyer, fees on website sales too,
-caps per plan; all admin-switchable). Uses the sample mini-site /e/chennai-live (Test Agency - Premium Plus API's own cricket final,
+caps per plan; all admin-switchable). Uses the sample mini-site /e/chennai-live (Test Agency - Network API's own cricket final,
 standing tickets). Puts the fee settings back at the end. Run on a normally started API with sample data (Development):
 python tests/api/ticketfeecheck.py
 """
@@ -31,8 +31,8 @@ def login(i, p='Demo@1234'):
     return call('POST', '/auth/login', None, {'identifier': i, 'password': p})[1]['token']
 
 
-admin = login('admin@marketplace4travel.com', 'Admin@1234')
-owner = login('test.premiumplusapi@test.m4t')
+admin = login('admin@eventgaruda.com', 'Admin@1234')
+owner = login('networkapi@eventgaruda.com')
 st, old = call('GET', '/admin/platform-fees/settings', admin)
 SITE, ITEM, SHOW = 'chennai-live', 6, 'p1'
 rate = {'optionId': 'event', 'event': {'showId': SHOW, 'standing': {'GA': 2}}}

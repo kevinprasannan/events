@@ -23,11 +23,11 @@ async function open(token, path, phone = false) {
 const text = (page) => page.evaluate(() => document.body.innerText)
 
 // A staff login for Coastal (made through the API, like the owner would on the Staff logins page).
-const admin = await tok('admin@marketplace4travel.com', 'Admin@1234')
-const coastal = await tok('coastal@demo.m4t')
+const admin = await tok('admin@eventgaruda.com', 'Admin@1234')
+const coastal = await tok('coastal@eventgaruda.com')
 const uid = String(Date.now()).slice(-8)
-await api('POST', '/staff', coastal, { name: 'Lena Joseph', email: `lena.${uid}@staff.test`, phone: `85${uid}`, role: 'Staff', active: true, note: 'Reservations', password: 'Staff@1234' })
-const lena = await tok(`lena.${uid}@staff.test`, 'Staff@1234')
+await api('POST', '/staff', coastal, { name: 'Lena Joseph', email: `lena.${uid}@eventgaruda.com`, phone: `85${uid}`, role: 'Staff', active: true, note: 'Reservations', password: 'Staff@1234' })
+const lena = await tok(`lena.${uid}@eventgaruda.com`, 'Staff@1234')
 check('staff login works', !!lena)
 
 { // Owner: Staff logins page
@@ -44,7 +44,7 @@ check('staff login works', !!lena)
 { // Staff member: header names them, own productivity only
   const { page, errors } = await open(lena, '/app/productivity')
   const t = await text(page)
-  check('the portal shows who is signed in', t.includes('Lena Joseph') && t.includes('Coastal Holidays'), t.slice(0, 200))
+  check('the portal shows who is signed in', t.includes('Lena Joseph') && t.includes('Coastal Beach Festivals'), t.slice(0, 200))
   check('staff see only their own productivity', t.includes('Your own work') && !t.includes('Sub-agents'))
   check('staff productivity: no errors', errors.length === 0, errors)
   await page.close()

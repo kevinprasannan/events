@@ -246,7 +246,7 @@ function Preview() {
         <div className="rounded-xl border border-line bg-paper p-4">
           <p className="text-xs font-semibold text-accent uppercase">Explore</p>
           <p className="mt-1 text-lg font-bold">Goa Beach Escape · 4N/5D</p>
-          <p className="text-sm text-muted">Coastal Holidays · Departs 12 Dec</p>
+          <p className="text-sm text-muted">Coastal Beach Festivals · Departs 12 Dec</p>
           <div className="mt-3 flex flex-wrap gap-2">
             <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700">Instant</span>
             <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-800">8 left</span>

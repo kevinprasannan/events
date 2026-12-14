@@ -23,7 +23,7 @@ public static class Seeder
             await db.SaveChangesAsync();
         }
 
-        var adminEmail = config["Seed:AdminEmail"] ?? "admin@marketplace4travel.com";
+        var adminEmail = config["Seed:AdminEmail"] ?? DemoAccounts.Admin;
         var adminPassword = config["Seed:AdminPassword"];
 
         if (!await db.Users.AnyAsync(u => u.Role == UserRole.Admin))
@@ -38,7 +38,7 @@ public static class Seeder
             }
             else
             {
-                db.Users.Add(NewUser("Mr.", "Platform", "Admin", $"{Brand.Name}", adminEmail, "9000000000", "Chennai",
+                db.Users.Add(NewUser("Mr.", "Platform", "Admin", "Platform Admin", adminEmail, "9000000000", "Chennai",
                     PlanTier.PremiumPlusApi, adminPassword, UserRole.Admin));
                 await db.SaveChangesAsync();
                 logger.LogInformation("Admin account created: {Email}", adminEmail);
@@ -47,23 +47,23 @@ public static class Seeder
 
         // Demo data: on a fresh database (development), or added to a test server that has other agencies but not the demo ones
         // (Seed:DemoData=true for one start). Platform-wide settings are only seeded on a fresh database.
-        if (!config.GetValue("Seed:DemoData", false) || await db.Users.AnyAsync(u => u.Email == "skyline@demo.m4t")) return;
+        if (!config.GetValue("Seed:DemoData", false) || await db.Users.AnyAsync(u => u.Email == "skyline@eventgaruda.com")) return;
         var fresh = !await db.Users.AnyAsync(u => u.Role == UserRole.Agent);
         if (!fresh) logger.LogWarning("Adding the demo agencies and listings to a database that already has agencies (Seed:DemoData). Existing data is kept.");
 
-        var skyline = NewUser("Mr.", "Rahul", "Mehta", "Skyline Air Consolidators", "skyline@demo.m4t", "9811000001", "New Delhi", PlanTier.PremiumPlusApi);
-        var coastal = NewUser("Ms.", "Ananya", "Nair", "Coastal Holidays", "coastal@demo.m4t", "9811000002", "Goa", PlanTier.PremiumPlus);
-        var himalaya = NewUser("Mr.", "Tenzin", "Negi", "Himalaya Trails", "himalaya@demo.m4t", "9811000003", "Manali", PlanTier.Premium);
-        var city = NewUser("Mrs.", "Priya", "Iyer", "City Tours & Travels", "citytours@demo.m4t", "9811000004", "Bengaluru", PlanTier.BasicPlus);
-        var buyer = NewUser("Mr.", "Karthik", "Raman", "Wanderlust Travels", "buyer@demo.m4t", "9811000005", "Chennai", PlanTier.Basic);
-        var buyer2 = NewUser("Ms.", "Sneha", "Kapoor", "Globe Trotters", "globe@demo.m4t", "9811000006", "Mumbai", PlanTier.Basic);
+        var skyline = NewUser("Mr.", "Rahul", "Mehta", "Skyline Live Events", "skyline@eventgaruda.com", "9811000001", "New Delhi", PlanTier.PremiumPlusApi);
+        var coastal = NewUser("Ms.", "Ananya", "Nair", "Coastal Beach Festivals", "coastal@eventgaruda.com", "9811000002", "Goa", PlanTier.PremiumPlus);
+        var himalaya = NewUser("Mr.", "Tenzin", "Negi", "Himalaya Concerts", "himalaya@eventgaruda.com", "9811000003", "Manali", PlanTier.Premium);
+        var city = NewUser("Mrs.", "Priya", "Iyer", "City Shows & Tickets", "cityshows@eventgaruda.com", "9811000004", "Bengaluru", PlanTier.BasicPlus);
+        var buyer = NewUser("Mr.", "Karthik", "Raman", "Wanderlust Tickets", "buyer@eventgaruda.com", "9811000005", "Chennai", PlanTier.Basic);
+        var buyer2 = NewUser("Ms.", "Sneha", "Kapoor", "Globe Event Tickets", "globe@eventgaruda.com", "9811000006", "Mumbai", PlanTier.Basic);
         // Cross-border agents
-        var desert = NewUser("Mr.", "Omar", "Haddad", "Desert Rose Tourism", "desert@demo.m4t", "971501234567", "Dubai", PlanTier.PremiumPlus);
+        var desert = NewUser("Mr.", "Omar", "Haddad", "Desert Rose Events", "desert@eventgaruda.com", "971501234567", "Dubai", PlanTier.PremiumPlus);
         desert.Country = "United Arab Emirates"; desert.MarketCode = "AE"; desert.TradeCurrencies = "AED,USD,GBP";
         desert.Address = "Office 1204, Business Bay, Dubai"; desert.GstNumber = null;
-        var liberty = NewUser("Ms.", "Emily", "Carter", "Liberty Travel Desk", "liberty@demo.m4t", "12125550101", "New York", PlanTier.Premium);
+        var liberty = NewUser("Ms.", "Emily", "Carter", "Liberty Ticket Desk", "liberty@eventgaruda.com", "12125550101", "New York", PlanTier.Premium);
         liberty.Country = "United States"; liberty.MarketCode = "US"; liberty.TradeCurrencies = "USD";
-        var getaways = NewUser("Mr.", "Daniel", "Brooks", "Global Getaways", "getaways@demo.m4t", "13105550188", "Los Angeles", PlanTier.Basic);
+        var getaways = NewUser("Mr.", "Daniel", "Brooks", "Global Ticket Hub", "tickethub@eventgaruda.com", "13105550188", "Los Angeles", PlanTier.Basic);
         getaways.Country = "United States"; getaways.MarketCode = "US"; getaways.TradeCurrencies = "USD"; getaways.DisplayCurrency = "USD";
         buyer.DisplayCurrency = "INR";
         db.Users.AddRange(skyline, coastal, himalaya, city, buyer, buyer2, desert, liberty, getaways);
@@ -79,7 +79,7 @@ public static class Seeder
         var c5 = new Connection { BuyerId = coastal.Id, SellerId = skyline.Id, Status = ConnectionStatus.Accepted, MarkupType = MarkupType.Fixed, MarkupValue = 0, CreditLimit = 300000, RespondedAt = DateTime.UtcNow };
         db.Connections.AddRange(c1, c2, c3, c4, c5);
         // Handshakes along a resale chain: Desert Rose buys from Skyline (INR credit), Liberty buys from Desert Rose (AED credit),
-        // Global Getaways buys from Liberty (USD credit).
+        // Global Ticket Hub buys from Liberty (USD credit).
         db.Connections.AddRange(
             new Connection { BuyerId = desert.Id, SellerId = skyline.Id, Status = ConnectionStatus.Accepted, Kind = ConnectionKind.Handshake, CreditLimit = 500000, RespondedAt = DateTime.UtcNow },
             new Connection { BuyerId = liberty.Id, SellerId = desert.Id, Status = ConnectionStatus.Accepted, Kind = ConnectionKind.MyAgent, CreditLimit = 50000, RespondedAt = DateTime.UtcNow },
@@ -178,7 +178,7 @@ public static class Seeder
         var wanderPortal = new Portal
         {
             OwnerId = buyer.Id, Slug = "wanderlust", BrandName = "Wanderlust Events", Tagline = "Shows, festivals and conferences from Chennai",
-            About = "Wanderlust Travels has looked after event-goers from Chennai since 2009.", ContactEmail = "hello@wanderlust.example", ContactPhone = "+91 44 4000 1234",
+            About = "Wanderlust Tickets has looked after event-goers from Chennai since 2009.", ContactEmail = "hello@wanderlust.example", ContactPhone = "+91 44 4000 1234",
             PrimaryColor = "#0f766e", AccentColor = "#f59e0b", B2BEnabled = true, B2BMarkup = 2, B2CEnabled = true, B2CMarkup = 8,
         };
         db.Portals.Add(wanderPortal);
@@ -191,7 +191,7 @@ public static class Seeder
         await db.SaveChangesAsync();
         db.PortalCustomers.Add(new PortalCustomer
         {
-            PortalId = wanderPortal.Id, Name = "Priya Raman", Company = "Chennai Tours & Travels", Email = "subagent@demo.m4t", Phone = "9840011223",
+            PortalId = wanderPortal.Id, Name = "Priya Raman", Company = "Chennai Event Tickets", Email = "subagent@eventgaruda.com", Phone = "9840011223",
             PasswordHash = BCrypt.Net.BCrypt.HashPassword(DemoPassword), Status = PortalCustomerStatus.Active, CreditLimit = 100000,
         });
         // Demo partner key (development only): m4tp_demo_skyline_partner_key_0001
@@ -221,13 +221,13 @@ public static class Seeder
         await db.SaveChangesAsync();
 
         // The live server already has the super admin and the test agencies: added only when they're missing.
-        if (!await db.Users.AnyAsync(u => u.Email == "test.premiumplus@test.m4t"))
+        if (!await db.Users.AnyAsync(u => u.Email == "network@eventgaruda.com"))
         {
             // Super admin with "Switch to agency" and five test agencies (one per plan). Development demo data only.
-            db.Users.Add(NewUser("Mr.", "Prasannan", "C", $"{Brand.Name}", "prasannan@shreyastechsolutions.com", "9000010000", "Chennai",
+            db.Users.Add(NewUser("Mr.", "Prasannan", "C", "Super Admin", "prasannan@shreyastechsolutions.com", "9000010000", "Chennai",
                 PlanTier.PremiumPlusApi, "password@123", UserRole.Admin));
-            var tests = new[] { (PlanTier.Basic, "basic"), (PlanTier.BasicPlus, "basicplus"), (PlanTier.Premium, "premium"), (PlanTier.PremiumPlus, "premiumplus"), (PlanTier.PremiumPlusApi, "premiumplusapi") }
-                .Select((t, i) => NewUser("Mr.", "Test", TestName(t.Item1), $"Test Agency - {TestName(t.Item1)}", $"test.{t.Item2}@test.m4t", $"90000100{i + 1:00}", "Chennai", t.Item1))
+            var tests = new[] { (PlanTier.Basic, DemoAccounts.Starter), (PlanTier.BasicPlus, DemoAccounts.Pro), (PlanTier.Premium, DemoAccounts.Partner), (PlanTier.PremiumPlus, DemoAccounts.Network), (PlanTier.PremiumPlusApi, DemoAccounts.NetworkApi) }
+                .Select((t, i) => NewUser("Mr.", "Test", TestName(t.Item1), $"Test Agency - {TestName(t.Item1)}", t.Item2, $"90000100{i + 1:00}", "Chennai", t.Item1))
                 .ToList();
             foreach (var t in tests) if (t.Plan == PlanTier.Basic) t.PlanExpiresAt = null;
             db.Users.AddRange(tests);
@@ -237,10 +237,10 @@ public static class Seeder
         logger.LogInformation("Demo data seeded. Demo agents use password {Password}", DemoPassword);
     }
 
-    /// <summary>Test agencies keep their original names ("Test Agency - Basic" …) whatever admin calls the plans: tests and guides use them.</summary>
+    /// <summary>Test agencies are named after the default plan names ("Test Agency - Starter" …) and keep them whatever admin calls the plans later: tests and guides use them.</summary>
     private static string TestName(PlanTier t) => t switch
     {
-        PlanTier.Basic => "Basic", PlanTier.BasicPlus => "Basic Plus", PlanTier.Premium => "Premium", PlanTier.PremiumPlus => "Premium Plus", _ => "Premium Plus API",
+        PlanTier.Basic => "Starter", PlanTier.BasicPlus => "Pro", PlanTier.Premium => "Partner", PlanTier.PremiumPlus => "Network", _ => "Network API",
     };
 
     /// <summary>Business types for the demo data (EventGaruda phase 4): whoever lists events is an organiser, every other agent an agency / reseller.</summary>

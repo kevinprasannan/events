@@ -49,7 +49,7 @@ def claim(t, fields, file=None, ctype='image/png', name='proof.png'):
 def login(e, p='Demo@1234'): return call('POST', '/auth/login', b={'identifier': e, 'password': p})[1]['token']
 
 
-buyer, skyline, coastal = login('buyer@demo.m4t'), login('skyline@demo.m4t'), login('coastal@demo.m4t')
+buyer, skyline, coastal = login('buyer@eventgaruda.com'), login('skyline@eventgaruda.com'), login('coastal@eventgaruda.com')
 conn = next(c for c in call('GET', '/connections?role=suppliers', buyer)[1] if c['seller']['agencyName'].startswith('Skyline'))
 owed = conn['creditUsed']
 today = date.today().isoformat()

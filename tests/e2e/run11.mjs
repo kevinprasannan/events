@@ -26,7 +26,7 @@ async function login(id, pw = 'Demo@1234') {
 let carId = 0
 
 await step('seller edits the car rate card', async () => {
-  const t = await login('desert@demo.m4t')
+  const t = await login('desert@eventgaruda.com')
   const list = await (await fetch(`${BASE}/api/inventory?pageSize=60`, { headers: { Authorization: `Bearer ${t}` } })).json()
   carId = (list.items ?? list).find((i) => i.title.startsWith('Mercedes-Benz E-Class')).id
   await page.goto(`${BASE}/app/inventory/${carId}`, { waitUntil: 'networkidle0' })
@@ -36,7 +36,7 @@ await step('seller edits the car rate card', async () => {
   await wait(300); await shot('r1-editor')
 })
 await step('buyer sees the rate card on the listing', async () => {
-  await login('globe@demo.m4t')
+  await login('globe@eventgaruda.com')
   await page.goto(`${BASE}/app/marketplace/${carId}`, { waitUntil: 'networkidle0' })
   await waitText('Rate card'); await waitText('Windsor and Eton'); await waitText('Meet & assist')
   await shot('r2-detail', true)

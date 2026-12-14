@@ -22,8 +22,8 @@ def call(method, path, token=None, body=None):
         except Exception: return e.code, t
 def login(i, pw='Demo@1234'): return call('POST', '/auth/login', body={'identifier': i, 'password': pw})[1]['token']
 
-admin = login('admin@marketplace4travel.com', 'Admin@1234')
-ag = login('test.premiumplusapi@test.m4t')
+admin = login('admin@eventgaruda.com', 'Admin@1234')
+ag = login('networkapi@eventgaruda.com')
 st, r = call('POST', '/admin/knowledge/reindex', admin)
 check('update the help: built-in help indexed', st == 200, r)
 v = call('GET', '/admin/knowledge', admin)[1]

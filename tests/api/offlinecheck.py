@@ -34,8 +34,8 @@ def notes(t): return [n['title'] for n in call('GET', '/notifications?take=50', 
 def breaches(): return [b for b in call('GET', '/admin/penalties?days=30', admin)[1]['breaches'] if b['kind'] == 'BookedElsewhere']
 
 
-admin = login('admin@marketplace4travel.com', 'Admin@1234')
-buyer = login('buyer@demo.m4t'); coastal = login('coastal@demo.m4t'); globe = login('globe@demo.m4t')
+admin = login('admin@eventgaruda.com', 'Admin@1234')
+buyer = login('buyer@eventgaruda.com'); coastal = login('coastal@eventgaruda.com'); globe = login('globe@eventgaruda.com')
 st, inv = call('GET', '/inventory', coastal)
 ek = next(i for i in inv if i['title'].startswith(ev.FEST))   # Coastal's festival: the buyer's handshake is pending, so each booking is a request
 REQ = ev.booking(buyer, ek['id'], 1, ['Ravi'], phone='9000000001', customer='Ravi')   # a standing ticket: the same body books again and again

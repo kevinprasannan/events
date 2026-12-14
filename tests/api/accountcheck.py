@@ -1,5 +1,5 @@
 """Credit or top-up + payment terms for My agent / Handshake buyers (owner, 3 Dec 2026).
-Seller Test Agency - Premium Plus API, buyer Test Agency - Basic (handshake from the sample data; its Manager login asha@staff.m4t approves
+Seller Test Agency - Network API, buyer Test Agency - Starter (handshake from the sample data; its Manager login asha@eventgaruda.com approves
 manual payments at level 2):
   - Top-up only: an instant booking without balance goes as a request; the seller adds a top-up by hand (two people check it); the next
     instant booking is paid from the balance and confirmed at once; cancelled = the money goes back to the balance;
@@ -41,14 +41,14 @@ def proof(t, fields):
         with u.urlopen(r, timeout=60) as res: return res.status, json.loads(res.read())
     except urllib.error.HTTPError as e: return e.code, json.loads(e.read() or b'{}')
 
-seller = login('test.premiumplusapi@test.m4t'); manager = login('asha@staff.m4t'); buyer = login('test.basic@test.m4t')
-admin = login('admin@marketplace4travel.com', 'Admin@1234')
+seller = login('networkapi@eventgaruda.com'); manager = login('asha@eventgaruda.com'); buyer = login('starter@eventgaruda.com')
+admin = login('admin@eventgaruda.com', 'Admin@1234')
 stamp = dt.datetime.now().strftime('%H%M%S')
-conn = next(c for c in call('GET', '/connections?role=buyers', seller)[1] if c['buyer']['agencyName'] == 'Test Agency - Basic' and c['status'] == 'Accepted')
+conn = next(c for c in call('GET', '/connections?role=buyers', seller)[1] if c['buyer']['agencyName'] == 'Test Agency - Starter' and c['status'] == 'Accepted')
 cid = conn['id']; sid = conn['seller']['id']
 st, orig = call('GET', f'/agency-accounts/{cid}', seller)
 check('seller opens the account', st == 200 and orig['iAmSeller'], (st, orig))
-st, x = call('GET', f'/agency-accounts/{cid}', login('test.premium@test.m4t'))
+st, x = call('GET', f'/agency-accounts/{cid}', login('partner@eventgaruda.com'))
 check("another agency can't open it", st == 404, (st, x))
 
 # A fresh instant (Online) event of the seller with shows spread over the coming months (bookings pick the show near the wanted day).

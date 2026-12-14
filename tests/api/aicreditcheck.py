@@ -28,8 +28,8 @@ def login(i, pw='Demo@1234'):
         time.sleep(3)
     raise SystemExit(f'login {i} failed: {c} {r}')
 
-admin = login('admin@marketplace4travel.com', 'Admin@1234')
-seller = login('test.premiumplusapi@test.m4t'); buyer = login('test.basic@test.m4t'); staff = login('asha@staff.m4t')
+admin = login('admin@eventgaruda.com', 'Admin@1234')
+seller = login('networkapi@eventgaruda.com'); buyer = login('starter@eventgaruda.com'); staff = login('asha@eventgaruda.com')
 buyer_id = call('GET', '/auth/me', buyer)[1]['id']
 def ask(t, text='Goa 4N for 2 adults in Dec under 60k'): return call('POST', '/ai/parse', t, {'text': text})
 def bal(t): return call('GET', '/ai/balance', t)[1]

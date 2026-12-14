@@ -8,7 +8,7 @@ const fails = []
 const check = (n, ok, info) => { console.log((ok ? 'OK   ' : 'FAIL ') + n + (ok ? '' : `  -> ${JSON.stringify(info)}`)); if (!ok) fails.push(n) }
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const login = async (id, pw) => (await (await fetch(B + '/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identifier: id, password: pw }) })).json()).token
-const admin = await login('admin@marketplace4travel.com', 'Admin@1234'), ag = await login('coastal@demo.m4t', 'Demo@1234')
+const admin = await login('admin@eventgaruda.com', 'Admin@1234'), ag = await login('coastal@eventgaruda.com', 'Demo@1234')
 // Some traffic so the endpoint tables fill.
 for (let i = 0; i < 5; i++) await fetch(B + '/api/marketplace', { headers: { Authorization: 'Bearer ' + ag } })
 const r = await fetch(B + '/api/admin/health', { headers: { Authorization: 'Bearer ' + admin } }); const v = await r.json()

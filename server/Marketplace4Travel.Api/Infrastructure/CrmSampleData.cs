@@ -16,7 +16,7 @@ public class CrmSampleData(AppDbContext db, CrmService crm)
     private const string Marker = "demo.crm";
     public async Task<bool> AlreadyAsync() => await db.SiteSettings.AnyAsync(s => s.Key == Marker);
 
-    private static bool IsTest(string email) => email.EndsWith("@demo.m4t") || email.EndsWith("@showcase.m4t") || email.StartsWith("test.") && email.EndsWith("@test.m4t");
+    private static bool IsTest(string email) => DemoAccounts.Is(email) || email.EndsWith("@showcase.test");
 
     private static readonly string[] FirstNames = ["Rahul", "Priya", "Amit", "Neha", "Suresh", "Kavya", "Arjun", "Meera", "Vivek", "Anjali", "Karthik", "Divya", "Manoj", "Sana", "Rohan", "Isha", "Deepak", "Fatima", "Joseph", "Lakshmi", "Harish", "Pooja", "Imran", "Sneha"];
     private static readonly string[] LastNames = ["Sharma", "Iyer", "Patel", "Nair", "Reddy", "Gupta", "Menon", "Khan", "Das", "Joshi", "Pillai", "Verma", "Fernandes", "Rao", "Kapoor", "Thomas", "Singh", "Mehta"];

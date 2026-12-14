@@ -20,9 +20,9 @@ def check(name, ok, info=None):
     if not ok: fails.append(name)
 def login(i, pw='Demo@1234'): return call('POST', '/auth/login', b={'identifier': i, 'password': pw})[1]['token']
 
-admin = login('admin@marketplace4travel.com', 'Admin@1234')
-buyer = login('buyer@demo.m4t'); coastal = login('coastal@demo.m4t'); himalaya = login('himalaya@demo.m4t')
-citytours = login('citytours@demo.m4t'); liberty = login('liberty@demo.m4t'); skyline = login('skyline@demo.m4t')
+admin = login('admin@eventgaruda.com', 'Admin@1234')
+buyer = login('buyer@eventgaruda.com'); coastal = login('coastal@eventgaruda.com'); himalaya = login('himalaya@eventgaruda.com')
+citytours = login('cityshows@eventgaruda.com'); liberty = login('liberty@eventgaruda.com'); skyline = login('skyline@eventgaruda.com')
 buyer_id = call('GET', '/auth/me', buyer)[1]['id']
 wallet = lambda: call('GET', '/price-service', buyer)[1]['walletBalance']
 day = (datetime.date.today() + datetime.timedelta(days=40)).isoformat()
@@ -67,7 +67,7 @@ check("a supplier for another place and not-opted-in suppliers don't", rid not i
 st, e = call('POST', f'/product-requests/{rid}/offer', citytours, {'price': 1000, 'currency': 'INR', 'validHours': 24, 'note': None, 'inventoryId': None})
 check("a supplier it wasn't sent to can't quote", st == 403, (st, e))
 item = next(x for x in call('GET', '/product-requests/incoming', coastal)[1] if x['id'] == rid)
-check('the supplier sees the request details and the buyer, not the fee', item['title'] == req['title'] and item['buyer'] == 'Wanderlust Travels' and item['feeAmount'] == 0 and len(item['fields']) == 2, item)
+check('the supplier sees the request details and the buyer, not the fee', item['title'] == req['title'] and item['buyer'] == 'Wanderlust Tickets' and item['feeAmount'] == 0 and len(item['fields']) == 2, item)
 
 # ---- Offers and declines ----
 st, e = call('POST', f'/product-requests/{rid}/offer', coastal, {'price': 50000, 'currency': 'USD', 'validHours': 24, 'note': None, 'inventoryId': None})
@@ -85,9 +85,9 @@ check('declining needs a reason', st == 400)
 
 mine = next(x for x in call('GET', '/product-requests', buyer)[1] if x['id'] == rid)
 offers = {o['supplier']: o for o in mine['offers']}
-check('the buyer sees every offer, cheapest first in their own currency (USD 650 ≈ INR 5x,xxx)', [o['supplier'] for o in mine['offers']] == ['Coastal Holidays', 'Himalaya Trails', 'Liberty Travel Desk'] and len(mine['offers']) == 3, [(o['supplier'], o['price'], o.get('approx')) for o in mine['offers']])
+check('the buyer sees every offer, cheapest first in their own currency (USD 650 ≈ INR 5x,xxx)', [o['supplier'] for o in mine['offers']] == ['Coastal Beach Festivals', 'Himalaya Concerts', 'Liberty Ticket Desk'] and len(mine['offers']) == 3, [(o['supplier'], o['price'], o.get('approx')) for o in mine['offers']])
 check('a foreign-currency offer shows its value in the buyer currency', next(o for o in mine['offers'] if o['currency'] == 'USD')['approxCurrency'] == 'INR')
-cid, hid, lid = offers['Coastal Holidays']['id'], offers['Himalaya Trails']['id'], offers['Liberty Travel Desk']['id']
+cid, hid, lid = offers['Coastal Beach Festivals']['id'], offers['Himalaya Concerts']['id'], offers['Liberty Ticket Desk']['id']
 
 # ---- Talks (max 2 at once) and messages ----
 check('talk to Coastal', call('POST', f'/product-requests/{rid}/offers/{cid}/talk', buyer)[0] == 200)

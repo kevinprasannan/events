@@ -1,6 +1,6 @@
 """Child tickets + group entry at the gate (13 Dec 2026, owner: "one bar code 5 person, 3 came, 2 late" / "child might not have a phone,
 child amount?"; chose: entry per event (a QR per person / one per booking / both), a child price per section with an age limit, CHILD shown
-at the gate). Test Agency - Premium Plus API makes its own events; Test Agency - Basic (its handshake buyer, on credit) books them.
+at the gate). Test Agency - Network API makes its own events; Test Agency - Starter (its handshake buyer, on credit) books them.
 Run on a normally started API with sample data (Development): python tests/api/childgroupcheck.py
 """
 import sys, time
@@ -20,8 +20,8 @@ def login(i):
         time.sleep(2)
     raise SystemExit(f'login {i} failed: {st} {r}')
 
-seller = login('test.premiumplusapi@test.m4t')
-buyer = login('test.basic@test.m4t')
+seller = login('networkapi@eventgaruda.com')
+buyer = login('starter@eventgaruda.com')
 stamp = str(int(time.time()))[-6:]
 
 def info(child_seat=800, child_floor=500, entry='Both', child_age=12):

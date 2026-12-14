@@ -28,8 +28,8 @@ def wait_for(pred, secs=40):
     return pred()
 def login(base, i, pw='Demo@1234'): return call(base, 'POST', '/api/auth/login', b={'identifier': i, 'password': pw})[1]['token']
 
-admin = login(A, 'admin@marketplace4travel.com', 'Admin@1234')
-ag = login(A, 'coastal@demo.m4t')
+admin = login(A, 'admin@eventgaruda.com', 'Admin@1234')
+ag = login(A, 'coastal@eventgaruda.com')
 st, v = call(A, 'GET', '/api/admin/cluster', admin)
 nodes = {n['id']: n for n in v['nodes']} if st == 200 else {}
 check('both servers report themselves (A and B, alive)', st == 200 and v['enabled'] and nodes.get('node-a', {}).get('alive') and nodes.get('node-b', {}).get('alive'), v)

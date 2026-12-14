@@ -30,7 +30,7 @@ def lead(t, **kw):
             'value': None, 'currency': 'AED', 'priority': 2, 'tags': [], 'assignedTo': None, 'source': 'Phone', 'notes': None, 'nextFollowUpAt': None}
     body.update(kw); st, r = call('POST', '/crm/leads', t, body); assert st == 200, (st, r); return r['lead']
 
-desert = login('desert@demo.m4t')
+desert = login('desert@eventgaruda.com')
 st, tz = call('GET', '/account/timezone', desert)
 check('UAE agency works on Dubai time', st == 200 and tz['workZone'] == 'Asia/Dubai' and tz['workShort'] == 'Dubai time' and not tz['staff'], tz)
 check('Gulf zones in the list (Saudi, Qatar, Oman ...)', {'Asia/Riyadh', 'Asia/Qatar', 'Asia/Muscat'} <= {o['id'] for o in tz['options']})
@@ -61,7 +61,7 @@ c1 = call('GET', '/todo/count', desert)[1]
 check('to-do badge counts tasks due today on the Dubai clock only', c1['tasks'] == c0['tasks'] + 1, (c0, c1))
 
 # Staff in another zone
-email = f"zone{random.randint(1000, 9999)}@staff.m4t"
+email = f"zone{random.randint(1000, 9999)}@eventgaruda.com"
 st, sm = call('POST', '/staff', desert, {'name': 'Priya (Kochi)', 'email': email, 'phone': '', 'role': 'Staff', 'active': True, 'note': None, 'password': 'Staff@1234', 'timeZone': 'Asia/Kolkata'})
 check('owner adds a staff login in India', st == 200 and sm['timeZone'] == 'Asia/Kolkata', (st, sm))
 staff = login(email, 'Staff@1234')

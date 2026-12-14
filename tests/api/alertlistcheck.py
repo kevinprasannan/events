@@ -23,7 +23,7 @@ def check(name, ok, info=None):
 def row(v, t): return next((r for r in v['items'] if r['type'] == t), None)
 q = urllib.parse.quote
 
-admin = call('POST', '/auth/login', b={'identifier': 'admin@marketplace4travel.com', 'password': 'Admin@1234'})[1]['token']
+admin = call('POST', '/auth/login', b={'identifier': 'admin@eventgaruda.com', 'password': 'Admin@1234'})[1]['token']
 st, v = call('GET', '/admin/mail/alerts', admin)
 check('the list: 150+ alerts, each with who and when', st == 200 and len(v['items']) >= 150 and all(r['who'] and r['when'] for r in v['items'] if '.' in r['type'] and r['label'] != r['type']), (st, v and len(v['items'])))
 b = row(v, 'booking.confirmed')
@@ -74,7 +74,7 @@ check('live preview: own subject, badge, heading, intro, button; WhatsApp text',
 whole = {'subject': 'Note: {title}', 'body': 'Dear {name},\n\n{message}\n\nSent on {date}.\n\nMP4 team'}
 st, pv = call('POST', f"/admin/mail/alerts/{q('stock.low')}/preview", admin, {'template': whole})
 check('whole-body text replaces the normal text (placeholders filled)', st == 200 and 'Sent on' in pv['html'] and '{date}' not in pv['html'], (st, pv and pv['subject']))
-agency = call('GET', '/admin/users?q=buyer@demo.m4t', admin)[1]['items'][0]
+agency = call('GET', '/admin/users?q=buyer@eventgaruda.com', admin)[1]['items'][0]
 call('POST', '/admin/mail/guard/try', admin, {'userId': agency['id'], 'kind': 'stock.low', 'title': 'Goa Beach Holiday'})
 time.sleep(4)
 log = call('GET', '/admin/mail/log', admin)[1]

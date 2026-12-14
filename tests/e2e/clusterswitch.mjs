@@ -8,7 +8,7 @@ const fails = []
 const check = (n, ok, info) => { console.log((ok ? 'OK   ' : 'FAIL ') + n + (ok ? '' : `  -> ${JSON.stringify(info)}`)); if (!ok) fails.push(n) }
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const login = async (id, pw) => (await (await fetch(A + '/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identifier: id, password: pw }) })).json()).token
-const admin = await login('admin@marketplace4travel.com', 'Admin@1234'), ag = await login('coastal@demo.m4t', 'Demo@1234')
+const admin = await login('admin@eventgaruda.com', 'Admin@1234'), ag = await login('coastal@eventgaruda.com', 'Demo@1234')
 const me = (await (await fetch(A + '/api/auth/me', { headers: { Authorization: 'Bearer ' + ag } })).json()).id
 const node = (w, d) => ({ weight: w, enabled: true, drain: d, region: null })
 await fetch(A + '/api/admin/cluster', { method: 'PUT', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + admin }, body: JSON.stringify({ method: 'Weighted', jobsNode: null, nodes: { 'node-a': node(1, false), 'node-b': node(1, false) }, pins: phase === 'before' ? { [me]: 'node-b' } : {} }) })

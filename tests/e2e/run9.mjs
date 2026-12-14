@@ -29,7 +29,7 @@ async function login(id, pw = 'Demo@1234') {
 }
 
 await step('agent browses resale tickets', async () => {
-  await login('globe@demo.m4t')
+  await login('globe@eventgaruda.com')
   await page.goto(`${BASE}/app/tickets`, { waitUntil: 'networkidle0' })
   await waitText('Kaavalan Returns'); await waitText('below printed price')
   await shot('t1-browse', true)
@@ -50,7 +50,7 @@ await step('resale invoice', async () => {
   await waitText('Resale ticket invoice'); await shot('t3-invoice')
 })
 await step('seller form enforces printed-price cap', async () => {
-  await login('skyline@demo.m4t')
+  await login('skyline@eventgaruda.com')
   await page.goto(`${BASE}/app/tickets`, { waitUntil: 'networkidle0' })
   await clickText('button', 'Resell a ticket')
   await page.waitForSelector('[role=dialog]')
@@ -74,7 +74,7 @@ await step('portal traveller tickets page', async () => {
   await shot('t6-portal-purchase', true)
 })
 await step('admin ticket resale', async () => {
-  await login('admin@marketplace4travel.com', 'Admin@1234')
+  await login('admin@eventgaruda.com', 'Admin@1234')
   await page.goto(`${BASE}/admin/tickets`, { waitUntil: 'networkidle0' })
   await clickText('button', 'Sales & payouts'); await waitText('Held:')
   await shot('t7-admin-sales')

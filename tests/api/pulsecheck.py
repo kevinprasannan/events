@@ -21,7 +21,7 @@ def check(name, ok, info=None):
     print(('OK   ' if ok else 'FAIL ') + name + ('' if ok else f'  -> {info}'))
     if not ok: fails.append(name)
 def login(i, pw='Demo@1234'): return call('POST', '/auth/login', b={'identifier': i, 'password': pw})[1]['token']
-seller = login('test.premiumplusapi@test.m4t'); buyer = login('test.basic@test.m4t'); admin = login('admin@marketplace4travel.com', 'Admin@1234')
+seller = login('networkapi@eventgaruda.com'); buyer = login('starter@eventgaruda.com'); admin = login('admin@eventgaruda.com', 'Admin@1234')
 today = dt.date.today()
 
 st, a0 = call('GET', '/admin/sales-pulse?currency=INR', admin)
@@ -73,7 +73,7 @@ check('the instant booking: made, instant, confirmed +1 in its mode', on1['made'
 check('buyer side counts it too', mode(b1, 'today', listing['bookingMode'])['made'] == mode(b0, 'today', listing['bookingMode'])['made'] + 1)
 off = ev.create(seller, 'TEST - Pulse check request concert', mode='RequestOnly')
 if off:
-    unknown = login('globe@demo.m4t')
+    unknown = login('globe@eventgaruda.com')
     f0 = call('GET', '/sales-pulse?side=sell&currency=INR', seller)[1]
     st, rq = call('POST', '/bookings', unknown, ev.booking(unknown, off['id'], 1, ['Asha'], phone='+91 90000 00002', customer='Asha'))
     f1 = call('GET', '/sales-pulse?side=sell&currency=INR', seller)[1]
@@ -126,9 +126,9 @@ for per in ('week', 'month'):
     # top=1000: other tests on the same database may have made bigger sales, so today's small one can fall out of the default top 20.
     st, lb = call('GET', f'/admin/sales-pulse/leaderboard?period={per}&currency=INR&top=1000', admin)
     ok = st == 200 and lb['key'] == per
-    check(f'leaderboard {per}: the seller of today\'s sale is ranked', ok and any('Premium Plus API' in r['name'] for r in lb['sellers']), (st, lb if st != 200 else [r['name'] for r in lb['sellers']][:5]))
+    check(f'leaderboard {per}: the seller of today\'s sale is ranked', ok and any('Network API' in r['name'] for r in lb['sellers']), (st, lb if st != 200 else [r['name'] for r in lb['sellers']][:5]))
     if not ok: continue
-    check(f'leaderboard {per}: the buying agency is ranked', any(r['name'].endswith('Basic') for r in lb['buyers']), [r['name'] for r in lb['buyers']][:5])
+    check(f'leaderboard {per}: the buying agency is ranked', any(r['name'].endswith('Starter') for r in lb['buyers']), [r['name'] for r in lb['buyers']][:5])
     check(f'leaderboard {per}: the listing is ranked with its seller', any(r['id'] == listing['id'] and r['sellerId'] for r in lb['listings']), [(r['id'], r['name']) for r in lb['listings']][:5])
     vals = [r['value'] for r in lb['sellers']]
     check(f'leaderboard {per}: ranked by value, 1..n, shares add up to 100% or less', vals == sorted(vals, reverse=True) and [r['rank'] for r in lb['sellers']] == list(range(1, len(vals) + 1))
@@ -142,7 +142,7 @@ check('leaderboard: 20 rows per board by default', st == 200 and len(lb20['selle
 check("agencies can't read the leaderboard", call('GET', '/admin/sales-pulse/leaderboard', seller)[0] == 403)
 
 # ---- who may read what ----
-check('a read-only staff login may read the pulse', call('GET', '/sales-pulse', login('neha@staff.m4t'))[0] == 200)
+check('a read-only staff login may read the pulse', call('GET', '/sales-pulse', login('neha@eventgaruda.com'))[0] == 200)
 check("agencies can't read the platform pulse", call('GET', '/admin/sales-pulse', seller)[0] == 403)
 check("admin can't use the agency pulse", call('GET', '/sales-pulse', admin)[0] == 403)
 print('\n' + (f'{len(fails)} FAILED: ' + ', '.join(fails) if fails else 'ALL OK'))

@@ -8,7 +8,7 @@ const check = (n, ok, info) => { console.log((ok ? 'OK   ' : 'FAIL ') + n + (ok 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const api = async (m, p, tok, body) => (await fetch(B + '/api' + p, { method: m, headers: { 'Content-Type': 'application/json', ...(tok ? { Authorization: 'Bearer ' + tok } : {}) }, body: body ? JSON.stringify(body) : undefined })).json()
 const login = async (id, pw = 'Demo@1234') => (await api('POST', '/auth/login', null, { identifier: id, password: pw })).token
-const admin = await login('admin@marketplace4travel.com', 'Admin@1234')
+const admin = await login('admin@eventgaruda.com', 'Admin@1234')
 const br = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true })
 const p = await br.newPage(); const errors = []
 p.on('pageerror', (e) => errors.push(e.message))
@@ -50,7 +50,7 @@ await setSel('[data-filter-manager]', 'me'); await wait(1200)
 check('"My agencies" filter', await p.evaluate((aid) => { const r = [...document.querySelectorAll('[data-agent-manager]')]; return r.length > 0 && r.every((x) => x.getAttribute('data-agent-manager') === String(aid)) }, adminId))
 
 // ---- the agency sees its manager ----
-const agTok = await login('test.basic@test.m4t')
+const agTok = await login('starter@eventgaruda.com')
 const ag = await api('GET', '/auth/me', agTok)
 await api('PUT', `/admin/users/${ag.id}/manager`, admin, { managerId: adminId })
 await as(agTok, '/app')

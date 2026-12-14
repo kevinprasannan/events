@@ -8,11 +8,11 @@ const fails = []
 const check = (n, ok, info) => { console.log((ok ? 'OK   ' : 'FAIL ') + n + (ok ? '' : `  -> ${JSON.stringify(info)}`)); if (!ok) fails.push(n) }
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const login = async (i) => (await (await fetch(`${base}/api/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identifier: i, password: 'Demo@1234' }) })).json()).token
-const seller = await login('test.premiumplusapi@test.m4t'), buyer = await login('test.basic@test.m4t')
-const admin = (await (await fetch(`${base}/api/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identifier: 'admin@marketplace4travel.com', password: 'Admin@1234' }) })).json()).token
+const seller = await login('networkapi@eventgaruda.com'), buyer = await login('starter@eventgaruda.com')
+const admin = (await (await fetch(`${base}/api/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identifier: 'admin@eventgaruda.com', password: 'Admin@1234' }) })).json()).token
 const call = async (m, path, t, b) => { const r = await fetch(`${base}/api${path}`, { method: m, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${t}` }, body: b ? JSON.stringify(b) : undefined }); const x = await r.text(); return x ? JSON.parse(x) : null }
 // Setup: "pay within 15 days" + one credit booking, so the seller has money coming in (cancelled and put back at the end).
-const conn = (await call('GET', '/connections?role=buyers', seller)).find((c) => c.buyer.agencyName === 'Test Agency - Basic' && c.status === 'Accepted')
+const conn = (await call('GET', '/connections?role=buyers', seller)).find((c) => c.buyer.agencyName === 'Test Agency - Starter' && c.status === 'Accepted')
 const orig = await call('GET', `/agency-accounts/${conn.id}`, seller)
 await call('PUT', `/agency-accounts/${conn.id}/settings`, seller, { payMode: 'Credit', creditLimit: orig.creditLimit, terms: { ...orig.terms, kind: 'Booking', days: 15, from: 'Booked' } })
 const L = await ev.create(seller, `TEST - Cashflow E2E concert ${Date.now() % 1e6}`, { event: ev.eventInfo({ days: [30] }), visibility: 'SelectedAgents', selectedAgentIds: (await call('GET', '/inventory/selectable-agents', seller)).map((a) => a.id) })

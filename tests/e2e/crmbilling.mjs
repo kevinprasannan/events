@@ -8,7 +8,7 @@ const check = (n, ok, info) => { console.log((ok ? 'OK   ' : 'FAIL ') + n + (ok 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const j = async (m, u, t, b) => (await fetch(B + '/api' + u, { method: m, headers: { 'Content-Type': 'application/json', ...(t ? { Authorization: 'Bearer ' + t } : {}) }, body: b ? JSON.stringify(b) : undefined })).json().catch(() => null)
 const tok = async (id, pw = 'Demo@1234') => (await j('POST', '/auth/login', null, { identifier: id, password: pw })).token
-const admin = await tok('admin@marketplace4travel.com', 'Admin@1234'); const agent = await tok('test.premiumplusapi@test.m4t')
+const admin = await tok('admin@eventgaruda.com', 'Admin@1234'); const agent = await tok('networkapi@eventgaruda.com')
 const s0 = (await j('GET', '/admin/crm-billing', admin)).settings
 const br = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true })
 const p = await br.newPage(); const errors = []

@@ -35,8 +35,8 @@ def check(name, cond, extra=''):
     else: fail += 1; print('  FAIL', name, extra)
 
 
-admin = login('admin@marketplace4travel.com', 'Admin@1234')
-city = login('citytours@demo.m4t')
+admin = login('admin@eventgaruda.com', 'Admin@1234')
+city = login('cityshows@eventgaruda.com')
 s, page = call('GET', '/admin/users?q=citytours', admin)
 cu = page['items'][0]
 check('City Tours starts on Basic Plus', cu['plan'] == 'BasicPlus', cu['plan'])

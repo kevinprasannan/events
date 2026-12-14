@@ -7,8 +7,8 @@ const fails = []
 const check = (n, ok, info) => { console.log((ok ? 'OK   ' : 'FAIL ') + n + (ok ? '' : `  -> ${JSON.stringify(info)}`)); if (!ok) fails.push(n) }
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const login = async (identifier, password) => (await (await fetch(B + '/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identifier, password }) })).json()).token
-const admin = await login('admin@marketplace4travel.com', 'Admin@1234')
-const seller = await login('test.premiumplusapi@test.m4t', 'Demo@1234')
+const admin = await login('admin@eventgaruda.com', 'Admin@1234')
+const seller = await login('networkapi@eventgaruda.com', 'Demo@1234')
 const br = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true })
 try {
   const p = await br.newPage(); const errors = []

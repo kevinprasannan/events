@@ -31,7 +31,7 @@ def check(name, cond, info=""):
 def login(email, pw="Demo@1234"):
     return call("POST", "/auth/login", body={"identifier": email, "password": pw}, expect=200)[1]["token"]
 
-buyer, coastal, skyline, admin, city = login("buyer@demo.m4t"), login("coastal@demo.m4t"), login("skyline@demo.m4t"), login("admin@marketplace4travel.com", "Admin@1234"), login("citytours@demo.m4t")
+buyer, coastal, skyline, admin, city = login("buyer@eventgaruda.com"), login("coastal@eventgaruda.com"), login("skyline@eventgaruda.com"), login("admin@eventgaruda.com", "Admin@1234"), login("cityshows@eventgaruda.com")
 
 # ---------- Notifications ----------
 _, n = call("GET", "/notifications", skyline, expect=200)
@@ -47,7 +47,7 @@ check("rates without price before handshake", len(rates) > 30 and rates[0]["pric
 
 # Coastal accepts buyer (pending request from seed) with 10% markup
 _, inbox = call("GET", "/connections/inbox", coastal, expect=200)
-cid = next(c["id"] for c in inbox if c["buyer"]["agencyName"] == "Wanderlust Travels")
+cid = next(c["id"] for c in inbox if c["buyer"]["agencyName"] == "Wanderlust Tickets")
 call("POST", f"/connections/{cid}/respond", coastal, {"accept": True, "markupType": "Percent", "markupValue": 10, "creditLimit": 100000}, expect=200)
 _, n = call("GET", "/notifications", buyer, expect=200)
 check("buyer notified of accept", any(i["type"] == "connection.accepted" for i in n["items"]))
@@ -129,7 +129,7 @@ check("plan upgraded after payment", paid["status"] == "Paid" and me["plan"] == 
 
 # settlement: buyer owes Skyline from seed booking (38,500)
 _, sups = call("GET", "/connections?role=suppliers", buyer, expect=200)
-sky = next(c for c in sups if c["seller"]["agencyName"] == "Skyline Air Consolidators")
+sky = next(c for c in sups if c["seller"]["agencyName"] == "Skyline Live Events")
 st, err = call("POST", "/payments/settlement-checkout", buyer, {"connectionId": sky["id"], "amount": sky["creditUsed"] + 1})
 check("cannot overpay", st == 400, err)
 _, co = call("POST", "/payments/settlement-checkout", buyer, {"connectionId": sky["id"], "amount": 10000}, expect=200)
@@ -138,7 +138,7 @@ _, sups = call("GET", "/connections?role=suppliers", buyer, expect=200)
 sky2 = next(c for c in sups if c["id"] == sky["id"])
 check("credit freed by online settlement", abs(sky2["creditUsed"] - (sky["creditUsed"] - 10000)) < 0.01, (sky["creditUsed"], sky2["creditUsed"]))
 _, pays = call("GET", "/admin/payments?payout=Pending", admin, expect=200)
-check("admin sees pending payout", len(pays) == 1 and pays[0]["payee"]["agencyName"] == "Skyline Air Consolidators", pays)
+check("admin sees pending payout", len(pays) == 1 and pays[0]["payee"]["agencyName"] == "Skyline Live Events", pays)
 _, done = call("POST", f"/admin/payments/{pays[0]['id']}/payout", admin, {"reference": "NEFT-123"}, expect=200)
 check("payout settled", done["payoutStatus"] == "Settled")
 _, prices = call("GET", "/admin/plan-prices", admin, expect=200)

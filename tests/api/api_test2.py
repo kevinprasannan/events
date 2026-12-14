@@ -21,8 +21,8 @@ def check(name, cond, info=""):
 def login(email, pw="Demo@1234"):
     return call("POST", "/auth/login", body={"identifier": email, "password": pw})[1]["token"]
 
-globe, coastal, skyline, buyer, admin, city = (login("globe@demo.m4t"), login("coastal@demo.m4t"), login("skyline@demo.m4t"),
-                                               login("buyer@demo.m4t"), login("admin@marketplace4travel.com", "Admin@1234"), login("citytours@demo.m4t"))
+globe, coastal, skyline, buyer, admin, city = (login("globe@eventgaruda.com"), login("coastal@eventgaruda.com"), login("skyline@eventgaruda.com"),
+                                               login("buyer@eventgaruda.com"), login("admin@eventgaruda.com", "Admin@1234"), login("cityshows@eventgaruda.com"))
 
 # Globe has NO handshake with Coastal
 _, items = call("GET", "/marketplace?category=Hotel", globe)
@@ -40,7 +40,7 @@ check("seller notified with buyer contact", any(i["type"] == "booking.request" a
 
 _, sales = call("GET", "/bookings?scope=sales", coastal)
 sb = next(s for s in sales if s["id"] == bk["id"])
-check("seller sees buyer contact", sb["counterparty"]["email"] == "globe@demo.m4t", sb["counterparty"])
+check("seller sees buyer contact", sb["counterparty"]["email"] == "globe@eventgaruda.com", sb["counterparty"])
 
 # Buyer reports offline payment, seller marks received, issues ticket
 _, r = call("POST", f"/bookings/{bk['id']}/payment/report", globe, {"note": "NEFT UTR 5566"})
@@ -63,7 +63,7 @@ _, paid = call("POST", "/payments/verify", globe, {"paymentId": co["paymentId"],
 _, b2 = call("GET", f"/bookings/{bk2['id']}", globe)
 check("booking marked paid online", b2["paymentStatus"] == "Paid" and b2["paidVia"] == "Online", b2["paymentStatus"])
 _, pays = call("GET", "/admin/payments?payout=Pending", admin)
-check("admin payout due for booking", any(p["bookingReference"] == bk2["reference"] and p["payee"]["agencyName"] == "Coastal Holidays" for p in pays), pays)
+check("admin payout due for booking", any(p["bookingReference"] == bk2["reference"] and p["payee"]["agencyName"] == "Coastal Beach Festivals" for p in pays), pays)
 
 # Connected buyer: credit by default, but can choose to pay separately
 dxb = next(i for i in call("GET", "/marketplace?category=Airline", buyer)[1]["items"] if "DXB" in i["title"])
@@ -74,7 +74,7 @@ check("connected buyer can request & pay separately (pending, markup kept)", c2[
 
 # Blocked buyer can't request; selected-agents stock not open to strangers
 sky_buyers = call("GET", "/connections?role=buyers", skyline)[1]
-conn = next(c for c in sky_buyers if c["buyer"]["agencyName"] == "Wanderlust Travels")
+conn = next(c for c in sky_buyers if c["buyer"]["agencyName"] == "Wanderlust Tickets")
 call("POST", f"/connections/{conn['id']}/block", skyline)
 st, err = call("POST", "/bookings", buyer, {"inventoryId": dxb["id"], "quantity": 1, "payDirect": True})
 check("blocked buyer cannot request", st == 403, err)

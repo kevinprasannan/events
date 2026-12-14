@@ -10,8 +10,8 @@ const tok = async (i, p = 'Demo@1234') => (await api('POST', '/auth/login', null
 const has = (page, t) => page.evaluate((x) => document.body.textContent.includes(x), t)
 const until = async (page, t) => { for (let k = 0; k < 40 && !(await has(page, t)); k++) await wait(200); return has(page, t) }
 
-const admin = await tok('admin@marketplace4travel.com', 'Admin@1234')
-const buyer = await tok('globe@demo.m4t'); const coastal = await tok('coastal@demo.m4t')
+const admin = await tok('admin@eventgaruda.com', 'Admin@1234')
+const buyer = await tok('globe@eventgaruda.com'); const coastal = await tok('coastal@eventgaruda.com')
 const me = (await api('GET', '/auth/me', buyer))[1]
 await api('POST', `/admin/deals/accounts/${me.id}/adjust`, admin, { amount: 300, note: 'e2e', payLaterLimit: null })
 await api('PUT', '/product-requests/prefs', coastal, { enabled: true, categories: ['Event'], places: ['India'], canReceive: true, why: null })
@@ -65,7 +65,7 @@ const typeInto = async (page, label, value) => page.evaluate((l, v) => {
 }
 { // Buyer: sees the offer, talks, closes the deal
   const { page, errors } = await open(buyer, '/app/product-requests')
-  check('buyer sees the offer', await until(page, 'Coastal Holidays') && await has(page, 'Fan pit, drinks, parking'))
+  check('buyer sees the offer', await until(page, 'Coastal Beach Festivals') && await has(page, 'Fan pit, drinks, parking'))
   await clickText(page, 'button', 'Talk'); await wait(800)
   check('talks open a message box', await until(page, 'No messages yet'))
   await page.screenshot({ path: `${out}/preq-buyer.png`, fullPage: true })

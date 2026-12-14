@@ -22,7 +22,7 @@ def todo(t):
     st, d = call('GET', '/todo', t); assert st == 200, (st, d); return d
 def keys(d): return {i['key'] for i in d['items']}
 
-coastal = login('coastal@demo.m4t'); globe = login('globe@demo.m4t'); skyline = login('skyline@demo.m4t'); admin = login('admin@marketplace4travel.com', 'Admin@1234')
+coastal = login('coastal@eventgaruda.com'); globe = login('globe@eventgaruda.com'); skyline = login('skyline@eventgaruda.com'); admin = login('admin@eventgaruda.com', 'Admin@1234')
 now = datetime.datetime.now(datetime.UTC)
 
 # ---- Automatic items: a booking request ----

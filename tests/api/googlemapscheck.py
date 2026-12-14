@@ -18,7 +18,7 @@ def check(name, ok, info=None):
     print(('OK   ' if ok else 'FAIL ') + name + ('' if ok else f'  -> {info}'))
     if not ok: fails.append(name)
 def login(i, pw='Demo@1234'): return call('POST', '/auth/login', b={'identifier': i, 'password': pw})[1]['token']
-admin = login('admin@marketplace4travel.com', 'Admin@1234'); agent = login('desert@demo.m4t')
+admin = login('admin@eventgaruda.com', 'Admin@1234'); agent = login('desert@eventgaruda.com')
 
 s = call('GET', '/admin/google-maps', admin)[1]
 check('no key yet: all features on by default, nothing used', not s['serverKeySet'] and s['placeSearch'] and s['maps'] and s['geocode'] and s['usedToday'] == 0, s)

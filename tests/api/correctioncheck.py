@@ -22,7 +22,7 @@ def check(name, ok, info=None):
 def login(i, pw='Demo@1234'): return call('POST', '/auth/login', b={'identifier': i, 'password': pw})[1]['token']
 def titles(t): n = call('GET', '/notifications', t)[1]; return [x.get('title', '') + ' ' + x.get('message', '') for x in (n.get('items', n) if isinstance(n, dict) else n)]
 
-coastal, globe, other, admin = login('coastal@demo.m4t'), login('globe@demo.m4t'), login('buyer@demo.m4t'), login('admin@marketplace4travel.com', 'Admin@1234')
+coastal, globe, other, admin = login('coastal@eventgaruda.com'), login('globe@eventgaruda.com'), login('buyer@eventgaruda.com'), login('admin@eventgaruda.com', 'Admin@1234')
 goa = next(i for i in call('GET', '/inventory', coastal)[1] if i['title'].startswith('Goa Beach Escape'))
 st, bk = call('POST', '/bookings', globe, {'inventoryId': goa['id'], 'quantity': 2, 'customerName': 'Ravi Menon', 'customerPhone': '9845011223', 'payDirect': True,
     'travellers': [{'name': 'Ravi Menen', 'age': 34, 'gender': 'Male', 'documentNumber': 'P1234567'}, {'name': 'Meera Menon', 'age': 31, 'gender': 'Female'}], 'rate': None})

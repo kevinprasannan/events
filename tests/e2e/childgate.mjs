@@ -10,7 +10,7 @@ const check = (n, ok, info) => { console.log((ok ? 'OK   ' : 'FAIL ') + n + (ok 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const call = async (m, p, t, b) => { const r = await fetch(`${base}/api${p}`, { method: m, headers: { 'Content-Type': 'application/json', ...(t ? { Authorization: `Bearer ${t}` } : {}) }, body: b ? JSON.stringify(b) : undefined }); const x = await r.text(); return [r.status, x ? JSON.parse(x) : null] }
 const login = async (i) => (await call('POST', '/auth/login', null, { identifier: i, password: 'Demo@1234' }))[1].token
-const seller = await login('test.premiumplusapi@test.m4t'), buyer = await login('test.basic@test.m4t')
+const seller = await login('networkapi@eventgaruda.com'), buyer = await login('starter@eventgaruda.com')
 
 const info = ev.eventInfo({ price: 1000 })
 info.sections[0].childPrice = 800; info.sections[1].childPrice = 500; info.entry = 'Both'; info.childAge = 12

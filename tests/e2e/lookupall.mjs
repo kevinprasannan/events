@@ -9,7 +9,7 @@ const check = (n, ok, info) => { console.log((ok ? 'OK   ' : 'FAIL ') + n + (ok 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const api = async (m, p, t, b) => { const r = await fetch(BASE + '/api' + p, { method: m, headers: { 'Content-Type': 'application/json', ...(t ? { Authorization: 'Bearer ' + t } : {}) }, body: b ? JSON.stringify(b) : undefined }); return r.json().catch(() => null) }
 const tok = async (i) => (await (await fetch(BASE + '/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identifier: i, password: 'Demo@1234' }) })).json()).token
-const globe = await tok('globe@demo.m4t'); const skyline = await tok('skyline@demo.m4t')
+const globe = await tok('globe@eventgaruda.com'); const skyline = await tok('skyline@eventgaruda.com')
 await api('POST', '/customers', globe, { name: 'Kiran Das', phone: '9988776655', email: 'kiran.das@example.com', travellers: [{ name: 'Kiran Das', age: 41, gender: 'Male' }, { name: 'Lata Das', age: 38, gender: 'Female' }], notes: null })
 
 const browser = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--no-sandbox'] })

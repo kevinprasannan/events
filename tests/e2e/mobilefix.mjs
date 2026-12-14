@@ -11,16 +11,16 @@ const fails = []
 const check = (n, ok, info) => { console.log((ok ? 'OK   ' : 'FAIL ') + n + (ok ? '' : `  -> ${JSON.stringify(info)}`)); if (!ok) fails.push(n) }
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const tok = async (i, p = 'Demo@1234') => (await (await fetch(BASE + '/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identifier: i, password: p }) })).json()).token
-const buyer = await tok('test.basic@test.m4t')
-// EventGaruda: the sample event "ALL - Chennai Live Concert" (Online, Test Agency - Premium Plus API; the buyer has a handshake with it).
+const buyer = await tok('starter@eventgaruda.com')
+// EventGaruda: the sample event "ALL - Chennai Live Concert" (Online, Test Agency - Network API; the buyer has a handshake with it).
 const list = await (await fetch(BASE + '/api/marketplace?pageSize=200', { headers: { Authorization: `Bearer ${buyer}` } })).json()
 const kerala = (list.items ?? list).find((x) => /^ALL - Chennai Live Concert/.test(x.title))
 check('sample event "ALL - Chennai Live Concert" found', !!kerala, list.items?.length)
-// Over the credit: the seller lowers Test Agency - Basic's credit to 100 for this test (put back at the end).
-const seller = await tok('test.premiumplusapi@test.m4t')
+// Over the credit: the seller lowers Test Agency - Starter's credit to 100 for this test (put back at the end).
+const seller = await tok('networkapi@eventgaruda.com')
 const sj = (p, m = 'GET', b) => fetch(BASE + '/api' + p, { method: m, headers: { Authorization: `Bearer ${seller}`, 'Content-Type': 'application/json' }, body: b ? JSON.stringify(b) : undefined }).then((r) => r.json().catch(() => null))
 let conns = await sj('/connections?role=buyers'); conns = Array.isArray(conns) ? conns : conns?.asSeller ?? conns?.items ?? []
-const conn = conns.find((c) => (c.buyer?.agencyName ?? '').startsWith('Test Agency - Basic') && c.status === 'Accepted')
+const conn = conns.find((c) => (c.buyer?.agencyName ?? '').startsWith('Test Agency - Starter') && c.status === 'Accepted')
 const terms = (limit) => sj(`/connections/${conn.id}/terms`, 'PUT', { markupType: conn.markupType, markupValue: conn.markupValue, creditLimit: limit })
 if (conn) await terms(100)
 

@@ -36,8 +36,8 @@ def sql(q, *a):
 def notes(t): return [n['title'] for n in call('GET', '/notifications?take=50', t)[1]['items']]
 
 
-admin = login('admin@marketplace4travel.com', 'Admin@1234')
-buyer = login('buyer@demo.m4t'); coastal = login('coastal@demo.m4t'); globe = login('globe@demo.m4t')
+admin = login('admin@eventgaruda.com', 'Admin@1234')
+buyer = login('buyer@eventgaruda.com'); coastal = login('coastal@eventgaruda.com'); globe = login('globe@eventgaruda.com')
 me_buyer = call('GET', '/auth/me', buyer)[1]
 buyer_id = (me_buyer.get('user') or me_buyer)['id']
 
@@ -77,7 +77,7 @@ check('MP4 admin alerted', 'SLA delay: request not acknowledged' in notes(admin)
 st, run2 = call('POST', '/admin/escalation/run', admin)
 st, pen = call('GET', '/admin/penalties?days=30', admin)
 nack = [b for b in pen['breaches'] if b['kind'] == 'NotAcknowledged' and b['bookingReference'] == b2['reference']]
-check('breach recorded once (re-run does not duplicate)', len(nack) == 1 and nack[0]['seller'] == 'Coastal Holidays', nack)
+check('breach recorded once (re-run does not duplicate)', len(nack) == 1 and nack[0]['seller'] == 'Coastal Beach Festivals', nack)
 st, mine = call('GET', '/trust/penalties', coastal)
 check('supplier sees own breach', st == 200 and any(b['id'] == nack[0]['id'] for b in mine['breaches']), mine)
 st, other = call('GET', '/trust/penalties', globe)
@@ -115,7 +115,7 @@ check('agent cannot open another agent\'s support chat', st == 404, st)
 st, cats = call('GET', '/complaints/categories', buyer)
 check('complaint categories', st == 200 and 'Refund' in cats, cats)
 st, c = call('POST', '/complaints', buyer, {'bookingId': b2['id'], 'category': 'No response from supplier', 'subject': 'Supplier not answering', 'description': 'Waited for an hour.'})
-check('buyer raises a complaint on the booking', st == 200 and c['againstSeller'] == 'Coastal Holidays' and c['status'] == 'Open' and c['reference'].startswith('REQ'), c)  # booking problems are requests to suppliers (REQ…) since 23 Nov 2026
+check('buyer raises a complaint on the booking', st == 200 and c['againstSeller'] == 'Coastal Beach Festivals' and c['status'] == 'Open' and c['reference'].startswith('REQ'), c)  # booking problems are requests to suppliers (REQ…) since 23 Nov 2026
 st, r = call('POST', '/complaints', globe, {'bookingId': b2['id'], 'category': 'Other', 'subject': 'x', 'description': 'y'})
 check('cannot complain about someone else\'s booking', st == 404, r)
 check('supplier sees the complaint about them', any(x['id'] == c['id'] for x in call('GET', '/complaints', coastal)[1]), None)
@@ -133,7 +133,7 @@ check('admin resolves and upholds it', st == 200, r)
 cx = next(x for x in call('GET', '/complaints', buyer)[1] if x['id'] == c['id'])
 check('agent sees resolved with resolution', cx['status'] == 'Resolved' and cx['resolution'] and cx['upheld'] and cx['messages'] == 1, cx)
 st, pen = call('GET', '/admin/penalties?days=30', admin)
-check('upheld complaint recorded as a breach', any(b['kind'] == 'Complaint' and b['seller'] == 'Coastal Holidays' for b in pen['breaches']), pen['breaches'][:3])
+check('upheld complaint recorded as a breach', any(b['kind'] == 'Complaint' and b['seller'] == 'Coastal Beach Festivals' for b in pen['breaches']), pen['breaches'][:3])
 
 # ---------- Manual penalties ----------
 coastal_id = nack[0]['sellerId']
@@ -153,17 +153,17 @@ check('admin cancels the deduction', st == 200, r)
 check('score restored', call('GET', '/trust', coastal)[1]['trustScore'] == score0, call('GET', '/trust', coastal)[1]['trustScore'])
 
 page = call('GET', '/marketplace?pageSize=100', buyer)[1]
-check('Coastal on the Marketplace before suspension', any(i['seller']['agencyName'] == 'Coastal Holidays' for i in page['items']), None)
+check('Coastal on the Marketplace before suspension', any(i['seller']['agencyName'] == 'Coastal Beach Festivals' for i in page['items']), None)
 st, r = call('POST', '/admin/penalties', admin, {'sellerId': coastal_id, 'kind': 'Suspension', 'reason': 'Serious complaint', 'points': None, 'amount': None, 'days': 7})
 check('admin suspends from the Marketplace (gate off)', st == 200, r)
 page = call('GET', '/marketplace?pageSize=100', buyer)[1]
-check('suspended supplier\'s listings leave the open Marketplace', not any(i['seller']['agencyName'] == 'Coastal Holidays' for i in page['items']), [i['seller']['agencyName'] for i in page['items']])
+check('suspended supplier\'s listings leave the open Marketplace', not any(i['seller']['agencyName'] == 'Coastal Beach Festivals' for i in page['items']), [i['seller']['agencyName'] for i in page['items']])
 card = call('GET', '/trust', coastal)[1]
 check('supplier sees why', 'suspended' in (card.get('holdReason') or ''), card.get('holdReason'))
 sus = next(p for p in call('GET', '/admin/penalties', admin)[1]['penalties'] if p['kind'] == 'Suspension' and p['status'] == 'Active')
 call('POST', f"/admin/penalties/{sus['id']}/cancel", admin, {'note': 'Resolved with the buyer'})
 page = call('GET', '/marketplace?pageSize=100', buyer)[1]
-check('cancelled suspension: back on the Marketplace', any(i['seller']['agencyName'] == 'Coastal Holidays' for i in page['items']), None)
+check('cancelled suspension: back on the Marketplace', any(i['seller']['agencyName'] == 'Coastal Beach Festivals' for i in page['items']), None)
 
 # Fine goes on the monthly platform-fee bill; a billed fine cannot be cancelled.
 st, r = call('POST', '/admin/penalties', admin, {'sellerId': coastal_id, 'kind': 'Fine', 'reason': 'Refund overdue', 'points': None, 'amount': 500, 'days': None})
@@ -181,7 +181,7 @@ st, s2 = call('PUT', '/admin/escalation/settings', admin, {**s, 'penaltiesEnable
 check('admin switches the penalty program on with a rule', st == 200 and s2['penaltiesEnabled'], s2)
 st, run = call('POST', '/admin/escalation/run', admin)
 auto = [p for p in call('GET', '/admin/penalties', admin)[1]['penalties'] if p['ruleKey'] == 'warn2' and p['sellerId'] == coastal_id]
-check('rule applies a warning automatically', st == 200 and run['penalties'] >= 1 and len(auto) == 1 and auto[0]['seller'] == 'Coastal Holidays' and auto[0]['createdBy'] == 'System', (run, auto))
+check('rule applies a warning automatically', st == 200 and run['penalties'] >= 1 and len(auto) == 1 and auto[0]['seller'] == 'Coastal Beach Festivals' and auto[0]['createdBy'] == 'System', (run, auto))
 call('POST', '/admin/escalation/run', admin)
 check('rule applies once per window', len([p for p in call('GET', '/admin/penalties', admin)[1]['penalties'] if p['ruleKey'] == 'warn2' and p['sellerId'] == coastal_id]) == 1, None)
 st, r = call('POST', f"/admin/breaches/{nack[0]['id']}/excuse", admin, {'note': 'Network outage'})

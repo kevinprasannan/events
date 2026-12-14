@@ -1,7 +1,7 @@
 """Status tabs + paging on My Trips / Sales / Cancellations (27 Nov 2026, phone design, phase 3).
 GET /api/bookings keeps its old answer (a plain list, up to 500) when called without page / tab; with page (1-based), pageSize
 (default 25, max 100) and tab (action / pending / confirmed / closed / all) it answers {items, total, page, pageSize, counts}.
-Makes sure there are 30+ sales between Test Agency - Premium Plus API (seller) and Test Agency - Basic (handshake buyer) by booking the
+Makes sure there are 30+ sales between Test Agency - Network API (seller) and Test Agency - Starter (handshake buyer) by booking the
 "ALL - ... e-Visa" listings (Online = confirmed on credit, Offline = pending), so it changes the data a little; safe to run twice.
 Run on a normally started API with sample data (Development): python tests/api/pagingcheck.py   (M4T_BASE=http://127.0.0.1:5111 for another copy)
 """
@@ -24,14 +24,14 @@ def check(name, ok, info=None):
     if not ok: fails.append(name)
 def login(i, pw='Demo@1234'): return call('POST', '/auth/login', b={'identifier': i, 'password': pw})[1]['token']
 
-seller = login('test.premiumplusapi@test.m4t'); buyer = login('test.basic@test.m4t'); other = login('test.premiumplus@test.m4t')
+seller = login('networkapi@eventgaruda.com'); buyer = login('starter@eventgaruda.com'); other = login('network@eventgaruda.com')
 
 # ---- enough sales to page ----
 st, old = call('GET', '/bookings?scope=sales', seller)
 check('old call: a plain list as before', st == 200 and isinstance(old, list), st)
 need = max(0, 32 - len(old))
 if need:
-    visas = [i for i in call('GET', '/marketplace?category=Visa&pageSize=50', buyer)[1]['items'] if i['title'].startswith('ALL') and i['seller']['agencyName'].startswith('Test Agency - Premium Plus API')]
+    visas = [i for i in call('GET', '/marketplace?category=Visa&pageSize=50', buyer)[1]['items'] if i['title'].startswith('ALL') and i['seller']['agencyName'].startswith('Test Agency - Network API')]
     online = next(v for v in visas if v['bookingMode'] == 'Online'); offline = next((v for v in visas if v['bookingMode'] == 'Offline'), online)
     day = (dt.date.today() + dt.timedelta(days=20)).isoformat()
     made = 0

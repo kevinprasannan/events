@@ -36,7 +36,7 @@ def check(name, ok, info=None):
 def login(i, pw='Demo@1234'): return call('POST', '/auth/login', b={'identifier': i, 'password': pw})[1]['token']
 
 
-buyer = login('buyer@demo.m4t'); coastal = login('coastal@demo.m4t'); globe = login('globe@demo.m4t')
+buyer = login('buyer@eventgaruda.com'); coastal = login('coastal@eventgaruda.com'); globe = login('globe@eventgaruda.com')
 inv = call('GET', '/inventory', coastal)[1]
 ek = next(i for i in inv if i['title'].startswith(ev.FEST))
 st, b = call('POST', '/bookings', buyer, ev.booking(buyer, ek['id'], 2, names=['Ravi Kumar', 'Mala Kumar'], customer='Ravi'))

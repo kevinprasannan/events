@@ -40,8 +40,8 @@ def login(i, pw='Demo@1234'): return call('POST', '/auth/login', b={'identifier'
 def me(t): m = call('GET', '/auth/me', t)[1]; return (m.get('user') or m)['id']
 
 
-admin = login('admin@marketplace4travel.com', 'Admin@1234')
-buyer = login('buyer@demo.m4t'); coastal = login('coastal@demo.m4t'); globe = login('globe@demo.m4t'); desert = login('desert@demo.m4t')
+admin = login('admin@eventgaruda.com', 'Admin@1234')
+buyer = login('buyer@eventgaruda.com'); coastal = login('coastal@eventgaruda.com'); globe = login('globe@eventgaruda.com'); desert = login('desert@eventgaruda.com')
 
 # ---------- Off by default ----------
 st, s = call('GET', '/ocr/status', coastal)

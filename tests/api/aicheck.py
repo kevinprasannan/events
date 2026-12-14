@@ -19,7 +19,7 @@ def check(name, ok, info=None):
     if not ok: fails.append(name)
 def login(i, pw='Demo@1234'): return call('POST', '/auth/login', b={'identifier': i, 'password': pw})[1]['token']
 
-admin = login('admin@marketplace4travel.com', 'Admin@1234'); agent = login('globe@demo.m4t'); other = login('buyer@demo.m4t')
+admin = login('admin@eventgaruda.com', 'Admin@1234'); agent = login('globe@eventgaruda.com'); other = login('buyer@eventgaruda.com')
 st, s = call('GET', '/admin/ai/settings', admin)
 check('admin: the AI features (the trip planner went with the travel products), test mode on', st == 200 and [f['key'] for f in s['features']] == ['search', 'writer', 'assistant', 'insights', 'support', 'translate'] and s['simulated'], (st, s))
 
@@ -49,7 +49,7 @@ st, e = call('POST', '/ai/parse', admin, {'text': 'Goa festival passes'})
 check('admins do not use the agent AI search', st == 403)
 
 st, us = call('GET', '/admin/ai/usage', admin)
-check('every AI call is logged (agency, feature, provider)', st == 200 and len([x for x in us if x['feature'] == 'search']) >= 4 and any(x['agency'] == 'Globe Trotters' for x in us), us[:2])
+check('every AI call is logged (agency, feature, provider)', st == 200 and len([x for x in us if x['feature'] == 'search']) >= 4 and any(x['agency'] == 'Globe Event Tickets' for x in us), us[:2])
 
 off = [{**f, 'enabled': False} if f['key'] == 'search' else f for f in k['features']]
 call('PUT', '/admin/ai/settings', admin, {'features': off, 'claudeKey': None, 'clearClaudeKey': False})

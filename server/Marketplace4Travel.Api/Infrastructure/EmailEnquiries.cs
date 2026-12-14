@@ -133,10 +133,10 @@ public class EmailEnquiryService(AppDbContext db, IDataProtectionProvider protec
         var s = await SettingsAsync();
         var mode = u.Mode is "Imap" or "Mailgun" or "SendGrid" ? u.Mode : "Imap";
         var mailbox = (u.Mailbox ?? "").Trim().ToLowerInvariant();
-        if (mode == "Imap" && mailbox.Length > 0 && !System.Net.Mail.MailAddress.TryCreate(mailbox, out _)) throw new AppException("Enter the mailbox address, e.g. enquiry@marketplace4travel.com.");
+        if (mode == "Imap" && mailbox.Length > 0 && !System.Net.Mail.MailAddress.TryCreate(mailbox, out _)) throw new AppException("Enter the mailbox address, e.g. enquiry@eventgaruda.com.");
         if (mode == "Imap" && mailbox.Contains('+')) throw new AppException("Use the plain mailbox address, without a + part.");
         var domain = (u.InboundDomain ?? "").Trim().ToLowerInvariant().TrimStart('@');
-        if (mode != "Imap" && domain.Length > 0 && !Regex.IsMatch(domain, @"^[a-z0-9.-]+\.[a-z0-9]{2,}$")) throw new AppException("Enter the inbound domain, e.g. in.marketplace4travel.com.");
+        if (mode != "Imap" && domain.Length > 0 && !Regex.IsMatch(domain, @"^[a-z0-9.-]+\.[a-z0-9]{2,}$")) throw new AppException("Enter the inbound domain, e.g. in.eventgaruda.com.");
         var local = Regex.Replace((u.LocalPart ?? "enquiry").Trim().ToLowerInvariant(), "[^a-z0-9._-]", "");
         if (u.Enabled && mode == "Imap" && (mailbox.Length == 0 || string.IsNullOrWhiteSpace(u.ImapHost) || string.IsNullOrWhiteSpace(u.ImapUser) || (s.ImapPasswordProtected.Length == 0 && string.IsNullOrEmpty(u.ImapPassword))))
             throw new AppException("To switch on with your own mailbox, fill in the mailbox, IMAP server, user and password.");
@@ -524,7 +524,7 @@ public class EmailEnquiryService(AppDbContext db, IDataProtectionProvider protec
         if (body.Length < 2) throw new AppException("Write the message.");
         if (body.Length > 8000) body = body[..8000];
         var last = await db.CrmEmails.AsNoTracking().Where(e => e.LeadId == leadId && e.MessageId != null).OrderByDescending(e => e.Id).Select(e => e.MessageId).FirstOrDefaultAsync();
-        var id = $"<crm-{leadId}-{Guid.NewGuid():N}@marketplace4travel>";
+        var id = $"<crm-{leadId}-{Guid.NewGuid():N}@{Brand.Token.ToLowerInvariant()}>";
         var headers = new Dictionary<string, string> { ["Message-ID"] = id };
         if (last != null) { headers["In-Reply-To"] = last; headers["References"] = last; }
         var replyTo = await AgencyOnAsync(ownerId) ? await AgencyAddressAsync(s, u.Id) : null;

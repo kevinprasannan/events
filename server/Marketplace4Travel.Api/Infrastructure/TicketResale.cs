@@ -346,16 +346,16 @@ public class TicketResale(AppDbContext db, NotificationService notify, IWebHostE
     public async Task SeedDemoAsync()
     {
         if (await db.TicketListings.AnyAsync()) return;
-        var users = await db.Users.Where(u => u.Email == "buyer@demo.m4t" || u.Email == "himalaya@demo.m4t" || u.Email == "coastal@demo.m4t").ToDictionaryAsync(u => u.Email);
+        var users = await db.Users.Where(u => u.Email == "buyer@eventgaruda.com" || u.Email == "himalaya@eventgaruda.com" || u.Email == "coastal@eventgaruda.com").ToDictionaryAsync(u => u.Email);
         if (users.Count < 3) return;
         var dir = Path.Combine(Root, "tickets");
         Directory.CreateDirectory(dir);
         var today = DateTime.UtcNow.Date;
         var demo = new (string Email, TicketKind Kind, string Title, string Venue, string City, DateTime At, string Seats, int Qty, decimal Face, decimal Price, string Ref)[]
         {
-            ("buyer@demo.m4t", TicketKind.Movie, "Kaavalan Returns (Tamil, 2D)", "PVR Grand Galada", "Chennai", today.AddDays(3).AddHours(13).AddMinutes(30), "Gold, row H 11-12", 2, 900, 750, "BMS8812345"),
-            ("himalaya@demo.m4t", TicketKind.Event, "Indie Folk Night - Live Concert", "Phoenix Marketcity Arena", "Chennai", today.AddDays(10).AddHours(13), "Fan pit", 2, 4000, 3600, "INS-55821"),
-            ("coastal@demo.m4t", TicketKind.Movie, "Goa Beach Story (Hindi, IMAX)", "INOX Panjim", "Goa", today.AddDays(2).AddHours(15), "Recliner R4 7-8", 2, 1200, 1000, "PTM7741902"),
+            ("buyer@eventgaruda.com", TicketKind.Movie, "Kaavalan Returns (Tamil, 2D)", "PVR Grand Galada", "Chennai", today.AddDays(3).AddHours(13).AddMinutes(30), "Gold, row H 11-12", 2, 900, 750, "BMS8812345"),
+            ("himalaya@eventgaruda.com", TicketKind.Event, "Indie Folk Night - Live Concert", "Phoenix Marketcity Arena", "Chennai", today.AddDays(10).AddHours(13), "Fan pit", 2, 4000, 3600, "INS-55821"),
+            ("coastal@eventgaruda.com", TicketKind.Movie, "Goa Beach Story (Hindi, IMAX)", "INOX Panjim", "Goa", today.AddDays(2).AddHours(15), "Recliner R4 7-8", 2, 1200, 1000, "PTM7741902"),
         };
         foreach (var d in demo)
         {

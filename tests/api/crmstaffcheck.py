@@ -27,10 +27,10 @@ def lead(t, **kw):
 
 import time
 for _ in range(60):  # test servers add the demo staff logins a few seconds after start
-    if 'token' in (call('POST', '/auth/login', b={'identifier': 'karan@staff.m4t', 'password': 'Demo@1234'})[1] or {}): break
+    if 'token' in (call('POST', '/auth/login', b={'identifier': 'karan@eventgaruda.com', 'password': 'Demo@1234'})[1] or {}): break
     time.sleep(5)
-sky, karan, desert = login('skyline@demo.m4t'), login('karan@staff.m4t'), login('desert@demo.m4t')
-asha = login('asha@staff.m4t')
+sky, karan, desert = login('skyline@eventgaruda.com'), login('karan@eventgaruda.com'), login('desert@eventgaruda.com')
+asha = login('asha@eventgaruda.com')
 
 # Who can be assigned
 st, pp = call('GET', '/crm/people', sky)
@@ -72,7 +72,7 @@ st, d = call('PUT', f"/crm/leads/{l1['id']}", sky, {**{k: l1[k] for k in ['title
 check('removing the mobile from a lead is refused', st == 400, (st, d))
 
 # Bookings: the customer's mobile is compulsory
-coastal = login('coastal@demo.m4t')
+coastal = login('coastal@eventgaruda.com')
 fest = ev.find(sky, ev.FEST)
 bk = {**ev.booking(sky, fest['id'], 1, names=['Kavya R'], customer='Kavya', payDirect=True), 'travellers': [{'name': 'Kavya R', 'age': 30, 'gender': 'Female'}]}
 st, r = call('POST', '/bookings', sky, {**bk, 'customerPhone': None})

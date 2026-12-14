@@ -21,8 +21,8 @@ def call(method, path, token=None, body=None):
         except Exception: return e.code, t
 def login(i, pw='Demo@1234'): return call('POST', '/auth/login', body={'identifier': i, 'password': pw})[1]['token']
 
-admin = login('admin@marketplace4travel.com', 'Admin@1234')
-seller = login('test.premiumplusapi@test.m4t')
+admin = login('admin@eventgaruda.com', 'Admin@1234')
+seller = login('networkapi@eventgaruda.com')
 
 st, langs = call('GET', '/i18n/langs')
 check('languages: Arabic (right to left), Chinese, Hindi', st == 200 and [l['code'] for l in langs] == ['ar', 'zh', 'hi'] and langs[0]['rtl'], langs)

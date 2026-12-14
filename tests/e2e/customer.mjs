@@ -8,7 +8,7 @@ const check = (n, ok, info) => { console.log((ok ? 'OK   ' : 'FAIL ') + n + (ok 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const api = async (m, p, t) => { const r = await fetch(BASE + '/api' + p, { method: m, headers: { 'Content-Type': 'application/json', ...(t ? { Authorization: 'Bearer ' + t } : {}) } }); return r.json().catch(() => null) }
 const tok = async (i) => (await (await fetch(BASE + '/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identifier: i, password: 'Demo@1234' }) })).json()).token
-const globe = await tok('globe@demo.m4t'); const coastal = await tok('coastal@demo.m4t')
+const globe = await tok('globe@eventgaruda.com'); const coastal = await tok('coastal@eventgaruda.com')
 const inv = (await api('GET', '/marketplace?pageSize=200', globe)).items.find((i) => i.title.startsWith('Sunset Beats Festival'))
 
 const browser = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--no-sandbox'] })

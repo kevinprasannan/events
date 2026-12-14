@@ -32,7 +32,7 @@ def wait_for(pred, secs=8):
 mock = subprocess.Popen([sys.executable, str(pathlib.Path(__file__).with_name('nexa_mock.py')), '5099'])
 time.sleep(1)
 try:
-    admin = login('admin@marketplace4travel.com', 'Admin@1234')
+    admin = login('admin@eventgaruda.com', 'Admin@1234')
     reqs = lambda: call('GET', '/_requests', base=NEXA)[1]
     ALL = ['Basic', 'BasicPlus', 'Premium', 'PremiumPlus', 'PremiumPlusApi']
     def settings(**kw):
@@ -49,7 +49,7 @@ try:
 
     # Login code by WhatsApp (+ email), the code in otpCode, number digits only with the country code
     call('POST', '/_reset', b={}, base=NEXA)
-    call('POST', '/auth/otp/send', b={'identifier': 'coastal@demo.m4t', 'purpose': 'Login'})
+    call('POST', '/auth/otp/send', b={'identifier': 'coastal@eventgaruda.com', 'purpose': 'Login'})
     otp = wait_for(lambda: next((x for x in reqs() if x['body'].get('templateName') == 'login_otp'), None))
     check('login code goes to NEXA: OTP template, otpCode, no variables', otp and otp['body'].get('otpCode', '').isdigit() and 'variables' not in otp['body'], otp)
     check('NEXA call: X-Api-Key + JSON, number digits only with the country code', otp and otp['key'] == 'nxs_test_ok' and otp['contentType'].startswith('application/json')
@@ -67,14 +67,14 @@ try:
     settings()
 
     # Agency add-on on MP4's number: groups, 1 free a month, then ₹0.50 from the wallet
-    ag = login('coastal@demo.m4t')
+    ag = login('coastal@eventgaruda.com')
     st, w = call('GET', '/account/whatsapp', ag)
     check('agency: add-on available, off until switched on, free per plan shown', st == 200 and w['allowed'] and not w['on'] and w['freePerMonth'] == 1, w)
-    check('a read-only staff login cannot change it', call('PUT', '/account/whatsapp', login('neha@staff.m4t'), {'on': True, 'mode': 'Mp4', 'groups': ['booking'], 'alertVars': 3})[0] == 403)
+    check('a read-only staff login cannot change it', call('PUT', '/account/whatsapp', login('neha@eventgaruda.com'), {'on': True, 'mode': 'Mp4', 'groups': ['booking'], 'alertVars': 3})[0] == 403)
     st, w = call('PUT', '/account/whatsapp', ag, {'on': True, 'mode': 'Mp4', 'groups': ['booking'], 'phone': '+91 98110 00002', 'alertVars': 3})
     check('agency switches WhatsApp alerts on for bookings', st == 200 and w['on'] and w['groups'] == ['booking'], (st, w))
     call('POST', '/_reset', b={}, base=NEXA)
-    globe = login('globe@demo.m4t')
+    globe = login('globe@eventgaruda.com')
     listing = ev.find(globe, ev.FEST)
     def book():
         return call('POST', '/bookings', globe, ev.booking(globe, listing['id'], 1, names=['Ravi'], customer='Ravi', phone='+91 90000 00001', payDirect=True))
@@ -117,8 +117,8 @@ try:
     st, w = call('GET', '/account/whatsapp', ag)
     check('a plan not included: the agency sees why', st == 200 and not w['allowed'] and w['whyNot'], w)
 finally:
-    call('PUT', '/account/whatsapp', login('coastal@demo.m4t'), {'on': False, 'mode': 'Mp4', 'groups': ['booking'], 'alertVars': 3})
-    call('PUT', '/admin/whatsapp', login('admin@marketplace4travel.com', 'Admin@1234'), {'enabled': False, 'provider': 'Nexa', 'baseUrl': NEXA, 'apiKey': None, 'language': 'en', 'otpOn': True, 'otpTemplate': 'login_otp',
+    call('PUT', '/account/whatsapp', login('coastal@eventgaruda.com'), {'on': False, 'mode': 'Mp4', 'groups': ['booking'], 'alertVars': 3})
+    call('PUT', '/admin/whatsapp', login('admin@eventgaruda.com', 'Admin@1234'), {'enabled': False, 'provider': 'Nexa', 'baseUrl': NEXA, 'apiKey': None, 'language': 'en', 'otpOn': True, 'otpTemplate': 'login_otp',
         'otpSms': False, 'alertTemplate': 'mp4_alert', 'alertVars': 3, 'agenciesOn': True, 'plans': ['Basic', 'BasicPlus', 'Premium', 'PremiumPlus', 'PremiumPlusApi'], 'freePerPlan': {}, 'pricePerMessage': 0.5})
     mock.terminate()
 

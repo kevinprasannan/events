@@ -48,7 +48,7 @@ await step('phone: teaser fits', async () => {
 })
 await step('admin card', async () => {
   await page.setViewport({ width: 1366, height: 900 })
-  const tok = (await (await fetch(`${BASE}/api/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identifier: 'admin@marketplace4travel.com', password: 'Admin@1234' }) })).json()).token
+  const tok = (await (await fetch(`${BASE}/api/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identifier: 'admin@eventgaruda.com', password: 'Admin@1234' }) })).json()).token
   await page.goto(BASE + '/about', { waitUntil: 'networkidle0' })
   await page.evaluate((t) => { localStorage.setItem('m4t.token', t); localStorage.setItem('m4t.menuLayout', 'top') }, tok)
   await page.goto(BASE + '/admin/website?tab=visibility', { waitUntil: 'networkidle0' })

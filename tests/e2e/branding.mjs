@@ -7,8 +7,8 @@ const out = process.argv[2] || '.'
 const fails = []
 const check = (n, ok, info) => { console.log((ok ? 'OK   ' : 'FAIL ') + n + (ok ? '' : `  -> ${JSON.stringify(info)}`)); if (!ok) fails.push(n) }
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
-const admin = (await (await fetch(B + '/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identifier: 'admin@marketplace4travel.com', password: 'Admin@1234' }) })).json()).token
-const ag = (await (await fetch(B + '/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identifier: 'coastal@demo.m4t', password: 'Demo@1234' }) })).json()).token
+const admin = (await (await fetch(B + '/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identifier: 'admin@eventgaruda.com', password: 'Admin@1234' }) })).json()).token
+const ag = (await (await fetch(B + '/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identifier: 'coastal@eventgaruda.com', password: 'Demo@1234' }) })).json()).token
 const H = { 'Content-Type': 'application/json', Authorization: 'Bearer ' + admin }
 check('agencies cannot change the logo', (await fetch(B + '/api/admin/brand/active', { method: 'PUT', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + ag }, body: JSON.stringify({ id: 'classic' }) })).status === 403)
 

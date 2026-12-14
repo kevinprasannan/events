@@ -18,7 +18,7 @@ def check(name, ok, info=None):
     print(('OK   ' if ok else 'FAIL ') + name + ('' if ok else f'  -> {info}'))
     if not ok: fails.append(name)
 def login(i, pw='Demo@1234'): return call('POST', '/auth/login', b={'identifier': i, 'password': pw})[1]['token']
-admin = login('admin@marketplace4travel.com', 'Admin@1234'); skyline = login('skyline@demo.m4t'); coastal = login('coastal@demo.m4t'); himalaya = login('himalaya@demo.m4t')
+admin = login('admin@eventgaruda.com', 'Admin@1234'); skyline = login('skyline@eventgaruda.com'); coastal = login('coastal@eventgaruda.com'); himalaya = login('himalaya@eventgaruda.com')
 def refresh(): return call('POST', '/admin/home-showcase/refresh', admin)[1]
 def home(): return call('GET', '/public/home')[1]
 
@@ -41,7 +41,7 @@ titles = [p.get('title') for p in h['packages']]
 check('upcoming events from the premium sellers who opted in (comedy night + festival)', len(h['packages']) >= 2 and all(p['category'] == 'Event' for p in h['packages'])
       and any(t.startswith('The Big Laugh') for t in titles) and any(t.startswith('Sunset Beats') for t in titles), titles)
 check('events are not repeated as deals', h['deals'] == [], h['deals'][:2])
-check('no agency names anywhere on the public home data', 'Skyline' not in json.dumps(h) and 'Coastal Holidays' not in json.dumps(h))
+check('no agency names anywhere on the public home data', 'Skyline' not in json.dumps(h) and 'Coastal Beach Festivals' not in json.dumps(h))
 
 # Premium plans decide which sellers' events show.
 cfg = call('GET', '/admin/home-showcase', admin)[1]['settings']

@@ -19,7 +19,7 @@ def check(name, ok, info=None):
     if not ok: fails.append(name)
 def login(i, pw='Demo@1234'): return call('POST', '/auth/login', b={'identifier': i, 'password': pw})[1]['token']
 
-admin = login('admin@marketplace4travel.com', 'Admin@1234'); desert = login('desert@demo.m4t'); liberty = login('liberty@demo.m4t'); coastal = login('coastal@demo.m4t'); buyer = login('globe@demo.m4t')
+admin = login('admin@eventgaruda.com', 'Admin@1234'); desert = login('desert@eventgaruda.com'); liberty = login('liberty@eventgaruda.com'); coastal = login('coastal@eventgaruda.com'); buyer = login('globe@eventgaruda.com')
 z = lambda t: call('GET', '/account/timezone', t)[1]
 check('default by market: India agency = India time', z(coastal)['timeZone'] == 'Asia/Kolkata' and z(coastal)['isDefault'])
 check('default by market: UAE agency = Dubai time', z(desert)['timeZone'] == 'Asia/Dubai')

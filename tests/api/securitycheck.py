@@ -34,10 +34,10 @@ def login(i, pw='Demo@1234'):
     return d['token'] if st == 200 else None
 
 
-admin = login('admin@marketplace4travel.com', 'Admin@1234')
+admin = login('admin@eventgaruda.com', 'Admin@1234')
 
 # ---------- Sessions end when the account changes ----------
-glob = login('globe@demo.m4t')
+glob = login('globe@eventgaruda.com')
 st, _ = call('GET', '/dashboard', glob)
 check('token works before', st == 200, st)
 st, page = call('GET', '/admin/users?q=globe', admin); gid = page['items'][0]['id']
@@ -45,8 +45,8 @@ call('PUT', f'/admin/users/{gid}', admin, {'status': 'Suspended', 'reason': 'Sec
 st, _ = call('GET', '/dashboard', glob)
 check('suspended agent: existing session refused at once', st == 401, st)
 call('PUT', f'/admin/users/{gid}', admin, {'status': 'Active'})
-glob = login('globe@demo.m4t')
-other = login('globe@demo.m4t')
+glob = login('globe@eventgaruda.com')
+other = login('globe@eventgaruda.com')
 st, r = call('PUT', '/account/password', glob, {'currentPassword': 'Demo@1234', 'newPassword': 'NewPass@5678'})
 check('password change returns a fresh sign-in', st == 200 and r.get('token'), r)
 st, _ = call('GET', '/dashboard', other)
@@ -57,7 +57,7 @@ call('PUT', '/account/password', r['token'], {'currentPassword': 'NewPass@5678',
 
 # ---------- Plan gating ----------
 st, page = call('GET', '/admin/users?q=citytours', admin); cid = page['items'][0]['id']
-city = login('citytours@demo.m4t')
+city = login('cityshows@eventgaruda.com')
 st, inv = call('GET', '/inventory', city)
 paused = next((i for i in inv if i['status'] == 'Active'), None)
 st, r = call('POST', f'/admin/users/{cid}/plan', admin, {'plan': 'Basic', 'note': 'security test'})
@@ -66,8 +66,8 @@ check('Basic agent cannot switch a plan-paused listing back on', st == 403, (st,
 call('POST', f'/admin/users/{cid}/plan', admin, {'plan': 'BasicPlus', 'validUntil': '2030-01-01', 'note': 'restore'})
 
 # ---------- Support admin can't change plans ----------
-st, sm = call('POST', '/admin/team', admin, {'firstName': 'Sam', 'lastName': 'Support', 'email': 'support.sec@demo.m4t', 'phone': '9555500001', 'password': 'Support@1234', 'role': 'Support'})
-sup = login('support.sec@demo.m4t', 'Support@1234')
+st, sm = call('POST', '/admin/team', admin, {'firstName': 'Sam', 'lastName': 'Support', 'email': 'support.sec@eventgaruda.com', 'phone': '9555500001', 'password': 'Support@1234', 'role': 'Support'})
+sup = login('support.sec@eventgaruda.com', 'Support@1234')
 st, r = call('POST', f'/admin/users/{cid}/plan', sup, {'plan': 'PremiumPlusApi', 'validUntil': '2030-01-01', 'note': 'free upgrade'})
 check('Support admin: plan change refused', st == 403, (st, r))
 st, r = call('PUT', f'/admin/users/{cid}', sup, {'plan': 'PremiumPlusApi'})
@@ -79,8 +79,8 @@ st, _ = call('GET', '/admin/users', sup)
 check('disabled admin: session refused at once', st == 401, st)
 
 # ---------- Connection request can't read other listings ----------
-buyer = login('buyer@demo.m4t')
-st, sky = call('GET', '/inventory', login('skyline@demo.m4t'))
+buyer = login('buyer@eventgaruda.com')
+st, sky = call('GET', '/inventory', login('skyline@eventgaruda.com'))
 st, deserts = call('GET', '/admin/users?q=desert', admin); desert_id = deserts['items'][0]['id']
 st, r = call('POST', '/connections/request', buyer, {'sellerId': desert_id, 'inventoryId': sky[0]['id'], 'message': 'hi'})
 st, mine = call('GET', '/connections', buyer)
@@ -99,7 +99,7 @@ st, r = call('POST', '/my-api-partners', as_city, {'name': 'x', 'email': None, '
 check('switched admin: cannot create partner API keys', st == 403, (st, r))
 
 # ---------- No double payment ----------
-coastal = login('coastal@demo.m4t')
+coastal = login('coastal@eventgaruda.com')
 st, c = call('POST', '/payments/wallet-checkout', coastal, {'amount': 500})
 st0, w0 = call('GET', '/price-service', coastal)
 bal0 = (w0.get('account') or w0).get('walletBalance', 0) if st0 == 200 else None
@@ -140,18 +140,18 @@ check('security headers on API answers', h.get('X-Content-Type-Options') == 'nos
 time.sleep(61)
 # ---------- OTP ----------
 st1, a = call('POST', '/auth/otp/send', b={'identifier': 'nobody-here@example.com', 'purpose': 'Login'})
-st2, b = call('POST', '/auth/otp/send', b={'identifier': 'himalaya@demo.m4t', 'purpose': 'Login'})
+st2, b = call('POST', '/auth/otp/send', b={'identifier': 'himalaya@eventgaruda.com', 'purpose': 'Login'})
 check('OTP send: same answer for unknown and real accounts', st1 == st2 == 200 and a['message'] == b['message'], (a, b))
 codes = [b.get('code') or b.get('devCode')]
 for _ in range(3):
-    st, x = call('POST', '/auth/otp/send', b={'identifier': 'himalaya@demo.m4t', 'purpose': 'Login'})
+    st, x = call('POST', '/auth/otp/send', b={'identifier': 'himalaya@eventgaruda.com', 'purpose': 'Login'})
     codes.append(x.get('code') or x.get('devCode'))
 check('OTP: at most 3 codes per account per 15 minutes (4th not sent)', all(codes[:3]) and codes[3] is None and x['message'] == a['message'], codes)
 
 # ---------- Password lockout ----------
 for _ in range(10):
-    call('POST', '/auth/login', b={'identifier': 'liberty@demo.m4t', 'password': 'wrong-password'})
-st, r = call('POST', '/auth/login', b={'identifier': 'liberty@demo.m4t', 'password': 'Demo@1234'})
+    call('POST', '/auth/login', b={'identifier': 'liberty@eventgaruda.com', 'password': 'wrong-password'})
+st, r = call('POST', '/auth/login', b={'identifier': 'liberty@eventgaruda.com', 'password': 'Demo@1234'})
 check('10 wrong passwords: account waits (even the right password)', st == 429, (st, r))
 
 print('\nFAILURES:', fails or 'none')

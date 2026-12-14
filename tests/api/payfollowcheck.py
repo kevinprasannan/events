@@ -30,7 +30,7 @@ def claim(t, fields):
         with u.urlopen(r, timeout=60) as res: return res.status, json.loads(res.read())
     except urllib.error.HTTPError as e: return e.code, json.loads(e.read() or b'{}')
 
-coastal = login('coastal@demo.m4t'); globe = login('globe@demo.m4t'); admin = login('admin@marketplace4travel.com', 'Admin@1234')
+coastal = login('coastal@eventgaruda.com'); globe = login('globe@eventgaruda.com'); admin = login('admin@eventgaruda.com', 'Admin@1234')
 today = datetime.datetime.now(datetime.UTC).date()
 items = call('GET', '/marketplace?pageSize=200', globe)[1]['items']
 goa = next(i for i in items if i['title'].startswith('Goa Beach Escape'))
@@ -145,7 +145,7 @@ check('invalid settings refused', st == 400, st)
 call('PUT', '/admin/payfollow/settings', admin, s)
 
 # Credit accounts
-seller = next((t for t in [coastal, login('skyline@demo.m4t')] if any(i['kind'] == 'credit' for i in call('GET', '/payfollow?role=collect', t)[1]['items'])), None)
+seller = next((t for t in [coastal, login('skyline@eventgaruda.com')] if any(i['kind'] == 'credit' for i in call('GET', '/payfollow?role=collect', t)[1]['items'])), None)
 cr = [i for i in call('GET', '/payfollow?role=collect', seller)[1]['items'] if i['kind'] == 'credit'] if seller else []
 if cr:
     c0 = cr[0]

@@ -14,10 +14,10 @@ const login1 = async (i, p) => (await (await fetch(B + '/api/auth/login', { meth
 const login = async (i, p = 'Demo@1234') => { for (let k = 0; k < 8; k++) { const t = await login1(i, p); if (t) return t; await new Promise((r) => setTimeout(r, 10000)) } }
 const api = async (t, path, opts = {}) => (await fetch(B + '/api' + path, { ...opts, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t } })).json()
 let ravi
-for (let i = 0; i < 60 && !ravi; i++) { ravi = await login1('ravi@staff.m4t', 'Demo@1234'); if (!ravi) await wait(5000) }
-const owner = await login('test.premiumplusapi@test.m4t')
-const neha = await login('neha@staff.m4t')
-const admin = await login('admin@marketplace4travel.com', 'Admin@1234')
+for (let i = 0; i < 60 && !ravi; i++) { ravi = await login1('ravi@eventgaruda.com', 'Demo@1234'); if (!ravi) await wait(5000) }
+const owner = await login('networkapi@eventgaruda.com')
+const neha = await login('neha@eventgaruda.com')
+const admin = await login('admin@eventgaruda.com', 'Admin@1234')
 
 // Make sure it is on (the sample data switches it on; an earlier run may have changed it).
 const cur = await api(owner, '/staff-sla/settings')

@@ -1,7 +1,7 @@
 ---
 title: How do I send customer emails from my own email address?
 audience: agency
-keywords: email settings, own email, smtp, from address, via marketplace4travel, reply-to, gmail app password, branded email
+keywords: email settings, own email, smtp, from address, via {brand}, reply-to, gmail app password, branded email
 ---
 By default, emails to your customers and sub-agents go from {brand} as "Your Agency via {brand}", with your address as the reply-to. You can send them from your own address instead.
 

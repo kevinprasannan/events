@@ -9,7 +9,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const api = async (m, p, t, b) => { const r = await fetch(B + '/api' + p, { method: m, headers: { 'Content-Type': 'application/json', ...(t ? { Authorization: 'Bearer ' + t } : {}) }, body: b ? JSON.stringify(b) : undefined }); return r.status === 204 ? null : r.json().catch(() => null) }
 const login = async (i, pw = 'Demo@1234') => (await api('POST', '/auth/login', null, { identifier: i, password: pw })).token
 const RUN = Math.random().toString(36).slice(2, 7)
-const owner = await login('test.premiumplusapi@test.m4t')
+const owner = await login('networkapi@eventgaruda.com')
 const br = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true })
 const p = await br.newPage(); const errors = []
 p.on('pageerror', (e) => errors.push(e.message))
@@ -27,13 +27,13 @@ check('locked area cannot be Full', await p.$eval('[data-area="owner"] [data-lev
 await p.screenshot({ path: `${out}/roles-edit.png` })
 await p.click('[data-role-save]'); await wait(1500)
 check('role saved and listed', !!(await p.$(`[data-role-item="Ticketing ${RUN}"]`)))
-const ravi = await p.$('[data-person="ravi@staff.m4t"] [data-person-give]')
+const ravi = await p.$('[data-person="ravi@eventgaruda.com"] [data-person-give]')
 check('Give this role button for Ravi', !!ravi)
 if (ravi) { await ravi.click(); await wait(800); const ok = await p.$('[data-dialog-ok]'); if (ok) await ok.click(); await wait(1500) }
 await p.screenshot({ path: `${out}/roles-people.png` })
-check('Ravi now has the role', !!(await p.$('[data-person="ravi@staff.m4t"] [data-person-remove]')))
+check('Ravi now has the role', !!(await p.$('[data-person="ravi@eventgaruda.com"] [data-person-remove]')))
 
-const rt = await login('ravi@staff.m4t')
+const rt = await login('ravi@eventgaruda.com')
 await as(rt, '/app')
 check("Ravi's menu has no CRM", !(await p.$('nav a[href="/app/crm"]')))
 check('Ravi still sees My Inventory', !!(await p.$('nav a[href="/app/inventory"]')))
@@ -43,7 +43,7 @@ await p.screenshot({ path: `${out}/roles-noaccess.png` })
 await as(rt, '/app/inventory')
 check('My Inventory: view-only note', !!(await p.$('[data-view-only]')))
 
-const admin = await login('admin@marketplace4travel.com', 'Admin@1234')
+const admin = await login('admin@eventgaruda.com', 'Admin@1234')
 await as(admin, '/admin/roles')
 check('admin roles page opens', !!(await p.$('[data-roles-editor]')))
 await p.click('[data-role-item="Finance"]'); await wait(500)

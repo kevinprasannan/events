@@ -9,16 +9,16 @@ const fails = []
 const check = (n, ok, info) => { console.log((ok ? 'OK   ' : 'FAIL ') + n + (ok ? '' : `  -> ${JSON.stringify(info)}`)); if (!ok) fails.push(n) }
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const j = async (m, u, t, b) => (await fetch(B + '/api' + u, { method: m, headers: { 'Content-Type': 'application/json', ...(t ? { Authorization: 'Bearer ' + t } : {}) }, body: b ? JSON.stringify(b) : undefined })).json()
-const admin = (await j('POST', '/auth/login', null, { identifier: 'admin@marketplace4travel.com', password: 'Admin@1234' })).token
-const agent = (await j('POST', '/auth/login', null, { identifier: 'test.premiumplusapi@test.m4t', password: 'Demo@1234' })).token
-const basic = (await j('POST', '/auth/login', null, { identifier: 'test.basic@test.m4t', password: 'Demo@1234' })).token
+const admin = (await j('POST', '/auth/login', null, { identifier: 'admin@eventgaruda.com', password: 'Admin@1234' })).token
+const agent = (await j('POST', '/auth/login', null, { identifier: 'networkapi@eventgaruda.com', password: 'Demo@1234' })).token
+const basic = (await j('POST', '/auth/login', null, { identifier: 'starter@eventgaruda.com', password: 'Demo@1234' })).token
 const ALL = ['Basic', 'BasicPlus', 'Premium', 'PremiumPlus', 'PremiumPlusApi']
 const cur = await j('GET', '/admin/mail-in', admin)
-await j('PUT', '/admin/mail-in', admin, { ...cur, enabled: true, mode: 'Mailgun', plans: ALL, inboundDomain: cur.inboundDomain || 'in.test.m4t', localPart: 'enquiry', imapPassword: null })
+await j('PUT', '/admin/mail-in', admin, { ...cur, enabled: true, mode: 'Mailgun', plans: ALL, inboundDomain: cur.inboundDomain || 'in.agency.test', localPart: 'enquiry', imapPassword: null })
 await j('PUT', '/crm/mail-in', agent, { enabled: true })
 const me = await j('GET', '/auth/me', agent)
 const buyer = await j('GET', '/auth/me', basic)
-// Test Agency - Basic (its handshake buyer with bookings) writes by email.
+// Test Agency - Starter (its handshake buyer with bookings) writes by email.
 await j('POST', '/admin/mail-in/test', admin, { agencyId: me.id, fromAddress: buyer.email, subject: `Group seats for the Chennai concert ${Date.now().toString(36)}`, body: 'Please quote 12 seats together for the Chennai concert in February.' })
 const lead = (await j('GET', '/crm/leads?folder=email', agent)).find((l) => l.contactEmail === buyer.email.toLowerCase())
 check('lead filled from the MP4 profile (company + mobile)', lead && lead.company === buyer.agencyName && !!lead.contactPhone, lead)

@@ -32,9 +32,9 @@ def sql(q, *a): con = sqlite3.connect(DB); con.execute(q, a); con.commit(); con.
 def notes(t): return [n['title'] for n in call('GET', '/notifications?take=60', t)[1]['items']]
 
 
-admin = login('admin@marketplace4travel.com', 'Admin@1234')
-buyer = login('buyer@demo.m4t'); coastal = login('coastal@demo.m4t'); globe = login('globe@demo.m4t')
-sky = login('skyline@demo.m4t'); desert = login('desert@demo.m4t'); liberty = login('liberty@demo.m4t'); getaways = login('getaways@demo.m4t')
+admin = login('admin@eventgaruda.com', 'Admin@1234')
+buyer = login('buyer@eventgaruda.com'); coastal = login('coastal@eventgaruda.com'); globe = login('globe@eventgaruda.com')
+sky = login('skyline@eventgaruda.com'); desert = login('desert@eventgaruda.com'); liberty = login('liberty@eventgaruda.com'); getaways = login('tickethub@eventgaruda.com')
 
 # ---------- Settings ----------
 st, s = call('GET', '/admin/booking-changes/settings', admin)
@@ -106,11 +106,11 @@ check('buyer has the cancellation on both bookings', {b1['id'], b2['id']} <= {c[
 
 # ---------- Resale chain: Getaways -> Liberty -> Desert Rose -> Skyline ----------
 ssales = call('GET', '/bookings?scope=sales', sky)[1]
-root = next(x for x in ssales if x['buyer']['agencyName'] == 'Desert Rose Tourism' and x['status'] == 'Confirmed')
+root = next(x for x in ssales if x['buyer']['agencyName'] == 'Desert Rose Events' and x['status'] == 'Confirmed')
 st, r = call('POST', f"/bookings/{root['id']}/changes", sky, {**CH, 'kind': 'Terminal', 'oldValue': 'T3', 'newValue': 'T1'})
 check('change at the root goes down the chain (3 bookings)', st == 200 and r['bookings'] == 3, r)
 gp = [c for c in call('GET', '/booking-changes/pending', getaways)[1] if c['kind'] == 'Terminal']
-check('end buyer (Getaways) gets it on their own booking, from their seller', gp and 'via Liberty Travel Desk' in gp[0]['postedBy'], gp)
+check('end buyer (Getaways) gets it on their own booking, from their seller', gp and 'via Liberty Ticket Desk' in gp[0]['postedBy'], gp)
 check('middle agencies get it too', any(c['kind'] == 'Terminal' for c in call('GET', '/booking-changes/pending', liberty)[1]) and any(c['kind'] == 'Terminal' for c in call('GET', '/booking-changes/pending', desert)[1]), None)
 st, r = call('POST', f"/booking-changes/{gp[0]['id']}/respond", getaways, {'accept': False, 'choice': 'Alternative', 'note': None})
 check('end buyer asks for an alternative', st == 200, r)

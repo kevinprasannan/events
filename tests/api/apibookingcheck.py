@@ -59,7 +59,7 @@ def signed_ok(x, secret):
     return hmac.compare_digest(expect, x['h'].get('x-m4t-signature', ''))
 
 # ---------- the agency's own key (v1) ----------
-own = login('test.premiumplusapi@test.m4t')
+own = login('networkapi@eventgaruda.com')
 for _ in range(60):
     st, page = call('GET', '/my-api', own)
     if st == 200 and any(l['title'].startswith('ALL - ') for l in page['listings']): break
@@ -145,7 +145,7 @@ created = next((d for d in log if d['eventType'] == 'booking.created' and d['ref
 check('delivery log lists them; first booking.created answered 500 -> retrying', created and created['state'] == 'Retrying' and created['lastStatus'] == 500 and created['nextAttemptAt'], created)
 
 # ---------- partner key (v2), same flow ----------
-sky = login('skyline@demo.m4t')
+sky = login('skyline@eventgaruda.com')
 st, parts = call('GET', '/my-api-partners', sky)
 pid = parts['partners'][-1]['id'] if parts['partners'] else None
 K2 = {'X-Api-Key': 'm4tp_demo_skyline_partner_key_0001'}

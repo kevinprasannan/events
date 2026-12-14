@@ -24,7 +24,7 @@ def check(name, ok, info=None):
     if not ok: fails.append(name)
 
 
-buyer = call('POST', '/auth/login', b={'identifier': 'buyer@demo.m4t', 'password': 'Demo@1234'})[1]['token']
+buyer = call('POST', '/auth/login', b={'identifier': 'buyer@eventgaruda.com', 'password': 'Demo@1234'})[1]['token']
 items = call('GET', '/marketplace?pageSize=100', buyer)[1]['items']
 # a listing with a date range and no date-wise rates: Coastal's Goa package (offline request)
 pkg = next(i for i in items if i['title'].startswith('Goa Beach Escape'))

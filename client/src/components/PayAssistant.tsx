@@ -9,7 +9,7 @@ import { brandName } from '../lib/brand'
 /** Match Infrastructure/PaymentAssistant.cs */
 interface Reply { text: string; quick: string[]; links: { label: string; to: string }[]; ai: boolean }
 interface Msg { me: boolean; text: string; links?: Reply['links']; ai?: boolean }
-/** The assistant's name, subtitle and picture, set by MP4 admin (default "Vimal" with the guide character). */
+/** The assistant's name, subtitle and picture, set by MP4 admin (default "Sakha" with the guide character). */
 export interface AssistantProfile { name: string; subtitle: string; image?: string | null }
 export const useAssistantProfile = () => useQuery({ queryKey: ['assistant-profile'], queryFn: () => api.get<AssistantProfile>('/payassist/profile'), staleTime: 10 * 60_000 })
 
@@ -29,7 +29,7 @@ export function PayAssistant() {
   const [open, setOpen] = useState(false)
   const [off, setOff] = useState(false)
   const prof = useAssistantProfile().data
-  const name = prof?.name ?? 'Vimal'
+  const name = prof?.name ?? 'Sakha'
   const [msgs, setMsgs] = useState<Msg[]>([])
   const [quick, setQuick] = useState<string[]>([])
   const [text, setText] = useState('')

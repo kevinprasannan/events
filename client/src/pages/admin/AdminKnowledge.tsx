@@ -18,7 +18,7 @@ interface Question { id: number; at: string; channel: string; who?: string | nul
 interface Answer { answer: string; confident: boolean; sources: { id: number; title: string; kind: string }[]; ai: boolean }
 const KIND: Record<string, string> = { guide: 'Training guide', article: 'Help article', faq: 'Your FAQ', doc: 'Uploaded document', page: 'Website page', ticket: 'From a ticket' }
 const AUD: Record<string, string> = { public: 'Everyone (website too)', agency: 'Agencies', admin: `${brandName()} staff` }
-const CHANNEL: Record<string, string> = { chat: 'Support chat', complaint: 'Technical complaint', ticket: 'Support ticket', payhelp: 'Ask Vimal (payments)', public: 'Website', draft: 'Admin draft', try: 'Admin try' }
+const CHANNEL: Record<string, string> = { chat: 'Support chat', complaint: 'Technical complaint', ticket: 'Support ticket', payhelp: 'Ask Sakha (payments)', public: 'Website', draft: 'Admin draft', try: 'Admin try' }
 const NOT_TEXT = new Set(['id', 'type', 'link', 'href', 'url', 'image', 'src', 'icon', 'bg', 'anchor', 'hidden', 'slug', 'whatsapp', 'phone', 'email', 'style', 'layout', 'align', 'columns', 'kind', 'variant', 'productsLook', 'seo', 'image2', 'video', 'map', 'logo'])
 function textOf(node: unknown, key = '', out: string[] = []): string[] {
   if (typeof node === 'string') { const s = node.trim(); if (s.length > 1 && /\p{L}/u.test(s) && !/^(https?:|\/|mailto:|tel:|#)/.test(s) && !NOT_TEXT.has(key)) out.push(s) }
@@ -183,11 +183,11 @@ function SettingsCard({ s, refresh }: { s: Settings; refresh: () => void }) {
       <div className="space-y-3">
         {box('chat', 'Support chat and technical complaints', `Answers the agency at once in “${brandName()} technical support” and on technical complaints; says when a person from ${brandName()} support will follow up.`)}
         {box('tickets', 'Support tickets', `When the help covers the question, the ticket gets an answer at once (it stays open for ${brandName()} support).`)}
-        {box('payHelp', 'Ask Vimal (payment assistant)', 'How-to questions the payment rules don’t cover are answered from the help.')}
+        {box('payHelp', 'Ask Sakha (payment assistant)', 'How-to questions the payment rules don’t cover are answered from the help.')}
         {box('public', 'Help bubble on the public website', 'Visitors (not logged in) ask; only help marked “Everyone” is used.')}
         <div className="grid max-w-md grid-cols-2 gap-2">
           <Input label="Questions a day per visitor IP" type="number" min={0} value={f.publicPerIpDaily} onChange={(e) => setF({ ...f, publicPerIpDaily: Number(e.target.value) })} hint="0 = no limit" />
-          <Input label="Questions a day per agency (Ask Vimal)" type="number" min={0} value={f.agencyDaily} onChange={(e) => setF({ ...f, agencyDaily: Number(e.target.value) })} hint="0 = no limit" />
+          <Input label="Questions a day per agency (Ask Sakha)" type="number" min={0} value={f.agencyDaily} onChange={(e) => setF({ ...f, agencyDaily: Number(e.target.value) })} hint="0 = no limit" />
         </div>
         <ErrorNote error={save.error} />
         <Button onClick={() => save.mutate()} loading={save.isPending} data-kb-save>Save</Button>

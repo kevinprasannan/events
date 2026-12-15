@@ -49,6 +49,6 @@ Reminders are sent automatically before the due date, on the day and while overd
 
 Platform fees you have paid **count toward your next plan payment**.
 
-## Ask Vimal (payment assistant)
+## Ask Sakha (payment assistant)
 
-The **Ask Vimal** chat button (bottom right; Vimal is the payment assistant, formerly "Payment help") answers questions from your own payments. For example: what to pay, the status of a booking reference, or how to pay online.
+The **Ask Sakha** chat button (bottom right; Sakha is the payment assistant, formerly "Payment help") answers questions from your own payments. For example: what to pay, the status of a booking reference, or how to pay online.

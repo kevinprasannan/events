@@ -224,10 +224,10 @@ public class PaymentAssistantController(PaymentAssistant bot, ManualPayService m
 /// The assistant's name, subtitle and picture for everything (owner, 1 Dec 2026: "editable name in admin and one image like the guide tour image";
 /// then "it's now not payment only, it's for all": its own settings page, a general subtitle, the same name on the support-chat bot, ticket
 /// answers and the website help bubble):
-/// default "Vimal" with the guide-tour character. SiteSettings assistant.profile; edited on Admin → All settings → Assistant (`/admin/assistant`,
+/// default "Sakha" with the guide-tour character. SiteSettings assistant.profile; edited on Admin → All settings → Assistant (`/admin/assistant`,
 /// Super admin). The picture is an uploaded image (/uploads/…) or the guide character (/guide/…).
 /// </summary>
-public record AssistantProfile(string Name = "Vimal", string Subtitle = "", string? Image = "/guide/mascot.webp");
+public record AssistantProfile(string Name = "Sakha", string Subtitle = "", string? Image = "/guide/mascot.webp");
 
 public static class AssistantProfiles
 {

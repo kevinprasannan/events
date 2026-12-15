@@ -1,4 +1,4 @@
-// The payment assistant (1 Dec 2026): default "Ask Vimal" with the guide character; admin edits its name, subtitle and picture
+// The payment assistant (1 Dec 2026): default "Ask Sakha" with the guide character; admin edits its name, subtitle and picture
 // (Admin → All settings → Assistant) and agencies, the support chat and the website bubble use it. Normal API. Usage: node tests/e2e/askvimal.mjs <outDir>
 import puppeteer from 'puppeteer-core'
 const B = process.env.BASE || 'http://127.0.0.1:5082', out = process.argv[2] || '.'
@@ -10,7 +10,7 @@ const call = (method, path, tok, body) => fetch(B + '/api' + path, { method, hea
 const agency = await login('starter@eventgaruda.com')
 const admin = await login('admin@eventgaruda.com', 'Admin@1234')
 const orig = await (await call('GET', '/admin/assistant-profile', admin)).json()
-await call('PUT', '/admin/assistant-profile', admin, { name: 'Vimal', subtitle: 'Your MP4 assistant', image: '/guide/mascot.webp' })
+await call('PUT', '/admin/assistant-profile', admin, { name: 'Sakha', subtitle: 'Your EventGaruda assistant', image: '/guide/mascot.webp' })
 
 const br = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true })
 const p = await br.newPage(); const errs = []
@@ -19,11 +19,11 @@ await p.setViewport({ width: 1440, height: 900 })
 await p.goto(B + '/', { waitUntil: 'domcontentloaded' })
 await p.evaluate((x) => localStorage.setItem('m4t.token', x), agency)
 await p.goto(B + '/app', { waitUntil: 'networkidle2' }); await wait(1500)
-check('button says "Ask Vimal" with the guide picture', await p.evaluate(() => document.querySelector('.pay-fab')?.textContent?.trim() === 'Ask Vimal' && !!document.querySelector('.pay-fab [data-assistant-avatar]')))
+check('button says "Ask Sakha" with the guide picture', await p.evaluate(() => document.querySelector('.pay-fab')?.textContent?.trim() === 'Ask Sakha' && !!document.querySelector('.pay-fab [data-assistant-avatar]')))
 await p.click('.pay-fab'); await wait(2000)
-const panel = await p.evaluate(() => document.querySelector('[role=dialog][aria-label="Ask Vimal"]')?.textContent ?? '')
-check('panel titled Vimal with the subtitle', panel.includes('Vimal') && panel.includes('Your MP4 assistant') && panel.includes('payments, bookings, products and help'), panel.slice(0, 120))
-check('greeting introduces Vimal', panel.includes("I'm Vimal"), panel.slice(0, 200))
+const panel = await p.evaluate(() => document.querySelector('[role=dialog][aria-label="Ask Sakha"]')?.textContent ?? '')
+check('panel titled Sakha with the subtitle', panel.includes('Sakha') && panel.includes('Your EventGaruda assistant') && panel.includes('payments, bookings, products and help'), panel.slice(0, 120))
+check('greeting introduces Sakha', panel.includes("I'm Sakha"), panel.slice(0, 200))
 await p.screenshot({ path: `${out}/askvimal.png` })
 
 // admin renames it on the settings screen

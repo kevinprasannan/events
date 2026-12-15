@@ -286,7 +286,7 @@ public class AuthController(AppDbContext db, TokenService tokens, OtpService otp
     }
 
 
-    /// <summary>Keeps digits only and drops the Indian +91 prefix, so "+91 90471 77477" matches "9047177477".</summary>
+    /// <summary>Keeps digits only and drops the Indian +91 prefix, so "+91 98765 43210" matches "9876543210".</summary>
     public static string NormalizePhone(string? phone)
     {
         var digits = new string((phone ?? "").Where(char.IsDigit).ToArray());

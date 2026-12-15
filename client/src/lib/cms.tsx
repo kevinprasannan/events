@@ -192,7 +192,7 @@ export const newId = () => Math.random().toString(36).slice(2, 10)
 const b = (type: string, rest: Record<string, unknown>): Block => ({ id: `${type}-${Math.random().toString(36).slice(2, 7)}`, type, ...rest })
 
 export const DEFAULT_SITE: SiteContent = {
-  phone: '9047177477', email: '', whatsapp: '919047177477', whatsappMessage: 'Hi, I would like to know more about {brand}.', address: 'India',
+  phone: '9876543210', email: '', whatsapp: '919876543210', whatsappMessage: 'Hi, I would like to know more about {brand}.', address: 'India',
   announcement: '', announcementLink: '', loginLabel: 'Sign in',
   headerLinks: [{ label: 'Events', link: '/search' }, { label: 'For organisers', link: '/#organisers' }, { label: 'About', link: '/about' }, { label: 'Contact', link: '/contact' }],
   ctaLabel: 'List your event', ctaLink: '/become-an-agent',

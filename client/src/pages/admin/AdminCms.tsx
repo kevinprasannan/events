@@ -361,7 +361,7 @@ function SiteEditor({ site, onChange }: { site: SiteContent; onChange: (s: SiteC
   const set = (o: Obj) => onChange(o as unknown as SiteContent)
   const contact: Field[] = [
     { key: 'phone', label: 'Phone', kind: 'text' }, { key: 'email', label: 'Email', kind: 'text' },
-    { key: 'whatsapp', label: 'WhatsApp number (with country code, digits only)', kind: 'text', hint: 'e.g. 919047177477' }, { key: 'whatsappMessage', label: 'WhatsApp first message', kind: 'text' },
+    { key: 'whatsapp', label: 'WhatsApp number (with country code, digits only)', kind: 'text', hint: 'e.g. 919876543210' }, { key: 'whatsappMessage', label: 'WhatsApp first message', kind: 'text' },
     { key: 'address', label: 'Address', kind: 'textarea' },
   ]
   const header: Field[] = [

@@ -27,7 +27,7 @@ public class ProductSearch(CatalogService flights, MarketService market, IServic
     /// <summary>Every event the viewer may book with its upcoming shows, tickets left per show and the cheapest ticket at the viewer's level.</summary>
     /// <summary>The lowest ticket price of a show at the organiser's own prices (show price, else the section's; early bird applied).</summary>
     private static decimal? PublicFrom(EventInfo ev, EventShow s) => ev.Sections.Count == 0 ? null : ev.Sections
-        .Select(x => s.Prices?.GetValueOrDefault(x.Id) is > 0 and var o ? o : x.Price)
+        .SelectMany(x => Events.AllPrices(x, s))
         .Select(v => Events.EarlyBird(ev) ? Math.Round(v * (1 - ev.EarlyBirdPercent!.Value / 100m), 2) : v).Min();
 
     public async Task<EventSearchResultDto> EventsAsync(CatalogViewer viewer)

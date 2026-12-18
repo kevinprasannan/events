@@ -33,7 +33,7 @@ public class InventoryWriter(AppDbContext db, TrustService trust, ListingExpiryS
             req = req with
             {
                 Attributes = a, UseRateCalendar = false, TotalQuantity = Math.Max(1, Events.SellablePerShow(ev) * Math.Max(1, upcoming.Count)),
-                NetPrice = ev.Sections.Min(s => s.Price), StartDate = (upcoming.FirstOrDefault() ?? ev.Shows[0]).Start.Date, EndDate = ev.Shows[^1].Start.Date,
+                NetPrice = ev.Sections.SelectMany(s => Events.AllPrices(s, null)).Min(), StartDate = (upcoming.FirstOrDefault() ?? ev.Shows[0]).Start.Date, EndDate = ev.Shows[^1].Start.Date,
                 Origin = string.IsNullOrWhiteSpace(req.Origin) ? ev.City : req.Origin,
                 Destination = string.IsNullOrWhiteSpace(req.Destination) ? ev.VenueName : req.Destination,
                 Unit = "ticket",

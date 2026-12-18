@@ -8,12 +8,12 @@ import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { Armchair, Eye, Maximize2, RotateCw, ZoomIn, ZoomOut } from 'lucide-react'
 import { money } from '../lib/format'
-import { seatedGeometry, type EventSection, type EventSectionView, type StageBox } from './Event'
+import { priceRange, seatPrice, seatedGeometry, type EventSection, type EventSectionView, type StageBox } from './Event'
 
 type Sec = EventSection | EventSectionView
 export interface Venue3DProps {
   sections: Sec[]; stage?: string | null; stageBox?: StageBox; taken?: string[]; selected?: string[]; standingLeft?: Record<string, number>
-  prices?: Record<string, number | null>; currency?: string; onSeat?: (id: string, section: Sec) => void; onZone?: (section: Sec) => void
+  prices?: Record<string, number | null>; rowPrices?: Record<string, Record<string, number | null>>; currency?: string; onSeat?: (id: string, section: Sec) => void; onZone?: (section: Sec) => void
   /** Designer preview: no picking, a smaller frame. */
   preview?: boolean; height?: number
 }
@@ -275,8 +275,9 @@ export default function Venue3D(p: Venue3DProps) {
     // Section names floating above each block.
     for (const l of L.labels) {
       const sec = l.section
-      const price = props.current.prices?.[sec.id] ?? ('price' in sec ? sec.price : null)
-      const sub = [l.sub, price != null && props.current.currency ? money(price, props.current.currency) : null].filter(Boolean).join(' · ') || undefined
+      const range = priceRange(sec, props.current.prices, props.current.rowPrices)
+      const cur = props.current.currency
+      const sub = [l.sub, range != null && cur ? (range[0] === range[1] ? money(range[0], cur) : `${money(range[0], cur)}–${money(range[1], cur)}`) : null].filter(Boolean).join(' · ') || undefined
       const { t, aspect } = textTexture(l.text, sub, l.color)
       keep(t)
       const sp = new THREE.Sprite(keep(new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true })))
@@ -356,7 +357,7 @@ export default function Venue3D(p: Venue3DProps) {
       } else if ('seat' in h) {
         const s = L.seats[h.seat!]
         const taken = (pr.taken ?? []).includes(s.id), mine = (pr.selected ?? []).includes(s.id)
-        const price = pr.prices?.[s.section.id] ?? ('price' in s.section ? s.section.price : null)
+        const price = seatPrice(s.section, s.id, pr.prices, pr.rowPrices)
         setTip({ x: h.rx, y: h.ry, text: s.label, sub: taken ? 'Booked' : [price != null && pr.currency ? money(price, pr.currency) : null, pr.preview ? null : mine ? 'Your seat · click to remove' : 'Click to choose'].filter(Boolean).join(' · ') })
       }
       renderer.domElement.style.cursor = pr.preview ? 'grab' : 'pointer'

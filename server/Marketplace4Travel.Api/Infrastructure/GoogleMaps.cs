@@ -220,7 +220,7 @@ public class GoogleMapsService(AppDbContext db, IDataProtectionProvider protecti
     {
         address = (address ?? "").Trim();
         if (address.Length is < 3 or > 300) throw new AppException("Type the address to find.");
-        if (await UseAsync(GoogleFeature.Geocode) is not { } key) throw new AppException("Finding addresses on the map is not switched on. Enter the latitude and longitude yourself.");
+        if (await UseAsync(GoogleFeature.Geocode) is not { } key) return await OsmGeocodeAsync(address);
         using var doc = await GetAsync($"https://maps.googleapis.com/maps/api/geocode/json?address={Uri.EscapeDataString(address)}&key={Uri.EscapeDataString(key)}");
         var status = doc.RootElement.GetProperty("status").GetString();
         if (status == "ZERO_RESULTS") throw new AppException("Google couldn't find this address. Add the city or the area.");
@@ -228,6 +228,40 @@ public class GoogleMapsService(AppDbContext db, IDataProtectionProvider protecti
         var r = doc.RootElement.GetProperty("results")[0];
         var loc = r.GetProperty("geometry").GetProperty("location");
         return new GeocodeDto(Math.Round(loc.GetProperty("lat").GetDouble(), 6), Math.Round(loc.GetProperty("lng").GetDouble(), 6), r.GetProperty("formatted_address").GetString() ?? address);
+    }
+
+    private static readonly SemaphoreSlim OsmGate = new(1, 1);
+    private static DateTime _osmLast = DateTime.MinValue;
+
+    /// <summary>
+    /// Without Google (no key, switched off or over the daily limit): OpenStreetMap's free search (Nominatim), at most one call a second as its
+    /// rules ask, with the brand as the program name. Only the typed address is sent, never who asks.
+    /// </summary>
+    private async Task<GeocodeDto> OsmGeocodeAsync(string address)
+    {
+        await OsmGate.WaitAsync();
+        try
+        {
+            var wait = _osmLast.AddSeconds(1.1) - DateTime.UtcNow;
+            if (wait > TimeSpan.Zero) await Task.Delay(wait);
+            _osmLast = DateTime.UtcNow;
+            using var req = new HttpRequestMessage(HttpMethod.Get, $"https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q={Uri.EscapeDataString(address)}");
+            req.Headers.UserAgent.ParseAdd($"{Brand.Token}/1.0");
+            if (Brand.SiteUrl.Length > 0) req.Headers.Referrer = new Uri(Brand.SiteUrl);
+            req.Headers.AcceptLanguage.ParseAdd("en");
+            using var res = await http.CreateClient("maps").SendAsync(req);
+            if (!res.IsSuccessStatusCode) throw new AppException("The map search is not available right now. Click on the map to place the pin yourself.");
+            using var doc = JsonDocument.Parse(await res.Content.ReadAsStringAsync());
+            if (doc.RootElement.ValueKind != JsonValueKind.Array || doc.RootElement.GetArrayLength() == 0)
+                throw new AppException("This address wasn't found on the map. Add the area or city, or click on the map to place the pin.");
+            var r = doc.RootElement[0];
+            double D(string k) => double.Parse(r.GetProperty(k).GetString()!, System.Globalization.CultureInfo.InvariantCulture);
+            var label = r.TryGetProperty("display_name", out var n) ? n.GetString() ?? address : address;
+            return new GeocodeDto(Math.Round(D("lat"), 6), Math.Round(D("lon"), 6), label.Length > 140 ? label[..140] : label);
+        }
+        catch (AppException) { throw; }
+        catch (Exception e) { log.LogWarning(e, "OpenStreetMap geocode failed"); throw new AppException("The map search is not available right now. Click on the map to place the pin yourself."); }
+        finally { OsmGate.Release(); }
     }
 }
 

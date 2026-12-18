@@ -58,8 +58,10 @@ export default function MarketItemPage() {
   const def = CATEGORY_MAP[item.category]
   const Icon = categoryIcon(item.category)
   const attrs = def.fields.filter((f) => item.attributes?.[f.key] && (item.isOwn || !PRIVATE_ATTRIBUTES.has(f.key)) && f.key !== 'latitude' && f.key !== 'longitude')
-  const lat = Number(item.attributes?.latitude), lng = Number(item.attributes?.longitude)
-  const hasMap = !!item.attributes?.latitude && !!item.attributes?.longitude && Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180
+  // The venue pin: the listing's own position, else the event designer's (older events kept it only there).
+  const rawLat = item.attributes?.latitude || (item.event?.latitude != null ? String(item.event.latitude) : ''), rawLng = item.attributes?.longitude || (item.event?.longitude != null ? String(item.event.longitude) : '')
+  const lat = Number(rawLat), lng = Number(rawLng)
+  const hasMap = !!rawLat && !!rawLng && Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180
 
   const asidePanel = (
         <>

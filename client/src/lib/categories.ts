@@ -66,6 +66,9 @@ const DEFS: CategoryDef[] = [
     fields: [
       { key: 'eventType', label: 'Event type', type: 'select', options: ['Concert', 'Comedy', 'Theatre', 'Conference', 'Sports', 'Festival', 'Workshop', 'Exhibition', 'Party', 'Other'], highlight: true },
       { key: 'venue', label: 'Venue', highlight: true },
+      // Start time and gates open (18 Dec 2026): asked on Basics next to the event date when the event has no seating plan (its shows carry the times).
+      { key: 'startTime', label: 'Start time', type: 'time', highlight: true },
+      { key: 'gatesOpen', label: 'Gates open', type: 'time' },
       { key: 'language', label: 'Language' },
       { key: 'ageLimit', label: 'Age limit' },
       { key: 'duration', label: 'Duration', highlight: true },

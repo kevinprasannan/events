@@ -337,7 +337,7 @@ public class MarketService(AppDbContext db, NotificationService notify, IService
             {
                 if (booking) throw new AppException("Choose your seats or tickets.");
                 int Free(EventSection s) => s.Kind == "Standing" ? taken.StandingLeft.GetValueOrDefault(s.Id) : Events.Sellable(s) - taken.Taken.Count(t => t.StartsWith(s.Id + "-"));
-                var cheapest = ev.Sections.Where(s => Free(s) >= Math.Min(quantity, 1)).Select(s => Events.TicketPrice(ev, show, s, quantity)).DefaultIfEmpty(-1).Min();
+                var cheapest = ev.Sections.Where(s => Free(s) >= Math.Min(quantity, 1)).Select(s => Math.Min(Events.TicketPrice(ev, show, s, quantity), s.RowPrices?.Keys.Select(r => Events.TicketPrice(ev, show, s, quantity, seatId: $"{s.Id}-{r}1")).DefaultIfEmpty(decimal.MaxValue).Min() ?? decimal.MaxValue)).DefaultIfEmpty(-1).Min();
                 if (cheapest < 0) throw new AppException("This show is sold out.");
                 var ec = Cost(cheapest);
                 return new Quote(ec, UnitPrice(inv, tier, conn, ec) - ec, [], 1, stock, null, show.Start.Date, show.Id);

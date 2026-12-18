@@ -11,6 +11,7 @@ import { PLAN_NAMES, money, toDateInput, todayIso, planName } from '../../lib/fo
 import { planRank, type AgentSummary, type Attributes, type BookingMode, type Inventory, type InventoryCategory, type InventoryStatus, type MarkupType, type PlanTier, type Visibility, type ListingMarketCheck } from '../../lib/types'
 import { Button, Card, ErrorNote, Input, Notice, Select, Spinner, Textarea, cx } from '../../components/ui'
 import { LocationMap } from '../../components/BubbleMap'
+import { VenuePicker } from '../../components/VenuePicker'
 import { InvTabs } from '../../components/InventoryChrome'
 import { PlaceInput } from '../../components/PlaceInput'
 import { ListingChangeButton } from '../../components/BookingChanges'
@@ -90,10 +91,10 @@ const empty = (category: InventoryCategory = CATEGORIES[0]?.key ?? 'Event'): For
 })
 
 const fromInventory = (i: Inventory): FormState => ({
-  category: i.category, title: i.title, description: i.description ?? '', origin: i.origin ?? '', destination: i.destination ?? '',
+  category: i.category, title: i.title, description: i.description ?? '', origin: i.origin || i.event?.city || '', destination: i.destination || i.event?.venueName || '',
   startDate: toDateInput(i.startDate), endDate: toDateInput(i.endDate), totalQuantity: String(i.totalQuantity), unit: i.unit,
   currency: i.currency, netPrice: String(i.netPrice), visibility: i.visibility, bookingMode: i.bookingMode,
-  apiDistribution: i.apiDistribution, status: i.status, attributes: i.attributes ?? {}, images: i.images,
+  apiDistribution: i.apiDistribution, status: i.status, attributes: venueAttrs(i), images: i.images,
   inclusions: i.inclusions ?? '', exclusions: i.exclusions ?? '', cancellationPolicy: i.cancellationPolicy ?? '', terms: i.terms ?? '',
   selectedAgentIds: i.selectedAgents.map((a) => a.id),
   gstPercent: String(i.gstPercent ?? 0), useRateCalendar: i.useRateCalendar, event: i.event ?? null,
@@ -124,6 +125,20 @@ function tierPayload(f: FormState) {
 }
 
 // No handshakes (owner, 14 Dec 2026): a listing is listed on the main site or kept for the organiser's own website / in-house.
+/** A typed number, or null when empty / not a number. */
+const num = (v?: string | null) => v == null || v === '' || !Number.isFinite(Number(v)) ? null : Number(v)
+
+/** An event's venue address and pin live in the listing's details; older events kept them only in the seating designer. */
+function venueAttrs(i: Inventory): Attributes {
+  const a: Attributes = { ...(i.attributes ?? {}) }
+  if (i.category === 'Event' && i.event) {
+    if (!a.address && i.event.venueAddress) a.address = i.event.venueAddress
+    if (!a.latitude && i.event.latitude != null) a.latitude = String(i.event.latitude)
+    if (!a.longitude && i.event.longitude != null) a.longitude = String(i.event.longitude)
+  }
+  return a
+}
+
 const VISIBILITY_OPTIONS: { value: Visibility; label: string; text: string; icon: typeof Lock; plan: PlanTier }[] = !HANDSHAKES_ON ? [
   { value: 'Marketplace', label: `Listed on ${brandName()}`, text: `Shown in ${brandName()}'s event search. Customers buy there and pay into your own payment gateway; you issue the tickets.`, icon: Globe2, plan: 'BasicPlus' },
   { value: 'Private', label: 'Only my own website', text: `Not in ${brandName()}'s search. Sell it on your own website, event mini-sites or in-house.`, icon: Lock, plan: 'BasicPlus' },
@@ -180,7 +195,9 @@ export default function InventoryForm() {
         ...f,
         totalQuantity: f.useRateCalendar ? 0 : usesEvent(f) ? Math.max(1, f.event!.sections.reduce((n, s) => n + sellable(s), 0) * f.event!.shows.length) : Number(f.totalQuantity),
         netPrice: f.useRateCalendar ? 0 : Number(f.netPrice),
-        event: usesEvent(f) ? f.event : null,
+        // The venue is typed once on Basics: the seating designer and the details follow it.
+        event: usesEvent(f) ? { ...f.event!, venueName: f.destination || f.event!.venueName, city: f.origin || f.event!.city,
+          venueAddress: f.attributes.address || null, latitude: num(f.attributes.latitude), longitude: num(f.attributes.longitude) } : null,
         gstPercent: Number(f.gstPercent || 0),
         purchaseCost: f.purchaseCost === '' ? null : Number(f.purchaseCost),
         lowStockAlert: f.lowStockAlert === '' ? null : Number(f.lowStockAlert),
@@ -191,7 +208,7 @@ export default function InventoryForm() {
         startDate: f.startDate || null,
         endDate: f.endDate || null,
         selectedAgentIds: f.visibility === 'SelectedAgents' ? f.selectedAgentIds : [],
-        attributes: Object.fromEntries(Object.entries(f.attributes).filter(([, v]) => v !== '' && v != null)),
+        attributes: Object.fromEntries(Object.entries({ ...f.attributes, ...(f.category === 'Event' ? { venue: f.destination } : {}) }).filter(([, v]) => v !== '' && v != null)),
       }
       return isEdit ? api.put<Inventory>(`/inventory/${id}`, body) : api.post<Inventory>('/inventory', body)
     },
@@ -319,11 +336,21 @@ export default function InventoryForm() {
                   : <Input label={def.origin.label} value={f.origin} onChange={(e) => set('origin', e.target.value)} placeholder={def.origin.placeholder} required />)}
                 {def.destination && (def.destination.place
                   ? <PlaceInput mode={def.destination.place} label={def.destination.label} value={f.destination} onChange={(v) => set('destination', v)} placeholder={def.destination.placeholder} />
-                  : <Input label={def.destination.label} value={f.destination} onChange={(e) => set('destination', e.target.value)} placeholder={def.destination.placeholder} />)}
+                  : <Input label={def.destination.label} value={f.destination} onChange={(e) => set('destination', e.target.value)} placeholder={def.destination.placeholder} required={f.category === 'Event'} />)}
                 {!f.useRateCalendar && !f.isResale && !usesEvent(f) && <Input label={def.startLabel} type="date" min={!id || !f.startDate || f.startDate >= todayIso() ? todayIso() : undefined} value={f.startDate} onChange={(e) => set('startDate', e.target.value)} required={f.category !== 'Visa'} />}
                 {!f.useRateCalendar && !f.isResale && !usesEvent(f) && def.endLabel && <Input label={def.endLabel} type="date" min={f.startDate || todayIso()} value={f.endDate} onChange={(e) => set('endDate', e.target.value)} />}
+                {f.category === 'Event' && !f.isResale && !usesEvent(f) && <>
+                  <Input label="Start time" type="time" value={f.attributes.startTime ?? ''} onChange={(e) => setAttr('startTime', e.target.value)} required data-event-start-time />
+                  <Input label="Gates open (optional)" type="time" value={f.attributes.gatesOpen ?? ''} onChange={(e) => setAttr('gatesOpen', e.target.value)} data-event-gates />
+                </>}
+                {f.category === 'Event' && !f.isResale && usesEvent(f) && <p className="text-xs text-muted sm:col-span-2" data-times-in-shows>Date, start time and gates open are set for each show under Event details → Shows.</p>}
                 {!f.isResale && <StopSaleField category={f.category} status={f.status} value={(f.attributes.stopSaleHours as string | undefined) ?? ''} onChange={(v) => setAttr('stopSaleHours', v)} />}
               </div>
+              {f.category === 'Event' && !f.isResale && (
+                <VenuePicker venue={f.destination} city={f.origin}
+                  value={{ address: f.attributes.address ?? '', lat: num(f.attributes.latitude), lng: num(f.attributes.longitude) }}
+                  onChange={(v) => setF((s) => ({ ...s, attributes: { ...s.attributes, address: v.address, latitude: v.lat == null ? '' : String(v.lat), longitude: v.lng == null ? '' : String(v.lng) } }))} />
+              )}
               <Textarea label="Description" rows={4} value={f.description} onChange={(e) => set('description', e.target.value)} placeholder="Highlight what makes this special for the end customer." />
             </div>
           </StepCard>
@@ -339,10 +366,10 @@ export default function InventoryForm() {
                 <span className="text-sm"><b>Seating, shows and e-tickets</b><span className="block text-xs text-muted">Design the venue (seated rows, banquet tables, standing zones; templates for auditorium, hall, open ground and stadium), add shows, prices per section, early-bird and group offers. Buyers pick exact seats per show and get e-tickets with a QR code you scan at the gate.</span></span>
               </label>
             )}
-            {usesEvent(f) ? <EventDesigner value={f.event!} onChange={(v) => set('event', v)} currency={f.currency} /> : (
+            {usesEvent(f) ? <EventDesigner value={f.event!} onChange={(v) => set('event', v)} currency={f.currency} venueOnBasics={[f.destination, f.origin].filter(Boolean).join(', ')} /> : (
             <>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {def.fields.filter((field) => fieldShown(field, f.attributes)).map((field) => <AttrField key={field.key} field={field} value={f.attributes[field.key] ?? ''} onChange={(v) => setAttr(field.key, v)} />)}
+              {def.fields.filter((field) => fieldShown(field, f.attributes) && !(f.category === 'Event' && ['venue', 'startTime', 'gatesOpen'].includes(field.key))).map((field) => <AttrField key={field.key} field={field} value={f.attributes[field.key] ?? ''} onChange={(v) => setAttr(field.key, v)} />)}
             </div>
             {def.fields.some((x) => x.key === 'latitude') && (
               <FindOnMap address={[f.attributes.hotelName, f.attributes.address, f.attributes.location, f.origin].filter(Boolean).join(', ')}

@@ -18,7 +18,9 @@ public record EventFaq(string Question, string Answer);
 public record EventSection(string Id, string Name, string Kind, string? Color, double X, double Y, double W, double H, decimal Price,
     int Rows = 0, int SeatsPerRow = 0, bool Curved = false, string? FirstRow = "A", List<int>? AisleAfter = null,
     List<string>? Blocked = null, List<string>? Wheelchair = null, int Capacity = 0, int Tables = 0, int SeatsPerTable = 0, string? Note = null,
-    double Rotate = 0, double Arc = 0, int Taper = 0, string? Shape = null, decimal? ChildPrice = null);
+    double Rotate = 0, double Arc = 0, int Taper = 0, string? Shape = null, decimal? ChildPrice = null, Dictionary<string, decimal>? RowPrices = null);
+// RowPrices (18 Dec 2026, owner: "seat based price"): seated sections only, row label → the seller's own price of a seat in that row (rows not
+// listed cost the section price). A show's own section price moves every row by the same amount (row price + show price − section price).
 // ChildPrice (13 Dec 2026): the seller's own price of a child ticket in this section (null = children pay the full price); it applies to every
 // show and is never more than that show's full price. Children are "under EventInfo.ChildAge years" and still get their own seat and ticket.
 // Shapes (owner, 20 Nov 2026: auditorium layouts fan, horseshoe, U, L, T, Y, V, wedge, bowl, amphitheatre, arena, courtyard, butterfly, dumbbell, crescent, kidney, freeform):
@@ -133,7 +135,21 @@ public static class Events
             if (kind == "Tables" && (s.Tables < 1 || s.SeatsPerTable < 1)) throw new AppException($"\"{name}\": enter the tables and seats per table.");
             var all = SeatIds(x).ToHashSet();
             List<string> Keep(List<string>? l) => (l ?? []).Select(v => v.Trim().ToUpperInvariant()).Where(all.Contains).Distinct().ToList();
-            return x with { Blocked = Keep(s.Blocked), Wheelchair = Keep(s.Wheelchair) };
+            Dictionary<string, decimal>? rowPrices = null;
+            if (kind == "Seated" && s.RowPrices is { Count: > 0 })
+            {
+                var rows = Enumerable.Range(0, x.Rows).Select(r => RowLabel(x.FirstRow, r)).ToHashSet();
+                rowPrices = new();
+                foreach (var (row, price) in s.RowPrices)
+                {
+                    var r = row.Trim().ToUpperInvariant();
+                    if (!rows.Contains(r) || price == x.Price) continue;
+                    if (price <= 0) throw new AppException($"\"{name}\" row {r}: enter a price above 0, or leave it empty to use the section price.");
+                    rowPrices[r] = Math.Round(price, 2);
+                }
+                if (rowPrices.Count == 0) rowPrices = null;
+            }
+            return x with { Blocked = Keep(s.Blocked), Wheelchair = Keep(s.Wheelchair), RowPrices = rowPrices };
         }).ToList();
         if (sections.Count == 0) throw new AppException("Add at least one section to the venue (seated rows, tables or a standing zone).");
         if (sections.Sum(Sellable) < 1) throw new AppException("At least one ticket must be for sale.");
@@ -176,10 +192,31 @@ public static class Events
 
     public static bool EarlyBird(EventInfo e) => e.EarlyBirdPercent is > 0 && e.EarlyBirdUntil is { } until && DateTime.UtcNow.Date <= until.Date;
 
-    /// <summary>The seller's own price of one ticket in a section on a show, with the early-bird and group offers.</summary>
-    public static decimal TicketPrice(EventInfo e, EventShow show, EventSection s, int ticketsInOrder, bool child = false)
+    /// <summary>The row of a seat id ("S1-AB12" → "AB"); null for tables, standing or a malformed id.</summary>
+    public static string? RowOf(string? seatId)
     {
-        var p = show.Prices?.GetValueOrDefault(s.Id) is > 0 and var o ? o : s.Price;
+        var dash = seatId?.IndexOf('-') ?? -1;
+        if (dash < 0) return null;
+        var rest = seatId![(dash + 1)..];
+        var n = rest.TakeWhile(char.IsLetter).Count();
+        return n == 0 || rest.StartsWith("T", StringComparison.Ordinal) && rest.Contains('-') ? null : rest[..n];
+    }
+
+    /// <summary>A seat's full price before offers: the section's price on the show, moved to the row's own price when the row has one.</summary>
+    public static decimal BasePrice(EventSection s, EventShow? show, string? row = null)
+    {
+        var sec = show?.Prices?.GetValueOrDefault(s.Id) is > 0 and var o ? o : s.Price;
+        return row != null && s.RowPrices?.GetValueOrDefault(row) is > 0 and var rp ? Math.Max(1, rp + sec - s.Price) : sec;
+    }
+
+    /// <summary>Every full price a section has on a show (the section price and each row's), for "from" prices.</summary>
+    public static IEnumerable<decimal> AllPrices(EventSection s, EventShow? show) =>
+        new[] { BasePrice(s, show) }.Concat((s.RowPrices ?? []).Keys.Select(r => BasePrice(s, show, r)));
+
+    /// <summary>The seller's own price of one ticket in a section on a show (a seat: its row's price), with the early-bird and group offers.</summary>
+    public static decimal TicketPrice(EventInfo e, EventShow show, EventSection s, int ticketsInOrder, bool child = false, string? seatId = null)
+    {
+        var p = BasePrice(s, show, RowOf(seatId));
         if (child && s.ChildPrice is { } cp) p = Math.Min(cp, p);
         if (EarlyBird(e)) p *= 1 - e.EarlyBirdPercent!.Value / 100m;
         if (e.GroupMin is { } min && ticketsInOrder >= min && e.GroupPercent is > 0) p *= 1 - e.GroupPercent.Value / 100m;
@@ -226,7 +263,7 @@ public static class Events
                 if (!all.Contains(id)) throw new AppException($"Seat {id} is not in this venue.");
                 if (sec.Blocked?.Contains(id) == true) throw new AppException($"Seat {SeatLabel(e, id)} is not for sale.");
                 if (taken.Taken.Contains(id)) throw new AppException($"Seat {SeatLabel(e, id)} was just booked by someone else. Please choose another.");
-                result.Add((id, sec.Id, TicketPrice(e, show, sec, total, childSeats.Contains(id))));
+                result.Add((id, sec.Id, TicketPrice(e, show, sec, total, childSeats.Contains(id), id)));
             }
             parts.Add($"{sec.Name}: {string.Join(", ", g.Select(id => id[(id.IndexOf('-') + 1)..] + (childSeats.Contains(id) ? " (child)" : "")))}");
         }
@@ -272,6 +309,9 @@ public static class Events
             Prices = e.Sections.ToDictionary(x => x.Id, x => P(Offer(s.Prices?.GetValueOrDefault(x.Id) is > 0 and var o ? o : x.Price))),
             ChildPrices = e.Sections.Where(x => x.ChildPrice != null)
                 .ToDictionary(x => x.Id, x => P(Offer(Math.Min(x.ChildPrice!.Value, s.Prices?.GetValueOrDefault(x.Id) is > 0 and var o ? o : x.Price)))),
+            RowPrices = e.Sections.Where(x => x.RowPrices is { Count: > 0 })
+                .ToDictionary(x => x.Id, x => x.RowPrices!.Keys.ToDictionary(r => r, r => P(Offer(BasePrice(x, s, r))))),
+            From = e.Sections.SelectMany(x => AllPrices(x, s)).Select(v => P(Offer(v))).Min(),
         }).ToList();
         return new
         {
@@ -282,13 +322,14 @@ public static class Events
                 x.Id, x.Name, x.Kind, x.Color, x.X, x.Y, x.W, x.H, x.Rows, x.SeatsPerRow, x.Curved, x.FirstRow, AisleAfter = x.AisleAfter ?? [], x.Rotate, x.Arc, x.Taper, x.Shape,
                 Blocked = x.Blocked ?? [], Wheelchair = x.Wheelchair ?? [], x.Capacity, x.Tables, x.SeatsPerTable, x.Note,
                 Price = P(Offer(x.Price)), FullPrice = EarlyBird(e) ? P(x.Price) : null, ChildPrice = x.ChildPrice is { } cp ? P(Offer(cp)) : null,
+                RowPrices = x.RowPrices?.ToDictionary(r => r.Key, r => P(Offer(r.Value))),
             }).ToList(),
             e.ChildAge, Entry = EntryOf(e),
             Shows = shows,
             LineUp = e.LineUp ?? [], Schedule = e.Schedule ?? [], Highlights = e.Highlights ?? [], GoodToKnow = e.GoodToKnow ?? [], Faqs = e.Faqs ?? [], e.Banner,
             EarlyBird = EarlyBird(e), EarlyBirdUntil = EarlyBird(e) ? e.EarlyBirdUntil : null, EarlyBirdPercent = EarlyBird(e) ? e.EarlyBirdPercent : null,
             e.GroupMin, e.GroupPercent, e.MaxPerOrder, e.HoldMinutes,
-            From = shows.SelectMany(s => s.Prices.Values).Where(v => v != null).Min(),
+            From = shows.Select(s => s.From).Where(v => v != null).Min(),
         };
     }
 

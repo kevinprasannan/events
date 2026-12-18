@@ -21,6 +21,8 @@ export interface EventSection {
   rotate?: number; arc?: number; taper?: number; shape?: string | null
   /** Child ticket price (13 Dec 2026); empty = children pay the full price. */
   childPrice?: number | null
+  /** Seated rows with their own price (18 Dec 2026): row label → price; rows not listed cost the section price. */
+  rowPrices?: Record<string, number> | null
 }
 export interface EventShow { id: string; start: string; gatesOpen?: string | null; ends?: string | null; closed?: boolean; prices?: Record<string, number> | null }
 export interface EventArtist { name: string; role?: string | null; photo?: string | null }
@@ -36,8 +38,32 @@ interface EventBase {
 }
 export type EntryMode = 'Each' | 'Group' | 'Both'
 export interface EventInfo extends EventBase { sections: EventSection[]; shows: EventShow[]; earlyBirdUntil?: string | null; earlyBirdPercent?: number | null; channels?: EventChannels | null }
-export interface EventSectionView extends Omit<EventSection, 'price' | 'childPrice'> { price: number | null; fullPrice?: number | null; childPrice?: number | null }
-export interface EventShowView { id: string; start: string; gatesOpen?: string | null; ends?: string | null; prices: Record<string, number | null>; childPrices?: Record<string, number | null> }
+export interface EventSectionView extends Omit<EventSection, 'price' | 'childPrice' | 'rowPrices'> { price: number | null; fullPrice?: number | null; childPrice?: number | null; rowPrices?: Record<string, number | null> | null }
+export interface EventShowView {
+  id: string; start: string; gatesOpen?: string | null; ends?: string | null; prices: Record<string, number | null>; childPrices?: Record<string, number | null>
+  /** Section → row → price on this show, for rows with their own price; and the cheapest ticket of the show. */
+  rowPrices?: Record<string, Record<string, number | null>>; from?: number | null
+}
+type RowPrices = Record<string, Record<string, number | null>>
+/** The row of a seat id ("S1-AB12" → "AB"); null for tables and standing. */
+export function rowOf(id: string): string | null {
+  const r = id.slice(id.indexOf('-') + 1)
+  return /^T\d+-/.test(r) ? null : /^[A-Z]+/.exec(r)?.[0] ?? null
+}
+/** A seat's price: its row's own price when it has one, else the section's (on the show when given). */
+export function seatPrice(sec: { id: string; price?: number | null; rowPrices?: Record<string, number | null> | null }, id: string, prices?: Record<string, number | null>, rowPrices?: RowPrices): number | null {
+  const row = rowOf(id)
+  const rp = row == null ? null : rowPrices ? rowPrices[sec.id]?.[row] : sec.rowPrices?.[row]
+  return rp ?? prices?.[sec.id] ?? sec.price ?? null
+}
+/** Lowest and highest price in a section (they differ when some rows have their own price). */
+export function priceRange(sec: { id: string; price?: number | null; rowPrices?: Record<string, number | null> | null }, prices?: Record<string, number | null>, rowPrices?: RowPrices): [number, number] | null {
+  const base = prices?.[sec.id] ?? sec.price ?? null
+  const rows = Object.values((rowPrices ? rowPrices[sec.id] : sec.rowPrices) ?? {}).filter((v): v is number => v != null)
+  const all = [...(base != null ? [base] : []), ...rows]
+  return all.length ? [Math.min(...all), Math.max(...all)] : null
+}
+const rangeText = (r: [number, number] | null, currency: string) => r == null ? null : r[0] === r[1] ? money(r[0], currency) : `${money(r[0], currency)}–${money(r[1], currency)}`
 export interface EventView extends EventBase {
   sections: EventSectionView[]; shows: EventShowView[]; earlyBird: boolean; earlyBirdUntil?: string | null; earlyBirdPercent?: number | null; from: number | null
 }
@@ -81,7 +107,7 @@ const showLabel = (iso: string) => new Date(iso).toLocaleString('en-IN', { weekd
 type MapSection = EventSection | EventSectionView
 interface MapProps {
   sections: MapSection[]; stage?: string | null; taken?: string[]; selected?: string[]; standingLeft?: Record<string, number>
-  prices?: Record<string, number | null>; currency?: string; onSeat?: (id: string, section: MapSection) => void; onZone?: (section: MapSection) => void
+  prices?: Record<string, number | null>; rowPrices?: RowPrices; currency?: string; onSeat?: (id: string, section: MapSection) => void; onZone?: (section: MapSection) => void
   edit?: { active: string | null; onPick: (id: string) => void; onMove: (id: string, x: number, y: number) => void }
   compact?: boolean
 }
@@ -143,7 +169,7 @@ const SHAPE_RADIUS: Record<string, string> = { Rect: '10px', Rounded: '32px', El
 
 export interface StageBox { x?: number | null; y?: number | null; w?: number | null; round?: boolean; label?: string | null }
 
-export function VenueMap({ sections, stage, stageBox, taken = [], selected = [], standingLeft, prices, currency, onSeat, onZone, edit, compact }: MapProps & { stageBox?: StageBox }) {
+export function VenueMap({ sections, stage, stageBox, taken = [], selected = [], standingLeft, prices, rowPrices, currency, onSeat, onZone, edit, compact }: MapProps & { stageBox?: StageBox }) {
   const ref = useRef<HTMLDivElement>(null)
   // Phones (2 Dec 2026: "seat selection on mobile very bad"): the map is wider than the screen; it opens centred on the stage with a
   // "swipe" hint, and − / + / Fit change its width (bigger seats to tap, or the whole hall at once). The seat designer (edit) is unchanged.
@@ -236,13 +262,13 @@ export function VenueMap({ sections, stage, stageBox, taken = [], selected = [],
           style={{ left: `${sx}%`, width: `${stageBox?.w ?? 44}%`, top: stageTop, height: stageH }}>{stage || 'Stage'}</div>
         {sections.map((s) => {
           const color = s.color || '#124e78'
-          const price = prices?.[s.id] ?? ('price' in s ? s.price : null)
+          const range = priceRange(s, prices, rowPrices)
           const active = edit?.active === s.id
           const box = { left: `${s.x}%`, top: placed.get(s.id)?.top ?? 0, width: `${s.w}%`, transform: s.rotate ? `rotate(${s.rotate}deg)` : undefined, transformOrigin: 'center center' }
           const header = (
             <div onPointerDown={(e) => start(e, s.id, s.x, s.y)} className={cx('mb-1 flex items-center justify-between gap-1 text-[10px] leading-tight font-semibold', edit && 'cursor-move select-none')} style={{ color }}>
               <span className="truncate">{s.name}</span>
-              {price != null && currency && <span className="shrink-0 rounded bg-white/80 px-1 tabular-nums">{money(price, currency)}</span>}
+              {range != null && currency && <span className="shrink-0 rounded bg-white/80 px-1 tabular-nums">{rangeText(range, currency)}</span>}
             </div>
           )
           if (s.kind === 'Standing') {
@@ -296,7 +322,7 @@ export function VenueMap({ sections, stage, stageBox, taken = [], selected = [],
                   const st = s.blocked.includes(p.id) ? 'blocked' : mine.has(p.id) ? 'mine' : takenSet.has(p.id) ? 'taken' : 'free'
                   return (
                     <span key={p.id} className="absolute flex" style={{ left: offset + p.x * sz, top: p.y * sz, width: dot, height: dot }}>
-                      <SeatDot id={p.id} color={color} state={st} wheelchair={s.wheelchair.includes(p.id)} title={`${s.name} row ${p.row} seat ${p.id.slice(p.id.indexOf('-') + 1 + p.row.length)}`} onClick={onSeat ? () => onSeat(p.id, s) : undefined} />
+                      <SeatDot id={p.id} color={color} state={st} wheelchair={s.wheelchair.includes(p.id)} title={`${s.name} row ${p.row} seat ${p.id.slice(p.id.indexOf('-') + 1 + p.row.length)}${currency && seatPrice(s, p.id, prices, rowPrices) != null ? ` · ${money(seatPrice(s, p.id, prices, rowPrices)!, currency)}` : ''}`} onClick={onSeat ? () => onSeat(p.id, s) : undefined} />
                     </span>
                   )
                 })}
@@ -353,26 +379,37 @@ function Legend({ three }: { three?: boolean }) {
  * What each section holds (14 Dec 2026, owner: "show seat and stage rows or length if data have"): rows from first to last letter, seats per
  * row (more per row towards the back when tapered), tables, standing capacity, seats in all and the price for this show.
  */
-function SectionGuide({ sections, stage, prices, currency }: { sections: EventSectionView[]; stage?: string | null; prices?: Record<string, number | null>; currency: string }) {
+function SectionGuide({ sections, stage, prices, rowPrices, currency }: { sections: EventSectionView[]; stage?: string | null; prices?: Record<string, number | null>; rowPrices?: RowPrices; currency: string }) {
   const rows = sections.map((s) => {
     const all = s.kind === 'Seated' || s.kind === 'Tables' ? seatIds(s).filter((id) => !s.blocked.includes(id)).length : s.capacity
     const rowsTxt = s.kind === 'Seated' ? (s.rows > 1 ? `${rowLabel(s.firstRow, 0)}–${rowLabel(s.firstRow, s.rows - 1)} (${s.rows} rows)` : `Row ${rowLabel(s.firstRow, 0)}`)
       : s.kind === 'Tables' ? `${s.tables} table${s.tables === 1 ? '' : 's'}` : 'Standing'
     const perRow = s.kind === 'Seated' ? `${s.seatsPerRow}${s.taper ? ` (+${s.taper} each row back)` : ''}` : s.kind === 'Tables' ? `${s.seatsPerTable} per table` : '—'
-    return { s, all, rowsTxt, perRow, price: prices?.[s.id] ?? s.price }
+    // Rows with their own price, grouped into runs of the same price: "A–C ₹2,500".
+    const own = Object.entries((rowPrices ? rowPrices[s.id] : s.rowPrices) ?? {}).filter((x): x is [string, number] => x[1] != null)
+    const order = s.kind === 'Seated' ? Array.from({ length: s.rows }, (_, k) => rowLabel(s.firstRow, k)) : []
+    const runs: string[] = []
+    let k = 0
+    while (k < order.length) {
+      const pr = own.find(([r]) => r === order[k])?.[1]
+      if (pr == null) { k++; continue }
+      let j = k; while (j + 1 < order.length && own.find(([r]) => r === order[j + 1])?.[1] === pr) j++
+      runs.push(`${j > k ? `Rows ${order[k]}–${order[j]}` : `Row ${order[k]}`} ${money(pr, currency)}`); k = j + 1
+    }
+    return { s, all, rowsTxt, perRow, price: prices?.[s.id] ?? s.price, runs }
   })
   return (
     <div className="overflow-x-auto rounded-xl border border-line" data-section-guide>
       <table className="w-full min-w-[520px] text-left text-sm">
         <thead className="bg-paper text-xs text-muted"><tr><th className="px-3 py-2 font-semibold">Section</th><th className="px-3 py-2 font-semibold">Rows</th><th className="px-3 py-2 font-semibold">Seats per row</th><th className="px-3 py-2 text-right font-semibold">Seats</th><th className="px-3 py-2 text-right font-semibold">Price</th></tr></thead>
         <tbody className="divide-y divide-line">
-          {rows.map(({ s, all, rowsTxt, perRow, price }) => (
+          {rows.map(({ s, all, rowsTxt, perRow, price, runs }) => (
             <tr key={s.id}>
               <td className="px-3 py-2"><span className="flex items-center gap-2 font-semibold"><span className="size-3 shrink-0 rounded-full" style={{ background: s.color || '#124e78' }} />{s.name}</span>{s.note && <span className="block text-xs text-muted">{s.note}</span>}</td>
               <td className="px-3 py-2 text-muted">{rowsTxt}</td>
               <td className="px-3 py-2 text-muted">{perRow}</td>
               <td className="px-3 py-2 text-right tabular-nums">{all}</td>
-              <td className="px-3 py-2 text-right font-semibold tabular-nums">{price != null ? money(price, currency) : '—'}</td>
+              <td className="px-3 py-2 text-right font-semibold tabular-nums">{price != null ? money(price, currency) : '—'}{runs.length > 0 && <span className="block text-xs font-normal text-muted" data-row-prices>{runs.join(' · ')}</span>}</td>
             </tr>
           ))}
         </tbody>
@@ -433,7 +470,7 @@ export function EventBooker({ ev, currency, value, onChange, loadTaken }: { ev: 
         <p className="label">Show</p>
         <div className="flex flex-wrap gap-2">
           {ev.shows.map((s) => {
-            const from = Object.values(s.prices).filter((x): x is number => x != null)
+            const from = s.from != null ? [s.from] : Object.values(s.prices).filter((x): x is number => x != null)
             return (
               <button type="button" key={s.id} onClick={() => onChange({ showId: s.id, seats: [], standing: {}, childSeats: [], childStanding: {} })}
                 className={cx('rounded-lg border px-3 py-2 text-left text-sm', value.showId === s.id ? 'border-brand bg-brand-light' : 'border-line hover:border-brand/50')}>
@@ -455,11 +492,11 @@ export function EventBooker({ ev, currency, value, onChange, loadTaken }: { ev: 
           : view === '3d' ? (
             <Suspense fallback={<Loading3D height={460} />}>
               <Venue3D sections={ev.sections} stage={ev.stage} stageBox={{ x: ev.stageX, y: ev.stageY, w: ev.stageW, round: ev.stageRound }} taken={taken.data?.taken} selected={value.seats} standingLeft={taken.data?.standingLeft}
-                prices={prices} currency={currency} onSeat={(id) => toggle(id)} onZone={(s) => setStanding(s.id, (value.standing[s.id] ?? 0) + (full ? 0 : 1))} />
+                prices={prices} rowPrices={show?.rowPrices} currency={currency} onSeat={(id) => toggle(id)} onZone={(s) => setStanding(s.id, (value.standing[s.id] ?? 0) + (full ? 0 : 1))} />
             </Suspense>
           ) : (
             <VenueMap sections={ev.sections} stage={ev.stage} stageBox={{ x: ev.stageX, y: ev.stageY, w: ev.stageW, round: ev.stageRound }} taken={taken.data?.taken} selected={value.seats} standingLeft={taken.data?.standingLeft}
-              prices={prices} currency={currency} onSeat={(id) => toggle(id)} onZone={(s) => setStanding(s.id, (value.standing[s.id] ?? 0) + (full ? 0 : 1))} />
+              prices={prices} rowPrices={show?.rowPrices} currency={currency} onSeat={(id) => toggle(id)} onZone={(s) => setStanding(s.id, (value.standing[s.id] ?? 0) + (full ? 0 : 1))} />
           )}
           {standingSections.length > 0 && (
             <div className="grid gap-2 sm:grid-cols-2">
@@ -499,6 +536,7 @@ export function EventBooker({ ev, currency, value, onChange, loadTaken }: { ev: 
                   return (
                     <span key={id} className={cx('flex items-center gap-1 rounded-full border bg-white px-2 py-0.5 text-xs', kid ? 'border-sky-400' : 'border-line')} data-picked-seat={id}>
                       {sec?.name} {seatShort(id)}
+                      {sec && !kid && seatPrice(sec, id, prices, show?.rowPrices) != null && <span className="text-muted tabular-nums">{money(seatPrice(sec, id, prices, show?.rowPrices)!, currency)}</span>}
                       {childOf(sec?.id ?? '') && (
                         <button type="button" onClick={() => toggleKid(id)} data-child-toggle={id} aria-pressed={kid} title={kid ? 'Child ticket: tap for adult' : 'Adult ticket: tap for child'}
                           className={cx('rounded-full px-1.5 font-semibold', kid ? 'bg-sky-100 text-sky-800' : 'bg-paper text-muted')}>{kid ? 'Child' : 'Adult'}</button>
@@ -521,7 +559,7 @@ export function EventBooker({ ev, currency, value, onChange, loadTaken }: { ev: 
           </div>
           <details className="rounded-xl border border-line bg-white" data-section-guide-box>
             <summary className="cursor-pointer px-3 py-2 text-sm font-semibold">Sections, rows and seats</summary>
-            <div className="p-2"><SectionGuide sections={ev.sections} stage={ev.stage} prices={prices} currency={currency} /></div>
+            <div className="p-2"><SectionGuide sections={ev.sections} stage={ev.stage} prices={prices} rowPrices={show?.rowPrices} currency={currency} /></div>
           </details>
           {wide && createPortal(
             <div className="fixed inset-0 z-[90] flex flex-col bg-white text-ink" role="dialog" aria-modal="true" aria-label="Choose your seats" data-seat-full>
@@ -540,15 +578,15 @@ export function EventBooker({ ev, currency, value, onChange, loadTaken }: { ev: 
                 {view === '3d' ? (
                   <Suspense fallback={<Loading3D height={Math.max(360, window.innerHeight - 190)} />}>
                     <Venue3D sections={ev.sections} stage={ev.stage} stageBox={{ x: ev.stageX, y: ev.stageY, w: ev.stageW, round: ev.stageRound }} taken={taken.data?.taken} selected={value.seats} standingLeft={taken.data?.standingLeft}
-                      prices={prices} currency={currency} onSeat={(id) => toggle(id)} onZone={(s) => setStanding(s.id, (value.standing[s.id] ?? 0) + (full ? 0 : 1))} height={Math.max(360, window.innerHeight - 190)} />
+                      prices={prices} rowPrices={show?.rowPrices} currency={currency} onSeat={(id) => toggle(id)} onZone={(s) => setStanding(s.id, (value.standing[s.id] ?? 0) + (full ? 0 : 1))} height={Math.max(360, window.innerHeight - 190)} />
                   </Suspense>
                 ) : (
                   <div className="mx-auto max-w-[1600px]">
                     <VenueMap sections={ev.sections} stage={ev.stage} stageBox={{ x: ev.stageX, y: ev.stageY, w: ev.stageW, round: ev.stageRound }} taken={taken.data?.taken} selected={value.seats} standingLeft={taken.data?.standingLeft}
-                      prices={prices} currency={currency} onSeat={(id) => toggle(id)} onZone={(s) => setStanding(s.id, (value.standing[s.id] ?? 0) + (full ? 0 : 1))} />
+                      prices={prices} rowPrices={show?.rowPrices} currency={currency} onSeat={(id) => toggle(id)} onZone={(s) => setStanding(s.id, (value.standing[s.id] ?? 0) + (full ? 0 : 1))} />
                   </div>
                 )}
-                <div className="mx-auto max-w-[1600px]"><SectionGuide sections={ev.sections} stage={ev.stage} prices={prices} currency={currency} /></div>
+                <div className="mx-auto max-w-[1600px]"><SectionGuide sections={ev.sections} stage={ev.stage} prices={prices} rowPrices={show?.rowPrices} currency={currency} /></div>
               </div>
               <div className="flex flex-wrap items-center gap-3 border-t border-line bg-paper px-4 py-3" style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}>
                 <p className="min-w-0 flex-1 truncate text-sm">
@@ -602,7 +640,7 @@ export function EventPage({ ev, currency, onPick }: { ev: EventView; currency: s
           <H icon={CalendarDays}>Shows</H>
           <div className="divide-y divide-line overflow-hidden rounded-xl border border-line">
             {ev.shows.map((s) => {
-              const v = Object.values(s.prices).filter((x): x is number => x != null)
+              const v = s.from != null ? [s.from] : Object.values(s.prices).filter((x): x is number => x != null)
               return (
                 <div key={s.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
                   <div className="w-14 rounded-lg bg-brand-light py-1 text-center text-brand"><p className="text-xs sm:text-[10px] font-bold uppercase">{new Date(s.start).toLocaleDateString('en-IN', { month: 'short' })}</p><p className="text-xl leading-none font-bold">{new Date(s.start).getDate()}</p></div>
@@ -649,7 +687,7 @@ export function EventPage({ ev, currency, onPick }: { ev: EventView; currency: s
             <div key={s.id} className="flex items-center gap-2 rounded-lg border border-line px-3 py-2 text-sm">
               <span className="size-3 shrink-0 rounded-full" style={{ background: s.color ?? '#124e78' }} />
               <span className="min-w-0 flex-1"><span className="block truncate font-semibold">{s.name}</span><span className="text-xs text-muted">{s.kind === 'Standing' ? `Standing · ${s.capacity}` : s.kind === 'Tables' ? `${s.tables} tables × ${s.seatsPerTable}` : `${s.rows} rows × ${s.seatsPerRow}`}</span></span>
-              {s.price != null && <span className="text-right">{s.fullPrice != null && <span className="block text-xs sm:text-[11px] text-muted line-through">{money(s.fullPrice, currency)}</span>}<b className="tabular-nums">{money(s.price, currency)}</b>{s.childPrice != null && <span className="block text-xs text-sky-800" data-child-price-view>{childLabel(ev.childAge)} {money(s.childPrice, currency)}</span>}</span>}
+              {s.price != null && <span className="text-right">{s.fullPrice != null && <span className="block text-xs sm:text-[11px] text-muted line-through">{money(s.fullPrice, currency)}</span>}<b className="tabular-nums">{rangeText(priceRange(s), currency)}</b>{s.childPrice != null && <span className="block text-xs text-sky-800" data-child-price-view>{childLabel(ev.childAge)} {money(s.childPrice, currency)}</span>}</span>}
             </div>
           ))}
         </div>
@@ -866,7 +904,8 @@ function Box({ title, hint, children, right }: { title: string; hint?: string; c
   )
 }
 
-export function EventDesigner({ value: e, onChange, currency }: { value: EventInfo; onChange: (e: EventInfo) => void; currency: string }) {
+/** venueOnBasics: the listing form asks the venue, city and map pin once on Basics; the designer then only shows it. */
+export function EventDesigner({ value: e, onChange, currency, venueOnBasics }: { value: EventInfo; onChange: (e: EventInfo) => void; currency: string; venueOnBasics?: string }) {
   const set = (p: Partial<EventInfo>) => onChange({ ...e, ...p })
   const [active, setActive] = useState<string | null>(e.sections[0]?.id ?? null)
   const [mode, setMode] = useState<'select' | 'block' | 'wheelchair'>('select')
@@ -898,11 +937,16 @@ export function EventDesigner({ value: e, onChange, currency }: { value: EventIn
           <Select label="Event type" value={e.eventType ?? 'Other'} onChange={(x) => set({ eventType: x.target.value })}>{EVENT_TYPES.map((t) => <option key={t}>{t}</option>)}</Select>
           <Input label="Organiser" value={e.organiser ?? ''} onChange={(x) => set({ organiser: x.target.value })} />
           <Select label="Venue type" value={e.venueKind} onChange={(x) => set({ venueKind: x.target.value })}>{VENUE_KINDS.map((t) => <option key={t}>{t}</option>)}</Select>
+          {venueOnBasics != null ? (
+            <div className="sm:col-span-2" data-venue-from-basics><span className="label">Venue</span>
+              <p className="rounded-xl border border-line bg-paper px-3 py-2 text-sm">{venueOnBasics || 'Not set yet'} <span className="text-xs text-muted">· venue, city and map pin are set on Basics</span></p></div>
+          ) : (<>
           <Input label="Venue name" value={e.venueName} onChange={(x) => set({ venueName: x.target.value })} required />
           <PlaceInput mode="city" label="City" value={e.city ?? ''} onChange={(v) => set({ city: v })} />
           <Input label="Address" value={e.venueAddress ?? ''} onChange={(x) => set({ venueAddress: x.target.value })} />
           <Input label="Latitude" type="number" step="any" value={e.latitude ?? ''} onChange={(x) => set({ latitude: num(x.target.value) })} />
           <Input label="Longitude" type="number" step="any" value={e.longitude ?? ''} onChange={(x) => set({ longitude: num(x.target.value) })} />
+          </>)}
           <Input label="Stage label" value={e.stage ?? ''} onChange={(x) => set({ stage: x.target.value })} placeholder="Stage / Screen / Pitch" />
           <Input label="Language" value={e.language ?? ''} onChange={(x) => set({ language: x.target.value })} />
           <Input label="Age limit" value={e.ageLimit ?? ''} onChange={(x) => set({ ageLimit: x.target.value })} placeholder="16+" />
@@ -992,6 +1036,7 @@ export function EventDesigner({ value: e, onChange, currency }: { value: EventIn
               {cur.kind === 'Seated' && <>
                 <Input label="Aisle after seat no." value={cur.aisleAfter.join(', ')} placeholder="e.g. 6, 16" onChange={(x) => setSec(cur.id, { aisleAfter: x.target.value.split(',').map((v) => Number(v.trim())).filter((n) => n > 0) })} />
                 <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="accent-brand" checked={cur.curved} onChange={(x) => setSec(cur.id, { curved: x.target.checked })} /> Curved rows</label>
+                <RowPriceEditor sec={cur} currency={currency} onChange={(rowPrices) => setSec(cur.id, { rowPrices })} />
               </>}
               {cur.kind === 'Tables' && <div className="grid grid-cols-2 gap-2">
                 <Input label="Tables" type="number" min={1} max={200} value={cur.tables} onChange={(x) => setSec(cur.id, { tables: Math.max(1, Number(x.target.value) || 1), blocked: [] })} />
@@ -1131,4 +1176,50 @@ export function focusSeatPicker(delay = 60) {
     // The seat map then opens over the whole screen (EventBooker listens; not in automated browsers).
     window.dispatchEvent(new Event('eg-seats-full'))
   }, delay)
+}
+
+
+/**
+ * Row prices inside a seated section (owner, 18 Dec 2026: "seat based price"): a price box per row, empty = the section price. "Same price
+ * for rows … to …" fills a run of rows at once (front rows dearer, back rows cheaper).
+ */
+function RowPriceEditor({ sec, currency, onChange }: { sec: EventSection; currency: string; onChange: (p: Record<string, number> | null) => void }) {
+  const rows = Array.from({ length: sec.rows }, (_, k) => rowLabel(sec.firstRow, k))
+  const own = sec.rowPrices ?? {}
+  const count = Object.keys(own).filter((r) => rows.includes(r)).length
+  const [open, setOpen] = useState(count > 0)
+  const [from, setFrom] = useState(rows[0] ?? 'A'), [to, setTo] = useState(rows[Math.min(2, rows.length - 1)] ?? 'A'), [amt, setAmt] = useState('')
+  const put = (next: Record<string, number>) => { const keep = Object.fromEntries(Object.entries(next).filter(([r, v]) => rows.includes(r) && v > 0 && v !== sec.price)); onChange(Object.keys(keep).length ? keep : null) }
+  const fill = () => {
+    const a = rows.indexOf(from), b = rows.indexOf(to), v = Number(amt)
+    if (a < 0 || b < 0 || !(v > 0)) return
+    const next = { ...own }
+    for (let k = Math.min(a, b); k <= Math.max(a, b); k++) next[rows[k]] = v
+    put(next)
+  }
+  return (
+    <div className="sm:col-span-2 rounded-lg border border-line bg-white p-2" data-row-price-editor>
+      <button type="button" className="flex w-full items-center justify-between text-left text-sm font-semibold" onClick={() => setOpen(!open)}>
+        <span>Price by row <span className="font-normal text-muted">({count ? `${count} row${count > 1 ? 's' : ''} with their own price` : 'optional: every row at the section price'})</span></span>
+        <ChevronDown className={cx('size-4 transition', open && 'rotate-180')} />
+      </button>
+      {open && <div className="mt-2 space-y-2">
+        <div className="flex flex-wrap items-end gap-2">
+          <label className="text-xs"><span className="block text-muted">Rows</span><select className="input py-1" value={from} onChange={(e) => setFrom(e.target.value)} data-row-from>{rows.map((r) => <option key={r}>{r}</option>)}</select></label>
+          <label className="text-xs"><span className="block text-muted">to</span><select className="input py-1" value={to} onChange={(e) => setTo(e.target.value)} data-row-to>{rows.map((r) => <option key={r}>{r}</option>)}</select></label>
+          <label className="text-xs"><span className="block text-muted">Price ({currency})</span><input className="input w-28 py-1" type="number" min={1} value={amt} onChange={(e) => setAmt(e.target.value)} data-row-amount /></label>
+          <button type="button" className="rounded-lg border border-brand px-3 py-1.5 text-xs font-semibold text-brand" onClick={fill} data-row-apply>Set these rows</button>
+          {count > 0 && <button type="button" className="text-xs font-semibold text-red-700 underline" onClick={() => onChange(null)}>All rows at the section price</button>}
+        </div>
+        <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-5">
+          {rows.map((r) => (
+            <label key={r} className="flex items-center gap-1 text-xs"><span className="w-6 shrink-0 text-right font-semibold">{r}</span>
+              <input className="input w-full py-1" type="number" min={1} placeholder={String(sec.price || '')} value={own[r] ?? ''} data-row-price={r}
+                onChange={(e) => { const next = { ...own }; if (e.target.value === '') delete next[r]; else next[r] = Number(e.target.value); put(next) }} /></label>
+          ))}
+        </div>
+        <p className="text-xs text-muted">Empty = the section price ({money(sec.price || 0, currency)}). Row {rows[0]} is nearest the stage. A show with its own section price moves every row by the same amount.</p>
+      </div>}
+    </div>
+  )
 }

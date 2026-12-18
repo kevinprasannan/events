@@ -6,6 +6,7 @@ import type { InventoryCategory } from './types'
 import { productOn } from './products'
 
 /** Sports for event listings and the Events search's Sports filter (same list as the server's CategoryFields). */
+const SPORTS_ONLY = { key: 'eventType', values: ['Sports'] }
 export const SPORTS = ['Football', 'Cricket', 'Tennis', 'Formula 1', 'Motorsport', 'Rugby', 'Basketball', 'Golf', 'Athletics', 'Boxing / MMA', 'Horse racing', 'Other']
 
 export interface FieldDef {
@@ -21,7 +22,12 @@ export interface FieldDef {
   list?: string
   /** Display text for select options (value → label). */
   optionLabels?: Record<string, string>
+  /** Shown only when another field has one of these values (e.g. the sport fields only for a Sports event). */
+  showWhen?: { key: string; values: string[] }
 }
+
+/** Whether a field is shown for the listing's current details. */
+export const fieldShown = (f: FieldDef, attrs: Record<string, string>) => !f.showWhen || f.showWhen.values.includes(attrs[f.showWhen.key] ?? '')
 
 export interface CategoryDef {
   key: InventoryCategory
@@ -64,10 +70,10 @@ const DEFS: CategoryDef[] = [
       { key: 'ageLimit', label: 'Age limit' },
       { key: 'duration', label: 'Duration', highlight: true },
       // Sports events (26 Nov 2026, Sports Events 365): optional; own sports events then filter like the live ones in Search → Events.
-      { key: 'sport', label: 'Sport', type: 'select', options: SPORTS },
-      { key: 'tournament', label: 'Tournament / competition', placeholder: 'Premier League' },
-      { key: 'homeTeam', label: 'Home team / player', placeholder: 'Chennai Kings XI' },
-      { key: 'awayTeam', label: 'Away team / player', placeholder: 'Mumbai Mariners XI' },
+      { key: 'sport', label: 'Sport', type: 'select', options: SPORTS, showWhen: SPORTS_ONLY },
+      { key: 'tournament', label: 'Tournament / competition', placeholder: 'Premier League', showWhen: SPORTS_ONLY },
+      { key: 'homeTeam', label: 'Home team / player', placeholder: 'Chennai Kings XI', showWhen: SPORTS_ONLY },
+      { key: 'awayTeam', label: 'Away team / player', placeholder: 'Mumbai Mariners XI', showWhen: SPORTS_ONLY },
     ],
   },
   { key: 'Insurance', label: 'Insurance', icon: ShieldPlus, unit: 'traveller', origin: null, destination: null, startLabel: 'Date', endLabel: null, fields: [] },

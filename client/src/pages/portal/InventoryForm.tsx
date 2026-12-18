@@ -6,7 +6,7 @@ import { MarketPicker } from './MarketItemPage'
 import { useAuth } from '../../auth/AuthContext'
 import { api } from '../../lib/api'
 import { useUploadMb } from '../../lib/uploadLimits'
-import { CATEGORIES, CATEGORY_MAP, type FieldDef } from '../../lib/categories'
+import { CATEGORIES, CATEGORY_MAP, fieldShown, type FieldDef } from '../../lib/categories'
 import { PLAN_NAMES, money, toDateInput, todayIso, planName } from '../../lib/format'
 import { planRank, type AgentSummary, type Attributes, type BookingMode, type Inventory, type InventoryCategory, type InventoryStatus, type MarkupType, type PlanTier, type Visibility, type ListingMarketCheck } from '../../lib/types'
 import { Button, Card, ErrorNote, Input, Notice, Select, Spinner, Textarea, cx } from '../../components/ui'
@@ -220,7 +220,12 @@ export default function InventoryForm() {
   const rank = planRank(user.plan)
   const def = CATEGORY_MAP[f.category]
   const set = <K extends keyof FormState>(k: K, v: FormState[K]) => setF((s) => ({ ...s, [k]: v }))
-  const setAttr = (k: string, v: string) => setF((s) => ({ ...s, attributes: { ...s.attributes, [k]: v } }))
+  const setAttr = (k: string, v: string) => setF((s) => {
+    const attributes = { ...s.attributes, [k]: v }
+    // A field that is now hidden (e.g. the sport fields after the event type moves away from Sports) is cleared, so it isn't saved.
+    for (const fd of CATEGORY_MAP[s.category]?.fields ?? []) if (fd.showWhen?.key === k && !fieldShown(fd, attributes) && attributes[fd.key]) attributes[fd.key] = ''
+    return { ...s, attributes }
+  })
   const changeCategory = (c: InventoryCategory) => setF((s) => ({ ...s, category: c, unit: CATEGORY_MAP[c].unit, attributes: {}, destination: CATEGORY_MAP[c].destination ? s.destination : '' }))
 
   const submit = (e: FormEvent) => { e.preventDefault(); save.mutate() }
@@ -230,7 +235,8 @@ export default function InventoryForm() {
     { id: 'basics', label: 'Basics', hint: CATEGORIES.length < 2 ? 'Title, city, venue, date' : 'Title, places, dates', icon: FileText },
     { id: 'details', label: CATEGORIES.length < 2 ? 'Event details' : 'Details', hint: CATEGORIES.length < 2 ? 'Venue, shows, seats' : `${def.label} facts`, icon: ListChecks },
     { id: 'stock', label: f.isResale ? 'Supply' : 'Stock & price', hint: 'Quantity and net price', icon: Boxes },
-    { id: 'prices', label: 'Prices', hint: 'By customer type', icon: Tags },
+    // Prices by customer type and the market price check only make sense between agencies (off: each organiser sells its own tickets).
+    ...(HANDSHAKES_ON ? [{ id: 'prices', label: 'Prices', hint: 'By customer type', icon: Tags }] : []),
     { id: 'photos', label: 'Photos', hint: 'Cover first', icon: ImagePlus },
     { id: 'policies', label: 'Policies', hint: 'Inclusions and rules', icon: ScrollText },
     { id: 'sharing', label: isEdit ? 'Sharing & save' : 'Sharing & publish', hint: 'Who sees it, how it books', icon: Send },
@@ -336,7 +342,7 @@ export default function InventoryForm() {
             {usesEvent(f) ? <EventDesigner value={f.event!} onChange={(v) => set('event', v)} currency={f.currency} /> : (
             <>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {def.fields.map((field) => <AttrField key={field.key} field={field} value={f.attributes[field.key] ?? ''} onChange={(v) => setAttr(field.key, v)} />)}
+              {def.fields.filter((field) => fieldShown(field, f.attributes)).map((field) => <AttrField key={field.key} field={field} value={f.attributes[field.key] ?? ''} onChange={(v) => setAttr(field.key, v)} />)}
             </div>
             {def.fields.some((x) => x.key === 'latitude') && (
               <FindOnMap address={[f.attributes.hotelName, f.attributes.address, f.attributes.location, f.origin].filter(Boolean).join(', ')}
@@ -398,7 +404,7 @@ export default function InventoryForm() {
           )}
 
           </div>
-          <div data-wiz="prices" className={wz('prices')}>
+          {HANDSHAKES_ON && (<div data-wiz="prices" className={wz('prices')}>
           <StepCard Icon={Tags} title="Price by customer type" hint="Mine, My agent, Handshake and Open prices." tour="inv-prices">
             <CustomerPricing f={f} set={set} unit={f.unit} currency={f.currency} />
           </StepCard>
@@ -416,7 +422,7 @@ export default function InventoryForm() {
             </StepCard>
           )}
 
-          </div>
+          </div>)}
           <div data-wiz="photos" className={wz('photos')}>
           <StepCard Icon={ImagePlus} title="Photos" hint="Listings with good photos get more requests." tour="inv-photos">
             <ImageUploader images={f.images} onChange={(imgs) => set('images', imgs)} />

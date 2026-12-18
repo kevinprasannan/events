@@ -95,6 +95,9 @@ public class InventoryWriter(AppDbContext db, TrustService trust, ListingExpiryS
         if (expiry != null) ListingExpiryService.Normalize(attrs, await expiry.SettingsAsync()); // stop sale before travel: the seller's own cut-off
         TripCheckService.Normalize(attrs); // before-travel checklist: the seller's own items (empty = product default)
         DocRules.Normalize(req.Category, attrs); // travellers' documents: the seller's own setting (visa stays passport required)
+        // Sport, tournament and teams belong only to a Sports event: a comedy night with a "sport" would show under Search → Sports.
+        if (req.Category == InventoryCategory.Event && attrs["eventType"]?.ToString() is { Length: > 0 } evType && evType != "Sports")
+            foreach (var k in new[] { "sport", "tournament", "homeTeam", "awayTeam" }) attrs.Remove(k);
 
         if (resale)
         {

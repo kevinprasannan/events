@@ -342,7 +342,7 @@ function ItemPage() {
   // The main site (eg-{organiser}): sold only into the organiser's own gateway; none connected = not on sale online yet.
   const store = slug.startsWith('eg-')
   const siteBookBox = (
-        <form id="book-box" onSubmit={submit} className="space-y-3 rounded-xl border border-line bg-white p-5 shadow-sm">
+        <form id="book-box" onSubmit={submit} className="scroll-mt-24 space-y-3 rounded-xl border border-line bg-white p-5 shadow-sm">
           {store && !site.onlinePayment ? (
             <p className="text-center text-sm text-muted" data-not-on-sale>{t('Tickets for this event are not on sale online yet. Please check back soon.')}</p>
           ) : !canBook ? (
@@ -407,7 +407,7 @@ function ItemPage() {
         {store && <p className="text-sm text-muted" data-issued-by>{t('Tickets sold and issued by {name}. {brand} is the technical partner.', { name: site.brandName, brand: brandName() })}</p>}
         {origToggle}
         <p className="flex flex-wrap gap-x-4 text-sm text-muted">
-          {(i.origin || i.destination) && <span className="flex items-center gap-1"><MapPin className="size-4" /> {[tx(i.origin), tx(i.destination)].filter(Boolean).join(' → ')}</span>}
+          {(i.origin || i.destination) && <span className="flex items-center gap-1"><MapPin className="size-4" /> {(i.event ? [tx(i.destination), tx(i.origin)] : [tx(i.origin), tx(i.destination)]).filter(Boolean).join(i.event ? ', ' : ' → ')}</span>}
           {i.startDate && !i.useRateCalendar && <span className="flex items-center gap-1"><CalendarDays className="size-4" /> {date(i.startDate)}{i.endDate && i.endDate !== i.startDate ? ` – ${date(i.endDate)}` : ''}</span>}
           {i.instant && <span className="flex items-center gap-1 text-emerald-700"><Zap className="size-4" /> {t('Instant confirmation')}</span>}
         </p>
@@ -425,12 +425,38 @@ function ItemPage() {
       <aside className="lg:sticky lg:top-24 lg:self-start lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto lg:overscroll-contain lg:rounded-xl" data-book-aside>
         {bookBox}
       </aside>
+      {bookBox === siteBookBox && canBook && (
+        <BuyDock
+          price={quote.data && evCount ? money(quote.data.total, quote.data.currency) : eventInfo ? (eventInfo.from != null ? money(eventInfo.from, i.currency) : null) : money(i.price, i.currency)}
+          note={quote.data && evCount ? t('{n} tickets', { n: evCount }) : t('from')}
+          label={eventInfo ? (evCount ? t('Continue') : t('Choose seats')) : t('Book now')}
+          onGo={() => { if (eventInfo && !evCount) focusSeatPicker(); else document.getElementById('book-box')?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }} />
+      )}
       {pay && <PayModal order={pay.order} onDone={() => nav(`${base}/booking/${pay.order.reference}?email=${encodeURIComponent(pay.order.customerEmail ?? '')}`)} />}
     </div>
     </I18nExtra>
   )
 }
 
+
+/** Phones: the booking box sits under a long page, so a bar at the bottom keeps the price and the next step in reach. Hidden while the
+ *  booking box is on screen (and on desktop, where the box is sticky beside the page). */
+function BuyDock({ price, note, label, onGo }: { price: string | null; note: string; label: string; onGo: () => void }) {
+  const [show, setShow] = useState(false)
+  useEffect(() => {
+    const box = document.getElementById('book-box')
+    if (!box) return
+    const io = new IntersectionObserver(([e]) => setShow(!e.isIntersecting && e.boundingClientRect.top > 0), { threshold: 0.15 })
+    io.observe(box)
+    return () => io.disconnect()
+  }, [])
+  return (
+    <div hidden={!show} data-buy-dock className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-3 border-t border-line bg-white/95 px-4 py-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-12px_rgb(0_0_0/0.25)] backdrop-blur lg:hidden">
+      {price && <p className="min-w-0 flex-1 text-sm text-muted">{note} <b className="block text-lg leading-tight" style={{ color: 'var(--pc)' }}>{price}</b></p>}
+      <button type="button" onClick={onGo} className={cx('rounded-xl px-5 py-2.5 text-sm font-semibold text-white', !price && 'flex-1')} style={{ backgroundColor: 'var(--pc, #124e78)' }} data-buy-dock-go>{label}</button>
+    </div>
+  )
+}
 
 /** Pays a traveller's order (Razorpay, or the simulated gateway in test mode). */
 function PayModal({ order, onDone }: { order: ChannelOrder; onDone: () => void }) {

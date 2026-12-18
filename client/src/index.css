@@ -377,6 +377,7 @@ html[data-mode="dark"] .m4t-logo { background: #fff; border-radius: 8px; padding
 /* "Payment help" button: above the docked "Book now" bar on phones, and out of the way while a window is open. */
 @media (max-width: 1023.98px) { body:has(.mobile-dock) .pay-fab, body:has(.m4t-sticky-save) .pay-fab { bottom: calc(3.75rem + 4.75rem + env(safe-area-inset-bottom)); } }
 body:has([role="dialog"][aria-modal="true"]) .pay-fab { display: none; }
+@media (max-width: 1023.98px) { body:has([data-buy-dock]:not([hidden])) [data-float] { margin-bottom: calc(4.5rem + env(safe-area-inset-bottom)); } }
 /* A sticky Save bar on desktop: Payment help lifts above it so it never covers the Save button (roles editor, sales targets). */
 @media (min-width: 1024px) { body:has(.m4t-sticky-save) .pay-fab { bottom: 5.5rem; } }
 /* The listing wizard's Back / Next bar: the Ask button sits at the corner and the bar keeps its right end free for it (the bar can stand

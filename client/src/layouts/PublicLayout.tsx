@@ -143,14 +143,14 @@ export default function PublicLayout() {
           href={`https://wa.me/${site.whatsapp}?text=${encodeURIComponent(tc(site.whatsappMessage) || '')}`}
           target="_blank"
           rel="noreferrer"
-          className="group fixed right-4 bottom-4 z-40 rounded-full bg-[#25D366] p-3.5 text-white shadow-[0_12px_30px_-8px_rgb(37_211_102/0.8)] transition hover:scale-110"
+          data-float className="group fixed right-4 bottom-4 z-40 rounded-full bg-[#25D366] p-3.5 text-white shadow-[0_12px_30px_-8px_rgb(37_211_102/0.8)] transition hover:scale-110"
           aria-label={t('Chat on WhatsApp')}
         >
           <MessageCircle className="size-6 transition group-hover:rotate-12" />
         </a>
       )}
       <HelpBubble />
-      <button type="button" aria-label={t('Back to top')} onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+      <button type="button" data-float aria-label={t('Back to top')} onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
         className={cx('fixed right-5 z-40 grid size-10 place-items-center rounded-full bg-brand text-on-brand shadow-lg transition duration-300 hover:-translate-y-0.5 hover:bg-brand-dark',
           site.whatsapp ? 'bottom-20' : 'bottom-4', scrolled ? 'opacity-100' : 'pointer-events-none translate-y-3 opacity-0')}>
         <ArrowUp className="size-4" />

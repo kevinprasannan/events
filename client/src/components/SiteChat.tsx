@@ -49,7 +49,7 @@ export function SiteChat({ slug, base, brand, color }: { slug: string; base: str
     <>
       {!open && (
         <button type="button" onClick={() => setOpen(true)} data-site-chat style={bg}
-          className="fixed bottom-4 left-4 z-40 flex items-center gap-2 rounded-full px-4 py-3 text-sm font-semibold text-white shadow-lg transition hover:scale-105 print:hidden">
+          data-float className="fixed bottom-4 left-4 z-40 flex items-center gap-2 rounded-full px-4 py-3 text-sm font-semibold text-white shadow-lg transition hover:scale-105 print:hidden">
           <MessageCircleQuestion className="size-5" /> {t('Chat with us')}
         </button>
       )}

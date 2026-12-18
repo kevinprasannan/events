@@ -48,8 +48,8 @@ export function HelpBubble() {
     <>
       {!open && (
         <button type="button" onClick={() => setOpen(true)} data-help-bubble
-          className="fixed bottom-4 left-4 z-40 flex items-center gap-2 rounded-full bg-brand px-4 py-3 text-sm font-semibold text-on-brand shadow-lg transition hover:scale-105 print:hidden">
-          {prof?.image ? <img src={prof.image} alt="" className="size-7 shrink-0 rounded-full bg-white object-cover object-top ring-2 ring-white/70" data-help-avatar /> : <MessageCircleQuestion className="size-5" />} {prof?.name ? `${t('Ask')} ${prof.name}` : t('Ask a question')}
+          data-float className="fixed bottom-4 left-4 z-40 flex items-center gap-2 rounded-full bg-brand px-4 py-3 max-sm:p-2 text-sm font-semibold text-on-brand shadow-lg transition hover:scale-105 print:hidden">
+          {prof?.image ? <img src={prof.image} alt="" className="size-7 max-sm:size-9 shrink-0 rounded-full bg-white object-cover object-top ring-2 ring-white/70" data-help-avatar /> : <MessageCircleQuestion className="size-5" />} <span className="max-sm:sr-only">{prof?.name ? `${t('Ask')} ${prof.name}` : t('Ask a question')}</span>
         </button>
       )}
       {open && (

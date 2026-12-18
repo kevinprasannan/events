@@ -181,9 +181,15 @@ export function VenueMap({ sections, stage, stageBox, taken = [], selected = [],
   useEffect(() => {
     const el = scroller.current
     if (!el) return
-    const fit = () => { setOverflow(el.scrollWidth > el.clientWidth + 4); el.scrollLeft = Math.max(0, (el.scrollWidth - el.clientWidth) / 2) }
+    // Centred on the stage, also when the hall is laid out a moment later (fonts, the venue's width), until the person moves it themselves.
+    let moved = false
+    const mark = () => { moved = true }
+    const fit = () => { setOverflow(el.scrollWidth > el.clientWidth + 4); if (!moved) el.scrollLeft = Math.max(0, (el.scrollWidth - el.clientWidth) / 2) }
     const id = requestAnimationFrame(fit)
-    return () => cancelAnimationFrame(id)
+    const ro = new ResizeObserver(fit)
+    ro.observe(el); if (el.firstElementChild) ro.observe(el.firstElementChild)
+    el.addEventListener('pointerdown', mark); el.addEventListener('wheel', mark, { passive: true }); el.addEventListener('touchstart', mark, { passive: true })
+    return () => { cancelAnimationFrame(id); ro.disconnect(); el.removeEventListener('pointerdown', mark); el.removeEventListener('wheel', mark); el.removeEventListener('touchstart', mark) }
   }, [minWidth])
   const drag = useRef<{ id: string; dx: number; dy: number } | null>(null)
   const takenSet = new Set(taken), mine = new Set(selected)
@@ -350,7 +356,7 @@ function useSeatView(): ['2d' | '3d', (v: '2d' | '3d') => void, boolean] {
     const saved = localStorage.getItem(VIEW_KEY)
     if (!ok) return '2d'
     if (saved === '2d' || saved === '3d') return saved
-    return navigator.webdriver ? '2d' : '3d'
+    return navigator.webdriver || matchMedia('(max-width: 767px) and (pointer: coarse)').matches ? '2d' : '3d'
   })
   return [v, (x) => { localStorage.setItem(VIEW_KEY, x); setV(x) }, ok]
 }
@@ -644,10 +650,12 @@ export function EventPage({ ev, currency, onPick }: { ev: EventView; currency: s
               return (
                 <div key={s.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
                   <div className="w-14 rounded-lg bg-brand-light py-1 text-center text-brand"><p className="text-xs sm:text-[10px] font-bold uppercase">{new Date(s.start).toLocaleDateString('en-IN', { month: 'short' })}</p><p className="text-xl leading-none font-bold">{new Date(s.start).getDate()}</p></div>
-                  <div className="min-w-0 flex-1"><p className="font-semibold">{new Date(s.start).toLocaleDateString('en-IN', { weekday: 'long' })} · {new Date(s.start).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}</p>
+                  <div className="min-w-[10rem] flex-1"><p className="font-semibold">{new Date(s.start).toLocaleDateString('en-IN', { weekday: 'long' })} · {new Date(s.start).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}</p>
                     <p className="text-xs text-muted">{s.gatesOpen && `Gates open ${s.gatesOpen}`}{s.ends && ` · ends ${s.ends}`}</p></div>
-                  {v.length > 0 && <p className="text-sm">from <b className="text-brand">{money(Math.min(...v), currency)}</b></p>}
-                  {onPick && <button type="button" onClick={() => onPick(s.id)} className="rounded-lg bg-accent px-4 py-1.5 text-sm font-semibold text-deep">Book</button>}
+                  <div className="ml-auto flex items-center gap-3">
+                    {v.length > 0 && <p className="text-sm">from <b className="text-brand">{money(Math.min(...v), currency)}</b></p>}
+                    {onPick && <button type="button" onClick={() => onPick(s.id)} className="rounded-lg bg-accent px-4 py-1.5 text-sm font-semibold text-deep">Book</button>}
+                  </div>
                 </div>
               )
             })}

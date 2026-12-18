@@ -60,6 +60,19 @@ export function VenuePicker({ venue, city, value, onChange }: { venue: string; c
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value.lat, value.lng])
 
+  // No pin yet: show the chosen city (our own place list, no outside call) instead of the whole region.
+  useEffect(() => {
+    if (has || city.trim().length < 2) return
+    let live = true
+    const t = window.setTimeout(() => {
+      api.post<{ lat: number | null; lng: number | null }[]>('/places/locate', { names: [city.trim()] })
+        .then((r) => { const c = r[0]; if (live && c?.lat != null && c.lng != null && !pin.current) map.current?.setView([c.lat, c.lng], 12) })
+        .catch(() => {})
+    }, 400)
+    return () => { live = false; window.clearTimeout(t) }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [city, has])
+
   const find = async () => {
     setBusy(true); setError(null); setFound(null)
     try {

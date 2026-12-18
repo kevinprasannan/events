@@ -82,7 +82,7 @@ const noRule: Rule = { type: 'Fixed', value: '0' }
 const empty = (category: InventoryCategory = CATEGORIES[0]?.key ?? 'Event'): FormState => ({
   category, title: '', description: '', origin: '', destination: '', startDate: '', endDate: '',
   totalQuantity: '1', unit: CATEGORY_MAP[category].unit, currency: 'INR', netPrice: '',
-  visibility: HANDSHAKES_ON ? 'Private' : 'Marketplace', bookingMode: 'Offline', apiDistribution: false, status: 'Active',
+  visibility: HANDSHAKES_ON ? 'Private' : 'Marketplace', bookingMode: HANDSHAKES_ON ? 'Offline' : 'Online', apiDistribution: false, status: 'Active',
   attributes: {}, images: [], inclusions: '', exclusions: '', cancellationPolicy: '', terms: '', selectedAgentIds: [],
   gstPercent: '0', useRateCalendar: false, event: null, purchaseCost: '', lowStockAlert: '', advertiseDeal: true, allowPartnerChannels: false, feeFromBuyer: 'default', marketReferencePrice: '', marketReferenceSource: '',
   agentPrice: '', handshakePrice: '', openPrice: '',
@@ -358,7 +358,7 @@ export default function InventoryForm() {
           </div>
           <div data-wiz="details" className={wz('details')}>
           {/* Category-specific */}
-          <StepCard Icon={ListChecks} title={`${def.label} details`} hint="The facts buyers compare before they book." tour="inv-details">
+          <StepCard Icon={ListChecks} title={CATEGORIES.length < 2 ? 'Event details' : `${def.label} details`} hint="The facts buyers compare before they book." tour="inv-details">
             <Tip text={TIPS[f.category]?.details} />
             {f.category === 'Event' && !f.isResale && (
               <label data-tour="inv-event" className={cx('mb-4 flex cursor-pointer items-start gap-3 rounded-lg border p-3', f.event ? 'border-brand bg-brand-light' : 'border-line')}>
@@ -400,12 +400,12 @@ export default function InventoryForm() {
               <input type="checkbox" className="mt-1 accent-brand" checked={f.useRateCalendar} onChange={(e) => { const on = e.target.checked; setF((x) => ({ ...x, useRateCalendar: on })) }} />
               <span>
                 <span className="flex items-center gap-1.5 text-sm font-semibold"><CalendarDays className="size-4" /> Date-wise rates (rate calendar)</span>
-                <span className="text-xs text-muted">Set a different price and {f.unit} count for each date, e.g. series fares on several departure dates or hotel night rates with weekend pricing.{def.key === 'Hotel' || def.key === 'Car' ? ` Buyers book a range of ${def.key === 'Car' ? 'days' : 'nights'}.` : ''}</span>
+                <span className="text-xs text-muted">Set a different price and {f.unit} count for each date, e.g. a festival day pass with a dearer Saturday.{def.key === 'Hotel' || def.key === 'Car' ? ` Buyers book a range of ${def.key === 'Car' ? 'days' : 'nights'}.` : ''}</span>
               </span>
             </label>
             <div className="grid gap-4 sm:grid-cols-5">
               {!f.useRateCalendar && !usesEvent(f) && <Input label="Total quantity" type="number" min={1} value={f.totalQuantity} onChange={(e) => set('totalQuantity', e.target.value)} required hint={source.data?.blockedQuantity ? `+ ${source.data.blockedQuantity} blocked (Seats button)` : isEdit ? 'Or use the Seats button above' : undefined} />}
-              <Input label="Unit" value={f.unit} onChange={(e) => set('unit', e.target.value)} required />
+              {f.category !== 'Event' && <Input label="Unit" value={f.unit} onChange={(e) => set('unit', e.target.value)} required />}
               <Select label="Currency" value={f.currency} onChange={(e) => set('currency', e.target.value)}>
                 {Array.from(new Set([...(user.tradeCurrencies ?? []), f.currency])).map((c) => <option key={c}>{c}</option>)}
               </Select>
@@ -416,12 +416,12 @@ export default function InventoryForm() {
             <p className="mt-3 text-xs text-muted">
               {f.useRateCalendar
                 ? isEdit && source.data?.useRateCalendar ? <>Base prices and stock per date are managed on the <Link to={`/app/inventory/${id}/rates`} className="font-semibold text-brand underline">rate calendar</Link>.</> : 'After you save, you will set base prices and stock per date on the rate calendar.'
-                : 'Net price = your own (Mine) price. Set the price for each customer type below.'}
+                : HANDSHAKES_ON ? 'Net price = your own (Mine) price. Set the price for each customer type below.' : `Net price = what a customer pays per ${f.unit}.`}
             </p>
             <div className="mt-4 grid gap-4 border-t border-line pt-4 sm:grid-cols-2">
               <Input label={`Purchase cost / ${f.unit} (private)`} type="number" min={0} step="0.01"
                 value={f.purchaseCost} onChange={(e) => set('purchaseCost', e.target.value)}
-                hint="What you paid the airline, hotel or supplier. Only you see it; it powers the break-even chart." />
+                hint={f.category === 'Event' ? `What each ${f.unit} costs you (venue, artists, production). Only you see it; it powers the break-even chart.` : 'What you paid the airline, hotel or supplier. Only you see it; it powers the break-even chart.'} />
               <Input label={f.useRateCalendar ? 'Low-stock alert at (per date)' : 'Low-stock alert at'} type="number" min={0} step="1"
                 value={f.lowStockAlert} onChange={(e) => set('lowStockAlert', e.target.value)}
                 placeholder="Automatic (20%)"
@@ -506,15 +506,15 @@ export default function InventoryForm() {
                 )
               })}
 
-              <label className={cx('flex cursor-pointer gap-3 rounded-lg border p-3', f.apiDistribution ? 'border-accent bg-accent-light' : 'border-line', (rank < 5 || f.isResale) && 'cursor-not-allowed opacity-55')}>
+              {HANDSHAKES_ON && <label className={cx('flex cursor-pointer gap-3 rounded-lg border p-3', f.apiDistribution ? 'border-accent bg-accent-light' : 'border-line', (rank < 5 || f.isResale) && 'cursor-not-allowed opacity-55')}>
                 <input type="checkbox" className="mt-1 accent-accent" disabled={rank < 5 || f.isResale} checked={f.apiDistribution} onChange={(e) => set('apiDistribution', e.target.checked)} />
                 <div>
                   <p className="flex items-center gap-1.5 text-sm font-semibold"><Code2 className="size-4" /> API distribution {rank < 5 && <Lock className="size-3.5 text-muted" />}</p>
                   <p className="text-xs text-muted">Also publish to other portals through your API.</p>
                   {rank < 5 && <p className="mt-0.5 text-xs font-semibold text-accent">Needs {planName('PremiumPlusApi')}</p>}
                 </div>
-              </label>
-              {rank < 5 && <Link to="/app/plans" className="block text-center text-xs font-semibold text-brand hover:underline">Compare plans</Link>}
+              </label>}
+              {rank < 5 && HANDSHAKES_ON && <Link to="/app/plans" className="block text-center text-xs font-semibold text-brand hover:underline">Compare plans</Link>}
             </div>
 
             {f.visibility === 'Marketplace' && HANDSHAKES_ON && (
@@ -588,7 +588,9 @@ export default function InventoryForm() {
           <div className="space-y-6">
           <StepCard Icon={Zap} title="Booking confirmation" tour="inv-mode">
             <div className="grid gap-2">
-              {([['Online', 'Online', Zap, 'Goes live at once. Handshake buyers book on credit; others pay your own Razorpay / Paytm or payment link.'], ['RequestOnly', 'Request only', MessageSquareReply, 'No money taken. You accept, counter with a new price, or decline.'], ['Offline', 'Offline', Clock, 'Handshake request; you confirm and send your payment link.']] as const).map(([v, l, Icon, t]) => (
+              {(HANDSHAKES_ON
+                ? [['Online', 'Online', Zap, 'Goes live at once. Handshake buyers book on credit; others pay your own Razorpay / Paytm or payment link.'], ['RequestOnly', 'Request only', MessageSquareReply, 'No money taken. You accept, counter with a new price, or decline.'], ['Offline', 'Offline', Clock, 'Handshake request; you confirm and send your payment link.']] as const
+                : [['Online', 'Online (recommended)', Zap, 'Customers pay online into your payment gateway and get their e-tickets at once.'], ['RequestOnly', 'Request only', MessageSquareReply, 'Customers send a request; nothing is paid until you accept it.'], ['Offline', 'Offline', Clock, 'You confirm each booking yourself and send the customer your payment link.']] as const).map(([v, l, Icon, t]) => (
                 <button type="button" key={v} onClick={() => set('bookingMode', v)} className={cx('rounded-lg border p-3 text-left', f.bookingMode === v ? 'border-brand bg-brand-light' : 'border-line')}>
                   <p className="flex items-center gap-1 text-sm font-semibold"><Icon className="size-4" /> {l}</p>
                   <p className="mt-1 text-[11px] leading-4 text-muted">{t}</p>
@@ -839,7 +841,7 @@ function checklist(f: FormState, def: (typeof CATEGORY_MAP)[InventoryCategory], 
   const attr = (k: string) => has(f.attributes?.[k] as string | undefined)
   const items: CheckItem[] = []
   const add = (key: string, label: string, done: boolean, required: boolean, target: string) => items.push({ key, label, done, required, target })
-  add('category', `Product: ${def.label}`, true, true, S('inv-category'))
+  if (CATEGORIES.length > 1) add('category', `Product: ${def.label}`, true, true, S('inv-category'))
   add('title', 'Title (clear, 10+ letters)', f.title.trim().length >= 10, true, S('inv-basic'))
   if (def.origin) add('origin', def.origin.label, has(f.origin), true, S('inv-basic'))
   if (!f.useRateCalendar && !f.isResale && !usesEvent(f)) add('dates', def.startLabel, has(f.startDate), true, S('inv-basic'))
@@ -987,7 +989,7 @@ function WizFooter({ steps, cur, showAll, isEdit, saving, onBack, onNext }: { st
       <div className="ml-auto flex gap-2">
         {isEdit && !last && <Button type="submit" variant="outline" loading={saving}>Save<span className="max-sm:hidden"> changes</span></Button>}
         {last
-          ? <Button type="submit" variant="accent" size="lg" loading={saving} data-tour="inv-submit">{isEdit ? 'Save changes' : 'Publish inventory'}</Button>
+          ? <Button type="submit" variant="accent" size="lg" loading={saving} data-tour="inv-submit">{isEdit ? 'Save changes' : (CATEGORIES.length < 2 ? 'Publish event' : 'Publish inventory')}</Button>
           : <Button type="button" onClick={onNext} data-wiz-next>Next<span className="max-sm:hidden">: {steps[i + 1]?.label}</span> <ArrowRight className="size-4" /></Button>}
       </div>
     </div>

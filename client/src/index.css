@@ -379,6 +379,9 @@ html[data-mode="dark"] .m4t-logo { background: #fff; border-radius: 8px; padding
 body:has([role="dialog"][aria-modal="true"]) .pay-fab { display: none; }
 /* A sticky Save bar on desktop: Payment help lifts above it so it never covers the Save button (roles editor, sales targets). */
 @media (min-width: 1024px) { body:has(.m4t-sticky-save) .pay-fab { bottom: 5.5rem; } }
+/* The listing wizard's Back / Next bar: the Ask button sits at the corner and the bar keeps its right end free for it (the bar can stand
+   mid-screen on a short step, where a lifted button would cover Next). */
+@media (min-width: 1024px) { body:has([data-wiz-footer]) .pay-fab { bottom: 1.5rem; } body:has(.pay-fab) [data-wiz-footer] { padding-right: 11rem; } }
 /* Modal: the sticky footer (total + main button) keeps clear of the phone's home bar. */
 .m4t-modal-foot { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
 /* Page subtitles: two lines on phones with a "more" button (PageHeader). */
